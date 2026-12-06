@@ -78,12 +78,12 @@ function vzChay() {
     var plCache = null, n = 0;
     vids.forEach(function (v) {
       var cu = v.snippet.title;
-      if (!vzLaTenZoom_(cu)) return;                      // video không phải bản quay Zoom → để nguyên, không ghi nhật ký
+      if (!vzLaTenZoom_(cu) && !vzLaTenThay_(v)) return;  // không phải video bài giảng mới → để nguyên
       var t = vzGioQuay_(v);
-      if (!t) return;                                     // YouTube chưa xử lý xong video → lần sau làm
-      var kq = vzTimCa_(ss, tkb, t.thoiDiem, t.laGioBatDau);
+      if (!t) return;
+      var kq = vzTimCa_(ss, tkb, t, cu);
       if (!kq || !kq.bai) {
-        log.appendRow([new Date(), v.id, cu, '', '', '', '', '', '', 'CHƯA KHỚP LỊCH – thầy đổi tên, gắn tay', vzNgay_(t.thoiDiem, 'dd/MM/yyyy HH:mm')]);
+        log.appendRow([vzNgay_(new Date(), 'dd/MM/yyyy HH:mm'), v.id, cu, '', '', '', '', '', '', 'CHƯA KHỚP LỊCH – thầy đổi tên, gắn tay', vzNgay_(t.thoiDiem, 'dd/MM/yyyy HH:mm')]);
         vzBao_('Video chưa khớp lịch: ' + cu + '\nhttps://youtu.be/' + v.id + '\nGiờ quay: ' + vzNgay_(t.thoiDiem, 'dd/MM/yyyy HH:mm'));
         return;
       }
@@ -103,7 +103,7 @@ function vzChay() {
       var link = 'https://www.youtube.com/playlist?list=' + pl.id;
       var cellLink = kq.sheet.getRange(kq.hang, kq.cotLink);
       if (String(cellLink.getValue()).trim() !== link) cellLink.setValue(link);
-      log.appendRow([new Date(), v.id, cu, ten, kq.lop, kq.khoa, (kq.mr ? 'Mở rộng' : 'Cơ bản') + (kq.nhom ? ' ' + kq.nhom : ''), kq.bai, link, 'XONG', vzNgay_(t.thoiDiem, 'dd/MM/yyyy HH:mm')]);
+      log.appendRow([vzNgay_(new Date(), 'dd/MM/yyyy HH:mm'), v.id, cu, ten, kq.lop, kq.khoa, (kq.mr ? 'Mở rộng' : 'Cơ bản') + (kq.nhom ? ' ' + kq.nhom : ''), kq.bai, link, 'XONG', vzNgay_(t.thoiDiem, 'dd/MM/yyyy HH:mm')]);
       n++;
     });
     if (n) Logger.log('Đã xử lý ' + n + ' video.');
@@ -117,6 +117,12 @@ function vzLaTenZoom_(s) {
     /^(zoom_\d+|video\d{5,}|audio\d{5,}|Recording\b|Zoom Meeting|Cuộc họp Zoom|Phòng họp cá nhân)/i.test(s.trim());
 }
 
+/* Video thầy tự đặt tên kiểu "LỚP 12-…" (tải lên từ 07/12/2026) cũng được xử lý, lấy ngày tải lên + lớp + chữ MỞ RỘNG. */
+var VZ_TU_NGAY = new Date(Date.UTC(2026, 11, 6, 17));
+function vzLaTenThay_(v) {
+  return /^\s*(?:LỚP|Lớp|lớp)\s*\d/.test(v.snippet.title) && new Date(v.snippet.publishedAt) >= VZ_TU_NGAY;
+}
+
 /* Giờ quay: ưu tiên giờ trong tên file Zoom (giờ BẮT ĐẦU), không có thì giờ tạo file (≈ giờ KẾT THÚC). */
 function vzGioQuay_(v) {
   var s = v.snippet.title, m;
@@ -126,8 +132,10 @@ function vzGioQuay_(v) {
     return { thoiDiem: vzTaoGioVN_(+m[1], +m[2], +m[3], +m[4], +m[5]), laGioBatDau: true };
   var fd = v.fileDetails || {}, dur = +(fd.durationMs || 0);
   if (fd.creationTime && dur > 0) return { thoiDiem: new Date(new Date(fd.creationTime).getTime() - dur), laGioBatDau: true };   // giờ tạo file − thời lượng ≈ giờ bắt đầu
-  if (fd.creationTime) return { thoiDiem: new Date(fd.creationTime), laGioBatDau: false };
-  return null;
+  // không có giờ quay: lấy NGÀY tải lên (tải trước 5h sáng thì tính là buổi tối hôm trước)
+  var up = new Date(v.snippet.publishedAt);
+  if (+vzNgay_(up, 'H') < 5) up = new Date(up.getTime() - 6 * 3600e3);
+  return { thoiDiem: up, theoNgay: true };
 }
 function vzTaoGioVN_(y, mo, d, h, mi) { return new Date(Date.UTC(y, mo - 1, d, h - 7, mi)); }   // giờ Việt Nam = UTC+7
 
@@ -147,13 +155,17 @@ function vzDocTkb_(ss) {
 }
 
 /* Tìm ca đã diễn ra gần nhất trước thời điểm t (theo giờ Việt Nam). */
-function vzTimCa_(ss, tkb, t, laGioBatDau) {
-  var thu = +vzNgay_(t, 'u') % 7, phut = (+vzNgay_(t, 'H')) * 60 + (+vzNgay_(t, 'm'));
-  var tot = null;
-  tkb.forEach(function (c) {
-    if (c.thu !== thu) return;
+function vzTimCa_(ss, tkb, gq, ten) {
+  var t = gq.thoiDiem, thu = +vzNgay_(t, 'u') % 7, phut = (+vzNgay_(t, 'H')) * 60 + (+vzNgay_(t, 'm'));
+  var lopTen = (String(ten).match(/(?:LỚP|Lớp|lớp)\s*(\d{1,2})/) || [])[1];
+  var mrTen = /MỞ RỘNG|Mở rộng|mở rộng|NÂNG CAO|Nâng cao|nâng cao|\bMR\b/.test(ten);
+  var tot = null, ds = tkb.filter(function (c) { return c.thu === thu && (!lopTen || c.lop === lopTen); });
+  if (gq.theoNgay) {                                     // tên thầy tự đặt: ngày tải lên + lớp + có chữ MỞ RỘNG hay không
+    var hopMr = ds.filter(function (c) { return c.mr === mrTen; });
+    if (hopMr.length === 1) tot = hopMr[0]; else if (ds.length === 1) tot = ds[0];
+  } else ds.forEach(function (c) {
     var lech = phut - c.phut;                                  // phút tính từ giờ vào ca
-    var hop = laGioBatDau ? (lech >= -45 && lech <= 90) : (lech >= 0 && lech <= VZ_CA_DAI_GIO * 60);
+    var hop = gq.laGioBatDau ? (lech >= -45 && lech <= 90) : (lech >= 0 && lech <= VZ_CA_DAI_GIO * 60);
     if (hop && (!tot || c.phut > tot.phut)) tot = c;
   });
   if (!tot) return null;
