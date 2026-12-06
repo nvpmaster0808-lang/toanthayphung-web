@@ -1,3 +1,17 @@
+BẢN 245 (07/12/2026): GỘP bản 243 (banner báo cáo mới, App HS VIP mở tạm 10 lần, App Công cụ theo hồ sơ GV, SEO) + bản 244 (419 câu TSA lên App Giáo viên, Bí cảnh TSA 40 mẫu trong game, bí kíp công thức lớp 12)
+  Lấy từ 244: app/app.js, app/index.html, app/dem.json (25 702 câu), app/d/*.bin, assets/tro-choi.js (VER 30), assets/vgtt/dgnl.js, hs/cong-thuc.js + hs/cong-thuc/l12.json.
+  Trang có trò chơi gọi tro-choi.js?v=245; hs/index.html gọi cong-thuc.js?v=245 (V = '245'). Mọi phần khác giữ bản 243.
+  CÁCH CẬP NHẬT: KHÔNG cần kéo thả nữa – code lên GitHub (kho toanthayphung-web, nhánh main) là tự triển khai lên Cloudflare.
+
+BẢN 244 (06/12/2026): ĐỀ TSA SKYEDU 2027 + ĐỀ TSA SỐ 8, SỐ 9 LÊN APP GIÁO VIÊN VÀ GAME VẠN GIỚI TOÁN TIÊN (gồm toàn bộ bản 200–243)
+  1) App Giáo viên: thêm 419 câu (119 câu gốc: 39 câu đề TSA SkyEdu + 40 câu Đề TSA số 8 + 40 câu Đề TSA số 9; 300 bản nhân VD–VDC)
+     – lớp 10: 126 câu (app/bank10), lớp 11: 156 câu (app/bank11_2), lớp 12: 137 câu (app/bank12_3); 62 hình đề theo số liệu từng bản;
+     10 dạng/tiểu dạng mới (10.24.1.2, 10.23.5.6, 10.26.3.3, 10.26.4, 10.21.7, 11.7.2.4, 11.18.5, 12.17.5.5, 12.20.14.1 + 11.16.2.6 lên app).
+     Đã mã hoá lại kho (app/d/*.bin), dem.json: tổng 25 702 câu. app/index.html: app.js?v=244.
+  2) Game Vạn Giới Toán Tiên – Hỗn Độn Giới › TSA – Tư duy toán học: 40 mẫu mới (3 046 biến thể đã kiểm độc lập, có hình SVG theo số liệu),
+     cảnh giới theo mức độ (NB 2–3, TH 5–6, VD 8–9, VDC 10); lời giải 2 tầng có nút Xem chi tiết. assets/vgtt/dgnl.js; tro-choi.js VER = "30", ?v=244.
+  CÁCH CẬP NHẬT: Cloudflare → Workers & Pages → toanthayphung → Create deployment → kéo thả gói này → Deploy → Ctrl+F5.
+
 BẢN 243 (07/12/2026): XỬ LÍ FILE "2-công việc" + BANNER BÁO CÁO MỚI + MỞ TẠM 10 LẦN VÀO APP HS VIP (gồm toàn bộ bản 200–242)
   1) Web: nút "✍ ĐĂNG KÝ HỌC" xuống cùng hàng với "🎓 APP HỌC SINH VIP"; nút "500K/NĂM · ĐĂNG KÝ" đổi thành "ĐĂNG KÝ" (assets/menu-lop.js).
   2) App Công cụ: bỏ thông tin cố định "Th.S Nguyễn Văn Phùng" – góc trên lấy tên, chức danh, ảnh từ hồ sơ giáo viên

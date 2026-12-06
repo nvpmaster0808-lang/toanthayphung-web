@@ -7,7 +7,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  const GOC = '/hs/cong-thuc/', V = '242';
+  const GOC = '/hs/cong-thuc/', V = '245';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DATA = {}; let KX = null;
   function napKatex() {
