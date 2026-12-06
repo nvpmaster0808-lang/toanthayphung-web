@@ -157,7 +157,7 @@ function vzTimCa_(ss, tkb, t, laGioBatDau) {
     if (hop && (!tot || c.phut > tot.phut)) tot = c;
   });
   if (!tot) return null;
-  var tab = '20' + tot.khoa.replace(/\D/g, '').padStart(2, '0');   // 2K9 → 2009
+  var tab = '20' + ('0' + tot.khoa.replace(/^.*K/i, '')).slice(-2);   // 2K9 → 2009
   var sh = ss.getSheetByName(tab); if (!sh) return null;
   var hai = new Date(t.getTime() - ((thu + 6) % 7) * 864e5);     // thứ Hai của tuần
   if (tot.tuanTruoc) hai = new Date(hai.getTime() - 7 * 864e5);
@@ -191,7 +191,7 @@ function vzPlaylistCuaToi_() {
 
 function vzLayPlaylist_(ss, kq, cache) {
   var sh = ss.getSheetByName(VZ_PL), v = sh.getDataRange().getDisplayValues();
-  var khoa = 'K20' + kq.khoa.replace(/\D/g, '').padStart(2, '0'), ca = kq.mr ? 'Mở rộng' : 'Cơ bản', hang = -1;
+  var khoa = 'K20' + ('0' + kq.khoa.replace(/^.*K/i, '')).slice(-2), ca = kq.mr ? 'Mở rộng' : 'Cơ bản', hang = -1;
   for (var i = 2; i < v.length; i++)
     if (String(v[i][1]).trim() === khoa && vzChuanNgay_(v[i][2]) === kq.tuan && String(v[i][3]).trim() === ca) { hang = i; break; }
   var ten = hang >= 0 ? String(v[hang][5]).trim() : kq.khoa + ' · Toán ' + kq.lop + ' · ' + (kq.mr ? 'Mở rộng ' : '') + kq.bai + (kq.mr ? '' : ' · Ca cơ bản');
