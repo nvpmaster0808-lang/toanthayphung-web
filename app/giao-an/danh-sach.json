@@ -1,0 +1,360 @@
+{
+ "cap_nhat": "05/12/2026",
+ "ghi_chu": "PPCT gợi ý 3 tiết/tuần, số tiết mỗi bài theo bộ sách KNTT",
+ "lop": {
+  "10": [
+   {
+    "ma": "b01",
+    "ten": "Bài 1. Mệnh đề",
+    "tiet": 4,
+    "tuan": {
+     "1": "Tiết 1–3",
+     "2": "Tiết 4"
+    },
+    "file": "l10-b01"
+   },
+   {
+    "ma": "b02",
+    "ten": "Bài 2. Tập hợp và các phép toán trên tập hợp",
+    "tiet": 4,
+    "tuan": {
+     "2": "Tiết 1–2",
+     "3": "Tiết 3–4"
+    },
+    "file": "l10-b02"
+   },
+   {
+    "ma": "c01",
+    "ten": "Bài tập cuối chương I",
+    "tiet": 1,
+    "tuan": {
+     "3": "1 tiết"
+    },
+    "file": "l10-c01"
+   },
+   {
+    "ma": "b03",
+    "ten": "Bài 3. Bất phương trình bậc nhất hai ẩn",
+    "tiet": 2,
+    "tuan": {
+     "4": "Tiết 1–2"
+    },
+    "file": "l10-b03"
+   },
+   {
+    "ma": "b04",
+    "ten": "Bài 4. Hệ bất phương trình bậc nhất hai ẩn",
+    "tiet": 3,
+    "tuan": {
+     "4": "Tiết 1",
+     "5": "Tiết 2–3"
+    },
+    "file": "l10-b04"
+   },
+   {
+    "ma": "c02",
+    "ten": "Bài tập cuối chương II",
+    "tiet": 1,
+    "tuan": {
+     "5": "1 tiết"
+    },
+    "file": "l10-c02"
+   },
+   {
+    "ma": "b05",
+    "ten": "Bài 5. Giá trị lượng giác của một góc từ 0° đến 180°",
+    "tiet": 2,
+    "tuan": {
+     "6": "Tiết 1–2"
+    },
+    "file": "l10-b05"
+   },
+   {
+    "ma": "b06",
+    "ten": "Bài 6. Hệ thức lượng trong tam giác",
+    "tiet": 4,
+    "tuan": {
+     "6": "Tiết 1",
+     "7": "Tiết 2–4"
+    },
+    "file": "l10-b06"
+   },
+   {
+    "ma": "c03",
+    "ten": "Bài tập cuối chương III",
+    "tiet": 1,
+    "tuan": {
+     "8": "1 tiết"
+    },
+    "file": "l10-c03"
+   },
+   {
+    "ma": "b07",
+    "ten": "Bài 7. Các khái niệm mở đầu",
+    "tiet": 2,
+    "tuan": {
+     "8": "Tiết 1–2"
+    },
+    "file": "l10-b07"
+   },
+   {
+    "ma": "b08",
+    "ten": "Bài 8. Tổng và hiệu của hai vectơ",
+    "tiet": 3,
+    "tuan": {
+     "9": "Tiết 1–3"
+    },
+    "file": "l10-b08"
+   },
+   {
+    "ma": "b09",
+    "ten": "Bài 9. Tích của một vectơ với một số",
+    "tiet": 2,
+    "tuan": {
+     "10": "Tiết 1–2"
+    },
+    "file": "l10-b09"
+   },
+   {
+    "ma": "b10",
+    "ten": "Bài 10. Vectơ trong mặt phẳng toạ độ",
+    "tiet": 3,
+    "tuan": {
+     "10": "Tiết 1",
+     "11": "Tiết 2–3"
+    },
+    "file": "l10-b10"
+   }
+  ],
+  "11": [
+   {
+    "ma": "b01",
+    "ten": "Bài 1. Giá trị lượng giác của góc lượng giác",
+    "tiet": 3,
+    "tuan": {
+     "1": "Tiết 1–3"
+    },
+    "file": "l11-b01"
+   },
+   {
+    "ma": "b02",
+    "ten": "Bài 2. Công thức lượng giác",
+    "tiet": 2,
+    "tuan": {
+     "2": "Tiết 1–2"
+    },
+    "file": "l11-b02"
+   },
+   {
+    "ma": "b03",
+    "ten": "Bài 3. Hàm số lượng giác",
+    "tiet": 2,
+    "tuan": {
+     "2": "Tiết 1",
+     "3": "Tiết 2"
+    },
+    "file": "l11-b03"
+   },
+   {
+    "ma": "b04",
+    "ten": "Bài 4. Phương trình lượng giác cơ bản",
+    "tiet": 2,
+    "tuan": {
+     "3": "Tiết 1–2"
+    },
+    "file": "l11-b04"
+   },
+   {
+    "ma": "c01",
+    "ten": "Bài tập cuối chương I",
+    "tiet": 1,
+    "tuan": {
+     "4": "1 tiết"
+    },
+    "file": "l11-c01"
+   },
+   {
+    "ma": "b05",
+    "ten": "Bài 5. Dãy số",
+    "tiet": 2,
+    "tuan": {
+     "4": "Tiết 1–2"
+    },
+    "file": "l11-b05"
+   },
+   {
+    "ma": "b06",
+    "ten": "Bài 6. Cấp số cộng",
+    "tiet": 2,
+    "tuan": {
+     "5": "Tiết 1–2"
+    },
+    "file": "l11-b06"
+   },
+   {
+    "ma": "b07",
+    "ten": "Bài 7. Cấp số nhân",
+    "tiet": 2,
+    "tuan": {
+     "5": "Tiết 1",
+     "6": "Tiết 2"
+    },
+    "file": "l11-b07"
+   },
+   {
+    "ma": "c02",
+    "ten": "Bài tập cuối chương II",
+    "tiet": 1,
+    "tuan": {
+     "6": "1 tiết"
+    },
+    "file": "l11-c02"
+   },
+   {
+    "ma": "b08",
+    "ten": "Bài 8. Mẫu số liệu ghép nhóm",
+    "tiet": 1,
+    "tuan": {
+     "6": "1 tiết"
+    },
+    "file": "l11-b08"
+   },
+   {
+    "ma": "b09",
+    "ten": "Bài 9. Các số đặc trưng đo xu thế trung tâm",
+    "tiet": 2,
+    "tuan": {
+     "7": "Tiết 1–2"
+    },
+    "file": "l11-b09"
+   },
+   {
+    "ma": "c03",
+    "ten": "Bài tập cuối chương III",
+    "tiet": 1,
+    "tuan": {
+     "7": "1 tiết"
+    },
+    "file": "l11-c03"
+   },
+   {
+    "ma": "b10",
+    "ten": "Bài 10. Đường thẳng và mặt phẳng trong không gian",
+    "tiet": 3,
+    "tuan": {
+     "8": "Tiết 1–3"
+    },
+    "file": "l11-b10"
+   },
+   {
+    "ma": "b11",
+    "ten": "Bài 11. Hai đường thẳng song song",
+    "tiet": 3,
+    "tuan": {
+     "9": "Tiết 1–3"
+    },
+    "file": "l11-b11"
+   },
+   {
+    "ma": "b12",
+    "ten": "Bài 12. Đường thẳng và mặt phẳng song song",
+    "tiet": 2,
+    "tuan": {
+     "10": "Tiết 1–2"
+    },
+    "file": "l11-b12"
+   },
+   {
+    "ma": "b13",
+    "ten": "Bài 13. Hai mặt phẳng song song",
+    "tiet": 4,
+    "tuan": {
+     "10": "Tiết 1",
+     "11": "Tiết 2–4"
+    },
+    "file": "l11-b13"
+   }
+  ],
+  "12": [
+   {
+    "ma": "b01",
+    "ten": "Bài 1. Tính đơn điệu và cực trị của hàm số",
+    "tiet": 6,
+    "tuan": {
+     "1": "Tiết 1–3",
+     "2": "Tiết 4–6"
+    },
+    "file": "l12-b01"
+   },
+   {
+    "ma": "b02",
+    "ten": "Bài 2. Giá trị lớn nhất và giá trị nhỏ nhất của hàm số",
+    "tiet": 3,
+    "tuan": {
+     "3": "Tiết 1–3"
+    },
+    "file": "l12-b02"
+   },
+   {
+    "ma": "b03",
+    "ten": "Bài 3. Đường tiệm cận của đồ thị hàm số",
+    "tiet": 4,
+    "tuan": {
+     "4": "Tiết 1–3",
+     "5": "Tiết 4"
+    },
+    "file": "l12-b03"
+   },
+   {
+    "ma": "b04",
+    "ten": "Bài 4. Khảo sát sự biến thiên và vẽ đồ thị của hàm số",
+    "tiet": 5,
+    "tuan": {
+     "5": "Tiết 1–2",
+     "6": "Tiết 3–5"
+    },
+    "file": "l12-b04"
+   },
+   {
+    "ma": "b05",
+    "ten": "Bài 5. Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn",
+    "tiet": 4,
+    "tuan": {
+     "7": "Tiết 1–3",
+     "8": "Tiết 4"
+    },
+    "file": "l12-b05"
+   },
+   {
+    "ma": "c01",
+    "ten": "Bài tập cuối chương I",
+    "tiet": 1,
+    "tuan": {
+     "8": "1 tiết"
+    },
+    "file": "l12-c01"
+   },
+   {
+    "ma": "b06",
+    "ten": "Bài 6. Vectơ trong không gian",
+    "tiet": 6,
+    "tuan": {
+     "8": "Tiết 1",
+     "9": "Tiết 2–4",
+     "10": "Tiết 5–6"
+    },
+    "file": "l12-b06"
+   },
+   {
+    "ma": "b07",
+    "ten": "Bài 7. Hệ trục toạ độ trong không gian",
+    "tiet": 3,
+    "tuan": {
+     "10": "Tiết 1",
+     "11": "Tiết 2–3"
+    },
+    "file": "l12-b07"
+   }
+  ]
+ }
+}

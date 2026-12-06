@@ -1,0 +1,309 @@
+TÊN GỌN CHƯƠNG – BÀI HIỂN THỊ TRÊN MENU (theo SGK Kết nối tri thức)
+Sửa tên gọn: bảng NGAN trong assets/menu-lop.js (tên đầy đủ theo SGK ở bảng SGK ngay phía trên).
+
+===== TOÁN 12 =====
+Chương I. Ứng dụng đạo hàm   ← Ứng dụng đạo hàm để khảo sát và vẽ đồ thị của hàm số
+    Bài 1. Đơn điệu và cực trị   ← Tính đơn điệu và cực trị của hàm số
+    Bài 2. GTLN – GTNN   ← Giá trị lớn nhất và giá trị nhỏ nhất của hàm số
+    Bài 3. Đường tiệm cận   ← Đường tiệm cận của đồ thị hàm số
+    Bài 4. Khảo sát, vẽ đồ thị hàm số   ← Khảo sát sự biến thiên và vẽ đồ thị của hàm số
+    Bài 5. Ứng dụng thực tiễn   ← Ứng dụng đạo hàm để giải quyết một số vấn đề liên quan đến thực tiễn
+Chương II. Vectơ – tọa độ Oxyz   ← Vectơ và hệ trục tọa độ trong không gian
+    Bài 6. Vectơ trong không gian
+    Bài 7. Hệ trục tọa độ Oxyz   ← Hệ trục tọa độ trong không gian
+    Bài 8. Biểu thức tọa độ vectơ   ← Biểu thức tọa độ của các phép toán vectơ
+Chương III. Thống kê: độ phân tán   ← Các số đặc trưng đo mức độ phân tán của mẫu số liệu ghép nhóm
+    Bài 9. Khoảng biến thiên, tứ phân vị   ← Khoảng biến thiên và khoảng tứ phân vị
+    Bài 10. Phương sai, độ lệch chuẩn   ← Phương sai và độ lệch chuẩn
+Chương IV. Nguyên hàm, tích phân   ← Nguyên hàm và tích phân
+    Bài 11. Nguyên hàm
+    Bài 12. Tích phân
+    Bài 13. Ứng dụng hình học tích phân   ← Ứng dụng hình học của tích phân
+Chương V. Phương pháp tọa độ Oxyz   ← Phương pháp tọa độ trong không gian
+    Bài 14. Phương trình mặt phẳng
+    Bài 15. Phương trình đường thẳng   ← Phương trình đường thẳng trong không gian
+    Bài 16. Công thức tính góc   ← Công thức tính góc trong không gian
+    Bài 17. Phương trình mặt cầu
+Chương VI. Xác suất có điều kiện   ← Xác suất có điều kiện
+    Bài 18. Xác suất có điều kiện
+    Bài 19. Xác suất toàn phần, Bayes   ← Công thức xác suất toàn phần và công thức Bayes
+
+===== TOÁN 11 =====
+Chương I. Lượng giác   ← Hàm số lượng giác và phương trình lượng giác
+    Bài 1. Giá trị lượng giác của góc   ← Giá trị lượng giác của góc lượng giác
+    Bài 2. Công thức lượng giác
+    Bài 3. Hàm số lượng giác
+    Bài 4. PT lượng giác cơ bản   ← Phương trình lượng giác cơ bản
+Chương II. Dãy số, CSC, CSN   ← Dãy số. Cấp số cộng và cấp số nhân
+    Bài 5. Dãy số
+    Bài 6. Cấp số cộng
+    Bài 7. Cấp số nhân
+Chương III. Thống kê ghép nhóm   ← Các số đặc trưng đo xu thế trung tâm của mẫu số liệu ghép nhóm
+    Bài 8. Mẫu số liệu ghép nhóm
+    Bài 9. Đo xu thế trung tâm   ← Các số đặc trưng đo xu thế trung tâm
+Chương IV. HHKG: quan hệ song song   ← Quan hệ song song trong không gian
+    Bài 10. Đường thẳng, mặt phẳng   ← Đường thẳng và mặt phẳng trong không gian
+    Bài 11. Hai đường thẳng song song
+    Bài 12. Đường thẳng // mặt phẳng   ← Đường thẳng và mặt phẳng song song
+    Bài 13. Hai mặt phẳng song song
+    Bài 14. Phép chiếu song song
+Chương V. Giới hạn, hàm số liên tục   ← Giới hạn. Hàm số liên tục
+    Bài 15. Giới hạn dãy số   ← Giới hạn của dãy số
+    Bài 16. Giới hạn hàm số   ← Giới hạn của hàm số
+    Bài 17. Hàm số liên tục
+Chương VI. Mũ và lôgarit   ← Hàm số mũ và hàm số lôgarit
+    Bài 18. Luỹ thừa số mũ thực   ← Luỹ thừa với số mũ thực
+    Bài 19. Lôgarit
+    Bài 20. Hàm số mũ, hàm số lôgarit   ← Hàm số mũ và hàm số lôgarit
+    Bài 21. PT, BPT mũ và lôgarit   ← Phương trình, bất phương trình mũ và lôgarit
+Chương VII. HHKG: quan hệ vuông góc   ← Quan hệ vuông góc trong không gian
+    Bài 22. Hai đường thẳng vuông góc
+    Bài 23. Đường thẳng ⊥ mặt phẳng   ← Đường thẳng vuông góc với mặt phẳng
+    Bài 24. Chiếu vuông góc, góc ĐT–MP   ← Phép chiếu vuông góc. Góc giữa đường thẳng và mặt phẳng
+    Bài 25. Hai mặt phẳng vuông góc
+    Bài 26. Khoảng cách
+    Bài 27. Thể tích
+Chương VIII. Quy tắc tính xác suất   ← Các quy tắc tính xác suất
+    Bài 28. Biến cố hợp, giao, độc lập   ← Biến cố hợp, biến cố giao, biến cố độc lập
+    Bài 29. Công thức cộng xác suất
+    Bài 30. Công thức nhân xác suất   ← Công thức nhân xác suất cho hai biến cố độc lập
+Chương IX. Đạo hàm   ← Đạo hàm
+    Bài 31. Định nghĩa, ý nghĩa đạo hàm   ← Định nghĩa và ý nghĩa của đạo hàm
+    Bài 32. Quy tắc tính đạo hàm   ← Các quy tắc tính đạo hàm
+    Bài 33. Đạo hàm cấp hai
+
+===== TOÁN 10 =====
+Chương I. Mệnh đề, tập hợp   ← Mệnh đề và tập hợp
+    Bài 1. Mệnh đề
+    Bài 2. Tập hợp và các phép toán   ← Tập hợp và các phép toán trên tập hợp
+Chương II. BPT, hệ BPT bậc nhất hai ẩn   ← Bất phương trình và hệ bất phương trình bậc nhất hai ẩn
+    Bài 3. BPT bậc nhất hai ẩn   ← Bất phương trình bậc nhất hai ẩn
+    Bài 4. Hệ BPT bậc nhất hai ẩn   ← Hệ bất phương trình bậc nhất hai ẩn
+Chương III. Hệ thức lượng tam giác   ← Hệ thức lượng trong tam giác
+    Bài 5. Giá trị lượng giác 0°–180°   ← Giá trị lượng giác của một góc từ 0° đến 180°
+    Bài 6. Hệ thức lượng tam giác   ← Hệ thức lượng trong tam giác
+Chương IV. Vectơ   ← Vectơ
+    Bài 7. Khái niệm vectơ   ← Các khái niệm mở đầu
+    Bài 8. Tổng và hiệu hai vectơ   ← Tổng và hiệu của hai vectơ
+    Bài 9. Tích vectơ với một số   ← Tích của một vectơ với một số
+    Bài 10. Tọa độ của vectơ   ← Vectơ trong mặt phẳng tọa độ
+    Bài 11. Tích vô hướng hai vectơ   ← Tích vô hướng của hai vectơ
+Chương V. Thống kê   ← Các số đặc trưng của mẫu số liệu không ghép nhóm
+    Bài 12. Số gần đúng, sai số   ← Số gần đúng và sai số
+    Bài 13. Đo xu thế trung tâm   ← Các số đặc trưng đo xu thế trung tâm
+    Bài 14. Đo độ phân tán   ← Các số đặc trưng đo độ phân tán
+Chương VI. Hàm số, đồ thị   ← Hàm số, đồ thị và ứng dụng
+    Bài 15. Hàm số
+    Bài 16. Hàm số bậc hai
+    Bài 17. Dấu tam thức bậc hai   ← Dấu của tam thức bậc hai
+    Bài 18. PT quy về PT bậc hai   ← Phương trình quy về phương trình bậc hai
+Chương VII. Tọa độ trong mặt phẳng   ← Phương pháp tọa độ trong mặt phẳng
+    Bài 19. Phương trình đường thẳng
+    Bài 20. Vị trí, góc, khoảng cách   ← Vị trí tương đối giữa hai đường thẳng. Góc và khoảng cách
+    Bài 21. Phương trình đường tròn   ← Đường tròn trong mặt phẳng tọa độ
+    Bài 22. Ba đường conic
+Chương VIII. Đại số tổ hợp   ← Đại số tổ hợp
+    Bài 23. Quy tắc đếm
+    Bài 24. Hoán vị, chỉnh hợp, tổ hợp   ← Hoán vị, chỉnh hợp và tổ hợp
+    Bài 25. Nhị thức Newton
+Chương IX. Xác suất cổ điển   ← Tính xác suất theo định nghĩa cổ điển
+    Bài 26. Biến cố, xác suất cổ điển   ← Biến cố và định nghĩa cổ điển của xác suất
+    Bài 27. Thực hành tính xác suất   ← Thực hành tính xác suất theo định nghĩa cổ điển
+
+===== TOÁN 9 =====
+Chương I. Hệ PT bậc nhất hai ẩn   ← Phương trình và hệ hai phương trình bậc nhất hai ẩn
+    Bài 1. Hệ PT bậc nhất hai ẩn   ← Khái niệm phương trình và hệ hai phương trình bậc nhất hai ẩn
+    Bài 2. Giải hệ PT bậc nhất hai ẩn   ← Giải hệ hai phương trình bậc nhất hai ẩn
+    Bài 3. Giải toán bằng cách lập hệ PT   ← Giải bài toán bằng cách lập hệ phương trình
+Chương II. PT, BPT bậc nhất một ẩn   ← Phương trình và bất phương trình bậc nhất một ẩn
+    Bài 4. PT quy về PT bậc nhất   ← Phương trình quy về phương trình bậc nhất một ẩn
+    Bài 5. Bất đẳng thức   ← Bất đẳng thức và tính chất
+    Bài 6. BPT bậc nhất một ẩn   ← Bất phương trình bậc nhất một ẩn
+Chương III. Căn bậc hai, căn bậc ba   ← Căn bậc hai và căn bậc ba
+    Bài 7. Căn bậc hai, căn thức bậc hai   ← Căn bậc hai và căn thức bậc hai
+    Bài 8. Khai căn với phép nhân, chia   ← Khai căn bậc hai với phép nhân và phép chia
+    Bài 9. Rút gọn biểu thức chứa căn   ← Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai
+    Bài 10. Căn bậc ba, căn thức bậc ba   ← Căn bậc ba và căn thức bậc ba
+Chương IV. Hệ thức lượng   ← Hệ thức lượng trong tam giác vuông
+    Bài 11. Tỉ số lượng giác góc nhọn   ← Tỉ số lượng giác của góc nhọn
+    Bài 12. Hệ thức cạnh và góc   ← Một số hệ thức giữa cạnh, góc trong tam giác vuông và ứng dụng
+Chương V. Đường tròn   ← Đường tròn
+    Bài 13. Mở đầu về đường tròn
+    Bài 14. Cung và dây   ← Cung và dây của một đường tròn
+    Bài 15. Độ dài cung, diện tích quạt   ← Độ dài của cung tròn. Diện tích hình quạt tròn và hình vành khuyên
+    Bài 16. Đường thẳng và đường tròn   ← Vị trí tương đối của đường thẳng và đường tròn
+    Bài 17. Vị trí hai đường tròn   ← Vị trí tương đối của hai đường tròn
+Chương VI. y = ax², PT bậc hai   ← Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn
+    Bài 18. Hàm số y = ax²   ← Hàm số y = ax² (a ≠ 0)
+    Bài 19. PT bậc hai một ẩn   ← Phương trình bậc hai một ẩn
+    Bài 20. Định lí Viète   ← Định lí Viète và ứng dụng
+    Bài 21. Giải toán bằng cách lập PT   ← Giải bài toán bằng cách lập phương trình
+Chương VII. Thống kê   ← Tần số và tần số tương đối
+    Bài 22. Bảng, biểu đồ tần số   ← Bảng tần số và biểu đồ tần số
+    Bài 23. Tần số tương đối   ← Bảng tần số tương đối và biểu đồ tần số tương đối
+    Bài 24. Tần số ghép nhóm   ← Bảng tần số, tần số tương đối ghép nhóm và biểu đồ
+Chương VIII. Xác suất   ← Xác suất của biến cố trong một số mô hình xác suất đơn giản
+    Bài 25. Phép thử, không gian mẫu   ← Phép thử ngẫu nhiên và không gian mẫu
+    Bài 26. Xác suất của biến cố   ← Xác suất của biến cố liên quan tới phép thử
+Chương IX. Nội tiếp, ngoại tiếp   ← Đường tròn ngoại tiếp và đường tròn nội tiếp
+    Bài 27. Góc nội tiếp
+    Bài 28. Ngoại tiếp, nội tiếp tam giác   ← Đường tròn ngoại tiếp và đường tròn nội tiếp của một tam giác
+    Bài 29. Tứ giác nội tiếp
+    Bài 30. Đa giác đều
+Chương X. Hình trụ, nón, cầu   ← Một số hình khối trong thực tiễn
+    Bài 31. Hình trụ, hình nón   ← Hình trụ và hình nón
+    Bài 32. Hình cầu
+
+===== TOÁN 8 =====
+Chương I. Đa thức   ← Đa thức
+    Bài 1. Đơn thức
+    Bài 2. Đa thức
+    Bài 3. Cộng, trừ đa thức   ← Phép cộng và phép trừ đa thức
+    Bài 4. Nhân đa thức   ← Phép nhân đa thức
+    Bài 5. Chia đa thức cho đơn thức   ← Phép chia đa thức cho đơn thức
+Chương II. Hằng đẳng thức   ← Hằng đẳng thức đáng nhớ và ứng dụng
+    Bài 6. Hiệu 2 bình phương, (a ± b)²   ← Hiệu hai bình phương. Bình phương của một tổng hay một hiệu
+    Bài 7. Lập phương tổng, hiệu   ← Lập phương của một tổng hay một hiệu
+    Bài 8. Tổng, hiệu hai lập phương   ← Tổng và hiệu hai lập phương
+    Bài 9. Phân tích thành nhân tử   ← Phân tích đa thức thành nhân tử
+Chương III. Tứ giác   ← Tứ giác
+    Bài 10. Tứ giác
+    Bài 11. Hình thang cân
+    Bài 12. Hình bình hành
+    Bài 13. Hình chữ nhật
+    Bài 14. Hình thoi, hình vuông   ← Hình thoi và hình vuông
+Chương IV. Định lí Thalès   ← Định lí Thalès
+    Bài 15. Định lí Thalès   ← Định lí Thalès trong tam giác
+    Bài 16. Đường trung bình tam giác   ← Đường trung bình của tam giác
+    Bài 17. Tính chất đường phân giác   ← Tính chất đường phân giác của tam giác
+Chương V. Thống kê   ← Dữ liệu và biểu đồ
+    Bài 18. Thu thập, phân loại dữ liệu   ← Thu thập và phân loại dữ liệu
+    Bài 19. Biểu diễn dữ liệu   ← Biểu diễn dữ liệu bằng bảng, biểu đồ
+    Bài 20. Phân tích số liệu qua biểu đồ   ← Phân tích số liệu thống kê dựa vào biểu đồ
+Chương VI. Phân thức đại số   ← Phân thức đại số
+    Bài 21. Phân thức đại số
+    Bài 22. Tính chất cơ bản phân thức   ← Tính chất cơ bản của phân thức đại số
+    Bài 23. Cộng, trừ phân thức   ← Phép cộng và phép trừ phân thức đại số
+    Bài 24. Nhân, chia phân thức   ← Phép nhân và phép chia phân thức đại số
+Chương VII. PT & hàm số bậc nhất   ← Phương trình bậc nhất và hàm số bậc nhất
+    Bài 25. PT bậc nhất một ẩn   ← Phương trình bậc nhất một ẩn
+    Bài 26. Giải toán bằng cách lập PT   ← Giải bài toán bằng cách lập phương trình
+    Bài 27. Hàm số và đồ thị   ← Khái niệm hàm số và đồ thị của hàm số
+    Bài 28. Hàm số bậc nhất, đồ thị   ← Hàm số bậc nhất và đồ thị của hàm số bậc nhất
+    Bài 29. Hệ số góc đường thẳng   ← Hệ số góc của đường thẳng
+Chương VIII. Xác suất   ← Mở đầu về tính xác suất của biến cố
+    Bài 30. Kết quả có thể, thuận lợi   ← Kết quả có thể và kết quả thuận lợi
+    Bài 31. Tính xác suất bằng tỉ số   ← Cách tính xác suất của biến cố bằng tỉ số
+    Bài 32. Xác suất thực nghiệm   ← Mối liên hệ giữa xác suất thực nghiệm với xác suất và ứng dụng
+Chương IX. Tam giác đồng dạng   ← Tam giác đồng dạng
+    Bài 33. Hai tam giác đồng dạng
+    Bài 34. Ba trường hợp đồng dạng   ← Ba trường hợp đồng dạng của hai tam giác
+    Bài 35. Định lí Pythagore   ← Định lí Pythagore và ứng dụng
+    Bài 36. Đồng dạng tam giác vuông   ← Các trường hợp đồng dạng của hai tam giác vuông
+    Bài 37. Hình đồng dạng
+Chương X. Hình chóp đều   ← Một số hình khối trong thực tiễn
+    Bài 38. Hình chóp tam giác đều
+    Bài 39. Hình chóp tứ giác đều
+
+===== TOÁN 7 =====
+Chương I. Số hữu tỉ   ← Số hữu tỉ
+    Bài 1. Tập hợp số hữu tỉ   ← Tập hợp các số hữu tỉ
+    Bài 2. Phép tính với số hữu tỉ   ← Cộng, trừ, nhân, chia số hữu tỉ
+    Bài 3. Luỹ thừa của số hữu tỉ   ← Luỹ thừa với số mũ tự nhiên của một số hữu tỉ
+    Bài 4. Thứ tự phép tính, chuyển vế   ← Thứ tự thực hiện các phép tính. Quy tắc chuyển vế
+Chương II. Số thực   ← Số thực
+    Bài 5. Thập phân vô hạn tuần hoàn   ← Làm quen với số thập phân vô hạn tuần hoàn
+    Bài 6. Số vô tỉ, căn bậc hai   ← Số vô tỉ. Căn bậc hai số học
+    Bài 7. Tập hợp số thực   ← Tập hợp các số thực
+Chương III. Góc, đường thẳng song song   ← Góc và đường thẳng song song
+    Bài 8. Góc đặc biệt, tia phân giác   ← Góc ở vị trí đặc biệt. Tia phân giác của một góc
+    Bài 9. Dấu hiệu nhận biết //   ← Hai đường thẳng song song và dấu hiệu nhận biết
+    Bài 10. Tiên đề Euclid, tính chất //   ← Tiên đề Euclid. Tính chất của hai đường thẳng song song
+    Bài 11. Định lí và chứng minh   ← Định lí và chứng minh định lí
+Chương IV. Tam giác bằng nhau   ← Tam giác bằng nhau
+    Bài 12. Tổng ba góc tam giác   ← Tổng các góc trong một tam giác
+    Bài 13. Tam giác bằng nhau (c.c.c)   ← Hai tam giác bằng nhau. Trường hợp bằng nhau thứ nhất của tam giác
+    Bài 14. Trường hợp c.g.c và g.c.g   ← Trường hợp bằng nhau thứ hai và thứ ba của tam giác
+    Bài 15. Tam giác vuông bằng nhau   ← Các trường hợp bằng nhau của tam giác vuông
+    Bài 16. Tam giác cân, đường trung trực   ← Tam giác cân. Đường trung trực của đoạn thẳng
+Chương V. Thống kê   ← Thu thập và biểu diễn dữ liệu
+    Bài 17. Thu thập, phân loại dữ liệu   ← Thu thập và phân loại dữ liệu
+    Bài 18. Biểu đồ hình quạt tròn
+    Bài 19. Biểu đồ đoạn thẳng
+Chương VI. Tỉ lệ thức, đại lượng tỉ lệ   ← Tỉ lệ thức và đại lượng tỉ lệ
+    Bài 20. Tỉ lệ thức
+    Bài 21. Dãy tỉ số bằng nhau   ← Tính chất của dãy tỉ số bằng nhau
+    Bài 22. Đại lượng tỉ lệ thuận
+    Bài 23. Đại lượng tỉ lệ nghịch
+Chương VII. Biểu thức đại số, đa thức   ← Biểu thức đại số và đa thức một biến
+    Bài 24. Biểu thức đại số
+    Bài 25. Đa thức một biến
+    Bài 26. Cộng, trừ đa thức một biến   ← Phép cộng và phép trừ đa thức một biến
+    Bài 27. Nhân đa thức một biến   ← Phép nhân đa thức một biến
+    Bài 28. Chia đa thức một biến   ← Phép chia đa thức một biến
+Chương VIII. Biến cố, xác suất   ← Làm quen với biến cố và xác suất của biến cố
+    Bài 29. Làm quen với biến cố
+    Bài 30. Xác suất của biến cố   ← Làm quen với xác suất của biến cố
+Chương IX. Quan hệ trong tam giác   ← Quan hệ giữa các yếu tố trong một tam giác
+    Bài 31. Góc và cạnh đối diện   ← Quan hệ giữa góc và cạnh đối diện trong một tam giác
+    Bài 32. Đường vuông góc, đường xiên   ← Quan hệ giữa đường vuông góc và đường xiên
+    Bài 33. Bất đẳng thức tam giác   ← Quan hệ giữa ba cạnh của một tam giác
+    Bài 34. Trung tuyến, phân giác   ← Sự đồng quy của ba đường trung tuyến, ba đường phân giác trong một tam giác
+    Bài 35. Trung trực, đường cao   ← Sự đồng quy của ba đường trung trực, ba đường cao trong một tam giác
+Chương X. Hình khối thực tiễn   ← Một số hình khối trong thực tiễn
+    Bài 36. Hình hộp chữ nhật, lập phương   ← Hình hộp chữ nhật và hình lập phương
+    Bài 37. Hình lăng trụ đứng   ← Hình lăng trụ đứng tam giác và hình lăng trụ đứng tứ giác
+
+===== TOÁN 6 =====
+Chương I. Số tự nhiên   ← Tập hợp các số tự nhiên
+    Bài 1. Tập hợp
+    Bài 2. Cách ghi số tự nhiên
+    Bài 3. Thứ tự số tự nhiên   ← Thứ tự trong tập hợp các số tự nhiên
+    Bài 4. Cộng, trừ số tự nhiên   ← Phép cộng và phép trừ số tự nhiên
+    Bài 5. Nhân, chia số tự nhiên   ← Phép nhân và phép chia số tự nhiên
+    Bài 6. Luỹ thừa số mũ tự nhiên   ← Luỹ thừa với số mũ tự nhiên
+    Bài 7. Thứ tự thực hiện phép tính   ← Thứ tự thực hiện các phép tính
+Chương II. Tính chia hết   ← Tính chia hết trong tập hợp các số tự nhiên
+    Bài 8. Quan hệ chia hết   ← Quan hệ chia hết và tính chất
+    Bài 9. Dấu hiệu chia hết
+    Bài 10. Số nguyên tố
+    Bài 11. Ước chung – ƯCLN   ← Ước chung. Ước chung lớn nhất
+    Bài 12. Bội chung – BCNN   ← Bội chung. Bội chung nhỏ nhất
+Chương III. Số nguyên   ← Số nguyên
+    Bài 13. Tập hợp số nguyên   ← Tập hợp các số nguyên
+    Bài 14. Cộng, trừ số nguyên   ← Phép cộng và phép trừ số nguyên
+    Bài 15. Quy tắc dấu ngoặc
+    Bài 16. Nhân số nguyên   ← Phép nhân số nguyên
+    Bài 17. Chia hết, ước và bội   ← Phép chia hết. Ước và bội của một số nguyên
+Chương IV. Hình phẳng thực tiễn   ← Một số hình phẳng trong thực tiễn
+    Bài 18. Tam giác đều, vuông, lục giác   ← Hình tam giác đều. Hình vuông. Hình lục giác đều
+    Bài 19. HCN, thoi, bình hành, thang cân   ← Hình chữ nhật. Hình thoi. Hình bình hành. Hình thang cân
+    Bài 20. Chu vi, diện tích tứ giác   ← Chu vi và diện tích của một số tứ giác đã học
+Chương V. Tính đối xứng   ← Tính đối xứng của hình phẳng trong tự nhiên
+    Bài 21. Hình có trục đối xứng
+    Bài 22. Hình có tâm đối xứng
+Chương VI. Phân số   ← Phân số
+    Bài 23. Phân số bằng nhau   ← Mở rộng phân số. Phân số bằng nhau
+    Bài 24. So sánh phân số, hỗn số   ← So sánh phân số. Hỗn số dương
+    Bài 25. Cộng, trừ phân số   ← Phép cộng và phép trừ phân số
+    Bài 26. Nhân, chia phân số   ← Phép nhân và phép chia phân số
+    Bài 27. Hai bài toán về phân số
+Chương VII. Số thập phân   ← Số thập phân
+    Bài 28. Số thập phân
+    Bài 29. Tính toán số thập phân   ← Tính toán với số thập phân
+    Bài 30. Làm tròn, ước lượng   ← Làm tròn và ước lượng
+    Bài 31. Tỉ số, tỉ số phần trăm   ← Một số bài toán về tỉ số và tỉ số phần trăm
+Chương VIII. Hình học cơ bản   ← Những hình hình học cơ bản
+    Bài 32. Điểm và đường thẳng
+    Bài 33. Điểm nằm giữa – Tia   ← Điểm nằm giữa hai điểm. Tia
+    Bài 34. Đoạn thẳng, độ dài   ← Đoạn thẳng. Độ dài đoạn thẳng
+    Bài 35. Trung điểm đoạn thẳng   ← Trung điểm của đoạn thẳng
+    Bài 36. Góc
+    Bài 37. Số đo góc
+Chương IX. Thống kê – Xác suất   ← Dữ liệu và xác suất thực nghiệm
+    Bài 38. Thu thập dữ liệu   ← Dữ liệu và thu thập dữ liệu
+    Bài 39. Bảng thống kê, biểu đồ tranh   ← Bảng thống kê và biểu đồ tranh
+    Bài 40. Biểu đồ cột
+    Bài 41. Biểu đồ cột kép
+    Bài 42. Kết quả có thể, sự kiện   ← Kết quả có thể và sự kiện trong trò chơi, thí nghiệm
+    Bài 43. Xác suất thực nghiệm

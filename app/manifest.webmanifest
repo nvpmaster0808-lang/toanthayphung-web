@@ -1,0 +1,30 @@
+{
+ "name": "App Giáo viên Toán",
+ "short_name": "App GV Toán",
+ "description": "Xuất đề theo ma trận, phiếu lý thuyết + BTVN, giáo án – toanthayphung.vn",
+ "start_url": "/app/",
+ "scope": "/app/",
+ "display": "standalone",
+ "background_color": "#0E2452",
+ "theme_color": "#0E2452",
+ "lang": "vi",
+ "icons": [
+  {
+   "src": "/app/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "/app/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "/app/icon-maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ],
+ "id": "/app/"
+}

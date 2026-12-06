@@ -1,0 +1,820 @@
+/* =====================================================================
+   PHIẾU BTVN CÁ NHÂN HOÁ SAU ĐỀ VIP – toanthayphung.vn – bản 147 · 149 · 150 · 154 (01/12/2026) · bản 210 (04/12/2026): khắc phục lỗi sai NGAY sau khi nộp (chưa mở đáp án: chỉ báo Đúng/Sai, khoá lời giải), không ra lại đúng phiên bản em đã thi, đọc đúng mã số bị Sheet đổi thành ngày
+   ---------------------------------------------------------------------
+   Tệp này chạy CHUNG dự án Apps Script chấm bài (dự án có DeVIP + TuDanhGia), dùng lại các hàm vip…_ / tt…_.
+   Mọi yêu cầu đi qua vipPost_ của DeVIP bản 147 (tên bắt đầu vip_bt_ / gv_vip_bt_) nên KHÔNG phải sửa Code.gs,
+   trợ giảng dùng được luôn (TroGiang chuyển mọi lệnh gv_vip…).
+
+   HỌC SINH (không cần mật khẩu, chỉ mã số đã đăng ký):
+     vip_bt_tt  – trạng thái 2 nút: bộ đề, các phần đã nộp, nguồn BTVN có chưa, phiếu tuần này / tuần trước
+     vip_bt_ds  – nộp đủ các phần của bộ → máy chủ chấm lại, chọn câu (btChon, cố định theo mã số + bộ), trả mã nguồn
+                  để trình duyệt ghép phiếu PDF; đã có phiếu thì trả luôn link
+     vip_bt_luu – lưu phiếu PDF trình duyệt vừa ghép lên Drive (thư mục _Phieu_BTVN_VIP), ghi tab "VIP – Phiếu BTVN"
+     vip_bt_cu  – phiếu BTVN của bộ đề VIP gần nhất trước bộ này (tuần trước)
+   GIÁO VIÊN / TRỢ GIẢNG (mật khẩu khu vực giáo viên):
+     gv_vip_bt_ds / gv_vip_bt_luu – như trên, thêm mã nguồn đáp án để máy thầy ghép luôn ĐÁP ÁN phiếu
+     gv_vip_bt_mail – gửi MỘT thư cho em (Gmail học sinh, CC Gmail phụ huynh): báo cáo kết quả (PDF) + phiếu BTVN (PDF)
+     gv_vip_bt_list – danh sách phiếu đã tạo của một bộ
+   BẢN 149 (30/11/2026):
+     gv_vip_bt_sheet – "📥 TẢI BTVN CẢ LỚP": tạo / cập nhật 1 Google Sheet cho bộ đề (Mã số · Họ tên · Link ĐỀ BÀI BTVN ·
+                       Link ĐÁP ÁN BTVN · …), ai có link xem được – trợ giảng dùng trong buổi bổ trợ thứ 7
+     gv_vip_bt_moda  – "🔓 MỞ ĐÁP ÁN BTVN": mở (hoặc khoá lại) đáp án phiếu BTVN của bộ cho học sinh, tuỳ chọn gửi Gmail link đáp án
+     (bản 186: bấm MỞ thì máy chủ tự bật chia sẻ "ai có link xem được" cho file đáp án từng em; KHOÁ thì trả về riêng tư)
+     vip_bt_dacu     – học sinh: đáp án phiếu BTVN tuần trước (chỉ trả link khi thầy / trợ giảng đã mở)
+     Tab "VIP – Nguồn BTVN" thêm cột H "Mở đáp án BTVN" và cột I "Sheet BTVN cả lớp" (máy chủ tự ghi).
+   BẢN 154 (01/12/2026) – PHIẾU BTVN DUY NHẤT, CỐ ĐỊNH cho mỗi em (thầy chốt 30/11/2026):
+     Ngay khi em nộp PHẦN CUỐI (lệnh vip_bt_tt màn hình kết quả gọi ngay sau khi nộp), máy chủ CHỐT bộ câu của em
+     (mã nguồn, mã đáp án, ngày, điểm, danh sách câu) vào cột L "Câu chọn (cố định)" tab "VIP – Phiếu BTVN";
+     trình duyệt của em ngầm ghép phiếu PDF và lưu Drive (btvn-web.js bản 154). Từ đó em bấm hay thầy / trợ giảng bấm
+     đều chỉ GỌI RA đúng phiếu đó: không chọn lại câu, kể cả khi đổi nguồn BTVN, em làm lại 1 phần hay sửa tự đánh giá.
+     Đáp án phiếu của thầy cũng ghép từ đúng bộ câu đã chốt. Em chưa nộp đủ mọi phần thì không ai tạo được phiếu.
+
+   CÀI ĐẶT (1 lần, ~3 phút, giữ nguyên link /exec):
+   1) Apps Script của dự án chấm bài → tệp DeVIP: xoá hết, dán TOÀN BỘ AppsScript_DeVIP.gs bản 147 → 💾 Lưu.
+   2) Có tệp BTVN cũ thì mở tệp đó, xoá hết; chưa có thì bấm + cạnh "Tệp" → Tập lệnh → đặt tên BTVN.
+      Dán TOÀN BỘ tệp này → 💾 Lưu.
+   3) Chọn hàm  btKiemTra  → ▶ Chạy → cấp quyền (thêm quyền Google Drive để lưu phiếu) → nhật ký hiện
+      "BTVN: ĐÃ SẴN SÀNG – … nguồn BTVN đọc được".
+   4) Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai.
+   ===================================================================== */
+var BT_TAB_NGUON = "VIP – Nguồn BTVN";
+var BT_TAB_PHIEU = "VIP – Phiếu BTVN";
+var BT_TAB_TT = "VIP – Tự đánh giá";
+var BT_FOLDER = "1o5qfBc_xE3ZWLC2f9laUBnjMCO6P8ynf";      // thư mục Drive "_Phieu_BTVN_VIP"
+var BT_PHIEU_HEAD = ["Thời gian", "Bộ", "Mã số", "Họ và tên", "Link phiếu", "Link đáp án", "ID phiếu", "ID đáp án", "Đã gửi Gmail", "Ghi chú", "Đã gửi đáp án", "Câu chọn (cố định – không sửa)"];
+var BT_COT_CHOT = 12;                                     // cột L: bộ câu đã chốt của em (JSON)
+var BT_GH = { MOI_PHUT: 300, PDF_MAX: 15e6 };
+
+/* ---------- cổng: DeVIP bản 147 gọi hàm này cho mọi lệnh vip_bt_… / gv_vip_bt_… ---------- */
+function btPost_(x) {
+  /* BẢN 150 – tương thích dòng cũ trong Code.gs (cài BTVN ngày 28/11):  var _bt = btPost_(e); if (_bt) return _bt;
+     Được gọi với sự kiện doPost(e) → chỉ nhận lệnh vip_bt_… / gv_vip_bt_…, lệnh khác trả null để Code.gs xử lý như cũ
+     (trước đây trả về đối tượng thường nên MỌI yêu cầu POST bị lỗi "returned value is not a supported return type").
+     Được gọi từ DeVIP bản 147 với đối tượng lệnh p → trả kết quả như cũ. */
+  if (x && (x.postData || x.parameter) && x.a === undefined) {
+    var b = (x.postData && x.postData.contents) || "", q = null;
+    if (b.charAt(0) !== "{") return null;
+    try { q = JSON.parse(b); } catch (err) { return null; }
+    var c = String((q && q.a) || "");
+    if (c.indexOf("vip_bt_") !== 0 && c.indexOf("gv_vip_bt_") !== 0) return null;
+    return vipOut_(btXuLy_(q));
+  }
+  return btXuLy_(x || {});
+}
+/* bản 150: lệnh BTVN của trợ giảng có thể bị trgPost_ (TroGiang.gs) chuyển cho DeVIP bản cũ (chưa biết lệnh vip_bt_…)
+   → bọc trgPost_: lệnh vip_bt_ / gv_vip_bt_ xử lý tại đây trước. Không có TroGiang thì bỏ qua. */
+(function () {
+  try {
+    if (typeof trgPost_ === "function" && !trgPost_.__bt) {
+      var cu = trgPost_;
+      trgPost_ = function (e) { var r = btPost_(e); return r ? r : cu(e); };
+      trgPost_.__bt = 1;
+    }
+  } catch (err) { }
+})();
+function btXuLy_(p) {
+  var a = String(p.a || "");
+  if (a.indexOf("vip_bt_kp_") === 0) return kpXuLy_(p);   // bản 199: ĐỀ KHẮC PHỤC LỖI SAI kiểu game (câu nhân bản)
+  if (vipCount_("bt_" + vipMin_()) > BT_GH.MOI_PHUT) return { ok: false, busy: true, error: "Đang có nhiều bạn tạo phiếu, em thử lại sau 1 phút nhé." };
+  if (a.indexOf("gv_") === 0) {
+    // bản 150: trợ giảng (mật khẩu trợ giảng, tệp TroGiang.gs) dùng được mọi nút BTVN mà không cần DeVIP bản 147
+    try { if (typeof trgQuyen_ === "function" && typeof trgKhoa_ === "function" && typeof trgMk_ === "function" && !trgKhoa_() && trgQuyen_(p.key) === "tg") { if (typeof trgGhi_ === "function" && a !== "gv_vip_bt_list") trgGhi_(p); p.key = trgMk_(); } } catch (err) { }
+    var loi = vipGV_(p.key); if (loi) return { ok: false, error: loi };
+  }
+  switch (a) {
+    case "vip_bt_tt": return btTt_(p);
+    case "vip_bt_ds": return btDs_(p, false);
+    case "gv_vip_bt_ds": return btDs_(p, true);
+    case "vip_bt_luu": return btLuu_(p, false);
+    case "gv_vip_bt_luu": return btLuu_(p, true);
+    case "vip_bt_cu": return btCu_(p);
+    case "gv_vip_bt_mail": return btMail_(p);
+    case "gv_vip_bt_list": return btList_(p);
+    case "gv_vip_bt_sheet": return btSheet_(p);
+    case "gv_vip_bt_moda": return btMoDa_(p);
+    case "vip_bt_dacu": return btDaCu_(p);
+    case "vip_bt_app": return btHsApp_(p);      // bản 193: APP HỌC SINH VIP – BTVN + đáp án của em theo từng bộ đề
+    case "vip_bt_ver": return { ok: true, btvn: 210, kpKhoa: true, kp: true, tdluu: true, tonghop: typeof thSauTaiPhieu_ === "function" };   // kiểm tra máy chủ đã chạy bản 196 chưa
+    case "gv_vip_bt_tdluu": return btTdLuu_(p);   // bản 196: lưu file PDF phiếu đánh giá toàn diện của 1 em lên Drive
+    case "gv_vip_bt_thnay": return typeof thSauTaiPhieu_ === "function" ? thSauTaiPhieu_(vipMade_(p.made)) : { ok: false, chuaCai: true, error: "Chưa cài tệp TongHopDGTD trong Apps Script." };   // bản 196: cập nhật Sheet tổng hợp + gửi link
+  }
+  return { ok: false, error: "Yêu cầu BTVN không hợp lệ" };
+}
+
+/* ---------- bộ đề, nguồn, phiếu ---------- */
+function btBo_(all, made) {
+  var bo = (typeof ttBo_ === "function") ? ttBo_(all, made) : null;
+  if (bo) return bo;
+  return all[made] ? { goc: made, ds: [made] } : null;
+}
+function btNguonAll_() {
+  var sh = vipSS_().getSheetByName(BT_TAB_NGUON); if (!sh) return {};
+  var v = sh.getDataRange().getDisplayValues(), out = {}, thuTu = 0;
+  for (var i = 1; i < v.length; i++) {
+    var bo = vipMade_(v[i][0]); if (!bo || !v[i][1]) continue;
+    out[bo] = { bo: bo, token: String(v[i][1]).trim(), ten: v[i][2], ngay: v[i][3], tuan: v[i][4], tokenDa: String(v[i][6] || "").trim(), thu: ++thuTu,
+      moDa: String(v[i][7] || "").trim(), sheet: String(v[i][8] || "").trim(), row: i + 1 };
+  }
+  return out;
+}
+function btPhieuSheet_() {
+  var ss = vipSS_(), sh = ss.getSheetByName(BT_TAB_PHIEU);
+  if (!sh) { sh = ss.insertSheet(BT_TAB_PHIEU); sh.getRange(1, 1, 1, BT_PHIEU_HEAD.length).setValues([BT_PHIEU_HEAD]).setFontWeight("bold").setBackground("#fde9b0"); sh.setFrozenRows(1); sh.getRange("C:C").setNumberFormat("@"); }
+  else if (!sh.getRange(1, BT_COT_CHOT).getDisplayValue()) sh.getRange(1, BT_COT_CHOT).setValue(BT_PHIEU_HEAD[BT_COT_CHOT - 1]).setFontWeight("bold").setBackground("#fde9b0");
+  return sh;
+}
+function btPhieuAll_() {
+  var sh = btPhieuSheet_(), n = sh.getLastRow(); if (n < 2) return [];
+  var raw = sh.getRange(2, 3, n - 1, 1).getValues();   // bản 210: mã số bị Sheet đổi thành ngày → đọc lại đúng
+  return sh.getRange(2, 1, n - 1, BT_COT_CHOT).getDisplayValues().map(function (r, i) {
+    return { row: i + 2, t: r[0], bo: r[1], ma: vipMaO_(raw[i][0], r[2]), ten: r[3], link: r[4], linkDa: r[5], id: r[6], idDa: r[7], mail: r[8], ghi: r[9], daMo: r[10], chot: r[11] };
+  });
+}
+function btPhieu_(bo, ma) { return btPhieuAll_().filter(function (x) { return x.bo === bo && x.ma === ma && x.link; }).pop() || null; }
+/* bản 154: dòng của em trong tab Phiếu (có link thì lấy dòng có link, chưa có thì dòng đã chốt câu) */
+function btHang_(bo, ma) {
+  var ds = btPhieuAll_().filter(function (x) { return x.bo === bo && x.ma === ma; });
+  return ds.filter(function (x) { return x.link; }).pop() || ds.filter(function (x) { return x.chot; }).pop() || ds.pop() || null;
+}
+function btDocChot_(x) {
+  if (!x || !x.chot) return null;
+  try { var o = JSON.parse(x.chot); return o && o.chon && o.tk ? o : null; } catch (err) { return null; }
+}
+/* bản 154: CHỐT bộ câu của em – chỉ khi em đã nộp ĐỦ mọi phần; đã chốt thì luôn trả đúng bản đã chốt */
+function btChot_(all, bo, ma, n) {
+  var x = btHang_(bo.goc, ma), c = btDocChot_(x);
+  if (c) return { c: c };
+  var k = btKq_(all, bo, ma);
+  if (!k.du) return { chua: true, k: k };
+  var it = btItems_(n.token), gioi = k.diem >= 10, muc9 = !gioi && k.diem >= 8;   // bản 236: 3 mức Phần 1 (thầy chốt 06/12/2026)
+  var o = { tk: n.token, tkDa: n.tokenDa || "", ngay: Utilities.formatDate(new Date(), VIP_TZ, "dd/MM/yyyy"), diem: k.diem, gioi: gioi,
+    muc9: muc9, chon: btChon(it, k.kq, ma + "|" + bo.goc, { gioi: gioi, muc9: muc9 }), t: vipNow_() };
+  var L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { busy: true };
+  try {
+    x = btHang_(bo.goc, ma); c = btDocChot_(x);
+    if (c) return { c: c };                              // máy khác vừa chốt trước → dùng bản đó
+    var sh = btPhieuSheet_(), s = JSON.stringify(o);
+    if (x) sh.getRange(x.row, BT_COT_CHOT).setValue(s);   // phiếu cũ (trước bản 154) chưa có cột chốt
+    else { var hs = vipHs_(ma); sh.appendRow([vipNow_(), bo.goc, vipMaGhi_(ma), vipSafe_(hs ? hs.ten : "", 60), "", "", "", "", "",
+      "Điểm " + String(k.diem).replace(".", ",") + (gioi ? " · phiếu 10 điểm" : muc9 ? " · phiếu mức 9" : "") + " · đã chốt câu, đang lưu file", "", s]); }
+    return { c: o, moi: true };
+  } finally { L.releaseLock(); }
+}
+
+/* ---------- câu nguồn của bộ (it.json trên web, nén gzip trong bộ nhớ đệm) ---------- */
+function btItems_(token) {
+  var C = vipC_(), k = "bt_it_" + token, c = C.get(k);
+  if (c) { try { return JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(c), "application/x-gzip")).getDataAsString()); } catch (err) { } }
+  var r = UrlFetchApp.fetch(VIP_WEB + "/btvn/" + token + "/it.json", { muteHttpExceptions: true });
+  if (r.getResponseCode() !== 200) throw new Error("Không đọc được nguồn BTVN " + token + " (HTTP " + r.getResponseCode() + ")");
+  var s = r.getContentText(), it = JSON.parse(s);
+  try { var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(s, "application/json")).getBytes()); if (z.length < 95000) C.put(k, z, 21600); } catch (err) { }
+  return it;
+}
+
+/* ---------- cờ tự đánh giá của các bài làm ---------- */
+function btCo_() {
+  var sh = vipSS_().getSheetByName(BT_TAB_TT); if (!sh) return {};
+  var n = sh.getLastRow(); if (n < 2) return {};
+  var v = sh.getRange(2, 2, n - 1, 18).getDisplayValues(), out = {};
+  v.forEach(function (r) { try { out[r[0]] = JSON.parse(r[17] || "{}") || {}; } catch (err) { } });
+  return out;
+}
+
+/* ---------- chấm lại cả bộ cho một mã số → kết quả từng câu + điểm bộ ---------- */
+function btKq_(all, bo, ma) {
+  var kq = {}, raw = 0, max = 0, ord = 0, xong = [], thieu = [], ids = [], co = btCo_();
+  bo.ds.forEach(function (m) {
+    var e = all[m]; if (!e) return;
+    max += e.max;
+    var lam = vipBaiAll_(m).filter(function (b) { return b.ma === ma; });
+    if (!lam.length) { thieu.push(m); e.qs.forEach(function (q) { kq[m + ":" + q.id] = { st: "none", f: "", ord: ++ord }; }); return; }
+    var b = lam[lam.length - 1], ans = {}; try { ans = JSON.parse(b.ans || "{}") || {}; } catch (err) { }
+    var r = vipCham_(e, ans), f = co[b.id] || {};
+    e.qs.forEach(function (q) { kq[m + ":" + q.id] = { st: (r.per[q.id] || {}).st || "none", f: f[q.id] || "", ord: ++ord }; });
+    raw += r.raw; xong.push(m); ids.push(b.id);
+  });
+  return { kq: kq, xong: xong, thieu: thieu, ids: ids, du: !thieu.length, diem: max ? Math.round(raw / max * 1000) / 100 : 0 };
+}
+
+
+/* ---------- bản 152: điểm từng phần + điểm trung bình các phần (bộ đánh giá toàn diện) ---------- */
+function btDiemPhan_(all, bo, ma) {
+  var ds = bo.ds.map(function (m) {
+    var e = all[m], ten = (e && (e.ten || e.tieu_de)) || m;
+    var lam = vipBaiAll_(m).filter(function (b) { return b.ma === ma; });
+    if (!e || !lam.length) return { ma: m, ten: ten, xong: false };
+    var b = lam[lam.length - 1], ans = {}; try { ans = JSON.parse(b.ans || "{}") || {}; } catch (err) { }
+    var r = vipCham_(e, ans);
+    return { ma: m, ten: ten, xong: true, diem: e.max ? Math.round(r.raw / e.max * 1000) / 100 : 0 };
+  });
+  var xs = ds.filter(function (x) { return x.xong; }), tb = xs.length ? Math.round(xs.reduce(function (a, x) { return a + x.diem; }, 0) / xs.length * 100) / 100 : 0;
+  return { phan: ds, tb: tb, n: ds.length, xong: xs.length };
+}
+
+/* ---------- trạng thái 2 nút của học sinh ---------- */
+function btTt_(p) {
+  var ma = vipMa_(p.ma), made = vipMade_(p.made);
+  if (!ma || !made) return { ok: false, error: "Thiếu mã số hoặc mã đề." };
+  var all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var ng = btNguonAll_(), n = ng[bo.goc], daLam = {};
+  var gp = [];      // bản 226: số giây em đã dùng ở từng phần (đồng hồ cộng dồn đề VIP nhiều phần)
+  bo.ds.forEach(function (m) { var bl = vipBaiAll_(m).filter(function (b) { return b.ma === ma; }); daLam[m] = bl.length > 0; gp.push(bl.length ? (+bl[0].giay || 0) : null); });
+  var con = bo.ds.filter(function (m) { return !daLam[m]; }).length, ph = n ? btPhieu_(bo.goc, ma) : null, chot = !!ph;
+  // bản 154: em vừa nộp phần cuối → chốt ngay bộ câu cố định (trình duyệt ngầm ghép + lưu file sau đó)
+  if (n && !con && !ph) { try { var rc = btChot_(all, bo, ma, n); chot = !!rc.c; } catch (err) { } }
+  var dp = bo.ds.length > 1 ? btDiemPhan_(all, bo, ma) : null;      // bản 152: điểm từng phần + điểm trung bình
+  return { ok: true, bo: bo.goc, ds: bo.ds, con: con, du: !con, co: !!n, tenBo: n ? n.ten : "", phieu: ph ? { link: ph.link, t: ph.t } : null, chot: chot, daCu: btDaCuOf_(ma, bo.goc, ng),
+    phan: dp ? dp.phan : null, tb: dp ? dp.tb : null, gp: gp,
+    td: (function () { try { var x = btTdAll_().filter(function (r) { return r.bo === bo.goc && r.ma === ma; }).pop(); return x ? x.link : ""; } catch (err) { return ""; } })() };      // bản 207: link PDF phiếu đánh giá toàn diện (App HS VIP – Báo cáo toàn diện)
+}
+
+/* ---------- chọn câu + dữ liệu để trình duyệt ghép phiếu ---------- */
+function btDs_(p, gv) {
+  var ma = vipMa_(p.ma), made = vipMade_(p.made);
+  if (!ma || !made) return { ok: false, error: "Thiếu mã số hoặc mã đề." };
+  var all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var n = btNguonAll_()[bo.goc]; if (!n) return { ok: false, chua: true, error: "Bộ đề " + bo.goc + " chưa có nguồn BTVN." };
+  var hs = vipHs_(ma); if (!hs) return { ok: false, error: "Mã số " + ma + " chưa đăng ký." };
+  var ph = btPhieu_(bo.goc, ma);
+  if (ph && (!gv || ph.linkDa || !n.tokenDa)) return { ok: true, co: true, link: ph.link, linkDa: gv ? ph.linkDa : "", bo: bo.goc };
+  // bản 154: KHÔNG chọn lại câu – lấy đúng bộ câu đã chốt lúc em nộp phần cuối (chưa chốt thì chốt ngay bây giờ)
+  var r = btChot_(all, bo, ma, n);
+  if (r.busy) return { ok: false, busy: true, error: "Máy chủ đang bận, em bấm lại sau vài giây." };
+  if (r.chua) {
+    if (!r.k.xong.length) return { ok: false, error: "Em chưa nộp phần nào của bộ đề này." };
+    return { ok: true, du: false, con: r.k.thieu.length };
+  }
+  var c = r.c;
+  var out = { ok: true, du: true, token: c.tk, chon: c.chon, hs: { ten: hs.ten, ma: ma }, ngay: c.ngay,
+    tenBo: n.ten, bo: bo.goc, diem: c.diem, gioi: c.gioi, coPhieu: !!ph, chot: true };
+  if (gv) out.tokenDa = c.tkDa || n.tokenDa;
+  return out;
+}
+
+/* ---------- lưu phiếu (và đáp án nếu là thầy) lên Drive ---------- */
+function btBlob_(b64, ten) {
+  var bytes = Utilities.base64Decode(String(b64 || ""));
+  if (bytes.length < 100 || bytes.length > BT_GH.PDF_MAX || bytes[0] !== 37 || bytes[1] !== 80) return null;
+  return Utilities.newBlob(bytes, "application/pdf", ten);
+}
+function btFile_(blob) {
+  var f = DriveApp.getFolderById(BT_FOLDER).createFile(blob);
+  f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  return { id: f.getId(), link: "https://drive.google.com/file/d/" + f.getId() + "/view" };
+}
+function btLuu_(p, gv) {
+  var ma = vipMa_(p.ma), made = vipMade_(p.made);
+  if (!ma || !made) return { ok: false, error: "Thiếu mã số hoặc mã đề." };
+  var all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var hs = vipHs_(ma); if (!hs) return { ok: false, error: "Mã số " + ma + " chưa đăng ký." };
+  if (!gv && !btKq_(all, bo, ma).du) return { ok: false, error: "Em nộp đủ các phần của bộ đề thì mới có phiếu BTVN nhé." };
+  var L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { ok: false, busy: true, error: "Máy chủ đang bận, em bấm lại sau vài giây." };
+  try {
+    var sh = btPhieuSheet_(), ph = btHang_(bo.goc, ma), ten = "BTVN-" + bo.goc + "-" + ma + "-" + vipSlug_(hs.ten);   // bản 154: ghi vào dòng đã chốt câu
+    var row = ph ? ph.row : 0, link = ph ? ph.link : "", id = ph ? ph.id : "", linkDa = ph ? ph.linkDa : "", idDa = ph ? ph.idDa : "", moi = !link;
+    if (!link) { var b = btBlob_(p.pdf, ten + ".pdf"); if (!b) return { ok: false, error: "File phiếu chưa đúng, em bấm lại nhé." }; var f = btFile_(b); link = f.link; id = f.id; }
+    if (gv && !linkDa && p.pdfDa) { var bd = btBlob_(p.pdfDa, "DAP-AN-" + ten + ".pdf"); if (bd) { var fd = DriveApp.getFolderById(BT_FOLDER).createFile(bd); idDa = fd.getId(); linkDa = "https://drive.google.com/file/d/" + idDa + "/view"; } }
+    var ghi = vipSafe_(String(p.ghi || ""), 120);
+    if (!row) { sh.appendRow([vipNow_(), bo.goc, vipMaGhi_(ma), vipSafe_(hs.ten, 60), link, linkDa, id, idDa, "", ghi, ""]); }
+    else {
+      sh.getRange(row, 5, 1, 4).setValues([[link, linkDa, id, idDa]]);
+      if (moi) { sh.getRange(row, 1).setValue(vipNow_()); sh.getRange(row, 10).setValue(ghi || String(ph.ghi || "").replace(" · đã chốt câu, đang lưu file", "")); }
+    }
+    return { ok: true, link: link, linkDa: gv ? linkDa : "", bo: bo.goc };
+  } finally { L.releaseLock(); }
+}
+
+/* ---------- BTVN tuần trước: phiếu của bộ VIP gần nhất trước bộ đang mở ---------- */
+function btCu_(p) {
+  var ma = vipMa_(p.ma), made = vipMade_(p.made);
+  if (!ma) return { ok: false, error: "Thiếu mã số." };
+  var all = vipAll_(), bo = made ? btBo_(all, made) : null, goc = bo ? bo.goc : "", ng = btNguonAll_();
+  var soGoc = goc ? (parseInt(goc.replace(/\D/g, ""), 10) || 1e9) : 1e9;
+  var cu = btPhieuAll_().filter(function (x) { return x.ma === ma && x.link && x.bo !== goc; });
+  if (cu.length) { var x = cu[cu.length - 1]; return { ok: true, link: x.link, bo: x.bo, ten: (ng[x.bo] || {}).ten || x.bo, t: x.t }; }
+  // chưa tạo phiếu tuần trước: tìm bộ có nguồn gần nhất (trước bộ này) mà em đã làm → trình duyệt ghép
+  var ds = Object.keys(ng).filter(function (k) { return k !== goc && (parseInt(k.replace(/\D/g, ""), 10) || 0) < soGoc; })
+    .sort(function (a, b) { return (parseInt(b.replace(/\D/g, ""), 10) || 0) - (parseInt(a.replace(/\D/g, ""), 10) || 0); });
+  for (var i = 0; i < ds.length; i++) {
+    var b2 = btBo_(all, ds[i]); if (!b2) continue;
+    if (b2.ds.some(function (m) { return vipBaiAll_(m).some(function (b) { return b.ma === ma; }); })) return { ok: true, build: true, made: ds[i], ten: ng[ds[i]].ten };
+  }
+  return { ok: true, none: true };
+}
+
+/* ---------- thầy gửi 1 thư: báo cáo + phiếu BTVN ---------- */
+function btMail_(p) {
+  var ma = vipMa_(p.ma), made = vipMade_(p.made);
+  if (!ma || !made) return { ok: false, error: "Thiếu mã số hoặc mã đề." };
+  var all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var hs = vipHs_(ma); if (!hs || !hs.gmail) return { ok: false, error: "Không có Gmail của mã " + ma };
+  if (MailApp.getRemainingDailyQuota() <= VIP_GH.CHUA_LAI_QUOTA) return { ok: false, het: true, error: "Hôm nay Gmail đã gửi gần hết số thư cho phép, mai thầy bấm gửi tiếp." };
+  var gp = hs.gp || "";      // bản 191: Gmail phụ huynh lấy sẵn trong vipHs_ (cả em chưa có dòng ở tab Học sinh)
+  var ph = btPhieu_(bo.goc, ma), ng = btNguonAll_()[bo.goc] || {}, k = btKq_(all, bo, ma);
+  // bản 152: bộ nhiều phần – chỉ gửi báo cáo TỔNG HỢP khi em đã nộp đủ mọi phần (không gửi báo cáo từng phần riêng lẻ)
+  if (bo.ds.length > 1 && k.thieu.length && !p.ep) return { ok: false, chuaDu: true, error: "Mã " + ma + " chưa nộp đủ các phần (còn " + k.thieu.join(", ") + ")." };
+  var dp = bo.ds.length > 1 ? btDiemPhan_(all, bo, ma) : null;
+  var att = [], rp = btBlob_(p.pdf, "Bao-cao-" + bo.goc + "-" + ma + ".pdf"); if (rp) att.push(rp);
+  if (rp && bo.ds.length > 1 && !k.thieu.length) { try { btTdGhi_(bo.goc, ma, hs.ten, rp.copyBlob()); } catch (err) { console.error(err); } }   // bản 196: giữ file phiếu ĐGTD
+  if (ph && ph.id) { try { att.push(DriveApp.getFileById(ph.id).getBlob().setName("BTVN-" + bo.goc + "-" + ma + ".pdf")); } catch (err) { } }
+  var tenBo = ng.ten || (all[bo.goc] || {}).ten || bo.goc, xem = VIP_WEB + "/luyen-de/" + vipSlug_((all[bo.ds[0]] || {}).ten || "");
+  var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1b2333;line-height:1.6">' +
+    '<p>Chào <b>' + vipEsc_(hs.ten) + '</b> (mã số <b>' + vipEsc_(ma) + '</b>),</p>' +
+    '<p>Thầy đã <b>mở đáp án</b> bài <b>' + vipEsc_(tenBo) + '</b>' + (bo.ds.length > 1 ? ' (' + bo.ds.length + ' phần: ' + vipEsc_(bo.ds.join(", ")) + ')' : '') + '.</p>' +
+    (dp ? '<table style="border-collapse:collapse;margin:6px 0 10px;font-size:14px"><tr><th style="background:#0E2452;color:#F1D27A;padding:6px 10px;text-align:left">Phần</th><th style="background:#0E2452;color:#F1D27A;padding:6px 10px">Điểm</th></tr>' +
+      dp.phan.map(function (x, i) { return '<tr><td style="border:1px solid #e6dcc2;padding:5px 10px">Phần ' + (i + 1) + ' – ' + vipEsc_(x.ten) + '</td><td style="border:1px solid #e6dcc2;padding:5px 10px;text-align:center"><b>' + (x.xong ? vipVn_(x.diem) : 'chưa làm') + '</b></td></tr>'; }).join('') +
+      '</table><p style="font-size:18px">Điểm trung bình qua ' + dp.n + ' phần: <b style="color:#c00000">' + vipVn_(dp.tb) + '/10</b></p>'
+    : '<p style="font-size:18px">Điểm: <b style="color:#c00000">' + vipVn_(k.diem) + '/10</b>' + (k.thieu.length ? ' <small>(em chưa nộp: ' + vipEsc_(k.thieu.join(", ")) + ')</small>' : '') + '</p>') +
+    (rp ? '<p>📊 File PDF <b>báo cáo kết quả ' + (dp ? 'TỔNG HỢP ' + dp.n + ' phần' : 'chi tiết') + '</b> (có link + mã QR phiếu BTVN và link xem lại bài) gửi kèm thư này.</p>' : '') +
+    (ph ? '<p>📗 <b>Phiếu BTVN cá nhân hoá</b> của em: <a href="' + ph.link + '">' + vipEsc_(ph.link) + '</a> (file PDF cũng gửi kèm). Em làm hết <b>PHẦN 1</b> là hoàn thành BTVN; đáp án đăng sáng thứ 6 tuần sau.</p>' : '') +
+    '<p>Xem lại bài làm, đáp án và lời giải từng câu: <a href="' + xem + '">' + vipEsc_(xem) + '</a> → nhập mã <b>' + vipEsc_(ma) + '</b> → “Bài đã làm” → “Xem lại”.</p>' +
+    '<p>Chúc em học tốt!<br><b>Th.S Nguyễn Văn Phùng</b> – Zalo 0365.201.693<br><a href="' + VIP_WEB + '">toanthayphung.vn</a></p></div>';
+  var o = { to: hs.gmail, subject: (dp ? "Báo cáo tổng hợp + BTVN: " : "Báo cáo kết quả + BTVN: ") + tenBo + " – " + vipVn_(dp ? dp.tb : k.diem) + "/10", htmlBody: html, name: "Toán Thầy Phùng", attachments: att };
+  if (gp && /@/.test(gp) && gp.toLowerCase() !== hs.gmail.toLowerCase()) o.cc = gp;
+  MailApp.sendEmail(o);
+  var t = "Đã gửi " + vipNow_().slice(0, 16) + (rp ? "" : " (không kèm báo cáo)") + (ph ? " + BTVN" : "");
+  var sh = vipBaiSheet_(), ids = (p.ids && p.ids.length ? p.ids : k.ids);
+  vipBaiAll_("").forEach(function (b) { if (ids.indexOf(b.id) >= 0) sh.getRange(b.row, 10).setValue(t); });
+  if (ph) btPhieuSheet_().getRange(ph.row, 9).setValue("Đã gửi " + vipNow_().slice(0, 16));
+  return { ok: true, mail: true, gm: vipMask_(hs.gmail), cc: !!o.cc, btvn: !!ph, quota: MailApp.getRemainingDailyQuota() };
+}
+function btList_(p) {
+  var made = vipMade_(p.made), all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var n = btNguonAll_()[bo.goc];
+  return { ok: true, bo: bo.goc, ds: bo.ds, co: !!n, ten: n ? n.ten : "", moDa: n ? n.moDa : "", sheet: n ? n.sheet : "", phieu: btPhieuAll_().filter(function (x) { return x.bo === bo.goc && x.link; }).map(function (x) { return { ma: x.ma, ten: x.ten, link: x.link, linkDa: x.linkDa, mail: x.mail, t: x.t }; }) };
+}
+
+/* ---------- chạy tay 1 lần để cấp quyền và kiểm tra ---------- */
+function btKiemTra() {
+  var can = ["vipAll_", "vipBaiAll_", "vipCham_", "vipHs_", "vipGV_", "ttBo_"];
+  var thieu = can.filter(function (f) { return typeof this[f] !== "function"; }, this);
+  if (thieu.length) { console.log("THIẾU HÀM (chưa có DeVIP / TuDanhGia?): " + thieu.join(", ")); return; }
+  btPhieuSheet_(); DriveApp.getFolderById(BT_FOLDER).getName();
+  var ng = btNguonAll_(), ok = 0, loi = [];
+  Object.keys(ng).forEach(function (k) { try { var it = btItems_(ng[k].token); if (it.length) ok++; } catch (err) { loi.push(k + ": " + err.message); } });
+  console.log("BTVN: ĐÃ SẴN SÀNG – " + ok + "/" + Object.keys(ng).length + " nguồn BTVN đọc được" + (loi.length ? " · LỖI: " + loi.join(" | ") : "") + " · Gmail còn gửi: " + MailApp.getRemainingDailyQuota());
+}
+
+/* =====================================================================
+   btChon – CHÉP NGUYÊN từ assets/btvn/btvn-chon.js (giữ hai bản giống hệt)
+   ===================================================================== */
+/* =====================================================================
+   CHỌN CÂU CHO PHIẾU BTVN CÁ NHÂN HOÁ – toanthayphung.vn (bản 147, 30/11/2026)
+   Dùng chung cho máy chủ (Apps Script, tệp BTVN.gs chép nguyên hàm này) và thử nghiệm trên máy.
+   items: [id, goc, ban, vip, cau, code, lv, loai, chuong(số), bai(số), src]
+   kq:    { "VIP11:I-1": { st: "ok|part|bad|none", f: "kc|cb|" , ord: số thứ tự } }
+   opt.gioi = true (điểm bài ≥ 9): PHẦN 1 chỉ gồm 20 bài VẬN DỤNG – bản nhân các câu VD em làm sai
+     + 10 câu dự trữ (src "p1x": cùng mức VD, cùng mảng, KHÁC dạng các câu đã kiểm tra, trích đề mới nhất toanmath)
+     + câu VD kho chung thuộc các mảng được kiểm tra (ưu tiên dạng chưa có trong phiếu). Phần 2, 3 giữ nguyên.
+   ===================================================================== */
+function btChon(items, kq, seedStr, opt) {
+  opt = opt || {};
+  var N1 = opt.n1 || 20, NG = opt.nhomP2 || 3, N2 = opt.n2 || 10, N3 = opt.n3 || 30, N3VDC = opt.n3vdc || 0;   // bản 152: Phần 3 = 30 câu trích đề thi thử TN THPT + đề HSG (không lấy bản nhân đề)
+  var h = 2166136261; for (var i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul ? Math.imul(h, 16777619) >>> 0 : (h * 16777619) >>> 0; }
+  var s = h || 1;
+  function rnd() { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  function tron(a) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(rnd() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
+  var LV = { NB: 0, TH: 1, VD: 2, VDC: 3 };
+  /* bản 212 (04/12/2026): CẤU TRÚC BTVN LỚP 10 (skill bgo-tao-btvn-lop-10) – tự bật khi nguồn có câu src "pool"/"p3a"
+     PHẦN 1 (20 bài, ≤ mức 8): mỗi câu sai của đề VIP → ĐÚNG 1 bản nhân (câu VDC sai → câu bổ sung cùng dạng mức ≤ VD) + bổ sung đủ mọi dạng
+       của phiếu lý thuyết cơ bản (src "p1d"), rồi thêm câu "p1d" ưu tiên dạng em sai; xếp theo dạng, dễ → khó.
+     Em đạt 9 – 10 điểm (opt.gioi): KHÔNG vá lỗi – PHẦN 1 = 20 câu VẬN DỤNG (src "pool", mức VD), mỗi MẪU (cột goc) tối đa 1 câu.
+     PHẦN 2: 20 câu VD – VDC (src "pool", nhóm dạng ở cột cau = g1…g4), khác mẫu với Phần 1, mỗi nhóm ~5 câu, VD trước VDC.
+     PHẦN 3: 3A = toàn bộ câu src "p3a", 3B = toàn bộ câu src "p3b" (giữ thứ tự nguồn), nhóm theo dạng (cột code). */
+  if (items.some(function (x) { return x[10] === "pool" || x[10] === "p3a"; })) {
+    var LVa = { NB: 0, TH: 1, VD: 2, VDC: 3 }, dung = {}, dungMau = {}, T = {};
+    items.forEach(function (x) { T[x[0]] = { id: x[0], goc: x[1], ban: x[2], vip: x[3], cau: x[4], code: x[5], lv: x[6], src: x[10] }; });
+    var all = items.map(function (x) { return T[x[0]]; });
+    var nhan = {}; all.forEach(function (it) { if (it.src === "vip" && it.ban > 0) { var k = it.vip + ":" + it.cau; (nhan[k] = nhan[k] || []).push(it); } });
+    Object.keys(nhan).forEach(function (k) { nhan[k] = tron(nhan[k]); });
+    var RK = function (r) { if (!r) return 9; var bad = r.st === "bad" || r.st === "part"; if (bad && r.f !== "kc") return 0; if (r.f === "cb") return 1; if (bad) return 2; if (r.st === "none") return 3; return 9; };
+    var sai = Object.keys(nhan).map(function (k) { return { k: k, r: RK(kq[k]), o: (kq[k] && kq[k].ord) || 0, it0: nhan[k][0] }; })
+      .filter(function (e) { return e.r < 9; }).sort(function (a, b) { return a.r - b.r || a.o - b.o; });
+    var p1d = tron(all.filter(function (it) { return it.src === "p1d"; })), pool = tron(all.filter(function (it) { return it.src === "pool"; }));
+    var lay1 = function (ds, ok) { for (var j = 0; j < ds.length; j++) { var it = ds[j]; if (!dung[it.id] && !dungMau[it.goc] && (!ok || ok(it))) { dung[it.id] = 1; dungMau[it.goc] = 1; return it; } } return null; };
+    var P1 = [], GIOI1 = !!opt.gioi, MUC9 = !GIOI1 && !!opt.muc9, dangSai = {};   // bản 236: 3 mức Phần 1 (< 8 · 8 – dưới 10 · 10 điểm)
+    if (GIOI1) {
+      var nh = ["g1", "g2", "g3", "g4"], z = 0;
+      while (P1.length < N1 && z < 400) { var it = lay1(pool, (function (g) { return function (x) { return x.lv === "VD" && x.cau === g; }; })(nh[z % 4])); if (it) P1.push(it); z++; }
+      while (P1.length < N1) { var it2 = lay1(pool, function (x) { return x.lv === "VD"; }) || lay1(pool); if (!it2) break; P1.push(it2); }
+    } else {
+      sai.forEach(function (e) {
+        if (P1.length >= N1) return; dangSai[e.it0.code] = 1;
+        var c = (MUC9 && e.it0.lv === "NB") ? (lay1(p1d.concat(pool), function (x) { return x.code === e.it0.code && LVa[x.lv] >= 2; }) || lay1(p1d, function (x) { return x.code === e.it0.code && x.lv === "TH"; }) || lay1(p1d.concat(pool), function (x) { return x.code.split(".").slice(0, 2).join(".") === e.it0.code.split(".").slice(0, 2).join(".") && LVa[x.lv] >= 2; }) || lay1(nhan[e.k])) :   // mức 9: câu NB sai → nâng lên câu VD cùng dạng
+          (MUC9 || LVa[e.it0.lv] <= 2) ? lay1(nhan[e.k]) : (lay1(p1d, function (x) { return x.code === e.it0.code; }) || lay1(p1d, function (x) { return x.code.split(".").slice(0, 2).join(".") === e.it0.code.split(".").slice(0, 2).join("."); }));
+        if (c) P1.push(c);
+      });
+      if (MUC9) {   // bản 236 – mức 9: sau bản nhân câu sai (giữ mức gốc) chỉ lấy câu VẬN DỤNG: dạng em sai trước, rồi trải đều các dạng; không có câu nhận biết
+        var vd = function (x) { return LVa[x.lv] >= 2; }, ds9 = p1d.concat(pool);
+        ds9.filter(function (x) { return vd(x) && dangSai[x.code]; }).forEach(function () { if (P1.length < N1) { var t = lay1(ds9, function (x) { return vd(x) && dangSai[x.code]; }); if (t) P1.push(t); } });
+        for (var v9 = 0; v9 < 80 && P1.length < N1; v9++) { var t2 = lay1(p1d, function (x) { return vd(x) && !P1.some(function (y) { return y.code === x.code; }); }) || lay1(p1d, vd) || lay1(pool, function (x) { return x.lv === "VD"; }) || lay1(pool, vd); if (!t2) break; P1.push(t2); }
+      } else {
+      var codes1 = []; p1d.forEach(function (x) { if (codes1.indexOf(x.code) < 0) codes1.push(x.code); });
+      codes1.sort(function (a, b) { var A = a.split("."), B2 = b.split("."); for (var i = 1; i < 4; i++) { var d = (+A[i] || 0) - (+B2[i] || 0); if (d) return d; } return 0; });
+      codes1.forEach(function (c) { if (P1.length < N1 && !P1.some(function (x) { return x.code === c; })) { var it = lay1(p1d, function (x) { return x.code === c && x.lv === "TH"; }) || lay1(p1d, function (x) { return x.code === c; }); if (it) P1.push(it); } });
+      // thêm câu bổ sung: mỗi lần chọn dạng đang ít bài nhất (ưu tiên dạng em sai), mỗi MẪU tối đa 1 câu – không có 2 câu chỉ khác số liệu
+      for (var vg = 0; vg < 60 && P1.length < N1; vg++) {
+        var dem = function (c) { return P1.filter(function (x) { return x.code === c; }).length; };
+        var cand = codes1.filter(function (c) { return p1d.some(function (x) { return x.code === c && !dung[x.id] && !dungMau[x.goc]; }); })
+          .sort(function (a, b) { return dem(a) - dem(b) || (dangSai[b] ? 1 : 0) - (dangSai[a] ? 1 : 0); });
+        if (!cand.length) break; var it3 = lay1(p1d, function (x) { return x.code === cand[0]; }); if (it3) P1.push(it3);
+      }
+      // hết mẫu bổ sung: thêm bản nhân các câu khác của đề VIP (mức ≤ VD), mỗi câu tối đa 1 bản
+      tron(Object.keys(nhan)).forEach(function (k) { if (P1.length < N1 && LVa[nhan[k][0].lv] <= 2) { var it4 = lay1(nhan[k]); if (it4) P1.push(it4); } });
+      }
+    }
+    var gp = {}, ma1 = GIOI1 ? function (x) { return x.cau; } : function (x) { return x.code; };
+    P1.forEach(function (x) { (gp[ma1(x)] = gp[ma1(x)] || []).push(x); });
+    var k1 = Object.keys(gp).sort(function (a, b) { var A = a.replace(/^g/, "").split("."), B2 = b.replace(/^g/, "").split("."); for (var i = 0; i < 4; i++) { var d = (+A[i] || 0) - (+B2[i] || 0); if (d) return d; } return 0; });
+    var P2 = [], NN2 = opt.n2 || 20, nhom2 = ["g1", "g2", "g3", "g4"], z3 = 0, chon2 = {};
+    while (P2.length < NN2 && z3 < 400) { var g = nhom2[z3 % 4]; if ((chon2[g] || 0) < Math.ceil(NN2 / 4)) { var it5 = lay1(pool, function (x) { return x.cau === g; }); if (it5) { P2.push(it5); chon2[g] = (chon2[g] || 0) + 1; } } z3++; }
+    while (P2.length < NN2) { var it6 = lay1(pool); if (!it6) break; P2.push(it6); }
+    var g2 = {}; P2.forEach(function (x) { (g2[x.cau] = g2[x.cau] || []).push(x); });
+    var nhomP3 = function (src) { var o = [], m = {}; items.forEach(function (x) { if (x[10] === src) { if (!m[x[5]]) { m[x[5]] = { code: x[5], ids: [] }; o.push(m[x[5]]); } m[x[5]].ids.push(x[0]); } }); return o; };
+    var sx = function (a, b) { return LVa[a.lv] - LVa[b.lv]; }, ids = function (a) { return a.sort(sx).map(function (x) { return x.id; }); };
+    var p3a = nhomP3("p3a"), p3b = nhomP3("p3b");
+    return {
+      p1: k1.map(function (c) { return { code: c, ids: ids(gp[c]) }; }),
+      p2: nhom2.filter(function (g) { return g2[g]; }).map(function (g) { return { code: g, ids: ids(g2[g]) }; }),
+      p3: [].concat.apply([], p3a.concat(p3b).map(function (g) { return g.ids; })), p3a: p3a, p3b: p3b,
+      loi: sai.length, gioi: GIOI1, muc9: MUC9, l10: true
+    };
+  }
+  var used = {}, byKey = {}, byCode = {}, byCh = {}, byId = {}, keyLv = {}, keyCode = {}, keyCh = {};
+  items.forEach(function (x) {
+    var it = { id: x[0], goc: x[1], ban: x[2], vip: x[3], cau: x[4], code: x[5], lv: x[6], loai: x[7], ch: x[8], bai: x[9], src: x[10] };
+    byId[it.id] = it;
+    if (it.src === "vip" && it.ban > 0) { var key = it.vip + ":" + it.cau; (byKey[key] = byKey[key] || []).push(it); keyLv[key] = it.lv; keyCode[key] = it.code; keyCh[key] = it.ch; }
+    (byCode[it.code] = byCode[it.code] || []).push(it);
+    if (it.src !== "p3" && it.src !== "p3t" && it.src !== "p1x") (byCh[it.ch] = byCh[it.ch] || []).push(it);
+  });
+  Object.keys(byKey).forEach(function (k) { byKey[k] = tron(byKey[k]); });
+  Object.keys(byCode).forEach(function (k) { byCode[k] = tron(byCode[k]); });
+  Object.keys(byCh).forEach(function (k) { byCh[k] = tron(byCh[k]); });
+  function lay(list, ok) { for (var j = 0; j < (list || []).length; j++) { var it = list[j]; if (!used[it.id] && (!ok || ok(it))) { used[it.id] = 1; return it; } } return null; }
+  // 1) xếp các câu gốc theo mức độ cần vá
+  var RANK = function (r) {
+    if (!r) return 9;
+    var bad = r.st === "bad" || r.st === "part";
+    if (bad && r.f !== "kc") return 0;          // sai – chắc chắn (hoặc sai không đánh dấu)
+    if (r.f === "cb") return 1;                  // chưa biết làm
+    if (bad) return 2;                           // sai – không chắc
+    if (r.st === "none") return 3;               // chưa làm
+    if (r.f === "kc") return 4;                  // đúng – không chắc
+    return 9;
+  };
+  var E = Object.keys(byKey).map(function (k) { return { k: k, r: RANK(kq[k]), o: (kq[k] && kq[k].ord) || 0 }; })
+    .filter(function (e) { return e.r < 9; }).sort(function (a, b) { return a.r - b.r || a.o - b.o; });
+  // 2) PHẦN 1: 20 bài – bản nhân của câu sai + câu cùng dạng khác cách hỏi (mức TH–VD)
+  var p1 = [], vong = 0, vua = function (it) { return it.lv === "TH" || it.lv === "VD"; };
+  var GIOI = !!opt.gioi, laVD = function (it) { return it.lv === "VD"; };
+  if (GIOI) {   // bản 147: học sinh đạt 9–10 điểm – PHẦN 1 = 20 bài vận dụng
+    var EV = E.filter(function (e) { return keyLv[e.k] === "VD"; }), daCode = {};
+    for (var r1 = 0; r1 < 2 && p1.length < 10; r1++) EV.forEach(function (e) { if (p1.length < 10) { var c = lay(byKey[e.k]); if (c) { p1.push(c); daCode[c.code] = 1; } } });
+    tron(items.filter(function (x) { return x[10] === "p1x"; }).map(function (x) { return x[0]; })).forEach(function (id) {
+      if (p1.length < N1 && !used[id]) { var x = byId[id]; used[id] = 1; p1.push(x); daCode[x.code] = 1; } });
+    var chs1 = Object.keys(byCh), z1 = 0;
+    for (var luot = 0; luot < 2 && p1.length < N1; luot++) {   // lượt 1: dạng mới; lượt 2: dạng nào cũng được
+      z1 = 0; while (p1.length < N1 && z1 < chs1.length * 60) { var it1 = lay(byCh[chs1[z1 % chs1.length]], function (x) { return laVD(x) && (luot || !daCode[x.code]); }); if (it1) { p1.push(it1); daCode[it1.code] = 1; } z1++; }
+    }
+  }
+  while (!GIOI && p1.length < N1 && E.length && vong < 6) {
+    var them = 0;
+    for (var a = 0; a < E.length && p1.length < N1; a++) {
+      var e = E[a], c = lay(byKey[e.k]);
+      if (c && LV[c.lv] <= 2) { p1.push(c); them++; } else if (c) used[c.id] = 0;   // bản 147: câu VDC sai không vào Phần 1 (đã có ở Phần 3)
+      if (p1.length >= N1) break;
+      var d = lay(byCode[keyCode[e.k]], function (it) { return vua(it) && it.goc !== (byKey[e.k][0] || {}).goc && !(it.src === "vip" && it.vip + ":" + it.cau === e.k); });
+      if (d) { p1.push(d); them++; }
+    }
+    vong++; if (!them) break;
+  }
+  if (!GIOI && p1.length < N1) {   // em làm tốt: thêm câu TH–VD trải đều các chương của bộ
+    var chs = Object.keys(byCh), z = 0;
+    while (p1.length < N1 && z < 400) { var it2 = lay(byCh[chs[z % chs.length]], vua); if (it2) p1.push(it2); z++; }
+  }
+  // 3) PHẦN 2: 2–3 mảng (chương) yếu nhất, mỗi mảng ≥ 10 bài VD–VDC
+  var w = {}; E.forEach(function (e) { var ch = keyCh[e.k]; w[ch] = (w[ch] || 0) + (5 - e.r) * (1 + LV[keyLv[e.k]]); });
+  var nhom = Object.keys(byCh).filter(function (ch) { return byCh[ch].filter(function (it) { return !used[it.id] && LV[it.lv] >= 2; }).length >= N2; })
+    .sort(function (a, b) { return (w[b] || 0) - (w[a] || 0) || a - b; });
+  var soNhom = E.length ? Math.min(NG, Math.max(2, Object.keys(w).length)) : 2;
+  nhom = nhom.slice(0, soNhom);
+  var p2 = nhom.map(function (ch) {
+    var ds = [];
+    E.forEach(function (e) { if (ds.length < 4 && keyCh[e.k] == ch && LV[keyLv[e.k]] >= 2) { var c = lay(byKey[e.k]); if (c) ds.push(c); } });
+    while (ds.length < N2) { var it = lay(byCh[ch], function (x) { return LV[x.lv] >= 2; }); if (!it) break; ds.push(it); }
+    ds.sort(function (a, b) { return LV[a.lv] - LV[b.lv] || a.bai - b.bai; });
+    return { ch: +ch, ids: ds.map(function (x) { return x.id; }) };
+  });
+  // 4) PHẦN 3 (bản 152): 30 câu trích đề thi thử TN THPT + đề HSG trường/cụm/tỉnh (VDC trước), thiếu thì câu VDC kho cùng chương
+  var p3 = [], vdcKeys = Object.keys(byKey).filter(function (k) { return keyLv[k] === "VDC"; });
+  vdcKeys.sort(function (a, b) { return RANK(kq[a]) - RANK(kq[b]); });
+  tron(vdcKeys.filter(function (k) { return RANK(kq[k]) === 9; })).forEach(function (k) { vdcKeys.splice(vdcKeys.indexOf(k), 1); vdcKeys.push(k); });
+  for (var v = 0; v < vdcKeys.length && p3.length < N3VDC; v++) { var c3 = lay(byKey[vdcKeys[v]]); if (c3) p3.push(c3); }
+  // bản 152b: 15 câu đề thi thử / chính thức TN THPT (src p3t, xếp trước) + 15 câu đề HSG (src p3); nhóm nào thiếu thì nhóm kia bù
+  var N3T = opt.n3t || 15, lvR = { VDC: 0, VD: 1, TH: 2, NB: 3 };
+  var nhom = function (src) { var a = items.filter(function (x) { return x[10] === src; }), out = [];
+    [0, 1, 2, 3].forEach(function (r) { out = out.concat(tron(a.filter(function (x) { return (lvR[x[6]] == null ? 3 : lvR[x[6]]) === r; }).map(function (x) { return x[0]; }))); }); return out; };
+  var dsT = nhom("p3t"), dsH = nhom("p3"), p3t = [], p3h = [];
+  dsT.forEach(function (id) { if (p3t.length < N3T && !used[id]) { used[id] = 1; p3t.push({ id: id }); } });
+  dsH.forEach(function (id) { if (p3t.length + p3h.length < N3 && !used[id]) { used[id] = 1; p3h.push({ id: id }); } });
+  dsT.forEach(function (id) { if (p3t.length + p3h.length < N3 && !used[id]) { used[id] = 1; p3t.push({ id: id }); } });
+  var lvOf = {}; items.forEach(function (x) { lvOf[x[0]] = lvR[x[6]] == null ? 3 : lvR[x[6]]; });
+  var deTruoc = function (a, b) { return lvOf[b.id] - lvOf[a.id]; };   // trong mỗi nhóm: câu dễ trước, khó sau
+  p3 = p3.concat(p3t.sort(deTruoc), p3h.sort(deTruoc));
+  if (p3.length < N3) Object.keys(byCh).forEach(function (ch) { var it = lay(byCh[ch], function (x) { return x.lv === "VDC"; }); if (it && p3.length < N3) p3.push(it); });
+  // nhóm Phần 1 theo dạng (thứ tự bài học), trong dạng dễ trước khó sau
+  var g = {}; p1.forEach(function (x) { (g[x.code] = g[x.code] || []).push(x); });
+  var codes = Object.keys(g).sort(function (a, b) { var A = a.split("."), B = b.split("."); for (var i = 1; i < 4; i++) { var d = (+A[i] || 0) - (+B[i] || 0); if (d) return d; } return 0; });
+  return {
+    p1: codes.map(function (c) { return { code: c, ids: g[c].sort(function (a, b) { return LV[a.lv] - LV[b.lv]; }).map(function (x) { return x.id; }) }; }),
+    p2: p2, p3: p3.map(function (x) { return x.id; }),
+    loi: E.length, gioi: GIOI
+  };
+}
+
+
+/* =====================================================================
+   BẢN 149 (30/11/2026) – BTVN CẢ LỚP (Google Sheet cho trợ giảng) · MỞ ĐÁP ÁN BTVN · ĐÁP ÁN BTVN TUẦN TRƯỚC CHO HỌC SINH
+   ===================================================================== */
+function btSoBo_(bo) { return parseInt(String(bo || "").replace(/\D/g, ""), 10) || 0; }
+/* phiếu BTVN "tuần trước" của một mã số = phiếu gần nhất thuộc bộ KHÁC bộ đang mở (bộ có số nhỏ hơn) */
+function btPhieuCu_(ma, goc) {
+  var so = goc ? btSoBo_(goc) : 1e9;
+  var ds = btPhieuAll_().filter(function (x) { return x.ma === ma && x.link && x.bo !== goc && btSoBo_(x.bo) < so; });
+  ds.sort(function (a, b) { return btSoBo_(a.bo) - btSoBo_(b.bo); });
+  return ds.length ? ds[ds.length - 1] : null;
+}
+function btDaCuOf_(ma, goc, ng) {
+  var x = btPhieuCu_(ma, goc); if (!x) return null;
+  var n = (ng || btNguonAll_())[x.bo] || {}, mo = !!n.moDa;
+  return { bo: x.bo, ten: n.ten || x.bo, mo: mo, co: !!x.linkDa, link: mo && x.linkDa ? x.linkDa : "" };
+}
+function btDaCu_(p) {                                     // học sinh bấm "📕 ĐÁP ÁN BTVN TUẦN TRƯỚC"
+  var ma = vipMa_(p.ma), made = vipMade_(p.made); if (!ma) return { ok: false, error: "Thiếu mã số." };
+  var goc = "";
+  if (made) { var bo = btBo_(vipAll_(), made); goc = bo ? bo.goc : made; }
+  var d = btDaCuOf_(ma, goc, null);
+  if (!d) return { ok: true, none: true };
+  return { ok: true, bo: d.bo, ten: d.ten, mo: d.mo, link: d.link, co: d.co };
+}
+/* danh sách học sinh của một bộ: mọi em đã nộp ít nhất 1 phần, kèm phiếu (nếu có) */
+function btHsBo_(bo) {
+  var hs = {}, ph = {};
+  vipBaiAll_("").forEach(function (b) { if (bo.ds.indexOf(b.made) < 0) return; var o = hs[b.ma] || (hs[b.ma] = { ma: b.ma, ten: b.ten, phan: {} }); o.phan[b.made] = 1; if (b.ten) o.ten = b.ten; });
+  btPhieuAll_().forEach(function (x) { if (x.bo === bo.goc && x.link) { ph[x.ma] = x; if (!hs[x.ma]) hs[x.ma] = { ma: x.ma, ten: x.ten, phan: {} }; } });
+  return Object.keys(hs).sort().map(function (m) { var o = hs[m], x = ph[m] || null; o.ph = x; o.du = bo.ds.every(function (d) { return o.phan[d]; }); return o; });
+}
+function btSheet_(p) {                                    // 📥 TẢI BTVN CẢ LỚP
+  var made = vipMade_(p.made), all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var ng = btNguonAll_(), n = ng[bo.goc]; if (!n) return { ok: false, error: "Bộ đề " + bo.goc + " chưa có nguồn BTVN." };
+  var ds = btHsBo_(bo); if (!ds.length) return { ok: false, error: "Chưa có học sinh nào nộp bài bộ " + bo.goc + "." };
+  var L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { ok: false, busy: true, error: "Máy chủ đang bận, thầy bấm lại sau vài giây." };
+  try {
+    var ss = null, url = n.sheet;
+    if (url) { try { ss = SpreadsheetApp.openByUrl(url); } catch (err) { ss = null; } }
+    if (!ss) {
+      ss = SpreadsheetApp.create("BTVN cả lớp – " + bo.goc + " – " + (n.ten || "").slice(0, 80));
+      var f = DriveApp.getFileById(ss.getId());
+      try { DriveApp.getFolderById(BT_FOLDER).addFile(f); DriveApp.getRootFolder().removeFile(f); } catch (err) { }
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      url = ss.getUrl();
+      var sn = vipSS_().getSheetByName(BT_TAB_NGUON);
+      if (sn.getRange(1, 8).getDisplayValue() === "") sn.getRange(1, 8, 1, 2).setValues([["Mở đáp án BTVN", "Sheet BTVN cả lớp"]]).setFontWeight("bold");
+      sn.getRange(n.row, 9).setValue(url);
+    }
+    var sh = ss.getSheets()[0]; sh.setName("BTVN " + bo.goc);
+    var head = ["STT", "Mã số HS", "Họ và tên", "Điểm bộ đề", "Link ĐỀ BÀI BTVN", "Link ĐÁP ÁN BTVN", "Đã làm đủ các phần", "Đáp án đã mở cho HS", "Đã gửi Gmail", "Ghi chú"];
+    var rows = ds.map(function (o, i) {
+      var x = o.ph, d = x && /Điểm\s*([\d,\.]+)/.exec(x.ghi || "");
+      return [i + 1, o.ma, o.ten, d ? d[1] : "", x ? x.link : "(chưa có phiếu)", x && x.linkDa ? x.linkDa : (x ? "(chưa ghép đáp án)" : ""),
+        o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.moDa ? "✔ " + n.moDa : "Chưa mở", x ? x.mail : "", x ? x.ghi : ""];
+    });
+    sh.clear();
+    sh.getRange(1, 1).setValue("BTVN CẢ LỚP – " + bo.goc + (bo.ds.length > 1 ? " (" + bo.ds.join(", ") + ")" : "") + " – " + (n.ten || "") + " · cập nhật " + vipNow_().slice(0, 16));
+    sh.getRange(1, 1).setFontWeight("bold").setFontSize(13).setFontColor("#0b1f3a");
+    sh.getRange(2, 1, 1, head.length).setValues([head]).setFontWeight("bold").setBackground("#0b1f3a").setFontColor("#f1d27a").setWrap(true);
+    sh.getRange(3, 2, rows.length, 1).setNumberFormat("@");
+    sh.getRange(3, 1, rows.length, head.length).setValues(rows).setVerticalAlignment("middle");
+    sh.setFrozenRows(2);
+    [45, 90, 190, 80, 330, 330, 120, 150, 140, 220].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+    var co = ds.filter(function (o) { return o.ph; }).length, coDa = ds.filter(function (o) { return o.ph && o.ph.linkDa; }).length;
+    return { ok: true, url: url, so: ds.length, coPhieu: co, coDa: coDa, thieu: ds.filter(function (o) { return !o.ph || !o.ph.linkDa; }).map(function (o) { return o.ma; }) };
+  } finally { L.releaseLock(); }
+}
+function btMoDa_(p) {                                     // 🔓 MỞ / 🔒 KHOÁ ĐÁP ÁN BTVN của một bộ (+ Gmail tuỳ chọn)
+  var made = vipMade_(p.made), all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var ng = btNguonAll_(), n = ng[bo.goc]; if (!n) return { ok: false, error: "Bộ đề " + bo.goc + " chưa có nguồn BTVN." };
+  var sn = vipSS_().getSheetByName(BT_TAB_NGUON);
+  if (sn.getRange(1, 8).getDisplayValue() === "") sn.getRange(1, 8, 1, 2).setValues([["Mở đáp án BTVN", "Sheet BTVN cả lớp"]]).setFontWeight("bold");
+  var mo = p.mo !== false && p.mo !== "0", t = vipNow_().slice(0, 16);
+  sn.getRange(n.row, 8).setValue(mo ? "Đã mở " + t : "");
+  var ps = btPhieuAll_().filter(function (x) { return x.bo === bo.goc && x.link; }), psh = btPhieuSheet_(), gui = 0, loi = [], het = false;
+  ps.forEach(function (x) { psh.getRange(x.row, 11).setValue(mo ? (x.linkDa ? "Đã mở " + t : "Đã mở – chưa có đáp án") : ""); });
+  // bản 186: mở đáp án = tự bật "Bất kỳ ai có đường liên kết – Người xem" cho file ĐÁP ÁN từng em (khoá lại = trả về riêng tư);
+  // file PHIẾU đề luôn để ai có link xem được. Thầy không phải mở thủ công từng file nữa.
+  var chiaSe = 0, loiCs = [];
+  ps.forEach(function (x) {
+    var idDa = x.idDa || ((String(x.linkDa).match(/\/d\/([-\w]{20,})/) || [])[1] || "");
+    var id = x.id || ((String(x.link).match(/\/d\/([-\w]{20,})/) || [])[1] || "");
+    try { if (id) DriveApp.getFileById(id).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (err) { }
+    if (!idDa) return;
+    try {
+      var fd = DriveApp.getFileById(idDa);
+      if (mo) fd.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); else fd.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE);
+      chiaSe++;
+    } catch (err) { loiCs.push(x.ma); }
+  });
+  if (mo && p.mail) {
+    ps.forEach(function (x) {
+      if (het || !x.linkDa) return;
+      if (MailApp.getRemainingDailyQuota() <= VIP_GH.CHUA_LAI_QUOTA) { het = true; return; }
+      var hs = vipHs_(x.ma); if (!hs || !hs.gmail) { loi.push(x.ma); return; }
+      var gp = hs.gp || "";      // bản 191: Gmail phụ huynh lấy sẵn trong vipHs_ (cả em chưa có dòng ở tab Học sinh)
+      var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1b2333;line-height:1.6"><p>Chào <b>' + vipEsc_(hs.ten) + '</b> (mã số <b>' + vipEsc_(x.ma) + '</b>),</p>' +
+        '<p>Thầy đã mở <b>đáp án phiếu BTVN</b> bài <b>' + vipEsc_(n.ten || bo.goc) + '</b>.</p>' +
+        '<p>📕 Đáp án và lời giải chi tiết phiếu BTVN của em: <a href="' + x.linkDa + '">' + vipEsc_(x.linkDa) + '</a></p>' +
+        '<p>Em tự chấm bài, câu nào sai em chữa lại bằng bút đỏ và đánh dấu để hỏi thầy / trợ giảng trong buổi bổ trợ nhé.</p>' +
+        '<p>Phiếu đề của em (xem lại): <a href="' + x.link + '">' + vipEsc_(x.link) + '</a></p>' +
+        '<p>Chúc em học tốt!<br><b>Th.S Nguyễn Văn Phùng</b> – Zalo 0365.201.693<br><a href="' + VIP_WEB + '">toanthayphung.vn</a></p></div>';
+      var o = { to: hs.gmail, subject: "Đáp án BTVN: " + (n.ten || bo.goc), htmlBody: html, name: "Toán Thầy Phùng" };
+      if (gp && /@/.test(gp) && gp.toLowerCase() !== hs.gmail.toLowerCase()) o.cc = gp;
+      try { MailApp.sendEmail(o); gui++; psh.getRange(x.row, 11).setValue("Đã mở + gửi Gmail " + t); } catch (err) { loi.push(x.ma); }
+    });
+  }
+  return { ok: true, mo: mo, bo: bo.goc, ten: n.ten, so: ps.length, coDa: ps.filter(function (x) { return x.linkDa; }).length,
+    thieuDa: ps.filter(function (x) { return !x.linkDa; }).map(function (x) { return x.ma; }), gui: gui, loi: loi, het: het, chiaSe: chiaSe, loiChiaSe: loiCs };
+}
+
+/* =====================================================================
+   BẢN 193 (04/12/2026) – APP HỌC SINH VIP: danh sách BTVN + đáp án BTVN của một em, bộ mới nhất trên cùng
+   Trả về mọi bộ đề có nguồn BTVN thuộc lớp của em (theo cột Lớp của đề VIP) hoặc em đã làm ít nhất 1 phần.
+   Đáp án chỉ trả link khi thầy / trợ giảng đã bấm "🔓 Mở đáp án BTVN" của bộ đó.
+   ===================================================================== */
+function btHsApp_(p) {
+  var ma = vipMa_(p.ma); if (!ma) return { ok: false, error: "Thiếu mã số." };
+  var lop = String(p.lop || "").replace(/\D/g, "");
+  var all = vipAll_(), ng = btNguonAll_(), lam = {}, ps = btPhieuAll_().filter(function (x) { return x.ma === ma; });
+  vipBaiAll_("").forEach(function (b) { if (b.ma === ma) lam[b.made] = b.diem; });
+  var out = [];
+  Object.keys(ng).forEach(function (goc) {
+    var n = ng[goc], bo = btBo_(all, goc) || { goc: goc, ds: [goc] }, e = all[goc] || {};
+    var xong = bo.ds.filter(function (m) { return lam.hasOwnProperty(m); });
+    var lopDe = String(e.lop || "").replace(/\D/g, "");
+    if (!xong.length && lop && lopDe && lopDe !== lop) return;
+    var x = ps.filter(function (r) { return r.bo === goc && r.link; }).pop() || null;
+    out.push({ bo: goc, ten: n.ten || e.ten || goc, ngay: n.ngay || e.date || "", lop: lopDe, ds: bo.ds,
+      phan: bo.ds.map(function (m) { return { ma: m, ten: (all[m] || {}).ten || m, xong: lam.hasOwnProperty(m), diem: lam[m] || "" }; }),
+      xong: xong.length, du: xong.length === bo.ds.length, link: x ? x.link : "", mo: !!n.moDa, da: (n.moDa && x && x.linkDa) ? x.linkDa : "", coDa: !!(x && x.linkDa) });
+  });
+  out.sort(function (a, b) { return btSoBo_(b.bo) - btSoBo_(a.bo); });
+  return { ok: true, bo: out, luc: vipNow_() };
+}
+
+/* =====================================================================
+   BẢN 196 (04/12/2026) – LƯU FILE PDF PHIẾU ĐÁNH GIÁ TOÀN DIỆN CỦA TỪNG EM
+   Phiếu do máy thầy / trợ giảng ghép (nút 📨 GỬI BÁO CÁO VÀ MỞ ĐÁP ÁN hoặc 📚 TẢI PHIẾU ĐÁNH GIÁ TOÀN DIỆN CẢ LỚP)
+   → lưu Drive (thư mục _Phieu_DGTD trong _Phieu_BTVN_VIP, ai có link xem được) + tab "VIP – Phiếu ĐGTD".
+   Sheet tổng hợp ĐGTD (TongHopDGTD.gs) lấy link ở tab này cho cột "File PDF đánh giá toàn diện".
+   ===================================================================== */
+var BT_TAB_TD = "VIP – Phiếu ĐGTD";
+function btTdSheet_() {
+  var ss = vipSS_(), sh = ss.getSheetByName(BT_TAB_TD);
+  if (!sh) { sh = ss.insertSheet(BT_TAB_TD); sh.getRange(1, 1, 1, 6).setValues([["Thời gian", "Bộ", "Mã số", "Họ và tên", "Link PDF phiếu đánh giá toàn diện", "ID file"]]).setFontWeight("bold").setBackground("#fde9b0"); sh.setFrozenRows(1); sh.getRange("C:C").setNumberFormat("@"); }
+  return sh;
+}
+function btTdThuMuc_() {
+  var cha = DriveApp.getFolderById(BT_FOLDER), it = cha.getFoldersByName("_Phieu_DGTD");
+  return it.hasNext() ? it.next() : cha.createFolder("_Phieu_DGTD");
+}
+function btTdAll_() {
+  var sh = vipSS_().getSheetByName(BT_TAB_TD); if (!sh || sh.getLastRow() < 2) return [];
+  var raw = sh.getRange(2, 3, sh.getLastRow() - 1, 1).getValues();
+  return sh.getRange(2, 1, sh.getLastRow() - 1, 6).getDisplayValues().map(function (r, i) { return { row: i + 2, t: r[0], bo: r[1], ma: vipMaO_(raw[i][0], r[2]), ten: r[3], link: r[4], id: r[5] }; });
+}
+function btTdGhi_(goc, ma, ten, blob) {
+  var sh = btTdSheet_(), cu = btTdAll_().filter(function (x) { return x.bo === goc && x.ma === ma; }).pop() || null;
+  blob.setName("Phieu-danh-gia-toan-dien-" + goc + "-" + ma + "-" + vipSlug_(ten || "") + ".pdf");
+  var f = btTdThuMuc_().createFile(blob); f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  var link = "https://drive.google.com/file/d/" + f.getId() + "/view";
+  if (cu) { try { if (cu.id) DriveApp.getFileById(cu.id).setTrashed(true); } catch (err) { } sh.getRange(cu.row, 1, 1, 6).setValues([[vipNow_(), goc, vipMaGhi_(ma), vipSafe_(ten, 60), link, f.getId()]]); }
+  else sh.appendRow([vipNow_(), goc, vipMaGhi_(ma), vipSafe_(ten, 60), link, f.getId()]);
+  return link;
+}
+function btTdLuu_(p) {
+  var ma = vipMa_(p.ma), made = vipMade_(p.made); if (!ma || !made) return { ok: false, error: "Thiếu mã số hoặc mã đề." };
+  var all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
+  var hs = vipHs_(ma), b = btBlob_(p.pdf, "x.pdf"); if (!b) return { ok: false, error: "File PDF chưa đúng." };
+  var L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { ok: false, busy: true, error: "Máy chủ đang bận." };
+  try { return { ok: true, link: btTdGhi_(bo.goc, ma, hs ? hs.ten : (p.ten || ""), b) }; } finally { L.releaseLock(); }
+}
+
+/* =====================================================================
+   BẢN 199 (04/12/2026) – ĐỀ KHẮC PHỤC LỖI SAI KIỂU GAME (như Vạn Giới Toán Tiên)
+   Câu em làm sai → mỗi câu là 1 "ải": máy ra 1 câu NHÂN BẢN tương tự (tab "VIP – Câu nhân bản", 10 bản/câu, soạn lúc dựng đề VIP);
+   sai thì ra bản tương tự khác (tối đa 10), đúng mới qua ải → sang dạng sai tiếp theo. Trắc nghiệm được đảo phương án mỗi lần.
+   Mỗi lần trả lời ghi tab "VIP – Khắc phục" (Thời gian · Mã số · Mã đề · Câu · Lần · Kết quả · Trả lời); câu đã làm Đúng tính là đã khắc phục.
+   Lệnh (học sinh, không cần mật khẩu): vip_bt_kp_ds · vip_bt_kp_cau · vip_bt_kp_tra
+   ===================================================================== */
+var KP_TAB_NB = "VIP – Câu nhân bản", KP_TAB_LOG = "VIP – Khắc phục";
+function kpXuLy_(p) {
+  var a = String(p.a || ""), ma = vipMa_(p.ma);
+  if (!ma) return { ok: false, error: "Thiếu mã số." };
+  if (vipCount_("kp_" + ma + "_" + vipMin_(), 120) > 90) return { ok: false, busy: true, error: "Em làm chậm lại một chút nhé." };
+  try {
+    if (a === "vip_bt_kp_ds") return kpDs_(p, ma);
+    if (a === "vip_bt_kp_cau") return kpCau_(p, ma);
+    if (a === "vip_bt_kp_tra") return kpTra_(p, ma);
+  } catch (err) { console.error(err && err.stack || err); return { ok: false, busy: /Lock|timed out|too many/i.test(String(err)), error: "Máy chủ đang bận, em thử lại sau ít giây nhé." }; }
+  return { ok: false, error: "Yêu cầu khắc phục không hợp lệ" };
+}
+/* câu nhân bản theo mã đề + câu – bản 210: dùng chung bộ đệm với phần TRỘN ĐỀ của DeVIP (vipNbDe_) */
+function kpNb_(made, id) { return (vipNbDe_(made)[id] || []).filter(function (c) { return !(c.lan >= 100); }); }   // bản 236: bỏ câu vá lỗi riêng (Lần ≥ 100)
+function kpDaXong_(ma) {   // câu đã khắc phục (đã làm Đúng) của em: { "VIP16|I-5": 1 }
+  var sh = vipSS_().getSheetByName(KP_TAB_LOG), o = {}; if (!sh || sh.getLastRow() < 2) return o;
+  var n = sh.getLastRow() - 1, v = sh.getRange(2, 1, n, 6).getDisplayValues(), raw = sh.getRange(2, 2, n, 1).getValues();
+  v.forEach(function (r, i) { if (vipMaO_(raw[i][0], r[1]) === ma && /^Đúng/i.test(r[5])) o[vipMade_(r[2]) + "|" + String(r[3]).trim()] = 1; });
+  return o;
+}
+function kpDs_(p, ma) {
+  if (!vipHs_(ma)) return { ok: false, error: "Đề khắc phục lỗi sai chỉ dành cho học sinh VIP của thầy." };
+  var all = vipAll_(), bai = vipBaiAll_("").filter(function (b) { return b.ma === ma; }), cuoi = {};
+  bai.forEach(function (b) { cuoi[b.made] = b; });
+  var chon = [];
+  if (p.bai) { var ids = String(p.bai).split(","); chon = bai.filter(function (b) { return ids.indexOf(b.id) >= 0; }); }
+  else if (p.bo) { var bo = btBo_(all, vipMade_(p.bo)); if (bo) chon = bo.ds.map(function (m) { return cuoi[m]; }).filter(Boolean); }
+  else chon = Object.keys(cuoi).map(function (m) { return cuoi[m]; }).sort(function (x, y) { return btSoBo_(y.made) - btSoBo_(x.made); }).slice(0, 6);
+  var xong = kpDaXong_(ma), C = vipC_(), luu = {};
+  var out = chon.map(function (b) {
+    var e0 = all[b.made]; if (!e0) return null;
+    var ans = {}; try { ans = JSON.parse(b.ans || "{}") || {}; } catch (err) { }
+    var v = vipVer_(ans) || {}, e = vipDeBan_(e0, v), kq = vipCham_(e, ans);
+    luu["kpv_" + ma + "_" + b.made] = JSON.stringify(v);                  // phiên bản em đã thi → không ra lại đúng câu đó
+    var cau = e.qs.filter(function (q) { return kq.per[q.id] && kq.per[q.id].st !== "ok"; })
+      .map(function (q) { return { id: q.id, phan: q.phan, cau: q.cau, dang: q.dang, md: q.md, st: kq.per[q.id].st, xong: !!xong[b.made + "|" + q.id] }; });
+    // bản 210: làm khắc phục được NGAY sau khi nộp; chưa mở đáp án thì khoá lời giải (chỉ báo Đúng / Sai)
+    return { id: b.id, made: b.made, ten: e.ten, t: b.t, diem: b.diem, mo: true, khoa: !vipDaMo_(e0), cau: cau };
+  }).filter(Boolean);
+  try { if (Object.keys(luu).length) C.putAll(luu, 21600); } catch (err) { }
+  return { ok: true, bai: out, thieu: [] };
+}
+function kpVerEm_(ma, made) {   // phiên bản từng câu em đã nhận ở lần làm gần nhất
+  var h = vipC_().get("kpv_" + ma + "_" + made); if (h) { try { return JSON.parse(h) || {}; } catch (err) { } }
+  var b = vipBaiAll_(made).filter(function (x) { return x.ma === ma; }).pop(), v = {};
+  if (b) { try { v = vipVer_(JSON.parse(b.ans || "{}")) || {}; } catch (err) { } }
+  try { vipC_().put("kpv_" + ma + "_" + made, JSON.stringify(v), 21600); } catch (err) { }
+  return v;
+}
+function kpCau_(p, ma) {
+  var made = vipMade_(p.made), id = String(p.id || ""), lan = Math.max(1, parseInt(p.lan, 10) || 1);
+  var e = vipAll_()[made]; if (!e) return { ok: false, error: "Đề này hiện không còn trên web." };
+  var q0 = e.qs.filter(function (q) { return q.id === id; })[0]; if (!q0) return { ok: false, error: "Không tìm thấy câu " + id + "." };
+  // bản 213: phần LÀM LẠI CÂU SAI luôn mở đáp án + lời giải của bài tương tự (kể cả khi đề VIP chưa mở đáp án) → máy em chấm NGAY.
+  // Chỉ CÂU GỐC của đề VIP là còn khoá cho tới khi thầy mở đáp án (để không lộ đáp án đề thật).
+  var deKhoa = !vipDaMo_(e), khoa = false, daThi = +(kpVerEm_(ma, made)[id]) || 0;
+  var goc = vipBoDau_(q0.nd), ds = kpNb_(made, id).filter(function (x) { return x.lan !== daThi && vipBoDau_(x.nd) !== goc; }), k = 0, c;   // bỏ bản trùng câu gốc + bản em đã thi
+  if (daThi && !deKhoa) ds.push({ lan: 0, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img });       // em thi bản nhân → câu gốc cũng là bài tương tự (chỉ khi đã mở đáp án)
+  if (ds.length) { k = (lan - 1) % ds.length; c = ds[k]; } else { c = { lan: daThi ? 0 : 1, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img }; khoa = deKhoa; }   // không có bản nhân → câu gốc: chỉ mở khi đề đã mở đáp án
+  var phan = q0.phan, opts = (c.o || []).slice(), da = String(c.da || "").trim(), lg = khoa ? "" : (c.lg || "");
+  if (phan === "I") {
+    var di = "ABCD".indexOf(da.toUpperCase().charAt(0)); if (di < 0) di = 0;
+    var perm = vipShuffle_(4); opts = perm.map(function (i) { return c.o[i]; }); da = "ABCD".charAt(perm.indexOf(di));
+  }
+  var tk = Utilities.getUuid().replace(/-/g, "").slice(0, 24);
+  vipC_().put("kptk_" + tk, JSON.stringify({ ma: ma, made: made, id: id, lan: c.lan, phan: phan, da: da, lg: lg, khoa: khoa, o: phan === "I" ? opts : [] }), 21600);
+  // bản 200: gửi kèm khoá chấm (mã hoá XOR theo tk) để máy em chấm NGAY. Bản 210: chưa mở đáp án → KHÔNG gửi khoá, máy chủ chấm, chỉ báo Đúng/Sai
+  var keyDS = phan === "II" ? vipTF_(da) : [], keys3 = String(da).split(/[;|]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  var hien = phan === "II" ? keyDS.map(function (v, i) { return "abcd".charAt(i) + ") " + (v === "D" ? "Đúng" : "Sai"); }).join(" · ") : phan === "III" ? (keys3[0] || da) : da;
+  var kk = khoa ? "" : kpMa_(JSON.stringify({ phan: phan, da: phan === "II" ? keyDS : da, keys: keys3, hien: hien, lg: lg }), tk);
+  return { ok: true, q: { phan: phan, nd: c.nd, opts: phan === "III" ? [] : opts, img: c.img || "", dang: q0.dang, gy: c.gy || "" }, tk: tk, tong: ds.length || 1, lan: k + 1, kk: kk, khoa: khoa };
+}
+function kpMa_(str, tk) {   // UTF-8 → XOR theo tk → base64 (trình duyệt giải bằng kpGiai)
+  var u = unescape(encodeURIComponent(str)), out = [];
+  for (var i = 0; i < u.length; i++) out.push(((u.charCodeAt(i) ^ tk.charCodeAt(i % tk.length)) << 24) >> 24);
+  return Utilities.base64Encode(out);
+}
+function kpTra_(p, ma) {
+  var h = vipC_().get("kptk_" + String(p.tk || "").replace(/[^a-z0-9]/gi, "")), x = null; try { x = JSON.parse(h || "null"); } catch (err) { }
+  if (!x) return { ok: false, error: "Câu này đã quá lâu – em bấm ☰ Danh sách lỗi sai rồi làm lại ải này nhé." };
+  if (x.ma !== ma) return { ok: false, error: "Câu này không thuộc mã số của em." };
+  var a = p.ans, dung = false, hien = x.da, tl = "";
+  if (x.phan === "I") { tl = String(a || "").toUpperCase().charAt(0); dung = tl === x.da; }
+  else if (x.phan === "II") {
+    var key = vipTF_(x.da), my = (Array.isArray(a) ? a : []).map(function (s) { return String(s || "").toUpperCase().replace("Đ", "D"); });
+    dung = key.length === 4 && [0, 1, 2, 3].every(function (i) { return my[i] === key[i]; });
+    hien = key.map(function (v, i) { return "abcd".charAt(i) + ") " + (v === "D" ? "Đúng" : "Sai"); }).join(" · "); tl = my.join("");
+  } else {
+    tl = String(a || "").replace(/[|\n\r]/g, " ").trim().slice(0, 24); var n = vipNum_(tl);
+    var keys = String(x.da).split(/[;|]/).map(function (s) { return s.trim(); }).filter(Boolean);
+    dung = keys.some(function (kk) { var kn = vipNum_(kk); return kn !== null && n !== null ? Math.abs(kn - n) < 1e-9 : vipNorm_(kk) === vipNorm_(tl); });
+    hien = keys[0] || x.da;
+  }
+  try {
+    var ss = vipSS_(), sh = ss.getSheetByName(KP_TAB_LOG);
+    if (!sh) { sh = ss.insertSheet(KP_TAB_LOG); sh.getRange(1, 1, 1, 7).setValues([["Thời gian", "Mã số", "Mã đề", "Câu", "Lần", "Kết quả", "Trả lời"]]).setFontWeight("bold"); sh.getRange("B:B").setNumberFormat("@"); }
+    sh.appendRow([vipNow_(), vipMaGhi_(ma), x.made, x.id, (x.lan ? "Nhân bản " + x.lan : "Câu gốc") + " · thử " + (parseInt(p.thu, 10) || 1) + (x.khoa ? " · chưa mở đáp án" : ""), dung ? "Đúng" : "Sai", vipSafe_(tl, 30)]);
+  } catch (err) { console.error(err); }
+  if (x.khoa) return { ok: true, dung: dung, khoa: true, da: "", lg: "", het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };   // bản 210: chưa mở đáp án → chỉ báo Đúng / Sai
+  return { ok: true, dung: dung, da: hien, lg: x.lg, het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };
+}

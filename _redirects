@@ -1,0 +1,101 @@
+# _redirects cho Cloudflare Pages – sửa 23/11/2026 (bản 80)
+# LƯU Ý: Cloudflare KHÔNG hiểu cú pháp Netlify "200!" / "404!" và chỉ cho tối đa 100 dòng rewrite (200).
+# Trang /tai-lieu/ten-bai tự mở file ten-bai.html (hoặc ten-bai/index.html) nên KHÔNG cần dòng "... .html 200"
+# (dòng kiểu đó làm Cloudflare chuyển hướng vòng tròn). Chỉ thêm dòng 301 khi đổi link.
+
+# Ẩn file nội bộ khỏi người ngoài: mở link sẽ về trang chủ
+/HUONG-DAN.txt   /   301
+/AppsScript_*   /   301
+/Mau_danh_sach_tai_lieu.xlsx   /   301
+/TEN-GON-CHUONG-BAI.txt   /   301
+/Mau_tab_Luyen_de.csv   /   301
+# Bản 154: công cụ dựng web (mã hoá kho App) – chỉ nằm trong zip của thầy, không cho người ngoài mở
+/_cong_cu/*   /   301
+
+# Đổi link (301) – giữ nguyên từ bản cũ
+/bai-viet/tu-tien-pha-dao-toan-tro-choi-luyen-toan-mien-phi    /bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi/   301
+/bai-viet/tu-tien-pha-dao-toan-tro-choi-luyen-toan-mien-phi/   /bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi/   301
+/bai-viet/cong-thuc-dao-ham-day-du-va-cach-nho-nhanh   /bai-viet/cong-thuc-dao-ham-day-du-va-cach-nho-nhanh/   301
+/bai-viet/cap-so-cong-cap-so-nhan-cong-thuc-va-cac-dang-bai   /bai-viet/cap-so-cong-cap-so-nhan-cong-thuc-va-cac-dang-bai/   301
+/bai-viet/cau-truc-de-thi-tot-nghiep-thpt-mon-toan-va-cach-tinh-diem   /bai-viet/cau-truc-de-thi-tot-nghiep-thpt-mon-toan-va-cach-tinh-diem/   301
+/bai-viet/lo-trinh-on-thi-vao-lop-10-mon-toan-6-thang   /bai-viet/lo-trinh-on-thi-vao-lop-10-mon-toan-6-thang/   301
+/bai-viet/cong-thuc-luong-giac-can-nho-lop-10-lop-11   /bai-viet/cong-thuc-luong-giac-can-nho-lop-10-lop-11/   301
+/bai-viet/phuong-trinh-bac-hai-va-dinh-li-vi-et-lop-9   /bai-viet/phuong-trinh-bac-hai-va-dinh-li-vi-et-lop-9/   301
+/bai-viet/app-giao-vien-soan-chuyen-de-toan-tu-dong   /bai-viet/app-giao-vien-soan-chuyen-de-toan-tu-dong/   301
+/bai-viet/lam-the-nao-giup-con-hoc-toan-huong-dan-phu-huynh   /bai-viet/lam-the-nao-giup-con-hoc-toan-huong-dan-phu-huynh/   301
+/bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi   /bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi/   301
+/bai-viet/cach-hoc-toan-hieu-qua-cho-hoc-sinh-mat-goc   /bai-viet/cach-hoc-toan-hieu-qua-cho-hoc-sinh-mat-goc/   301
+/bai-viet/gioi-han-day-so-cac-dang-bai-va-meo-giai-nhanh   /bai-viet/gioi-han-day-so-cac-dang-bai-va-meo-giai-nhanh/   301
+/bai-viet   /bai-viet/   301
+/gioi-thieu   /gioi-thieu/   301
+/lien-he   /lien-he/   301
+/chinh-sach-bao-mat   /chinh-sach-bao-mat/   301
+/dieu-khoan-su-dung   /dieu-khoan-su-dung/   301
+/toan-6   /toan-6/   301
+/toan-7   /toan-7/   301
+/toan-8   /toan-8/   301
+/toan-9   /toan-9/   301
+/toan-10   /toan-10/   301
+/toan-11   /toan-11/   301
+/toan-12   /toan-12/   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-so-gd-dt-bac-ninh   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-so-gd-dt-bac-ninh-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-th-thcs-va-thpt-truong-vinh-ky-t   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-th-thcs-thpt-truong-vinh-ky-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-chuyen-nguyen-tat-thanh-qua   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-chuyen-nguyen-tat-thanh-quang-ngai-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-hoai-duc-a-ha-noi-ma-de-110   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-hoai-duc-a-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-le-quy-don-quang-ngai-ma-de   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-le-quy-don-quang-ngai-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-mac-dinh-chi-tp-hcm-ma-de-2   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-mac-dinh-chi-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-nguyen-thi-minh-khai-ha-tin   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-nguyen-thi-minh-khai-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-nguyen-trai-hoi-an-da-nang-   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-nguyen-trai-hoi-an-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-phan-chau-trinh-da-nang-ma-   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-phan-chau-trinh-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-quang-tri-quang-tri-ma-de-1   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-quang-tri-quang-tri-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-ton-that-tung-da-nang-ma-de   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-ton-that-tung-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-12-nam-2025-2026-thpt-chuyen-le-khiet-quang-ngai-   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-chuyen-le-khiet-quang-ngai-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-12-nam-2025-2026-thpt-chuyen-nguyen-tat-thanh-qua   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-chuyen-nguyen-tat-thanh-quang-ngai-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-12-nam-2025-2026-thpt-mac-dinh-chi-tp-hcm-ma-de-2   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-mac-dinh-chi-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-12-nam-2025-2026-thpt-nguyen-thai-binh-tp-hcm-ma-   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-nguyen-thai-binh-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-hoc-ki-i-toan-12-nam-2025-2026-thpt-nguyen-trai-hoi-an-da-nang-   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-nguyen-trai-hoi-an-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-ki-i-toan-11-nam-2025-2026-thpt-hoa-vang-da-nang-ma-de-101   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-hoa-vang-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-ki-i-toan-11-nam-2025-2026-thpt-so-1-le-loi-quang-tri-ma-de-101   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-so-1-le-loi-quang-tri-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-ki-i-toan-12-nam-2025-2026-thpt-hoa-vang-da-nang-ma-de-0101   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-hoa-vang-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-ki-i-toan-12-nam-2025-2026-thpt-que-son-da-nang-ma-de-101   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-que-son-da-nang-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-ky-i-toan-11-nam-2025-2026-thpt-thanh-mien-hai-phong-ma-de-1101   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-thanh-mien-hai-phong-2025-2026   301
+/luyen-de/de-kiem-tra-cuoi-ky-i-toan-12-nam-2025-2026-thpt-phu-loc-hue-ma-de-132   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-phu-loc-hue-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-cu-chinh-lan-phu-tho-ma-de-2345   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-cu-chinh-lan-phu-tho-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-kien-an-hai-phong-ma-de-101   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-kien-an-hai-phong-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-luong-the-vinh-tp-hcm-ma-de-111   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thcs-thpt-luong-the-vinh-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-nguyen-gia-thieu-ha-noi-ma-de-11   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-nguyen-gia-thieu-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-nguyen-thi-minh-khai-tp-hcm-ma-d   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-nguyen-thi-minh-khai-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-nhan-chinh-ha-noi-ma-de-456   /tai-lieu/giai-chi-tiet-de-hk1-lop-11-thpt-nhan-chinh-2025-2026-va-3-de-tuong-tu   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-phan-huy-chu-dong-da-ha-noi-ma-d   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-phan-huy-chu-dong-da-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-phung-khac-khoan-thach-that-ha-n   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-phung-khac-khoan-thach-that-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-tran-phu-hoan-kiem-ha-noi-ma-de-   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-tran-phu-hoan-kiem-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-thpt-van-xuan-hoai-duc-ha-noi-de-le   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-thpt-van-xuan-hoai-duc-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-11-nam-2025-2026-truong-thuc-hanh-sai-gon-tp-hcm-ma-de   /tai-lieu/giai-chi-tiet-de-hk1-toan-11-truong-thuc-hanh-sai-gon-tp-hcm-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-12-nam-2025-2026-thpt-phung-khac-khoan-thach-that-ha-n   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-phung-khac-khoan-thach-that-ha-noi-2025-2026   301
+/luyen-de/de-kiem-tra-hoc-ki-i-toan-12-nam-2025-2026-thpt-van-xuan-hoai-duc-ha-noi-de-le   /tai-lieu/giai-chi-tiet-de-hk1-toan-12-thpt-van-xuan-hoai-duc-ha-noi-2025-2026   301
+/luyen-de/de-on-luyen-hoc-ki-i-toan-11-de-so-01-tuong-tu-de-thpt-nhan-chinh   /tai-lieu/giai-chi-tiet-de-hk1-lop-11-thpt-nhan-chinh-2025-2026-va-3-de-tuong-tu   301
+/luyen-de/de-on-luyen-hoc-ki-i-toan-11-de-so-02-tuong-tu-de-thpt-nhan-chinh   /tai-lieu/giai-chi-tiet-de-hk1-lop-11-thpt-nhan-chinh-2025-2026-va-3-de-tuong-tu   301
+/luyen-de/de-on-luyen-hoc-ki-i-toan-11-de-so-03-tuong-tu-de-thpt-nhan-chinh   /tai-lieu/giai-chi-tiet-de-hk1-lop-11-thpt-nhan-chinh-2025-2026-va-3-de-tuong-tu   301
+/luyen-de/de-on-tap-cuoi-hoc-ki-i-toan-11-nam-2025-2026-thpt-chuyen-luong-van-chanh-dak-la   /tai-lieu/giai-chi-tiet-de-on-tap-hk1-toan-11-thpt-chuyen-luong-van-chanh-dak-lak-2025-202   301
+
+# Quy tắc có dấu * đặt cuối
+/_seo/*   /   301
+/bai-viet/tu-tien-pha-dao-toan-tro-choi-luyen-toan-mien-phi/*  /bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi/:splat   301
+
+# Bản 243 (07/12/2026): trang tài liệu viết tay cũ trùng nội dung với tài liệu trong Sheet -> chuyển hẳn sang trang mới (tránh trùng lặp nội dung SEO)
+/tai-lieu/giai-chi-tiet-de-thi-thu-truong-nguyen-khuyen   /tai-lieu/de-thi-thu-so-1-nguyen-khuyen-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-truong-nguyen-khuyen/   /tai-lieu/de-thi-thu-so-1-nguyen-khuyen-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-truong-le-thanh-tong-11-2026   /tai-lieu/de-thi-thu-so-2-le-thanh-tong-11-2026-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-truong-le-thanh-tong-11-2026/   /tai-lieu/de-thi-thu-so-2-le-thanh-tong-11-2026-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-truong-nguyen-khuyen-ngay-13-11-2026   /tai-lieu/de-thi-thu-so-3-nguyen-khuyen-ngay-13-11-2026-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-truong-nguyen-khuyen-ngay-13-11-2026/   /tai-lieu/de-thi-thu-so-3-nguyen-khuyen-ngay-13-11-2026-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-thcs-ngo-si-lien-ha-noi-16-11-2026-va-3-de-on-tap   /tai-lieu/de-thi-thu-so-1-thcs-ngo-si-lien-ha-noi-16-11-2026-va-3-de-on-tap-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-thcs-ngo-si-lien-ha-noi-16-11-2026-va-3-de-on-tap/   /tai-lieu/de-thi-thu-so-1-thcs-ngo-si-lien-ha-noi-16-11-2026-va-3-de-on-tap-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-thcs-cau-giay-a-11-11-2026-va-3-de-on-tap   /tai-lieu/de-thi-thu-so-2-thcs-cau-giay-a-11-11-2026-va-3-de-on-tap-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-thi-thu-thcs-cau-giay-a-11-11-2026-va-3-de-on-tap/   /tai-lieu/de-thi-thu-so-2-thcs-cau-giay-a-11-11-2026-va-3-de-on-tap-giai-chi-tiet   301
+/tai-lieu/ky-thuat-trai-phang-hinh-lop-11-12-93-bai   /tai-lieu/chuyen-de-vdc-so-1-ky-thuat-trai-phang-hinh-lop-11-12-93-bai-giai-chi-tiet   301
+/tai-lieu/ky-thuat-trai-phang-hinh-lop-11-12-93-bai/   /tai-lieu/chuyen-de-vdc-so-1-ky-thuat-trai-phang-hinh-lop-11-12-93-bai-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-cuong-hk1-toan-7-acsimet-2026-2027   /tai-lieu/de-cuong-hk1-so-1-toan-7-acsimet-2026-2027-giai-chi-tiet   301
+/tai-lieu/giai-chi-tiet-de-cuong-hk1-toan-7-acsimet-2026-2027/   /tai-lieu/de-cuong-hk1-so-1-toan-7-acsimet-2026-2027-giai-chi-tiet   301
+/tai-lieu/bo-de-tong-on-chuong-vecto   /tai-lieu/tong-on-chuong-vecto-so-1-bo-9-de-toan-10-muc-7-8-9-10-giai-chi-tiet   301
+/tai-lieu/bo-de-tong-on-chuong-vecto/   /tai-lieu/tong-on-chuong-vecto-so-1-bo-9-de-toan-10-muc-7-8-9-10-giai-chi-tiet   301

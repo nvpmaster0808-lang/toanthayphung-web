@@ -1,0 +1,38 @@
+<section class="nd" id="noi-dung"><style>.nd{max-width:980px;margin:26px auto 10px;padding:22px 26px;background:#fff;border:1px solid #e8dcb8;border-radius:14px;line-height:1.75;color:#1f2937;box-shadow:0 8px 22px rgba(11,31,58,.06)}.nd h2{font-family:"Playfair Display",serif;color:#0b1f3a;font-size:24px;margin:0 0 12px}.nd h3{color:#0b1f3a;font-size:18px;margin:22px 0 6px;padding-left:10px;border-left:4px solid #d4af37}.nd p{margin:6px 0}.nd .nd-src{background:#fbf6e6;border-left:4px solid #d4af37;padding:10px 14px;border-radius:8px;font-size:15px}.nd .nd-opt{font-weight:600;color:#0b1f3a}.nd .nd-b{color:#1d4ed8}.nd .nd-kl{color:#b91c1c}.nd .nd-lg{margin-top:10px;color:#0b1f3a}.nd .nd-note{color:#5b6886;font-size:14.5px}@media(max-width:640px){.nd{padding:16px 14px}.nd h2{font-size:21px}}</style><h2>Trích nội dung tài liệu</h2>
+<p class="nd-src"><strong>Nguồn:</strong> đề gốc <em>Đề HSG Toán 12 chọn đội tuyển quốc gia – đh vinh (nghệ an) 2026-2027</em> do <strong>Bộ giáo dục và đào tạo, Trường Đại học Vinh</strong> biên soạn; đề được sưu tầm phục vụ học tập, bản quyền đề thuộc đơn vị ra đề. Lời giải chi tiết từng bước, file đề sạch và file dãn dòng do <strong>Th.S Nguyễn Văn Phùng</strong> biên soạn.</p>
+<p>Dưới đây thầy trích một phần nội dung của tài liệu (đề bài và lời giải chi tiết) để các em xem nhanh ngay trên web. Bản đầy đủ, có hình vẽ và công thức trình bày chuẩn, các em xem trong khung đọc PDF hoặc tải về ở phía trên.</p>
+<h3>Bài 3</h3>
+<p>(5,0 điểm). Có 30 học sinh tham dự một khóa học gồm 100 tiết. Kết thúc khóa học, những học sinh đi học ít hơn 56 tiết sẽ không được dự thi cuối khóa. Biết rằng trong mỗi tiết học đều có nhiều hơn nửa số học sinh vắng mặt. a) Chứng minh rằng có ít nhất một học sinh không được dự thi cuối khóa. b) Tìm số nguyên N lớn nhất sao cho chắc chắn có ít nhất N học sinh không được dự thi cuối khóa.</p>
+<p class="nd-lg"><strong>Lời giải</strong> a) Bước 1: Mỗi tiết có nhiều hơn 15 học sinh vắng, tức ít nhất 16 em vắng, nên có nhiều nhất 14 em đi học. Do đó tổng số lượt đi học của cả lớp trong 100 tiết không vượt quá 100 · 14 = 1400.</p>
+<p><strong class="nd-b">Bước 2:</strong> Giả sử cả 30 em đều được dự thi thì mỗi em đi học ít nhất 56 tiết, tổng số lượt đi học ít nhất 30 · 56 = 1680 &gt; 1400 – vô lí.</p>
+<p class="nd-kl"><strong>Kết luận:</strong> Có ít nhất một học sinh không được dự thi. (2,0 điểm)</p>
+<p>b) Bước 1: Chặn dưới. Gọi t là số học sinh được dự thi. Đếm lượt đi học: 56t ≤ 1400 ⇒ t ≤ 25. Vậy luôn có ít nhất 30 − 25 = 5 học sinh không được dự thi, tức N ≥ 5. (1,5 điểm)</p>
+<p><strong class="nd-b">Bước 2:</strong> Xây dựng trường hợp có đúng 5 em không được thi. Đánh số 25 học sinh đầu là 0, 1,..., 24; chia 100 tiết thành 4 vòng, mỗi vòng 25 tiết. Ở tiết thứ j (j = 0, 1,..., 24) của mỗi vòng, cho đúng 14 em j, j + 1,..., j + 13 (mod 25)</p>
+<p>đi học; 16 em còn lại (gồm 11 em của nhóm đầu và 5 em cuối) vắng mặt – hợp lệ vì 16 &gt; 15. Tiết của vòng</p>
+<p>Các em đi học</p>
+<p><strong class="nd-b">Bước 3:</strong> Em số s đi học ở các tiết j ∈ {s − 13,..., s} (mod 25), tức đúng 14 tiết mỗi vòng, nên sau 4 vòng đi học đúng 56 tiết và được dự thi. Chỉ 5 em cuối (không đi học tiết nào) bị cấm thi. Vậy không thể khẳng định chắc chắn có 6 em bị cấm thi. (1,5 điểm)</p>
+<p class="nd-kl"><strong>Kết luận:</strong> N = 5. a) Đã chứng minh (đpcm). b) N = 5.</p>
+<p>Nhận xét: Đây là kĩ thuật đếm hai cách (đếm số lượt đi học theo tiết và theo học sinh); phần xây dựng dùng “cửa sổ trượt” theo modulo 25 để chia đều số buổi.</p>
+<h3>Bài 7</h3>
+<p>(7,0 điểm). Bé An có một bộ cờ gồm 32 quân cờ. An chơi trò chơi đặt lần lượt các quân cờ lên một bàn cờ kích thước n × n. Trên bàn cờ, một ô gọi là hợp lệ nếu ô đó chưa có quân cờ nào đồng thời tổng số quân cờ đang có trên 2n − 2 ô cùng hàng hoặc cùng cột với ô đó là một số chẵn. Mỗi bước An đặt một quân cờ vào một ô hợp lệ. a) Xét n = 8 và bàn cờ được tô trắng đen như bàn cờ vua tiêu chuẩn. Chứng minh rằng An có thể đặt hết 32 quân cờ vào 32 ô trắng của bàn cờ. b) Với n = 8, chứng minh rằng nếu với mỗi bước đặt quân cờ An chọn ngẫu nhiên một ô hợp lệ thì An luôn đặt được toàn bộ 32 quân cờ lên bàn cờ. c) Với n = 7, hỏi nếu với mỗi bước đặt quân cờ An chọn ngẫu nhiên một ô hợp lệ thì có còn đảm bảo luôn đặt được toàn bộ 32 quân cờ lên bàn cờ hay không? Vì sao?</p>
+<p class="nd-lg"><strong>Lời giải</strong></p>
+<p><strong class="nd-b">Bước 1:</strong> Mô hình hóa. Gọi ri, c j lần lượt là số quân trên hàng i, cột j. Ô trống (i; j) có tổng số quân trên các ô cùng hàng hoặc cùng cột bằng ri + c j, nên (i; j) hợp lệ ⇔ (i; j) trống và ri ≡ c j</p>
+<p><strong class="nd-b">Bước 2:</strong> Bất biến. Gọi u, v lần lượt là số hàng, số cột chứa lẻ quân. Ban đầu u = v = 0. Mỗi nước đi hợp lệ thuộc đúng một trong hai dạng: đặt vào giao của hàng chẵn và cột chẵn (khi đó u, v cùng tăng 1), hoặc giao của hàng lẻ và cột lẻ (u, v cùng giảm 1). Vậy luôn có u = v. (1,0 điểm) a) Bước 1: Đánh số hàng, cột từ 1 đến 8, ô góc trên bên trái màu trắng; ô trắng là các ô (i; j) với i + j chẵn. Chia 32 ô trắng thành 4 nhóm M0, M1, M2, M3 với Mk = {(i; j): j ≡ i + 2k</p>
+<p>Mỗi nhóm có đúng một ô trên mỗi hàng và mỗi cột (như các “đường chéo”). An đặt lần</p>
+<p>lượt hết M0, rồi M1, M2, M3 theo thứ tự đánh số trong hình.</p>
+<p><strong class="nd-b">Bước 2:</strong> Khi bắt đầu nhóm Mk, mọi hàng và mọi cột đều có đúng k quân. Trong nhóm, mỗi ô sắp đặt nằm trên hàng và cột chưa được dùng trong nhóm đó, nên ri = c j = k, tổng 2k chẵn: ô hợp lệ. Vậy mọi bước đều hợp lệ và An đặt hết 32 quân vào 32 ô trắng. (2,0 điểm) b) Bước 1: Giả sử An bị kẹt (không còn ô hợp lệ) sau khi đặt m quân. Theo bất biến, có u hàng lẻ và u cột lẻ (0 ≤ u ≤ 8).</p>
+<p><strong class="nd-b">Bước 2:</strong> Không còn ô hợp lệ nghĩa là mọi ô giao của một hàng và một cột cùng tính chẵn lẻ đều đã có quân: có u · u ô (hàng lẻ – cột lẻ) và (8 − u)² ô (hàng chẵn – cột chẵn). Do đó m ≥ u2 + (8 − u)² = 2(u − 4)² + 32 ≥ 32.</p>
+<p><strong class="nd-b">Bước 3:</strong> Vậy trước khi đặt đủ 32 quân, An không thể bị kẹt, dù chọn ô hợp lệ thế nào. (2,0 điểm)</p>
+<p class="nd-kl"><strong>Kết luận:</strong> An luôn đặt được toàn bộ 32 quân. c) Bước 1: Câu trả lời là không. Xét cách chọn (ngẫu nhiên vẫn có thể xảy ra) sau: điền khối 3 × 3 góc trên bên trái theo thứ tự 1 → 9 (ba “đường chéo” như câu a), rồi điền khối 4 × 4 góc dưới bên phải theo thứ tự 10 → 25.</p>
+<p><strong class="nd-b">Bước 2:</strong> Mỗi bước đều hợp lệ (cùng lí do như câu a): trong mỗi “đường chéo”, hàng và cột của ô sắp đặt có cùng số quân. Sau 25 quân: ba hàng và ba cột của khối 3 × 3 đều có</p>
+<p>3 quân (lẻ); bốn hàng và bốn cột còn lại có 4 quân (chẵn).</p>
+<p><strong class="nd-b">Bước 3:</strong> Mọi ô trống đều là giao của một hàng lẻ với một cột chẵn hoặc ngược lại, nên không hợp lệ. An bị kẹt khi mới đặt 25 quân, còn thừa 7 quân. (2,0 điểm)</p>
+<p class="nd-kl"><strong>Kết luận:</strong> Với n = 7, không đảm bảo đặt được hết 32 quân. a), b) Đã chứng minh (đpcm). c) Không – có cách chọn khiến An bị kẹt sau 25 quân.  </p>
+<p>Nhận xét: Với n = 7, đánh giá như câu b) chỉ cho m ≥ min u2 + (7 − u)² = 25 &lt; 32, u</p>
+<p>và cách điền trên cho thấy chặn 25 đạt được. Em đã mô phỏng 3000 ván chọn ngẫu nhiên với n = 8: không ván nào bị kẹt trước 32 quân. – HẾT –</p>
+<p>THANG ĐIỂM VÀ MA TRẬN ĐỀ A. Bảng đáp số tổng hợp Bài</p>
+<p>Đáp số / kết luận</p>
+<p>a), b) đpcm; điểm chung là hình chiếu của I trên Y F</p>
+<p>a), b) đpcm; c) không</p>
+<p>B. Thang điểm chi tiết (tổng 40 điểm) Đề gốc không kèm hướng dẫn chấm; thang điểm từng ý dưới đây do em đề xuất theo cấu trúc lời giải, tổng điểm mỗi bài đúng như đề. Bài</p>
+</section>

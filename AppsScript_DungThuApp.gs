@@ -1,0 +1,1375 @@
+/* =====================================================================
+   APP GIÁO VIÊN – MÁY CHỦ DÙNG THỬ + THỐNG KÊ SỬ DỤNG – toanthayphung.vn (bản 238, 06/12/2026)
+   ---------------------------------------------------------------------
+   MỚI Ở BẢN 238 – 🎁 ĐĂNG KÝ LÀ ĐƯỢC DÙNG THỬ VIP 1 TUẦN (tự động hoàn toàn):
+   • Giáo viên bấm "Đăng ký" trong App, nhập Gmail + SĐT → máy chủ TỰ THÊM Gmail vào tab ThanhVien với hạn = hôm nay + 7 ngày,
+     ghi chú "DÙNG THỬ 1 TUẦN … · SĐT …", tạo mật khẩu và gửi về Gmail đó → thầy cô đăng nhập là dùng như thành viên VIP.
+   • Mỗi Gmail (và mỗi SĐT – vì 1 SĐT chỉ đi với 1 Gmail) chỉ được dùng thử 1 lần.
+   • Hết 7 ngày: tự đóng (hết hạn → tự thoát đăng nhập) và mỗi giờ máy chủ tự gửi Gmail báo hết hạn, mời đăng ký gói
+     "Sở hữu App Giáo viên + File Word" 500k/năm (ghi "đã báo hết hạn" vào ghi chú để không gửi lặp).
+   • Thầy muốn cho ai thành thành viên chính thức: chỉ cần sửa ô het_han của dòng đó (vd 1 năm) – như mọi thành viên khác.
+   • CÀI: dán đè file → Lưu → Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai (link /exec giữ nguyên).
+     (Báo hết hạn chạy kèm lịch "dongBoThanhVien" mỗi giờ đã có sẵn – không phải cài thêm lịch.)
+   • BẢN 238b – tab DungThu có thêm 2 cột: K "ngay_khoa_app" (ngày app tự khoá) và L "trang_thai_dung_thu"
+     (Đang dùng thử – còn n ngày / Đã khoá / Thành viên VIP / Chưa dùng thử 1 tuần). Tự cập nhật mỗi giờ và mỗi khi có người đăng ký;
+     cập nhật ngay: menu 📊 App Giáo viên → "Cập nhật ngày khoá app (tab DungThu)".
+   • BẢN 238c – SỬA LỖI: người dùng thử mới bị ghi xuống tận dòng 1001 của tab ThanhVien (vì cột "Còn lại" có công thức kéo tới
+     dòng 1000). Nay thêm dòng ngay sau thành viên cuối; các dòng đã lạc tự được gom lên (mỗi giờ) hoặc bấm menu
+     📊 App Giáo viên → "Gom thành viên mới lên đúng chỗ (tab ThanhVien)".
+   • Người đăng ký TRƯỚC bản 238 (chỉ được +10 lượt) chưa có ngày khoá. Muốn tặng họ 1 tuần dùng thử: menu 📊 App Giáo viên →
+     "Cấp dùng thử 1 tuần cho người đã đăng ký trước" (máy chủ hỏi lại trước khi gửi Gmail mật khẩu cho họ).
+   MỚI Ở BẢN 236 – 📁 TÀI LIỆU ĐÃ TẠO lưu theo tài khoản thành viên (mở App máy nào cũng thấy):
+   • Sheet tự có tab "TaiLieuDaTao" (mỗi tài liệu 1 dòng: mã, Gmail, tên, loại, lớp, mô tả, số câu, ngày tạo/sửa, file dữ liệu, dung lượng).
+   • Dữ liệu từng tài liệu (bản ghi nén vài chục KB) nằm trong thư mục Drive "APP GIÁO VIÊN – TÀI LIỆU ĐÃ TẠO (dữ liệu, không xoá)" – tự tạo lần đầu.
+   • Mỗi Gmail tối đa 500 tài liệu; chỉ đúng chủ tài khoản (đã đăng nhập Gmail + mật khẩu) đọc / sửa / xoá được tài liệu của mình.
+   • CÀI: dán đè file → Lưu → Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai (link /exec giữ nguyên).
+     (Lần lưu đầu tiên Apps Script có thể hỏi thêm quyền Drive – nếu có, chạy hàm thuTaiLieuDaTao một lần để cấp quyền.)
+   MỚI Ở BẢN 176 – 🤖 đọc đề từ ảnh + giải từng bước bằng Gemini (khoá ở Thuộc tính tập lệnh GEMINI_KEY). Chạy hàm thuAI để thử khoá.
+   MỚI Ở BẢN 175 – CHẠY HÀM caiDat175 MỘT LẦN sau khi dán:
+   • Cột mật khẩu chuyển về CỘT B (ngay cạnh Gmail) để thầy dễ theo dõi; máy chủ đọc cột theo TÊN nên thầy đổi chỗ cột vẫn chạy đúng.
+   • Mỗi tài khoản đúng 3 thiết bị: ô cac_may ghi rõ "Máy 1: … · thiết bị · ngày", máy thứ 4 KHÔNG đăng nhập được.
+     Thầy xoá 1 dòng máy trong ô → máy đó tự thoát (trong ≤ 1 giờ) và tài khoản được đăng nhập 1 máy mới.
+   MỚI Ở BẢN 174 – GMAIL + MẬT KHẨU cho thành viên (bảo mật cao)
+   • Tab ThanhVien có thêm cột J "mat_khau" và K "da_gui_mk". Thầy điền Gmail mới → máy chủ TỰ TẠO mật khẩu ngẫu nhiên
+     8 ký tự, ghi vào cột J và GỬI VỀ ĐÚNG GMAIL ĐÓ. Thầy tự sửa ô mật khẩu (hoặc xoá ô để máy tạo mới) → mật khẩu mới tự gửi về
+     Gmail thành viên, mọi máy đang đăng nhập Gmail đó bị thoát.
+   • Đăng nhập App / tải Word trên web: Gmail + mật khẩu. Sai 5 lần / 15 phút → khoá 15 phút.
+   • Nút "Quên / đổi mật khẩu": máy chủ tạo mật khẩu ngẫu nhiên mới gửi về Gmail – CHỈ Gmail có trong danh sách thành viên;
+     Gmail tự do: báo không phải thành viên. Mỗi Gmail tối đa 3 lần / giờ.
+   • CÀI: dán đè file → Lưu → chạy hàm caiDatMatKhau (tạo + gửi mật khẩu cho mọi thành viên chưa có) → Triển khai → Phiên bản mới.
+   ---------------------------------------------------------------------
+   MỚI Ở BẢN 146 – THỐNG KÊ AI VÀO APP, TẢI FILE NÀO + BÁO CÁO GMAIL HẰNG NGÀY
+   • App gửi về mỗi lần: mở app, TẠO (đề / phiếu / chuyên đề / giáo án), TẢI file (tên file), mở tài liệu trong Kho đề.
+     Mỗi máy có 1 MÃ MÁY cố định (vd M7K2Q9XA); thành viên thì kèm Gmail; thầy cô có điền tên/SĐT/đơn vị ở
+     mục "Thông tin GV" của app thì kèm luôn để thầy biết là ai.
+   • Sheet tự có thêm 4 tab:
+       NhatKyApp – mỗi việc 1 dòng (thời gian, mã máy, Gmail, họ tên, SĐT, đơn vị, việc, chi tiết, mục, thiết bị).
+       ThongKe   – BẢNG THỐNG KÊ NGƯỜI DÙNG: mỗi người 1 dòng (lần đầu/lần cuối vào, số ngày dùng, lượt mở, tạo, tải,
+                   các file đã tải). Tự cập nhật mỗi giờ; muốn cập nhật ngay: menu 📊 App Giáo viên → Cập nhật bảng thống kê.
+       TheoNgay  – mỗi ngày 1 dòng: số người dùng, người mới, lượt mở / tạo / tải.
+       FileTai   – file nào được tải bao nhiêu lượt, bao nhiêu người.
+   • 7h sáng mỗi ngày tự gửi BÁO CÁO NGÀY HÔM QUA về Gmail của thầy (kèm file Excel thống kê).
+
+   MỚI Ở BẢN 173 – App hiện HẠN DÙNG của thành viên (đến ngày …, còn n ngày; ≤ 15 ngày nhắc gia hạn).
+   MỚI Ở BẢN 172 – KHÔNG AI VÀO ĐƯỢC CẢ KHO WORD (mỗi giờ tự gỡ quyền); thành viên tải Word từng bài / cả bộ của bài (.zip).
+   MỚI Ở BẢN 171 – ĐĂNG NHẬP CHỈ BẰNG GMAIL (bỏ mật khẩu) + TẢI WORD TRÊN WEB + CHỐNG DÙNG CHÙA
+   • Tab ThanhVien: A gmail · B họ tên · C ghi chú · D hạn (▼ 1/2/3 năm) · E ma_phien (xoá = đăng xuất mọi máy) · F lần vào cuối
+     · G các máy (tối đa 3, xoá ô = cho máy mới) · H kho Word (tự ghi) · I còn lại (công thức).
+   • CÀI 1 LẦN: dán file → Lưu → chạy hàm caiDatDangNhapGmail → cho phép → Triển khai → Phiên bản mới.
+   MỚI Ở BẢN 157 – ĐĂNG NHẬP / ĐĂNG KÝ NGAY TRONG APP (xem cuối tệp):
+   • Thành viên VIP (tab ThanhVien) đăng nhập bằng Gmail + MẬT KHẨU. Bấm "Gửi mật khẩu về Gmail" → máy chủ tạo mật khẩu (cột mat_khau)
+     và gửi về đúng Gmail đó – CHỈ Gmail có trong tab ThanhVien mới được gửi. Thầy đổi mật khẩu: sửa/xoá ô mat_khau (xoá = lần gửi sau tạo mới).
+     Gmail admin nvpmaster0808@gmail.com luôn là thành viên.
+   • Giáo viên dùng thử: mỗi máy 10 lượt TẢI; bấm "Đăng ký" (Gmail + SĐT) → thêm 10 lượt (tab DungThu, cột them_luot để thầy cộng thêm).
+     Mỗi SĐT chỉ đi cùng 1 Gmail (và ngược lại).
+   MỚI Ở BẢN 155: nút 🗑 xoá yêu cầu trong hàng đợi (sb_xoa).
+   MỚI Ở BẢN 154 – HÀNG ĐỢI SOẠN BÀI (chỉ thầy Phùng, có MÃ THẦY): xem cuối tệp. Cài 1 lần: chạy hàm datMaThaySoan, lấy mã trong Nhật ký.
+
+   MỚI Ở BẢN 152 – ĐỀ ONLINE CHO GIÁO VIÊN (không gửi Gmail từ máy chủ → không tốn lượt Gmail/Brevo của web)
+   • Giáo viên điền Gmail nhận kết quả; chọn "hiện lời giải ngay" hoặc "giữ đáp án đến khi tôi mở"; máy chủ tự chấm.
+   • Link quản lý (#MÃ~khoá): bảng điểm, thống kê từng câu, Mở/Khoá đáp án cả lớp, gửi đáp án cả lớp bằng Gmail của giáo viên.
+   • Học sinh nhập Họ tên + Gmail; gửi kết quả về Gmail bằng Gmail của chính em (CC giáo viên); xem lại bài ở máy khác bằng Gmail.
+   • Đề của thành viên 👑: báo cáo phân tích theo mức độ/dạng + luyện câu tương tự (từ kho app) cho câu sai.
+   • Tab DeOnline thêm cột gmail_nhan_kq, che_do, vip, mo_dap_an; tab KetQuaOnline thêm gmail_hs, bai_lam (tự thêm).
+
+   MỚI Ở BẢN 148 – "THÀNH ĐỀ ONLINE" TỪ APP GIÁO VIÊN
+   • Trong app bấm "📝 Thành đề online" → đề được lưu thành 1 file trong thư mục Drive "Đề online – App Giáo viên"
+     và 1 dòng ở tab DeOnline; app nhận về link làm bài ngắn (toanthayphung.vn/app/lam/#mã) + link xem kết quả.
+   • Học sinh nộp bài → mỗi lần nộp 1 dòng ở tab KetQuaOnline (họ tên, điểm, số câu đúng, thời gian làm).
+   • Báo cáo Gmail 7h sáng có thêm mục "Đề online tạo từ App" (đề mới tạo, lượt nộp bài).
+   • Cập nhật: dán đè file này → Lưu → Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản mới → Triển khai.
+
+   CÀI ĐẶT BẢN 146 (1 lần, khoảng 3 phút) – Sheet "Dùng thử App Giáo viên" đã có sẵn:
+     1) Mở Sheet → Tiện ích mở rộng → Apps Script → xoá hết code cũ → dán TOÀN BỘ file này → Lưu (Ctrl+S).
+     2) Trên thanh công cụ chọn hàm  caiDatBaoCaoHangNgay  → bấm ▶ Chạy → cấp quyền (Gmail, Drive, Sheet).
+        → Script tự tạo lịch 7h sáng + lịch cập nhật mỗi giờ, và GỬI NGAY 1 BÁO CÁO THỬ về Gmail của thầy.
+     3) Triển khai → Quản lý các bản triển khai → ✏️ → Phiên bản: "Phiên bản mới" → Triển khai
+        (đường link /exec GIỮ NGUYÊN – app không phải sửa gì).
+   Muốn gửi thêm Gmail khác: điền vào EMAIL_NHAN bên dưới (nhiều Gmail cách nhau dấu phẩy), Lưu là xong.
+
+   PHẦN DÙNG THỬ (như cũ)
+     • ThanhVien – thầy dán Gmail các thành viên đã đăng ký gói (cột gmail). Cột het_han (ngày, tuỳ chọn):
+                   để trống = không hết hạn; có ngày = hết hạn sau ngày đó thì quay về dùng thử.
+     • DungThu, NhatKy – của bản dùng thử có đăng nhập cũ (bản 124), giữ lại để không mất dữ liệu.
+   ===================================================================== */
+const LUOT_MIEN_PHI = 10;
+const SHEET_ID = "19wvs6PCnFx8mds5L2GTtfWoaYq6XXSviPka0h78-f5o";   // Sheet "Dùng thử App Giáo viên" (để trống nếu dán script ngay trong Sheet)
+const H_TV = ["gmail", "ho_ten", "ghi_chu", "het_han"];
+const H_DT = ["gmail", "sdt", "ho_ten", "nam_sinh", "da_dung", "them_luot", "khoa", "ngay_dang_ky", "lan_cuoi", "viec_cuoi"];
+const H_NK = ["thoi_gian", "gmail", "sdt", "viec", "con_lai"];
+const REQ_MOI_PHUT = 600;   // chống gửi dồn dập toàn máy chủ
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  let out;
+  try {
+    if (!demYeuCau_()) out = { ok: false, loi: "Máy chủ đang bận, thầy cô thử lại sau ít phút." };
+    else if (p.a === "tt") out = trangThai_(p);
+    else if (p.a === "dk") out = dangKy_(p);
+    else if (p.a === "dung") out = dung_(p);
+    else if (p.a === "log" && p.d) out = ghiLog_(JSON.parse(p.d));
+    else if (p.a === "de") out = layDe_(p.id, p.k);
+    else if (p.a === "xl") out = xemLai_(p.id, p.lan, p.g);
+    else if (p.a === "kq") out = xemKetQua_(p.id, p.k);
+    else out = { ok: true, ten: "App Giáo viên – dùng thử", luot: LUOT_MIEN_PHI };
+  } catch (err) { out = { ok: false, loi: String(err && err.message || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/* ---------- tiện ích ---------- */
+function sh_(name, head) {
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  let s = ss.getSheetByName(name);
+  if (!s) { s = ss.insertSheet(name); s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold"); s.setFrozenRows(1); }
+  return s;
+}
+function rows_(s, n) { const r = s.getLastRow(); return r < 2 ? [] : s.getRange(2, 1, r - 1, n).getValues(); }
+function gmail_(x) { return String(x || "").trim().toLowerCase(); }
+function sdt_(x) { let d = String(x || "").replace(/\D/g, ""); if (/^84\d{9}$/.test(d)) d = "0" + d.slice(2); return d; }
+function an_(x) { x = String(x || "").trim().slice(0, 120); return /^[=+\-@]/.test(x) ? "'" + x : x; }  // chống chèn công thức
+function demYeuCau_() {
+  const c = CacheService.getScriptCache(), k = "rq" + Math.floor(Date.now() / 60000), n = Number(c.get(k) || 0) + 1;
+  c.put(k, String(n), 120); return n <= REQ_MOI_PHUT;
+}
+const ADMIN_GM = "nvpmaster0808@gmail.com";   // bản 157: Gmail admin (thầy) luôn là thành viên VIP
+function laThanhVien_(g, moi) {
+  if (!g) return false;
+  if (g === ADMIN_GM) return true;
+  const now = new Date();
+  if (tvRows_(sh_("ThanhVien", H_TV2)).some(r => {
+    if (gmail_(r[0]) !== g) return false;
+    const d = ngayVN_(r[3]); if (!d) return true;
+    d.setHours(23, 59, 59); return d >= now;
+  })) return true;
+  return !!webTV_(moi)[g];                                // bản 171: thành viên đóng tiền trên web (tab "Thành viên Word") cũng được
+}
+// tìm dòng của Gmail + tính số lượt còn (theo cả Gmail lẫn số điện thoại)
+function tinh_(g) {
+  const s = sh_("DungThu", H_DT), all = rows_(s, H_DT.length);
+  let i = all.findIndex(r => gmail_(r[0]) === g);
+  if (i < 0) return { s, all, i: -1 };
+  const r = all[i], sdt = sdt_(r[1]);
+  const dungGmail = Number(r[4] || 0);
+  const dungSdt = sdt ? all.reduce((t, x) => t + (sdt_(x[1]) === sdt ? Number(x[4] || 0) : 0), 0) : dungGmail;
+  const tran = LUOT_MIEN_PHI + Number(r[5] || 0);
+  const con = String(r[6] || "").trim() ? 0 : Math.max(0, tran - Math.max(dungGmail, dungSdt));
+  return { s, all, i, r, con, tran, ten: String(r[2] || ""), sdt };
+}
+
+/* ---------- 3 việc ---------- */
+function trangThai_(p) {
+  const g = gmail_(p.email);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g)) return { ok: true, dk: false };
+  if (laThanhVien_(g)) return { ok: true, tv: true };
+  const t = tinh_(g);
+  if (t.i < 0) return { ok: true, dk: false };
+  return { ok: true, dk: true, con: t.con, tran: t.tran, ten: t.ten };
+}
+
+function dangKy_(p) {
+  const g = gmail_(p.email), sdt = sdt_(p.sdt), ten = String(p.ten || "").trim(), ns = Number(p.ns);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g)) return { ok: false, loi: "Gmail chưa đúng." };
+  if (laThanhVien_(g)) return { ok: true, tv: true };
+  if (!/^0\d{9}$/.test(sdt)) return { ok: false, loi: "Số điện thoại cần đủ 10 chữ số (vd 0912345678)." };
+  if (ten.length < 2) return { ok: false, loi: "Thầy cô điền họ và tên." };
+  const nam = new Date().getFullYear();
+  if (!(ns >= 1940 && ns <= nam - 18)) return { ok: false, loi: "Năm sinh chưa đúng (vd 1985)." };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    let t = tinh_(g);
+    if (t.i < 0) {
+      t.s.appendRow([g, "'" + sdt, an_(ten), ns, 0, "", "", new Date(), "", "đăng ký"]);
+      sh_("NhatKy", H_NK).appendRow([new Date(), g, "'" + sdt, "Đăng ký dùng thử", ""]);
+      t = tinh_(g);
+    }
+    const out = { ok: true, dk: true, con: t.con, tran: t.tran, ten: t.ten };
+    if (t.con <= 0) out.tb = "Số điện thoại này đã dùng hết " + LUOT_MIEN_PHI + " lượt miễn phí.";
+    return out;
+  } finally { lock.releaseLock(); }
+}
+
+function dung_(p) {
+  const g = gmail_(p.email), viec = an_(p.viec || "Tạo/tải");
+  if (laThanhVien_(g)) return { ok: true, tv: true };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const t = tinh_(g);
+    if (t.i < 0) return { ok: false, dk: false, loi: "Thầy cô cần đăng nhập dùng thử trước." };
+    if (t.con <= 0) return { ok: false, dk: true, het: true, con: 0, tran: t.tran };
+    const row = t.i + 2;
+    t.s.getRange(row, 5).setValue(Number(t.r[4] || 0) + 1);
+    t.s.getRange(row, 9, 1, 2).setValues([[new Date(), viec]]);
+    const con = t.con - 1;
+    sh_("NhatKy", H_NK).appendRow([new Date(), g, "'" + t.sdt, viec, con]);
+    return { ok: true, dk: true, con, tran: t.tran };
+  } finally { lock.releaseLock(); }
+}
+
+
+/* =====================================================================
+   BẢN 146 – NHẬT KÝ SỬ DỤNG · BẢNG THỐNG KÊ · BÁO CÁO GMAIL HẰNG NGÀY
+   ===================================================================== */
+const TZ = "Asia/Ho_Chi_Minh";
+const EMAIL_NHAN = "";          // để trống = gửi về Gmail chủ Sheet (Gmail của thầy). Thêm Gmail khác: "a@gmail.com, b@gmail.com"
+const GIO_GUI = 7;              // 7h sáng gửi báo cáo ngày hôm qua
+const H_LOG = ["thoi_gian", "ma_may", "gmail_thanh_vien", "ho_ten", "sdt", "don_vi", "viec", "chi_tiet", "muc", "thiet_bi"];
+const LOAI_VIEC = { "Mở app": 1, "Tạo": 1, "Tải": 1, "Kho": 1 };
+const MUC_APP = { kho: "Kho đề có sẵn", xuat: "Xuất đề theo ma trận", dt: "Đề trộn", lt: "Lý thuyết + BTVN", cd: "Chuyên đề", ga: "Giáo án", gv: "Thông tin GV" };
+
+/* ---------- app gửi nhật ký (POST text/plain) ---------- */
+function doPost(e) {
+  let out;
+  try {
+    if (!demYeuCau_()) out = { ok: false, loi: "bận" };
+    else {
+      const d = JSON.parse((e && e.postData && e.postData.contents) || "{}");
+      out = !d ? { ok: false, loi: "Yêu cầu không hợp lệ." } : d.a === "log" ? ghiLog_(d) : d.a === "taode" ? taoDe_(d) : d.a === "nopbai" ? nopBai_(d)
+        : d.a === "moda" ? moDapAn_(d)
+        : d.a === "sb_kt" ? (sbOk_(d.ma) ? { ok: true } : { ok: false, loi: "Mã thầy không đúng." }) : d.a === "sb_gui" ? sbGui_(d) : d.a === "sb_ds" ? sbDs_(d) : d.a === "sb_xoa" ? sbXoa_(d)
+        : d.a === "tv_mk" ? tvQuenMk_(d) : d.a === "tv_dn" ? tvDangNhap_(d) : d.a === "tv_kt" ? tvKiemTra_(d) : d.a === "tv_word" ? tvTaiWord_(d) : d.a === "tv_word_bo" ? tvTaiBo_(d)
+        : d.a === "tl_ds" ? tlDs_(d) : d.a === "tl_luu" ? tlLuu_(d) : d.a === "tl_lay" ? tlLay_(d) : d.a === "tl_xoa" ? tlXoa_(d) : d.a === "tl_ten" ? tlTen_(d)
+        : d.a === "ai_giai" ? aiGiai_(d) : d.a === "gv_dk" ? gvDangKy_(d) : d.a === "gv_tt" ? gvTt_(d) : d.a === "gv_dung" ? gvDung_(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
+    }
+  } catch (err) { out = { ok: false, loi: String(err && err.message || err) }; }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function chu_(x, n) {                                   // làm sạch chữ + chống chèn công thức
+  x = String(x == null ? "" : x).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n || 120);
+  return /^[=+\-@]/.test(x) ? "'" + x : x;
+}
+function dsThanhVien_() {                               // Gmail thành viên còn hạn (nhớ 10 phút cho nhanh)
+  const c = CacheService.getScriptCache(), k = "tv_ds";
+  const v = c.get(k); if (v !== null) return v ? v.split("\n") : [];
+  const now = new Date(), ds = [];
+  tvRows_(sh_("ThanhVien", H_TV2)).forEach(r => {
+    const g = gmail_(r[0]); if (!g) return;
+    const d = ngayVN_(r[3]); if (d) { d.setHours(23, 59, 59); if (d < now) return; }
+    ds.push(g);
+  });
+  Object.keys(webTV_()).forEach(g => { if (ds.indexOf(g) < 0) ds.push(g); });
+  if (ds.indexOf(ADMIN_GM) < 0) ds.push(ADMIN_GM);
+  c.put(k, ds.join("\n"), 600); return ds;
+}
+
+function ghiLog_(d) {
+  const may = /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?";
+  let g = gmail_(d.gmail);
+  if (g && !(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g) && dsThanhVien_().indexOf(g) >= 0)) g = "";   // chỉ nhận Gmail đúng là thành viên
+  const ten = chu_(d.ten, 80), sdtRaw = chu_(d.sdt, 20), dv = chu_(d.dv, 120), tb = chu_(d.tb, 60);
+  const sdt = sdtRaw ? "'" + sdtRaw.replace(/^'/, "") : "";
+  const now = Date.now(), rows = [];
+  (Array.isArray(d.ev) ? d.ev : []).slice(0, 40).forEach(x => {
+    if (!x || !LOAI_VIEC[x.l]) return;
+    let t = Number(x.t); if (!(t > now - 14 * 864e5 && t < now + 5 * 60e3)) t = now;          // giờ máy sai → lấy giờ máy chủ
+    const m = String(x.m || "").replace(/[^a-z]/g, "").slice(0, 8);
+    rows.push([new Date(t), may, g, ten, sdt, dv, x.l, chu_(x.c, 200), MUC_APP[m] || m, tb]);
+  });
+  if (!rows.length) return { ok: true, n: 0 };
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const s = sh_("NhatKyApp", H_LOG), r0 = s.getLastRow() + 1;
+    s.getRange(r0, 1, rows.length, H_LOG.length).setValues(rows);
+    s.getRange(r0, 1, rows.length, 1).setNumberFormat("dd/MM/yyyy HH:mm:ss");
+  } finally { lock.releaseLock(); }
+  return { ok: true, n: rows.length };
+}
+
+/* ---------- đọc nhật ký + tính thống kê ---------- */
+const ngay_ = d => Utilities.formatDate(d, TZ, "yyyy-MM-dd");
+const vn_ = s => s.slice(8, 10) + "/" + s.slice(5, 7) + "/" + s.slice(0, 4);           // 2026-11-30 → 30/11/2026
+const gio_ = d => Utilities.formatDate(d, TZ, "HH:mm");
+function docLog_() {
+  return rows_(sh_("NhatKyApp", H_LOG), H_LOG.length).map(r => {
+    const t = r[0] instanceof Date ? r[0] : new Date(r[0]); if (isNaN(t)) return null;
+    return { t, ngay: ngay_(t), may: String(r[1] || "?"), g: gmail_(r[2]), ten: String(r[3] || ""), sdt: String(r[4] || ""), dv: String(r[5] || ""),
+      viec: String(r[6] || ""), ct: String(r[7] || ""), muc: String(r[8] || ""), tb: String(r[9] || "") };
+  }).filter(Boolean).sort((a, b) => a.t - b.t);
+}
+function loaiFile_(n) { const m = String(n).toLowerCase().match(/\.(docx|pdf|zip|json|csv|xlsx)$/); return m ? { docx: "Word", pdf: "PDF", zip: "Zip", json: "JSON", csv: "CSV", xlsx: "Excel" }[m[1]] : "Khác"; }
+function gopNguoi_(L) {                                  // mỗi người dùng 1 mục: thành viên theo Gmail, còn lại theo mã máy
+  const U = {};
+  L.forEach(x => {
+    const k = x.g || x.may;
+    const u = U[k] || (U[k] = { k, g: x.g, may: {}, ten: "", sdt: "", dv: "", tb: "", dau: x.t, cuoi: x.t, ngays: {}, mo: 0, tao: 0, tai: 0, kho: 0, files: [], taoDs: [], khoDs: [] });
+    u.may[x.may] = 1; if (x.ten) u.ten = x.ten; if (x.sdt) u.sdt = x.sdt; if (x.dv) u.dv = x.dv; if (x.tb) u.tb = x.tb;
+    if (x.t < u.dau) u.dau = x.t; if (x.t > u.cuoi) u.cuoi = x.t; u.ngays[x.ngay] = 1;
+    if (x.viec === "Mở app") u.mo++;
+    else if (x.viec === "Tạo") { u.tao++; u.taoDs.push(x); }
+    else if (x.viec === "Tải") { u.tai++; u.files.push(x); }
+    else if (x.viec === "Kho") { u.kho++; u.khoDs.push(x); }
+  });
+  return Object.keys(U).map(k => U[k]).sort((a, b) => b.cuoi - a.cuoi);
+}
+const tenNguoi_ = u => u.ten || u.g || ("Khách " + Object.keys(u.may)[0]);
+const loaiNguoi_ = u => u.g ? "👑 Thành viên" : "Dùng thử";
+function theoNgay_(L) {
+  const D = {}, dau = {};
+  L.forEach(x => { const k = x.g || x.may; if (!(k in dau)) dau[k] = x.ngay; });
+  L.forEach(x => {
+    const k = x.g || x.may, d = D[x.ngay] || (D[x.ngay] = { ngay: x.ngay, nguoi: {}, moi: {}, mo: 0, tao: 0, tai: 0, kho: 0 });
+    d.nguoi[k] = 1; if (dau[k] === x.ngay) d.moi[k] = 1;
+    if (x.viec === "Mở app") d.mo++; else if (x.viec === "Tạo") d.tao++; else if (x.viec === "Tải") d.tai++; else if (x.viec === "Kho") d.kho++;
+  });
+  return Object.keys(D).sort().reverse().map(k => { const d = D[k]; d.nNguoi = Object.keys(d.nguoi).length; d.nMoi = Object.keys(d.moi).length; return d; });
+}
+function fileTai_(L) {
+  const F = {};
+  L.forEach(x => {
+    if (x.viec !== "Tải") return;
+    const f = F[x.ct] || (F[x.ct] = { ten: x.ct, n: 0, nguoi: {}, cuoi: x.t });
+    f.n++; f.nguoi[x.g || x.may] = 1; if (x.t > f.cuoi) f.cuoi = x.t;
+  });
+  return Object.keys(F).map(k => { const f = F[k]; f.nNguoi = Object.keys(f.nguoi).length; return f; }).sort((a, b) => b.n - a.n || b.cuoi - a.cuoi);
+}
+
+/* ---------- ghi 3 tab thống kê ---------- */
+function bangNguoiDung_(U) {
+  return [["STT", "Người dùng", "Loại", "Gmail thành viên", "Mã máy", "SĐT", "Đơn vị", "Thiết bị", "Lần đầu vào", "Lần cuối vào", "Số ngày dùng",
+    "Lượt mở app", "Lượt tạo", "Lượt tải file", "Mở tài liệu kho", "Các file đã tải (mới nhất trước)"]].concat(U.map((u, i) => [
+    i + 1, tenNguoi_(u), loaiNguoi_(u), u.g, Object.keys(u.may).join(", "), u.sdt ? "'" + u.sdt.replace(/^'/, "") : "", u.dv, u.tb, u.dau, u.cuoi,
+    Object.keys(u.ngays).length, u.mo, u.tao, u.tai, u.kho,
+    u.files.slice().reverse().slice(0, 40).map(f => Utilities.formatDate(f.t, TZ, "dd/MM HH:mm") + " · " + f.ct).join("\n") + (u.files.length > 40 ? "\n… và " + (u.files.length - 40) + " file khác" : "")]));
+}
+function bangTheoNgay_(N) {
+  return [["Ngày", "Số người dùng", "Người mới", "Lượt mở app", "Lượt tạo", "Lượt tải file", "Mở tài liệu kho"]]
+    .concat(N.map(d => [vn_(d.ngay), d.nNguoi, d.nMoi, d.mo, d.tao, d.tai, d.kho]));
+}
+function bangFileTai_(F) {
+  return [["STT", "Tên file", "Loại file", "Số lượt tải", "Số người tải", "Lần tải gần nhất"]]
+    .concat(F.map((f, i) => [i + 1, f.ten, loaiFile_(f.ten), f.n, f.nNguoi, f.cuoi]));
+}
+function ghiBang_(s, data, dinhDang) {
+  s.clear(); s.clearFormats && s.clearFormats();
+  s.getRange(1, 1, data.length, data[0].length).setValues(data);
+  s.getRange(1, 1, 1, data[0].length).setFontWeight("bold").setBackground("#0E2452").setFontColor("#F1D27A").setWrap(true).setVerticalAlignment("middle");
+  s.setFrozenRows(1);
+  if (data.length > 1) s.getRange(2, 1, data.length - 1, data[0].length).setVerticalAlignment("top");
+  if (dinhDang) dinhDang(s, data.length);
+}
+function capNhatThongKe() {
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  const L = docLog_(), U = gopNguoi_(L), N = theoNgay_(L), F = fileTai_(L);
+  const tab = n => ss.getSheetByName(n) || ss.insertSheet(n);
+  ghiBang_(tab("ThongKe"), bangNguoiDung_(U), (s, n) => {
+    if (n > 1) { s.getRange(2, 9, n - 1, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(2, 16, n - 1, 1).setWrap(true); }
+    [45, 190, 105, 190, 105, 100, 170, 170, 120, 120, 70, 70, 70, 80, 80, 420].forEach((w, i) => s.setColumnWidth(i + 1, w));
+  });
+  ghiBang_(tab("TheoNgay"), bangTheoNgay_(N), s => [100, 100, 90, 90, 90, 100, 110].forEach((w, i) => s.setColumnWidth(i + 1, w)));
+  ghiBang_(tab("FileTai"), bangFileTai_(F), (s, n) => {
+    if (n > 1) s.getRange(2, 6, n - 1, 1).setNumberFormat("dd/MM/yyyy HH:mm");
+    [45, 420, 70, 90, 100, 130].forEach((w, i) => s.setColumnWidth(i + 1, w));
+  });
+  return { L, U, N, F };
+}
+
+/* ---------- báo cáo Gmail ---------- */
+function escH_(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function guiBaoCaoHangNgay(ngayBaoCao) {
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  const D = typeof ngayBaoCao === "string" && /^\d{4}-\d{2}-\d{2}$/.test(ngayBaoCao) ? ngayBaoCao : ngay_(new Date(Date.now() - 864e5));
+  const { L, U, N, F } = capNhatThongKe();
+  const tr = new Date(D + "T12:00:00+07:00"), Dtruoc = ngay_(new Date(tr.getTime() - 864e5)), D7 = ngay_(new Date(tr.getTime() - 6 * 864e5));
+  const LD = L.filter(x => x.ngay === D), UD = gopNguoi_(LD);
+  const dauTien = {}; L.forEach(x => { const k = x.g || x.may; if (!(k in dauTien)) dauTien[k] = x.ngay; });
+  const moi = UD.filter(u => dauTien[u.k] === D);
+  const nD = N.find(d => d.ngay === D) || { nNguoi: 0, nMoi: 0, mo: 0, tao: 0, tai: 0, kho: 0 };
+  const nT = N.find(d => d.ngay === Dtruoc) || { nNguoi: 0, mo: 0, tao: 0, tai: 0, kho: 0 };
+  const F7 = fileTai_(L.filter(x => x.ngay >= D7 && x.ngay <= D)).slice(0, 10);
+  const N7 = N.filter(d => d.ngay >= D7 && d.ngay <= D);
+  const tongTV = U.filter(u => u.g).length, tongTai = L.filter(x => x.viec === "Tải").length;
+  const ss_ = (a, b) => a === b ? '<span style="color:#888">= hôm trước</span>' : a > b ? `<span style="color:#1a7f37">▲ ${a - b} so với hôm trước</span>` : `<span style="color:#C00000">▼ ${b - a} so với hôm trước</span>`;
+
+  const o = (n, t, sub) => `<td style="width:20%;padding:10px 6px;text-align:center;background:#fffdf6;border:1px solid #e6d79c;border-radius:10px">
+      <div style="font-size:26px;font-weight:800;color:#0E2452;line-height:1.1">${n}</div><div style="font-size:12.5px;color:#6b5a1e;font-weight:700">${t}</div><div style="font-size:11.5px">${sub || ""}</div></td>`;
+  const th = s => `<th style="background:#0E2452;color:#F1D27A;padding:7px 8px;border:1px solid #0E2452;text-align:left;font-size:13px">${s}</th>`;
+  const td = (s, x) => `<td style="padding:6px 8px;border:1px solid #d9dfeb;vertical-align:top;font-size:13px;${x || ""}">${s}</td>`;
+  const h2 = s => `<h2 style="margin:22px 0 8px;font-size:16px;color:#0E2452;border-left:5px solid #C9A227;padding-left:9px">${s}</h2>`;
+
+  let nguoiHtml = '<p style="color:#666">Ngày này chưa có thầy cô nào vào App Giáo viên.</p>';
+  if (UD.length) nguoiHtml = `<table style="border-collapse:collapse;width:100%">${"<tr>" + ["#", "Người dùng", "Thiết bị", "Giờ vào", "Mở", "Tạo", "Tải", "Đã tạo / tải / mở"].map(th).join("") + "</tr>"}` +
+    UD.slice(0, 60).map((u, i) => {
+      const ct = []
+        .concat(u.taoDs.map(x => `🛠️ ${escH_(x.ct)}`))
+        .concat(u.files.map(x => `⬇️ <b>${escH_(x.ct)}</b> <span style="color:#888">${gio_(x.t)}</span>`))
+        .concat(u.khoDs.slice(0, 8).map(x => `📂 ${escH_(x.ct)}`));
+      const ten = `<b>${escH_(tenNguoi_(u).replace(/^'/, ""))}</b>${dauTien[u.k] === D ? ' <span style="background:#1a7f37;color:#fff;border-radius:6px;padding:0 5px;font-size:11px">MỚI</span>' : ""}` +
+        `<br><span style="color:#6b5a1e;font-size:12px">${loaiNguoi_(u)}${u.g && u.ten ? " · " + escH_(u.g) : ""}${u.sdt ? " · " + escH_(u.sdt.replace(/^'/, "")) : ""}${u.dv ? " · " + escH_(u.dv) : ""}</span>`;
+      return `<tr${i % 2 ? ' style="background:#f6f8fc"' : ""}>${td(i + 1)}${td(ten)}${td(escH_(u.tb))}${td(gio_(u.dau) + (u.cuoi - u.dau > 60e3 ? "–" + gio_(u.cuoi) : ""))}${td(u.mo, "text-align:center")}${td(u.tao, "text-align:center")}${td("<b>" + u.tai + "</b>", "text-align:center")}${td(ct.join("<br>") || '<span style="color:#888">chỉ xem</span>')}</tr>`;
+    }).join("") + "</table>" + (UD.length > 60 ? `<p>… và ${UD.length - 60} người dùng khác (xem file Excel đính kèm).</p>` : "");
+
+  const fileHtml = F7.length ? `<table style="border-collapse:collapse;width:100%"><tr>${["#", "Tên file", "Loại", "Lượt tải", "Số người"].map(th).join("")}</tr>` +
+    F7.map((f, i) => `<tr${i % 2 ? ' style="background:#f6f8fc"' : ""}>${td(i + 1)}${td(escH_(f.ten))}${td(loaiFile_(f.ten))}${td("<b>" + f.n + "</b>", "text-align:center")}${td(f.nNguoi, "text-align:center")}</tr>`).join("") + "</table>"
+    : '<p style="color:#666">7 ngày qua chưa có file nào được tải.</p>';
+  const ngayHtml = `<table style="border-collapse:collapse;width:100%"><tr>${["Ngày", "Người dùng", "Người mới", "Mở app", "Tạo", "Tải file"].map(th).join("")}</tr>` +
+    (N7.length ? N7.map((d, i) => `<tr${i % 2 ? ' style="background:#f6f8fc"' : ""}>${td(vn_(d.ngay))}${td("<b>" + d.nNguoi + "</b>", "text-align:center")}${td(d.nMoi, "text-align:center")}${td(d.mo, "text-align:center")}${td(d.tao, "text-align:center")}${td(d.tai, "text-align:center")}</tr>`).join("")
+      : `<tr>${td("Chưa có dữ liệu", 'colspan="6" style="color:#888"')}</tr>`) + "</table>";
+
+  let deHtml = "";
+  try {
+    const O = deOnlineNgay_(D), ks = Object.keys(O.nop);
+    if (O.moi.length || ks.length) {
+      deHtml = h2("📝 Đề online tạo từ App ngày " + vn_(D)) +
+        (O.moi.length ? `<p style="margin:4px 0">Đề mới tạo: <b>${O.moi.length}</b></p><table style="border-collapse:collapse;width:100%"><tr>${["Mã đề", "Tên đề", "Lớp", "Số câu", "Người tạo"].map(th).join("")}</tr>` +
+          O.moi.map(x => `<tr>${td(x.id)}${td(escH_(x.t))}${td(escH_(x.lop))}${td(x.n, "text-align:center")}${td(escH_(x.gv))}</tr>`).join("") + "</table>" : "") +
+        (ks.length ? `<p style="margin:10px 0 4px">Lượt nộp bài: <b>${ks.reduce((a, k) => a + O.nop[k].n, 0)}</b></p><table style="border-collapse:collapse;width:100%"><tr>${["Mã đề", "Tên đề", "Lượt nộp", "Điểm TB"].map(th).join("")}</tr>` +
+          ks.map(k => `<tr>${td(k)}${td(escH_(O.nop[k].t))}${td(O.nop[k].n, "text-align:center")}${td((O.nop[k].tong / O.nop[k].n).toFixed(1), "text-align:center")}</tr>`).join("") + "</table>" : "") +
+        `<p style="font-size:12.5px;color:#666">Tổng từ trước đến nay: ${O.tongDe} đề online, ${O.tongNop} lượt nộp (tab DeOnline, KetQuaOnline).</p>`;
+    }
+  } catch (e) { console.log("Đề online: " + e); }
+  const html = `<div style="font-family:Arial,Helvetica,sans-serif;color:#1b2333;max-width:820px;margin:0 auto">
+  <div style="background:#0E2452;background:linear-gradient(135deg,#08173A,#14306B);border:3px double #C9A227;border-radius:14px;padding:16px 20px;color:#fff">
+    <div style="font-size:12px;letter-spacing:.12em;color:#F1D27A;font-weight:700">TOÁN THẦY PHÙNG · APP GIÁO VIÊN</div>
+    <div style="font-size:21px;font-weight:800;margin-top:4px">📊 Báo cáo sử dụng ngày ${vn_(D)}</div>
+    <div style="font-size:13px;color:#cfd7e6;margin-top:2px">Gửi tự động lúc ${GIO_GUI}h sáng · tính trọn ngày ${vn_(D)} (0h–24h)</div>
+  </div>
+  <table style="width:100%;border-collapse:separate;border-spacing:6px;margin-top:10px"><tr>
+    ${o(nD.nNguoi, "Người dùng", ss_(nD.nNguoi, nT.nNguoi))}${o(moi.length, "Người mới", "")}${o(nD.mo, "Lượt mở app", ss_(nD.mo, nT.mo))}${o(nD.tao, "Lượt tạo", ss_(nD.tao, nT.tao))}${o(nD.tai, "File đã tải", ss_(nD.tai, nT.tai))}
+  </tr></table>
+  ${h2("👥 Thầy cô đã vào app ngày " + vn_(D) + " và tải những file nào")}${nguoiHtml}
+  ${deHtml}
+  ${h2("⬇️ File được tải nhiều nhất 7 ngày qua")}${fileHtml}
+  ${h2("📅 7 ngày gần nhất")}${ngayHtml}
+  <p style="margin:18px 0 6px;font-size:13.5px">Từ khi bắt đầu thống kê: <b>${U.length}</b> người dùng (trong đó <b>${tongTV}</b> thành viên 👑), <b>${tongTai}</b> lượt tải file.</p>
+  <p style="font-size:13px;color:#555">Bảng thống kê đầy đủ (tab <b>ThongKe</b>, <b>TheoNgay</b>, <b>FileTai</b>, <b>NhatKyApp</b>): <a href="${ss.getUrl()}" style="color:#0b5394">mở Google Sheet</a> · file Excel đính kèm.</p>
+  <p style="font-size:12px;color:#888">Ghi chú: thầy cô dùng thử không đăng nhập nên mỗi máy hiện theo <b>mã máy</b> (vd M7K2Q9XA); ai có điền tên ở mục "Thông tin GV" trong app thì hiện tên. Thành viên hiện theo Gmail.</p>
+</div>`;
+
+  const att = [];
+  try { att.push(excel_(D, LD, U, N, F)); } catch (e) { console.log("Không tạo được Excel: " + e); }
+  const to = EMAIL_NHAN.trim() || Session.getEffectiveUser().getEmail();
+  MailApp.sendEmail({
+    to, name: "App Giáo viên – Toán Thầy Phùng",
+    subject: `📊 App Giáo viên ${vn_(D)}: ${nD.nNguoi} người dùng (${moi.length} mới) · ${nD.tai} file tải`,
+    htmlBody: html, attachments: att
+  });
+  return "Đã gửi báo cáo ngày " + vn_(D) + " tới " + to;
+}
+
+function excel_(D, LD, U, N, F) {                        // file Excel đính kèm: tạo Sheet tạm → xuất .xlsx → xoá Sheet tạm
+  const t = SpreadsheetApp.create("Thong_ke_App_GV_tam_" + D), id = t.getId();
+  try {
+    const put = (s, data) => { s.getRange(1, 1, data.length, data[0].length).setValues(data); s.getRange(1, 1, 1, data[0].length).setFontWeight("bold").setBackground("#0E2452").setFontColor("#F1D27A"); s.setFrozenRows(1); };
+    const s1 = t.getSheets()[0]; s1.setName("Ngay_" + D.slice(8, 10) + "_" + D.slice(5, 7));
+    put(s1, [["Thời gian", "Người dùng", "Loại", "Mã máy", "Gmail thành viên", "SĐT", "Đơn vị", "Việc", "Chi tiết", "Mục trong app", "Thiết bị"]]
+      .concat(LD.map(x => [Utilities.formatDate(x.t, TZ, "dd/MM/yyyy HH:mm:ss"), x.ten || x.g || "Khách " + x.may, x.g ? "Thành viên" : "Dùng thử", x.may, x.g,
+        x.sdt ? "'" + x.sdt.replace(/^'/, "") : "", x.dv, x.viec, x.ct, x.muc, x.tb])));
+    put(t.insertSheet("Nguoi_dung"), bangNguoiDung_(U).map(r => r.map(v => v instanceof Date ? Utilities.formatDate(v, TZ, "dd/MM/yyyy HH:mm") : v)));
+    put(t.insertSheet("Theo_ngay"), bangTheoNgay_(N));
+    put(t.insertSheet("File_tai"), bangFileTai_(F).map(r => r.map(v => v instanceof Date ? Utilities.formatDate(v, TZ, "dd/MM/yyyy HH:mm") : v)));
+    SpreadsheetApp.flush();
+    const b = UrlFetchApp.fetch("https://docs.google.com/spreadsheets/d/" + id + "/export?format=xlsx",
+      { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (b.getResponseCode() !== 200) throw new Error("xuất xlsx lỗi " + b.getResponseCode());
+    return b.getBlob().setName("Thong_ke_App_Giao_vien_" + vn_(D).replace(/\//g, "-") + ".xlsx");
+  } finally { DriveApp.getFileById(id).setTrashed(true); }
+}
+
+/* ---------- cài đặt 1 lần + menu trong Sheet ---------- */
+function caiDatBaoCaoHangNgay() {
+  const ss = SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActiveSpreadsheet();
+  ss.setSpreadsheetTimeZone(TZ);
+  sh_("NhatKyApp", H_LOG);
+  ScriptApp.getProjectTriggers().forEach(t => { if (["guiBaoCaoHangNgay", "capNhatThongKe"].indexOf(t.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("guiBaoCaoHangNgay").timeBased().atHour(GIO_GUI).nearMinute(0).everyDays(1).inTimezone(TZ).create();
+  ScriptApp.newTrigger("capNhatThongKe").timeBased().everyHours(1).create();
+  const kq = guiBaoCaoHangNgay(ngay_(new Date()));        // gửi ngay 1 báo cáo thử (số liệu hôm nay tính đến giờ này)
+  console.log("Đã cài lịch gửi " + GIO_GUI + "h sáng hằng ngày + cập nhật bảng mỗi giờ. " + kq);
+  return kq;
+}
+function guiBaoCaoHomNay() { return guiBaoCaoHangNgay(ngay_(new Date())); }
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi().createMenu("📊 App Giáo viên")
+      .addItem("Cập nhật bảng thống kê", "capNhatThongKe")
+      .addItem("Gửi báo cáo hôm qua về Gmail", "guiBaoCaoHangNgay")
+      .addItem("Gửi báo cáo hôm nay (tính đến giờ này)", "guiBaoCaoHomNay")
+      .addSeparator().addItem("Gom thành viên mới lên đúng chỗ (tab ThanhVien)", "gomThanhVien")
+      .addItem("Cập nhật ngày khoá app (tab DungThu)", "capNhatNgayKhoa")
+      .addItem("Cấp dùng thử 1 tuần cho người đã đăng ký trước", "capDungThuNguoiCu")
+      .addSeparator().addItem("Cài lại lịch gửi 7h sáng", "caiDatBaoCaoHangNgay").addToUi();
+  } catch (e) {}
+}
+
+
+/* =====================================================================
+   BẢN 148 – ĐỀ ONLINE TẠO TỪ APP GIÁO VIÊN
+   BẢN 152 – Gmail giáo viên nhận kết quả · chế độ "giữ đáp án đến khi giáo viên mở" · máy chủ tự chấm
+             · giáo viên mở / khoá đáp án cho cả lớp · học sinh xem lại bài bằng Gmail ở máy khác
+             · đề của thành viên 👑 mang theo câu tương tự để học sinh luyện sửa câu sai.
+   KHÔNG GỬI GMAIL TỪ MÁY CHỦ: mọi thư (học sinh gửi kết quả, giáo viên gửi đáp án cả lớp) đều mở
+   Gmail của chính người gửi → không tốn lượt gửi Gmail/Brevo của web toanthayphung.vn.
+   ===================================================================== */
+const H_DE = ["ma_de", "thoi_gian", "tieu_de", "lop", "so_cau", "nguoi_tao", "ma_may", "gmail", "file_id", "khoa_xem_kq", "luot_nop", "lan_nop_cuoi",
+  "gmail_nhan_kq", "che_do", "vip", "mo_dap_an"];
+const H_KQ = ["thoi_gian", "ma_de", "tieu_de", "ho_ten", "diem", "dung", "tong_cau", "thoi_gian_lam_phut", "ma_may_hs", "chi_tiet", "ma_lan", "trang_thai",
+  "gmail_hs", "bai_lam"];
+const THU_MUC_DE = "Đề online – App Giáo viên";
+const KT_MA = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
+const W_ONL = { TN: 0.25, DS: 1, TLN: 0.5, TL: 1 };
+function maNgauNhien_(n) { let s = ""; for (let i = 0; i < n; i++) s += KT_MA[Math.floor(Math.random() * KT_MA.length)]; return s; }
+function thuMucDe_() {
+  const it = DriveApp.getFoldersByName(THU_MUC_DE);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(THU_MUC_DE);
+}
+function hdr_(s, head) {                                  // tab cũ (bản 148) có ít cột hơn → bổ sung tên cột mới
+  if (s.getLastColumn() < head.length) s.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold");
+  return s;
+}
+const laEmail_ = g => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g);
+function timDe_(id) {                                     // → {s, row, r} hoặc null
+  id = String(id || "").toUpperCase().replace(/[^0-9A-Z]/g, "").slice(0, 10); if (id.length < 5) return null;
+  const s = hdr_(sh_("DeOnline", H_DE), H_DE), r = rows_(s, H_DE.length), i = r.findIndex(x => String(x[0]) === id);
+  return i < 0 ? null : { s, row: i + 2, r: r[i], id };
+}
+function taoDe_(d) {
+  const items = Array.isArray(d.items) ? d.items.slice(0, 160) : [];
+  const nCau = items.filter(x => x && x.l).length;
+  if (!nCau) return { ok: false, loi: "Đề chưa có câu hỏi." };
+  const gvm = gmail_(d.gvmail);
+  if (gvm && !laEmail_(gvm)) return { ok: false, loi: "Gmail nhận kết quả chưa đúng." };
+  const vip = tvPhien_(gmail_(d.gmail), d.tk);   // bản 157: chỉ thành viên đã đăng nhập Gmail + mật khẩu
+  if (!vip) items.forEach(x => { if (x) delete x.sx; });                 // câu tương tự chỉ dành cho đề của thành viên
+  const che = d.che === "giu" ? "giu" : "hien";
+  const body = JSON.stringify({ v: 2, t: chu_(d.t, 160) || "Đề luyện tập", L: chu_(d.L, 40), gv: chu_(d.gv, 80), tg: Math.max(0, Math.min(300, Number(d.tg) || 0)), che, vip: vip ? 1 : 0, items });
+  if (body.length > 8e6) return { ok: false, loi: "Đề quá lớn, thầy cô bớt số câu có hình rồi thử lại." };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = hdr_(sh_("DeOnline", H_DE), H_DE), ids = rows_(s, 1).map(r => String(r[0]));
+    let id = maNgauNhien_(6); while (ids.indexOf(id) >= 0) id = maNgauNhien_(6);
+    const key = maNgauNhien_(8);
+    const f = thuMucDe_().createFile(id + ".json", body, "application/json");
+    s.appendRow([id, new Date(), chu_(d.t, 160), chu_(d.L, 40), nCau, chu_(d.gv, 80), chu_(d.may, 12), gmail_(d.gmail), f.getId(), key, 0, "", gvm, che, vip ? 1 : 0, ""]);
+    s.getRange(s.getLastRow(), 2).setNumberFormat("dd/MM/yyyy HH:mm");
+    try { if (body.length < 95000) CacheService.getScriptCache().put("de_" + id, body, 21600); } catch (e) {}
+    return { ok: true, id, k: key, vip: vip ? 1 : 0 };
+  } finally { lock.releaseLock(); }
+}
+function deDay_(t) {                                      // đề đầy đủ (có đáp án) – chỉ dùng trong máy chủ
+  const c = CacheService.getScriptCache(), k = "de_" + t.id;
+  let v = c.get(k);
+  if (!v) { v = DriveApp.getFileById(String(t.r[8])).getBlob().getDataAsString("UTF-8"); try { if (v.length < 95000) c.put(k, v, 21600); } catch (e) {} }
+  return JSON.parse(v);
+}
+const moDA_ = t => String(t.r[15]) === "1";
+const giuDA_ = t => String(t.r[13]) === "giu" && !moDA_(t);
+function anDapAn_(de) {                                   // bản gửi học sinh khi giáo viên đang giữ đáp án
+  de.items = (de.items || []).map(x => { if (!x || !x.l) return x; const y = Object.assign({}, x); delete y.da; delete y.lg; delete y.sx; return y; });
+  return de;
+}
+function thongTinDe_(de, t) { de.che = String(t.r[13] || "hien"); de.mo = moDA_(t) ? 1 : 0; de.vip = String(t.r[14]) === "1" ? 1 : (de.vip || 0); de.gvm = String(t.r[12] || ""); return de; }
+function layDe_(id, key) {
+  const t = timDe_(id); if (!t) return { ok: false, loi: "Không tìm thấy đề này. Thầy cô kiểm tra lại link." };
+  const de = thongTinDe_(deDay_(t), t);
+  if (key && String(key) === String(t.r[9])) return { ok: true, de, gv: 1 };
+  return { ok: true, de: giuDA_(t) ? anDapAn_(de) : de };
+}
+
+/* ---------- chấm (giống trang làm bài) ---------- */
+function soHoa_(x) {
+  let s = String(x || "").replace(/\$/g, "").replace(/\\dfrac|\\frac/g, "f").replace(/\s+/g, "").replace(/−/g, "-");
+  const r = s.match(/^f\{(-?\d+)\}\{(-?\d+)\}$/) || s.match(/^(-?\d+)\/(-?\d+)$/); if (r) return +r[1] / +r[2];
+  s = s.replace(/,/g, "."); return /^[-+]?\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN;
+}
+function khopTLN_(a, k) {
+  const x = soHoa_(a), y = soHoa_(k);
+  if (!isNaN(x) && !isNaN(y)) return Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(y));
+  const n = v => String(v || "").replace(/\$/g, "").replace(/\s+/g, "").toLowerCase();
+  return !!n(a) && n(a) === n(k);
+}
+function chamBai_(de, ans, tc) {                           // → {diem, dung, tong, cho, st:[...], dem:{loai:{n,ok}}}
+  const qs = (de.items || []).filter(x => x && x.l); let d = 0, w = 0, dung = 0, cho = 0; const st = [], dem = {};
+  qs.forEach((q, i) => {
+    const a = String(ans[i] == null ? "" : ans[i]), ww = W_ONL[q.l] || 0.5; let r;
+    if (q.l === "TN") r = a === q.da ? ["ok", ww] : ["bad", 0];
+    else if (q.l === "DS") { let c = 0; for (let j = 0; j < 4; j++) if (a[j] && a[j] === String(q.da || "")[j]) c++; r = [c === 4 ? "ok" : c === 0 ? "bad" : "half" + c, [0, .1, .25, .5, 1][c] * ww]; }
+    else if (q.l === "TLN") r = khopTLN_(a, q.da) ? ["ok", ww] : ["bad", 0];
+    else { const t = tc[i]; r = a === "chua" || t === "sai" ? ["bad", 0] : t === "dung" ? ["ok", ww] : ["wait", 0]; }
+    st.push(r[0]); d += r[1]; w += ww; if (r[0] === "ok") dung++; if (r[0] === "wait") cho++;
+    const o = dem[q.l] = dem[q.l] || { n: 0, ok: 0 }; o.n++; if (r[0] === "ok") o.ok++;
+  });
+  return { diem: w ? Math.round(d / w * 1000) / 100 : 0, dung, tong: qs.length, cho, st, dem };
+}
+function nopBai_(d) {                                   // mỗi lần làm 1 dòng; gửi lại cùng ma_lan (tự chấm tự luận) thì cập nhật dòng cũ
+  const t = timDe_(d.id); if (!t) return { ok: false, loi: "Không tìm thấy đề." };
+  const lan = String(d.lan || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 16);
+  const gm = gmail_(d.gmail), gmOk = laEmail_(gm) ? gm : "";
+  let kq, bai = "";
+  if (d.ans && typeof d.ans === "object") {               // bản 152: máy chủ tự chấm
+    const ans = {}, tc = {};
+    Object.keys(d.ans).slice(0, 200).forEach(k => { ans[+k] = String(d.ans[k]).slice(0, 24); });
+    Object.keys(d.tc || {}).slice(0, 200).forEach(k => { tc[+k] = d.tc[k] === "dung" ? "dung" : "sai"; });
+    const kp = {};                                          // khắc phục câu sai (câu tương tự đã làm lại)
+    Object.keys(d.kp || {}).slice(0, 200).forEach(k => { const o = d.kp[k] || {}; kp[+k] = {}; Object.keys(o).slice(0, 4).forEach(j => { kp[+k][+j] = o[j] === "ok" ? "ok" : "bad"; }); });
+    kq = chamBai_(deDay_(t), ans, tc); bai = JSON.stringify({ ans, tc, kp });
+  } else kq = { diem: Number(d.diem) || 0, dung: Number(d.dung) || 0, tong: Number(d.tong) || 0, cho: d.xong ? 0 : 1, st: (d.ct || []).map(x => x && x[2]) };
+  const row = [new Date(), t.id, String(t.r[2]), chu_(d.ten, 80), kq.diem, kq.dung, kq.tong,
+    Math.round((Number(d.phut) || 0) * 10) / 10, chu_(d.may, 12), chu_(JSON.stringify(kq.st || []), 45000), lan, kq.cho ? "Chờ tự chấm tự luận" : "Đã chấm xong",
+    gmOk, chu_(bai, 45000)];
+  const out = { ok: true, diem: kq.diem, dung: kq.dung, tong: kq.tong, cho: kq.cho, dem: kq.dem };
+  if (!giuDA_(t)) out.st = kq.st;                            // đang giữ đáp án: không lộ câu đúng/sai
+  const lock = LockService.getScriptLock(); lock.waitLock(15000);
+  try {
+    const k = hdr_(sh_("KetQuaOnline", H_KQ), H_KQ), all = rows_(k, H_KQ.length);
+    const i = lan ? all.findIndex(r => String(r[10]) === lan && String(r[1]) === t.id) : -1;
+    if (i >= 0) { row[0] = all[i][0]; k.getRange(i + 2, 1, 1, H_KQ.length).setValues([row]); out.cap_nhat = true; return out; }
+    k.appendRow(row); k.getRange(k.getLastRow(), 1).setNumberFormat("dd/MM/yyyy HH:mm");
+    t.s.getRange(t.row, 11, 1, 2).setValues([[Number(t.r[10] || 0) + 1, new Date()]]);
+    return out;
+  } finally { lock.releaseLock(); }
+}
+function dongKQ_(r) {
+  let bai = {}; try { bai = JSON.parse(String(r[13] || "{}")) || {}; } catch (e) {}
+  let st = []; try { st = JSON.parse(String(r[9] || "[]")) || []; } catch (e) {}
+  return { t: r[0] instanceof Date ? r[0].getTime() : new Date(r[0]).getTime(), ten: String(r[3]), diem: Number(r[4]), dung: Number(r[5]), tong: Number(r[6]),
+    phut: Number(r[7]), tt: String(r[11] || ""), g: String(r[12] || ""), lan: String(r[10] || ""), st: st.map(x => Array.isArray(x) ? x[2] : x), bai };
+}
+function xemLai_(id, lan, g) {                             // học sinh xem lại bài (link riêng #MÃ!lan hoặc nhập Gmail ở máy khác)
+  const t = timDe_(id); if (!t) return { ok: false, loi: "Không tìm thấy đề." };
+  lan = String(lan || "").replace(/[^0-9A-Za-z]/g, "").slice(0, 16); g = gmail_(g);
+  if (!lan && !laEmail_(g)) return { ok: false, loi: "Con nhập đúng Gmail đã dùng khi làm bài nhé." };
+  const ds = rows_(hdr_(sh_("KetQuaOnline", H_KQ), H_KQ), H_KQ.length).filter(r => String(r[1]) === t.id && (lan ? String(r[10]) === lan : gmail_(r[12]) === g));
+  if (!ds.length) return { ok: false, loi: lan ? "Không tìm thấy bài làm này." : "Chưa thấy bài làm nào dùng Gmail này cho đề này." };
+  const x = dongKQ_(ds[ds.length - 1]), de = thongTinDe_(deDay_(t), t), giu = giuDA_(t);
+  if (giu) x.st = [];
+  return { ok: true, kq: x, de: giu ? anDapAn_(de) : de };
+}
+function xemKetQua_(id, key) {
+  const t = timDe_(id); if (!t) return { ok: false, loi: "Không tìm thấy đề." };
+  if (String(key || "") !== String(t.r[9])) return { ok: false, loi: "Link xem kết quả không đúng." };
+  const ds = rows_(hdr_(sh_("KetQuaOnline", H_KQ), H_KQ), H_KQ.length).filter(r => String(r[1]) === t.id).map(r => { const x = dongKQ_(r); x.kp = x.bai.kp || null; delete x.bai; return x; });
+  return { ok: true, tieu_de: String(t.r[2]), lop: String(t.r[3]), so_cau: Number(t.r[4]), tao: t.r[1] instanceof Date ? t.r[1].getTime() : 0, ds,
+    che: String(t.r[13] || "hien"), mo: moDA_(t) ? 1 : 0, vip: String(t.r[14]) === "1" ? 1 : 0, gvm: String(t.r[12] || ""), gv: String(t.r[5] || "") };
+}
+function moDapAn_(d) {                                    // giáo viên mở / khoá đáp án cho cả lớp (link kết quả)
+  const t = timDe_(d.id); if (!t) return { ok: false, loi: "Không tìm thấy đề." };
+  if (String(d.k || "") !== String(t.r[9])) return { ok: false, loi: "Link quản lý không đúng." };
+  t.s.getRange(t.row, 16).setValue(d.mo ? "1" : "");
+  return { ok: true, mo: d.mo ? 1 : 0 };
+}
+function deOnlineNgay_(D) {                              // dùng cho báo cáo Gmail của thầy
+  const de = rows_(sh_("DeOnline", H_DE), H_DE.length), kq = rows_(sh_("KetQuaOnline", H_KQ), H_KQ.length);
+  const dd = x => x instanceof Date ? ngay_(x) : "";
+  const moi = de.filter(r => dd(r[1]) === D).map(r => ({ id: String(r[0]), t: String(r[2]), lop: String(r[3]), n: Number(r[4]), gv: String(r[5]) || String(r[12]) || String(r[7]) || ("Máy " + r[6]) }));
+  const nop = {}; kq.filter(r => dd(r[0]) === D).forEach(r => { const k = String(r[1]); (nop[k] = nop[k] || { t: String(r[2]), n: 0, tong: 0 }); nop[k].n++; nop[k].tong += Number(r[4]) || 0; });
+  return { moi, nop, tongDe: de.length, tongNop: kq.length };
+}
+
+/* =====================================================================
+   BẢN 154 – HÀNG ĐỢI SOẠN BÀI (CHỈ THẦY PHÙNG)
+   App Giáo viên → thẻ Lý thuyết + BTVN → "Gửi phiếu cho em soạn": file + bài/dạng đã chọn được lưu vào
+   thư mục Drive "Hàng đợi soạn bài – App Giáo viên" và tab HangDoiSoanBai. Thầy nhắn Claude "Soạn bài trong hàng đợi"
+   → Claude soạn theo skill, ghi link kết quả vào tab, app hiện lại cho thầy.
+   CHỈ THẦY: phải có MÃ THẦY (lưu trong Script Properties, KHÔNG nằm trong code). Cài 1 lần: chọn hàm datMaThaySoan → ▶ Chạy
+   → xem mã trong Nhật ký thực thi → nhập mã đó vào app (một lần trên mỗi máy của thầy).
+   ===================================================================== */
+const H_SB = ["ma_yc", "thoi_gian", "lop", "bai", "dang", "viec", "ghi_chu", "file_ids", "file_names", "trang_thai", "ket_qua", "ghi_chu_claude", "ngay_xong"];
+const THU_MUC_SB = "Hàng đợi soạn bài – App Giáo viên";
+function datMaThaySoan() {
+  const m = maNgauNhien_(8);
+  PropertiesService.getScriptProperties().setProperty("MA_THAY_SOAN", m);
+  console.log("MÃ THẦY (nhập vào App Giáo viên, giữ bí mật): " + m);
+  return m;
+}
+function sbOk_(ma) {
+  const m = PropertiesService.getScriptProperties().getProperty("MA_THAY_SOAN");
+  return !!m && String(ma || "").trim().toUpperCase() === m;
+}
+function sbThuMuc_() { const it = DriveApp.getFoldersByName(THU_MUC_SB); return it.hasNext() ? it.next() : DriveApp.createFolder(THU_MUC_SB); }
+function sbGui_(d) {
+  if (!sbOk_(d.ma)) return { ok: false, loi: "Mã thầy không đúng – tính năng này chỉ dành cho thầy Phùng." };
+  const files = Array.isArray(d.files) ? d.files.slice(0, 10) : [];
+  if (!files.length && !chu_(d.ghi, 10)) return { ok: false, loi: "Thầy chọn file phiếu lý thuyết (hoặc ghi yêu cầu) trước nhé." };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = hdr_(sh_("HangDoiSoanBai", H_SB), H_SB), ids = rows_(s, 1).map(r => String(r[0]));
+    let ma = "SB" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "SB" + maNgauNhien_(5);
+    const dir = sbThuMuc_().createFolder(ma + " – " + chu_(d.lop, 20) + " – " + Utilities.formatDate(new Date(), TZ, "dd-MM-yyyy HH'h'mm"));
+    const fid = [], fn = [];
+    files.forEach(f => {
+      const b = Utilities.newBlob(Utilities.base64Decode(String(f.d || "")), String(f.m || "application/octet-stream"), chu_(f.n, 120) || "file");
+      const x = dir.createFile(b); fid.push(x.getId()); fn.push(x.getName());
+    });
+    const j = v => chu_(Array.isArray(v) ? v.join(" | ") : v, 2000);
+    s.appendRow([ma, new Date(), chu_(d.lop, 20), j(d.bai), j(d.dang), j(d.viec), chu_(d.ghi, 2000), fid.join(","), fn.join(" | "), "Chờ soạn", dir.getUrl(), "", ""]);
+    s.getRange(s.getLastRow(), 2).setNumberFormat("dd/MM/yyyy HH:mm");
+    return { ok: true, ma, thu_muc: dir.getUrl(), n: fid.length };
+  } finally { lock.releaseLock(); }
+}
+function sbDs_(d) {
+  if (!sbOk_(d.ma)) return { ok: false, loi: "Mã thầy không đúng." };
+  const r = rows_(hdr_(sh_("HangDoiSoanBai", H_SB), H_SB), H_SB.length).slice(-30).reverse();
+  return { ok: true, ds: r.map(x => ({ ma: String(x[0]), t: x[1] instanceof Date ? x[1].getTime() : 0, lop: String(x[2]), bai: String(x[3]), viec: String(x[5]),
+    tt: String(x[9] || ""), kq: String(x[10] || ""), ghi: String(x[11] || ""), xong: x[12] instanceof Date ? x[12].getTime() : String(x[12] || "") })) };
+}
+
+// Bản 155: thầy xoá 1 yêu cầu khỏi hàng đợi – xoá dòng tab HangDoiSoanBai + đưa thư mục của yêu cầu vào Thùng rác Drive (khôi phục được 30 ngày)
+function sbXoa_(d) {
+  if (!sbOk_(d.ma)) return { ok: false, loi: "Mã thầy không đúng." };
+  const id = String(d.id || "").trim(); if (!/^SB[A-Z0-9]{5}$/.test(id)) return { ok: false, loi: "Mã yêu cầu không hợp lệ." };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = hdr_(sh_("HangDoiSoanBai", H_SB), H_SB), r = rows_(s, 1).map(x => String(x[0])), i = r.indexOf(id);
+    if (i < 0) return { ok: false, loi: "Không tìm thấy yêu cầu " + id + " (có thể đã xoá)." };
+    let rac = 0;
+    try { const it = sbThuMuc_().getFolders(); while (it.hasNext()) { const f = it.next(); if (f.getName().indexOf(id + " ") === 0) { f.setTrashed(true); rac++; } } } catch (e) {}
+    s.deleteRow(i + 2);
+    return { ok: true, id, rac };
+  } finally { lock.releaseLock(); }
+}
+
+/* =====================================================================
+   BẢN 157 – ĐĂNG NHẬP THÀNH VIÊN VIP (Gmail + mật khẩu) · ĐĂNG KÝ GIÁO VIÊN (Gmail + SĐT) NGAY TRONG APP
+   ===================================================================== */
+const H_TV2 = ["gmail", "ho_ten", "ghi_chu", "het_han", "ma_phien", "ngay_vao_cuoi", "cac_may", "kho_word"];   // bản 171
+/* BẢN 175: tab ThanhVien đọc / ghi theo TÊN CỘT (không theo vị trí) → thầy đổi chỗ cột thoải mái.
+   Bố cục chuẩn: A gmail · B mat_khau · C ho_ten · D ghi_chu · E het_han · F ma_phien · G ngay_vao_cuoi · H cac_may · I kho_word · J còn lại · K da_gui_mk */
+const TV_NHAN = {
+  mat_khau: "mat_khau (sửa / xoá ô = tự gửi mật khẩu mới về Gmail)",
+  cac_may: "cac_may (TỐI ĐA 3 MÁY – máy thứ 4 không đăng nhập được · xoá 1 dòng = cho đổi máy)"
+};
+const tvKhoa_ = h => String(h || "").trim().split(/[\s(]/)[0];
+function tvCot_(s) {                                     // {ten_cot: số cột}
+  const w = Math.max(1, s.getLastColumn()), h = s.getRange(1, 1, 1, w).getValues()[0], m = {};
+  h.forEach((x, i) => { const k = tvKhoa_(x); if (k && !m[k]) m[k] = i + 1; });
+  return m;
+}
+function tvChuan_(s) {                                   // thêm cột còn thiếu + đưa mat_khau về cột B (chạy được nhiều lần)
+  let m = tvCot_(s);
+  ["mat_khau", "da_gui_mk"].forEach(k => { if (!m[k]) { s.getRange(1, s.getLastColumn() + 1).setValue(k).setFontWeight("bold"); m = tvCot_(s); } });
+  if (m.mat_khau !== 2) { s.moveColumns(s.getRange(1, m.mat_khau, 1, 1), 2); m = tvCot_(s); }
+  Object.keys(TV_NHAN).forEach(k => { if (m[k] && String(s.getRange(1, m[k]).getValue()) !== TV_NHAN[k]) s.getRange(1, m[k]).setValue(TV_NHAN[k]).setFontWeight("bold").setWrap(true); });
+  s.getRange(1, m.mat_khau).setBackground("#fde2e2"); s.getRange(1, m.cac_may).setBackground("#fff2cc");
+  const nr = Math.max(1, s.getMaxRows() - 1);
+  s.getRange(2, m.mat_khau, nr, 1).setNumberFormat("@").setFontFamily("Consolas").setFontWeight("bold");
+  s.getRange(2, m.cac_may, nr, 1).setWrap(true);
+  s.setColumnWidth(m.mat_khau, 110); s.setColumnWidth(m.cac_may, 300);
+  return m;
+}
+function tvDocDong_(s, m, r, d) {                        // 1 dòng → mảng theo thứ tự H_TV2 (+ .mk, .gui)
+  const o = H_TV2.map(k => m[k] ? r[m[k] - 1] : "");
+  o.mk = m.mat_khau ? String(d[m.mat_khau - 1] || "").trim() : ""; o.gui = m.da_gui_mk ? String(d[m.da_gui_mk - 1] || "") : "";
+  return o;
+}
+function tvRows_(s) {
+  const m = tvCot_(s), n = s.getLastRow(); if (n < 2) return [];
+  const rg = s.getRange(2, 1, n - 1, Math.max(1, s.getLastColumn())), v = rg.getValues(), d = rg.getDisplayValues();
+  return v.map((r, i) => tvDocDong_(s, m, r, d[i]));
+}
+function tvDoc_(s, row) { const m = tvCot_(s), rg = s.getRange(row, 1, 1, Math.max(1, s.getLastColumn())); return tvDocDong_(s, m, rg.getValues()[0], rg.getDisplayValues()[0]); }
+function tvGhi_(s, row, ten, val) { const m = tvCot_(s); if (m[ten]) s.getRange(row, m[ten]).setValue(val); }
+function tvDongCuoiGmail_(s) {                          // bản 238c: dòng cuối có Gmail (cột "còn lại" có công thức kéo tới dòng 1000 nên getLastRow sai)
+  const m = tvCot_(s), c = m.gmail || 1, n = s.getLastRow(); if (n < 2) return 1;
+  const v = s.getRange(2, c, n - 1, 1).getDisplayValues(); let k = 1;
+  v.forEach((r, i) => { if (String(r[0]).trim()) k = i + 2; });
+  return k;
+}
+function gomThanhVien() {                                  // bản 238c: đưa các dòng thành viên nằm lạc phía dưới (vd dòng 1001) lên ngay sau dòng có Gmail
+  const s = sh_("ThanhVien", H_TV2), m = tvCot_(s), c = m.gmail || 1, n = s.getLastRow(), w = Math.max(1, s.getLastColumn()); if (n < 3) return 0;
+  const g = s.getRange(2, c, n - 1, 1).getDisplayValues().map(r => String(r[0]).trim());
+  let dau = g.findIndex(x => !x); if (dau < 0) return 0;     // ô Gmail trống đầu tiên (chỉ số trong mảng)
+  let doi = 0;
+  for (let i = dau + 1; i < g.length; i++) {
+    if (!g[i]) continue;
+    while (dau < i && g[dau]) dau++;
+    if (dau >= i) break;
+    const nguon = s.getRange(i + 2, 1, 1, w), dich = s.getRange(dau + 2, 1, 1, w);
+    const v = nguon.getValues()[0], f = nguon.getFormulas()[0], fd = dich.getFormulas()[0];
+    v.forEach((x, k) => { if (!f[k] && !fd[k]) { s.getRange(dau + 2, k + 1).setValue(x); s.getRange(i + 2, k + 1).clearContent(); } });
+    g[dau] = g[i]; g[i] = ""; doi++;
+  }
+  if (doi) { CacheService.getScriptCache().remove("tv_ds"); Logger.log("Đã gom " + doi + " dòng thành viên lên đúng chỗ."); }
+  return doi;
+}
+function tvThem_(s, o) {                                 // thêm dòng mới (không đè cột công thức "còn lại")
+  const m = tvCot_(s), row = tvDongCuoiGmail_(s) + 1; Object.keys(o).forEach(k => { if (m[k] && o[k] !== "" && o[k] != null) s.getRange(row, m[k]).setValue(o[k]); }); return row;
+}
+/* danh sách máy trong ô cac_may: mỗi máy 1 dòng "MXXXXXXX · thiết bị · ngày" (bản cũ: mã cách nhau dấu phẩy) */
+const tvMay_ = v => String(v || "").split(/[\n,]+/).map(x => (x.match(/M[A-Z0-9]{6,10}/) || [""])[0]).filter(Boolean);
+function caiDat175() {                                   // CHẠY 1 LẦN sau khi dán bản 175: chuyển mật khẩu về cột B, ghi rõ tối đa 3 máy
+  const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2); tvChuan_(s);
+  const m = tvCot_(s), n = s.getLastRow();
+  if (n > 1) {                                           // đổi ô cac_may cũ (mã cách dấu phẩy) sang mỗi máy 1 dòng, dễ nhìn
+    const v = s.getRange(2, m.cac_may, n - 1, 1).getDisplayValues();
+    v.forEach((r, i) => { const ds = tvMay_(r[0]); if (ds.length && !/\n|·/.test(r[0])) s.getRange(i + 2, m.cac_may).setValue(ds.map((x, k) => "Máy " + (k + 1) + ": " + x).join("\n")); });
+  }
+  CacheService.getScriptCache().remove("tv_ds");
+  caiDatMatKhau();
+  Logger.log("Xong bản 175: mật khẩu ở cột B, cột cac_may ghi rõ tối đa 3 máy.");
+}
+const KT_MK = "23456789abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ";
+function mkMoi_() { let s = ""; for (let i = 0; i < 8; i++) s += KT_MK[Math.floor(Math.random() * KT_MK.length)]; return s; }
+function mkCot_(s) { const m = tvCot_(s); if (!m.mat_khau || !m.da_gui_mk) tvChuan_(s); }
+function guiMk_(g, mk, lyDo) {                           // gửi mật khẩu về đúng Gmail thành viên
+  MailApp.sendEmail({ to: g, name: "Toán Thầy Phùng", subject: "Mật khẩu thành viên App Giáo viên – Toán Thầy Phùng",
+    htmlBody: '<div style="font:15px/1.6 Arial,sans-serif;color:#0E2452"><p>Chào thầy cô,</p><p>' + lyDo + '</p>'
+      + '<p style="font-size:17px">Gmail: <b>' + g + '</b><br>Mật khẩu: <b style="font-size:22px;letter-spacing:2px;color:#b8860b;font-family:Consolas,monospace">' + mk + '</b></p>'
+      + '<p>Đăng nhập tại <a href="https://toanthayphung.vn/app/">toanthayphung.vn/app</a> (App Giáo viên) hoặc nút ⬇ Word trên web toanthayphung.vn.</p>'
+      + '<p>Vì bảo mật, thầy cô <b>không chia sẻ mật khẩu</b>. Quên mật khẩu: bấm "Quên / đổi mật khẩu" ở màn hình đăng nhập, mật khẩu mới sẽ gửi về Gmail này.</p>'
+      + '<p>Toán Thầy Phùng – Zalo 0365.201.693</p></div>' });
+}
+function datMk_(s, row, g, mk, lyDo) {                   // ghi mật khẩu + đăng xuất mọi máy + gửi Gmail
+  tvGhi_(s, row, "mat_khau", "'" + mk);
+  tvGhi_(s, row, "ma_phien", "");                        // ma_phien trống = mọi máy đang đăng nhập phải nhập lại
+  let gui = "";
+  try { guiMk_(g, mk, lyDo); gui = "Đã gửi " + Utilities.formatDate(new Date(), TZ, "HH:mm dd/MM/yyyy"); } catch (e) { gui = "Lỗi gửi: " + String(e.message || e).slice(0, 60); }
+  tvGhi_(s, row, "da_gui_mk", gui);
+  CacheService.getScriptCache().remove("tv_ds");
+}
+/* chạy 1 lần (và mỗi giờ trong dongBoThanhVien): Gmail chưa có mật khẩu → tạo + gửi */
+function caiDatMatKhau() {
+  const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2); tvChuan_(s);
+  const v = tvRows_(s); let k = 0;
+  v.forEach((r, i) => { const g = gmail_(r[0]); if (!laEmail_(g) || r.mk) return;
+    if (MailApp.getRemainingDailyQuota() < 5) return;
+    datMk_(s, i + 2, g, mkMoi_(), "Thầy Phùng đã cấp tài khoản thành viên App Giáo viên cho thầy cô. Từ nay đăng nhập bằng Gmail + mật khẩu dưới đây."); k++; });
+  Logger.log("Đã tạo + gửi mật khẩu cho " + k + " thành viên.");
+}
+function tvQuenMk_(d) {                                  // bản 174: quên / đổi mật khẩu → mật khẩu ngẫu nhiên mới gửi về Gmail thành viên
+  const g = gmail_(d.email);
+  if (!laEmail_(g)) return { ok: false, loi: "Gmail chưa đúng (vd tencogiao@gmail.com)." };
+  const c = CacheService.getScriptCache(), k = "qmk_" + g, n = Number(c.get(k) || 0);
+  if (n >= 3) return { ok: false, loi: "Gmail này đã đổi mật khẩu 3 lần trong 1 giờ – thầy cô đợi một lúc rồi thử lại." };
+  if (!laThanhVien_(g, true)) return { ok: false, loi: "Gmail này không có trong danh sách thành viên VIP nên không đổi được mật khẩu. Nhắn Zalo 0365.201.693 để đăng ký gói thành viên." };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2); mkCot_(s);
+    const t = tvDong_(g); if (!t) return { ok: false, loi: "Gmail này chưa có trong danh sách thành viên." };
+    datMk_(t.s, t.row, g, mkMoi_(), "Thầy cô vừa yêu cầu đổi mật khẩu App Giáo viên. Mật khẩu MỚI (mật khẩu cũ không dùng được nữa):");
+    c.put(k, String(n + 1), 3600);
+    return { ok: true, gm: g.replace(/^(.{2})[^@]*/, "$1***"), loi: "" };
+  } finally { lock.releaseLock(); }
+}
+function tvBiMat_() {
+  const P = PropertiesService.getScriptProperties(); let k = P.getProperty("TV_BI_MAT");
+  if (!k) { k = Utilities.getUuid() + Utilities.getUuid(); P.setProperty("TV_BI_MAT", k); }
+  return k;
+}
+function tvTk_(g, mk) {
+  const b = Utilities.computeHmacSha256Signature(g + "|" + String(mk).trim().toUpperCase(), tvBiMat_());
+  return Utilities.base64EncodeWebSafe(b).replace(/=+$/, "").slice(0, 32);
+}
+function tvDong_(g) {                                    // dòng của Gmail trong tab ThanhVien (admin chưa có thì tự thêm)
+  const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2), all = tvRows_(s);
+  let i = all.findIndex(r => gmail_(r[0]) === g);
+  if (i < 0 && g === ADMIN_GM) { const row = tvThem_(s, { gmail: g, ho_ten: "Thầy Phùng (admin)", ghi_chu: "tự thêm bản 157" }); return { s, row, r: tvDoc_(s, row) }; }
+  if (i < 0) { const w = webTV_(true)[g];                 // bản 171: thành viên web chưa có dòng → tự thêm vào ThanhVien
+    if (w) { const row = tvThem_(s, { gmail: g, ho_ten: w.ten, ghi_chu: "tự thêm từ tab Thành viên Word (web)", het_han: w.het || "" }); return { s, row, r: tvDoc_(s, row) }; } }
+  return i < 0 ? null : { s, row: i + 2, r: all[i] };
+}
+function tvPhien_(g, tk, may) {                          // phiên đăng nhập còn đúng? (xoá ô ma_phien / hết hạn / bị xoá / máy bị xoá khỏi cac_may → tự thoát)
+  if (!g || !tk || !laThanhVien_(g)) return false;
+  const d = tvDong_(g); if (!d || !String(d.r[4] || "").trim()) return false;
+  if (!d.r.mk) return false;                              // bản 174: chưa có mật khẩu → phải đăng nhập lại
+  if (may && g !== ADMIN_GM && tvMay_(d.r[6]).indexOf(String(may)) < 0) return false;   // bản 175: máy không còn trong 3 máy được phép
+  return tvTk_(g, d.r[4]) === String(tk);
+}
+function tvGuiMk_(d) {                                   // bản 171: không dùng mật khẩu nữa (app cũ còn gọi thì báo)
+  return { ok: false, loi: "Từ nay thầy cô chỉ cần nhập Gmail thành viên rồi bấm Đăng nhập – không cần mật khẩu." };
+}
+/* ---------- BẢN 171: ĐĂNG NHẬP CHỈ BẰNG GMAIL ----------
+   Gmail có trong tab ThanhVien (còn hạn) hoặc đã đóng tiền ở tab "Thành viên Word" của web → vào App không giới hạn
+   + tải file Word trên web. Mỗi Gmail tối đa MAX_MAY máy (cột cac_may, thầy xoá ô để cho đăng nhập máy mới).
+   Cột ma_phien: xoá ô = mọi máy đang đăng nhập Gmail đó tự thoát. */
+const MAX_MAY = 3;                                       // mỗi Gmail tối đa 3 máy (máy tính, điện thoại, máy ở trường)
+const MAX_WORD_NGAY = 120;                               // mỗi Gmail tải tối đa 120 file Word / ngày (chống tải sạch kho)
+const KHO_WORD_ID = "1E3FRZsafEWpZwH6dELT3VE1_dRIHR74f";            // thư mục "KHO WORD THÀNH VIÊN – toanthayphung.vn"
+const WEB_SHEET_ID = "1Q7EPeuyqbw7GeZ9M8q88-B_2MVRcw4pwR3m-_bnSGWI"; // Sheet "Danh sách tài liệu web" (tab Thành viên Word)
+function ngayVN_(h) {                                    // ô ngày: Date hoặc chữ "01/12/2027" → Date (null nếu trống / sai)
+  if (!h) return null;
+  if (h instanceof Date) return isNaN(h) ? null : new Date(h);
+  const m = String(h).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);       // "01/12/2027" hoặc "1 năm → 01/12/2027"
+  if (m) return new Date(+m[3], +m[2] - 1, +m[1]);
+  const d = new Date(h); return isNaN(d) ? null : d;
+}
+function webTV_(moi) {                                   // {gmail: {ten, het}} – thành viên Word web đã nhận tiền, còn hạn (nhớ 10 phút)
+  const c = CacheService.getScriptCache(), k = "web_tv";
+  if (!moi) { const v = c.get(k); if (v) try { return JSON.parse(v); } catch (e) {} }
+  const o = {};
+  try {
+    const s = SpreadsheetApp.openById(WEB_SHEET_ID).getSheetByName("Thành viên Word");
+    if (s && s.getLastRow() > 1) {
+      const now = new Date();
+      s.getRange(2, 1, s.getLastRow() - 1, 11).getValues().forEach(r => {
+        const g = gmail_(r[3]); if (!laEmail_(g) || r[7] !== true) return;
+        if (/huỷ|hủy|hết hạn/i.test(String(r[10] || ""))) return;
+        const het = ngayVN_(r[9]); if (het) { het.setHours(23, 59, 59); if (het < now) return; }
+        o[g] = { ten: String(r[1] || "").slice(0, 80), het: het ? Utilities.formatDate(het, TZ, "dd/MM/yyyy") : "" };
+      });
+    }
+  } catch (e) { }
+  c.put(k, JSON.stringify(o), 600); return o;
+}
+function goChiaSeKho_() {                                // KHÔNG ai được vào cả kho Word (chỉ chủ kho) – gỡ mọi quyền đã chia sẻ
+  const kho = DriveApp.getFolderById(KHO_WORD_ID), chu = String(kho.getOwner() && kho.getOwner().getEmail() || "").toLowerCase(); let n = 0;
+  kho.getViewers().concat(kho.getEditors()).forEach(u => { const g = String(u.getEmail() || "").toLowerCase(); if (!g || g === chu || g === ADMIN_GM) return;
+    try { kho.removeViewer(g); } catch (e) { } try { kho.removeEditor(g); } catch (e) { } n++; });
+  try { if (kho.getSharingAccess() !== DriveApp.Access.PRIVATE) kho.setSharing(DriveApp.Access.PRIVATE, DriveApp.Permission.NONE); } catch (e) { }
+  return n;
+}
+function hanTV_(g) {                                     // bản 173: hạn dùng của thành viên → {het:"dd/MM/yyyy"|"", con:số ngày|null}
+  if (g === ADMIN_GM) return { het: "", con: null };
+  let d = null;
+  tvRows_(sh_("ThanhVien", H_TV2)).forEach(r => { if (gmail_(r[0]) === g) { const x = ngayVN_(r[3]); if (x && (!d || x > d)) d = x; else if (!x && !String(r[3] || "").trim()) d = d || "vo_han"; } });
+  if (d === "vo_han" || (!d && !webTV_()[g])) return { het: "", con: null };
+  if (!d) d = ngayVN_(webTV_()[g].het);
+  if (!d) return { het: "", con: null };
+  const h = new Date(); h.setHours(0, 0, 0, 0); const x = new Date(d); x.setHours(0, 0, 0, 0);
+  return { het: Utilities.formatDate(x, TZ, "dd/MM/yyyy"), con: Math.round((x - h) / 864e5) };
+}
+/* ---------- BẢN 226: MỖI TÀI KHOẢN 3 MÁY THEO LOẠI – 1 điện thoại + 1 máy tính bảng + 1 máy tính ----------
+   Cột cac_may ghi 3 dòng "Điện thoại: M… · mô tả · ngày", "Máy tính bảng: …", "Máy tính: …".
+   Đăng nhập máy mới cùng loại → THAY máy cũ (máy cũ tự thoát ở lần kiểm phiên tiếp theo, ~1,5 phút) và gửi thư báo chủ Gmail.
+   Dùng chung cho App Giáo viên + App Công cụ + tải Word trên web (cùng mã máy trên cùng trình duyệt). */
+const LOAI_MAY = { dt: "Điện thoại", mtb: "Máy tính bảng", mt: "Máy tính" };
+function loaiMay_(l, tb) {
+  l = String(l || "").toLowerCase(); if (LOAI_MAY[l]) return l;
+  const s = String(tb || "");
+  if (/iPad|tính bảng|Tablet|Kindle/i.test(s)) return "mtb";
+  if (/iPhone|Điện thoại|Mobile|Phone/i.test(s)) return "dt";
+  if (/Android/i.test(s)) return "mtb";
+  return "mt";
+}
+function tvKhe_(v) {                                     // cac_may → {dt:{id,dong}, mtb:…, mt:…} (dòng kiểu cũ "Máy n:" bị bỏ khi đăng nhập theo luật mới)
+  const o = {};
+  String(v || "").split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(x => {
+    const id = (x.match(/M[A-Z0-9]{6,10}/) || [""])[0]; if (!id) return;
+    const k = Object.keys(LOAI_MAY).find(l => x.indexOf(LOAI_MAY[l] + ":") === 0); if (k) o[k] = { id: id, dong: x };
+  });
+  return o;
+}
+function tvKiemTra_(d) {
+  const g = gmail_(d.email), ok = tvPhien_(g, d.tk, d.may);
+  if (ok) return Object.assign({ ok: true, tv: true }, hanTV_(g));
+  let bi = "";
+  try {
+    if (d.may && laThanhVien_(g)) { const t = tvDong_(g);
+      if (t && t.r.mk && String(t.r[4] || "").trim() && tvTk_(g, t.r[4]) === String(d.tk)) {
+        const l = loaiMay_(d.loai, d.tb), k = tvKhe_(t.r[6]);
+        bi = "Tài khoản " + g + " vừa đăng nhập trên " + (k[l] && k[l].id !== d.may ? "một " + LOAI_MAY[l].toLowerCase() + " khác" : "máy khác")
+          + " nên máy này đã tự thoát. Mỗi tài khoản chỉ dùng 1 điện thoại, 1 máy tính bảng và 1 máy tính cùng lúc.";
+      } }
+  } catch (e) { }
+  return { ok: true, tv: false, bi: bi };
+}
+function tvDangNhap_(d) {
+  const g = gmail_(d.email), may = /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "";
+  if (!laEmail_(g)) return { ok: false, loi: "Gmail chưa đúng (vd tencogiao@gmail.com)." };
+  const c = CacheService.getScriptCache(), ck = "dn_" + (may || g), n = Number(c.get(ck) || 0);
+  if (n >= 10) return { ok: false, loi: "Thử quá nhiều Gmail – thầy cô thử lại sau 15 phút." };
+  const ckm = "mksai_" + g, sai = Number(c.get(ckm) || 0), mk = String(d.mk || "").trim();
+  if (sai >= 5) return { ok: false, loi: "Nhập sai mật khẩu 5 lần – Gmail này tạm khoá 15 phút. Quên mật khẩu thì bấm “Quên / đổi mật khẩu”." };
+  if (!mk) return { ok: false, canMk: true, loi: "Thầy cô nhập mật khẩu (đã gửi về Gmail thành viên). Chưa nhận được thì bấm “Quên / đổi mật khẩu”." };
+  if (!laThanhVien_(g, true)) { c.put(ck, String(n + 1), 900);
+    return { ok: false, loi: "Gmail này chưa là thành viên VIP (hoặc đã hết hạn). Thầy cô bấm Đăng ký để được tải thêm 10 lần, hoặc nhắn Zalo 0365.201.693 để đăng ký gói 500k/năm." }; }
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    hdr_(sh_("ThanhVien", H_TV2), H_TV2);
+    const t = tvDong_(g); if (!t) return { ok: false, loi: "Gmail này chưa có trong danh sách thành viên." };
+    mkCot_(t.s);
+    const mkDung = t.r.mk;
+    if (!mkDung) { datMk_(t.s, t.row, g, mkMoi_(), "Tài khoản thành viên App Giáo viên của thầy cô đã được bật mật khẩu."); return { ok: false, canMk: true, loi: "Mật khẩu vừa được gửi về Gmail " + g + ". Thầy cô mở Gmail lấy mật khẩu rồi đăng nhập lại nhé." }; }
+    if (mk !== mkDung) { c.put(ckm, String(sai + 1), 900); return { ok: false, loi: "Mật khẩu chưa đúng (còn " + (4 - sai) + " lần thử). Quên mật khẩu thì bấm “Quên / đổi mật khẩu”." }; }
+    c.remove(ckm);
+    t.r = tvDoc_(t.s, t.row);
+    if (!may && g !== ADMIN_GM) return { ok: false, loi: "Trình duyệt chưa có mã máy – thầy cô tải lại trang (Ctrl + F5) rồi đăng nhập lại nhé." };
+    // bản 226: mỗi loại máy 1 chỗ – máy mới cùng loại thay máy cũ (không còn chặn "đủ 3 máy")
+    const loai = loaiMay_(d.loai, d.tb), khe = tvKhe_(t.r[6]), cu = khe[loai];
+    if (may && (!cu || cu.id !== may)) {
+      Object.keys(khe).forEach(l => { if (l !== loai && khe[l].id === may) delete khe[l]; });   // 1 máy chỉ giữ 1 chỗ
+      const moTa = (chu_(d.tb, 40) || "thiết bị").replace(/[\n,]/g, " ");
+      khe[loai] = { id: may, dong: LOAI_MAY[loai] + ": " + may + " · " + moTa + " · " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy HH:mm") };
+      tvGhi_(t.s, t.row, "cac_may", ["dt", "mtb", "mt"].filter(l => khe[l]).map(l => khe[l].dong).join("\n"));
+      if (g !== ADMIN_GM && (cu || Object.keys(khe).length > 1)) baoMayMoi_(g, LOAI_MAY[loai].toLowerCase() + (cu ? " (thay " + LOAI_MAY[loai].toLowerCase() + " cũ – máy cũ đã tự thoát)" : ""), chu_(d.tb, 60));
+    }
+    let ph = String(t.r[4] || "").trim();
+    if (!ph) { ph = maNgauNhien_(8); tvGhi_(t.s, t.row, "ma_phien", ph); }
+    tvGhi_(t.s, t.row, "ngay_vao_cuoi", new Date());
+    c.remove(ck);
+    return Object.assign({ ok: true, tv: true, email: g, tk: tvTk_(g, ph), ten: String(t.r[1] || "") }, hanTV_(g));
+  } finally { lock.releaseLock(); }
+}
+function baoMayMoi_(g, n, tb) {                          // thư ngắn báo chủ Gmail: có máy mới đăng nhập (chống cho mượn Gmail)
+  try {
+    MailApp.sendEmail({ to: g, subject: "Gmail thành viên vừa đăng nhập trên máy mới – Toán Thầy Phùng", name: "Toán Thầy Phùng",
+      htmlBody: '<div style="font:15px/1.6 Arial,sans-serif;color:#0E2452"><p>Chào thầy cô,</p><p>Gmail <b>' + g + '</b> vừa đăng nhập App Giáo viên / App Công cụ / tải Word trên <b>' + (typeof n === "number" ? "máy thứ " + n : n) + '</b>'
+        + (tb ? ' (' + tb + ')' : '') + ' lúc ' + Utilities.formatDate(new Date(), TZ, "HH:mm dd/MM/yyyy") + '.</p>'
+        + '<p>Mỗi Gmail thành viên dùng được <b>1 điện thoại + 1 máy tính bảng + 1 máy tính</b>; đăng nhập máy mới cùng loại thì máy cũ tự thoát. Nếu không phải thầy cô đăng nhập, thầy cô nhắn ngay Zalo <b>0365.201.693</b> để thầy khoá máy lạ.</p><p>Toán Thầy Phùng</p></div>' });
+  } catch (e) { }
+}
+function tvTaiWord_(d) {                                 // tải 1 file Word của web cho thành viên đã đăng nhập (không cần quyền Drive)
+  const g = gmail_(d.email), id = String(d.id || "").replace(/[^\w-]/g, "").slice(0, 80);
+  if (!tvPhien_(g, d.tk, d.may)) return { ok: false, het: true, loi: "Phiên đăng nhập đã hết – thầy cô nhập lại Gmail thành viên nhé." };
+  if (id.length < 20) return { ok: false, loi: "File không hợp lệ." };
+  const c = CacheService.getScriptCache(), kn = "wd_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd") + "_" + g, dem = Number(c.get(kn) || 0);
+  if (g !== ADMIN_GM && dem >= MAX_WORD_NGAY) return { ok: false, loi: "Hôm nay Gmail này đã tải " + MAX_WORD_NGAY + " file Word (giới hạn mỗi ngày) – mai thầy cô tải tiếp nhé." };
+  let f; try { f = DriveApp.getFileById(id); } catch (e) { return { ok: false, loi: "Không tìm thấy file (có thể file đã được thay mới)." }; }
+  if (!trongKho_(f)) return { ok: false, loi: "File này không thuộc kho Word thành viên." };
+  if (f.getSize() > 30 * 1024 * 1024) return { ok: false, link: "https://drive.google.com/uc?export=download&id=" + id, loi: "File lớn – mở bằng Drive." };
+  const ten = f.getName();
+  c.put(kn, String(dem + 1), 86400);
+  try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "Tải", "Word trên web: " + chu_(ten, 150), "Web", "web"]); } catch (e) { }
+  return { ok: true, ten, mime: f.getMimeType(), b64: Utilities.base64Encode(f.getBlob().getBytes()) };
+}
+function tvTaiBo_(d) {                                   // "Tải cả bộ Word của bài này" → 1 file .zip (chỉ các file của đúng bài đó)
+  const g = gmail_(d.email);
+  if (!tvPhien_(g, d.tk, d.may)) return { ok: false, het: true, loi: "Phiên đăng nhập đã hết – thầy cô nhập lại Gmail thành viên nhé." };
+  const ids = (Array.isArray(d.ids) ? d.ids : []).map(x => String(x || "").replace(/[^\w-]/g, "").slice(0, 80)).filter(x => x.length >= 20);
+  const ds = ids.filter((x, i) => ids.indexOf(x) === i).slice(0, 30);
+  if (!ds.length) return { ok: false, loi: "Bài này chưa có file Word." };
+  const c = CacheService.getScriptCache(), kn = "wd_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd") + "_" + g, dem = Number(c.get(kn) || 0);
+  if (g !== ADMIN_GM && dem + ds.length > MAX_WORD_NGAY) return { ok: false, loi: "Hôm nay Gmail này đã tải gần " + MAX_WORD_NGAY + " file Word (giới hạn mỗi ngày) – mai thầy cô tải tiếp nhé." };
+  const blobs = [], ten = {}; let tong = 0;
+  for (const id of ds) {
+    let f; try { f = DriveApp.getFileById(id); } catch (e) { continue; }
+    if (!trongKho_(f)) return { ok: false, loi: "Có file không thuộc kho Word thành viên." };
+    tong += f.getSize(); if (tong > 35 * 1024 * 1024) return { ok: false, loi: "Bộ file quá lớn – thầy cô tải từng file giúp em nhé." };
+    let n = f.getName(); if (ten[n]) n = n.replace(/(\.\w+)$/, "_" + (++ten[n]) + "$1"); else ten[n] = 1;
+    blobs.push(f.getBlob().setName(n));
+  }
+  if (!blobs.length) return { ok: false, loi: "Không tìm thấy file (có thể file đã được thay mới)." };
+  const tenZip = (String(d.ten || "Bo_Word").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").replace(/[^\w]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 80) || "Bo_Word") + "_WORD.zip";
+  const zip = Utilities.zip(blobs, tenZip);
+  c.put(kn, String(dem + blobs.length), 86400);
+  try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "Tải", "Bộ Word trên web: " + chu_(tenZip, 150) + " (" + blobs.length + " file)", "Web", "web"]); } catch (e) { }
+  return { ok: true, ten: tenZip, mime: "application/zip", b64: Utilities.base64Encode(zip.getBytes()) };
+}
+function trongKho_(f) {                                  // file nằm trong kho Word (tìm ngược tối đa 4 tầng thư mục)
+  let tang = [f.getParents()];
+  for (let k = 0; k < 4 && tang.length; k++) {
+    const sau = [];
+    for (const it of tang) while (it.hasNext()) { const p = it.next(); if (p.getId() === KHO_WORD_ID) return true; sau.push(p.getParents()); }
+    tang = sau;
+  }
+  return false;
+}
+/* Đồng bộ mỗi giờ + mỗi khi thầy sửa tab ThanhVien: thêm thành viên đã đóng tiền trên web vào ThanhVien,
+   gỡ mọi quyền vào CẢ KHO Word (thành viên chỉ tải Word theo từng bài trên web). Cài 1 lần: chạy hàm caiDatDangNhapGmail. */
+function caiDatDangNhapGmail() {
+  ScriptApp.getProjectTriggers().forEach(t => { if (/^(dongBoThanhVien|tvKhiSua|capNhatChonHan)$/.test(t.getHandlerFunction())) ScriptApp.deleteTrigger(t); });
+  ScriptApp.newTrigger("dongBoThanhVien").timeBased().everyHours(1).create();
+  ScriptApp.newTrigger("capNhatChonHan").timeBased().everyDays(1).atHour(0).nearMinute(5).inTimezone(TZ).create();
+  capNhatChonHan();
+  ScriptApp.newTrigger("tvKhiSua").forSpreadsheet(SHEET_ID).onEdit().create();
+  dongBoThanhVien();
+  Logger.log("Xong: đăng nhập bằng Gmail + tự mở kho Word đã bật.");
+}
+function capNhatChonHan() {                              // ô ▼ cột het_han: "1 năm → dd/mm/yyyy" … tính từ HÔM NAY (làm mới 0h05 mỗi ngày)
+  const s = sh_("ThanhVien", H_TV2), now = new Date(), ds = [1, 2, 3].map(n => {
+    const d = new Date(now.getFullYear() + n, now.getMonth(), now.getDate()); return n + " năm → " + Utilities.formatDate(d, TZ, "dd/MM/yyyy"); });
+  s.getRange(2, tvCot_(s).het_han || 4, Math.max(s.getMaxRows() - 1, 1), 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(ds, true).setAllowInvalid(true).build());
+}
+function tvKhiSua(e) {
+  try {
+    if (!e || !e.range || e.range.getSheet().getName() !== "ThanhVien") return;
+    const s = e.range.getSheet(), c0 = e.range.getColumn(), c1 = c0 + e.range.getNumColumns() - 1, m = tvCot_(s);
+    if (e.range.getRow() < 2) return;
+    if (c0 <= m.mat_khau && c1 >= m.mat_khau) {                       // bản 174: thầy tự sửa / xoá ô mật khẩu → gửi mật khẩu mới về Gmail đó
+      mkCot_(s);
+      for (let r = e.range.getRow(); r < e.range.getRow() + e.range.getNumRows(); r++) {
+        if (r < 2) continue; const g = gmail_(s.getRange(r, m.gmail).getDisplayValue()); if (!laEmail_(g)) continue;
+        const mk = String(s.getRange(r, m.mat_khau).getDisplayValue() || "").trim();
+        datMk_(s, r, g, mk || mkMoi_(), mk ? "Thầy Phùng vừa đổi mật khẩu App Giáo viên cho thầy cô. Mật khẩu MỚI:" : "Mật khẩu App Giáo viên của thầy cô vừa được cấp lại. Mật khẩu MỚI:");
+      }
+    }
+    if ([m.gmail, m.ho_ten, m.ghi_chu, m.het_han].some(c => c >= c0 && c <= c1)) { CacheService.getScriptCache().remove("tv_ds"); dongBoThanhVien(); caiDatMatKhau(); }
+  } catch (er) { }
+}
+function dongBoThanhVien() {
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return;
+  try {
+    try { gomThanhVien(); } catch (e) { }               // bản 238c: dòng thành viên lạc xuống dưới → gom lên
+    const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2), web = webTV_(true), now = new Date();
+    let all = tvRows_(s);
+    const co = {}; all.forEach(r => co[gmail_(r[0])] = 1);
+    Object.keys(web).forEach(g => { if (!co[g]) { tvThem_(s, { gmail: g, ho_ten: web[g].ten, ghi_chu: "tự thêm từ tab Thành viên Word (web)", het_han: web[g].het }); co[g] = 1; } });
+    all = tvRows_(s);
+    const go = goChiaSeKho_();                             // ai còn quyền vào cả kho (chia sẻ cũ) → gỡ
+    all.forEach((r, i) => {                                 // cột H: ghi cách tải để thầy nhìn
+      const g = gmail_(r[0]); if (!laEmail_(g)) return;
+      if (String(r[7] || "") !== "tải từng bài trên web") tvGhi_(s, i + 2, "kho_word", "tải từng bài trên web");
+    });
+    if (go) Logger.log("Đã gỡ quyền vào cả kho Word của " + go + " Gmail.");
+    CacheService.getScriptCache().remove("tv_ds");
+  } finally { lock.releaseLock(); }
+  try { caiDatMatKhau(); } catch (e) { }                 // bản 174: thành viên mới (kể cả tự thêm từ web) → tạo + gửi mật khẩu
+  try { hetHanDungThu(); } catch (e) { }                 // bản 238: báo Gmail khi hết 1 tuần dùng thử
+}
+// Giáo viên đăng ký (Gmail + SĐT): +10 lượt tải tính theo tài khoản; mỗi SĐT đi cùng đúng 1 Gmail
+const an4_ = s => s.length > 4 ? s.slice(0, 2) + "***" + s.slice(-3) : s;
+function gvDangKy_(d) {
+  const g = gmail_(d.email), sdt = sdt_(d.sdt);
+  if (!laEmail_(g)) return { ok: false, loi: "Gmail chưa đúng (vd tencogiao@gmail.com)." };
+  if (!/^0\d{9}$/.test(sdt)) return { ok: false, loi: "Số điện thoại cần đủ 10 chữ số (vd 0912345678)." };
+  if (laThanhVien_(g)) return { ok: true, vip: true };
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    let t = tinh_(g);
+    const khac = t.all.find(r => sdt_(r[1]) === sdt && gmail_(r[0]) !== g);
+    if (khac) return { ok: false, loi: "Số điện thoại này đã đăng ký với Gmail khác (" + an4_(gmail_(khac[0]).split("@")[0]) + "@" + gmail_(khac[0]).split("@")[1] + "). Mỗi số điện thoại chỉ đi cùng 1 Gmail." };
+    if (t.i >= 0 && t.sdt && t.sdt !== sdt) return { ok: false, loi: "Gmail này đã đăng ký với số điện thoại khác (" + an4_(t.sdt) + "). Thầy cô nhập đúng số đã đăng ký." };
+    if (t.i < 0) {
+      t.s.appendRow([g, "'" + sdt, "", "", 0, "", "", new Date(), "", "đăng ký trong app (" + chu_(d.may, 12) + ")"]);
+      sh_("NhatKy", H_NK).appendRow([new Date(), g, "'" + sdt, "Đăng ký giáo viên trong App", ""]);
+      t = tinh_(g);
+    } else if (!t.sdt) { t.s.getRange(t.i + 2, 2).setValue("'" + sdt); t = tinh_(g); }
+    const out = { ok: true, dk: true, email: g, sdt, con: t.con, tran: t.tran };
+    try { Object.assign(out, thuTuan_(g, sdt)); } catch (e) { out.thuLoi = String(e && e.message || e).slice(0, 120); }
+    return out;
+  } finally { lock.releaseLock(); }
+}
+/* ---------- BẢN 238: DÙNG THỬ VIP 1 TUẦN ---------- */
+const THU_NGAY = 7, THU_NHAN = "DÙNG THỬ 1 TUẦN";
+function thuTuan_(g, sdt) {                               // → {thu:true, het} (mới cấp) | {thuCu:true, het} (đã dùng thử trước đây)
+  const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2); mkCot_(s);
+  const cu = tvRows_(s).find(r => gmail_(r[0]) === g);
+  if (cu) { const d = ngayVN_(cu[3]); return { thuCu: true, het: d ? Utilities.formatDate(d, TZ, "dd/MM/yyyy") : "" }; }
+  const het = new Date(); het.setHours(0, 0, 0, 0); het.setDate(het.getDate() + THU_NGAY);
+  const hetChu = Utilities.formatDate(het, TZ, "dd/MM/yyyy");
+  const row = tvThem_(s, { gmail: g, ghi_chu: THU_NHAN + " – tự đăng ký " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy HH:mm") + " · SĐT " + sdt, het_han: het });
+  CacheService.getScriptCache().remove("tv_ds");
+  datMk_(s, row, g, mkMoi_(), "Cảm ơn thầy cô đã đăng ký <b>DÙNG THỬ VIP 1 TUẦN</b> App Giáo viên – Toán Thầy Phùng (đến hết ngày <b>" + hetChu
+    + "</b>): tạo đề theo ma trận, phiếu lý thuyết + BTVN, chuyên đề, giáo án và tải file Word/PDF <b>không giới hạn</b>. Mật khẩu đăng nhập:");
+  sh_("NhatKy", H_NK).appendRow([new Date(), g, "'" + sdt, "Đăng ký dùng thử VIP 1 tuần (đến " + hetChu + ")", ""]);
+  try { capNhatNgayKhoa(); } catch (e) { }
+  return { thu: true, het: hetChu };
+}
+/* ---------- BẢN 238b: tab DungThu hiện NGÀY KHOÁ APP + trạng thái dùng thử ---------- */
+const DT_KHOA = 11, DT_TT = 12;                            // cột K, L của tab DungThu
+function capNhatNgayKhoa() {
+  const s = sh_("DungThu", H_DT);
+  if (String(s.getRange(1, DT_KHOA).getValue()) !== "ngay_khoa_app" || String(s.getRange(1, DT_TT).getValue()) !== "trang_thai_dung_thu")
+    s.getRange(1, DT_KHOA, 1, 2).setValues([["ngay_khoa_app", "trang_thai_dung_thu"]]).setFontWeight("bold");
+  const n = s.getLastRow(); if (n < 2) return 0;
+  const tv = {}; tvRows_(sh_("ThanhVien", H_TV2)).forEach(r => { const g = gmail_(r[0]); if (laEmail_(g)) tv[g] = { het: ngayVN_(r[3]), gc: String(r[2] || ""), trong: !String(r[3] || "").trim() }; });
+  const hom = new Date(); hom.setHours(0, 0, 0, 0);
+  const ra = s.getRange(2, 1, n - 1, 1).getValues().map(r => {
+    const g = gmail_(r[0]), t = tv[g];
+    if (!laEmail_(g)) return ["", ""];
+    if (g === ADMIN_GM) return ["", "Admin (không khoá)"];
+    if (!t) return ["", "Chưa dùng thử 1 tuần (đăng ký trước bản 238 – chỉ được +10 lượt)"];
+    if (!t.het) return ["", t.trong ? "Thành viên VIP – không thời hạn" : "Thành viên VIP"];
+    const h = new Date(t.het); h.setHours(0, 0, 0, 0); const con = Math.round((h - hom) / 864e5);
+    const thu = t.gc.indexOf(THU_NHAN) >= 0;
+    if (con < 0) return [t.het, (thu ? "Đã khoá – hết 1 tuần dùng thử" : "Đã khoá – hết hạn thành viên") + (t.gc.indexOf("đã báo hết hạn") >= 0 ? " · đã gửi Gmail báo" : "")];
+    return [t.het, (thu ? "Đang dùng thử VIP" : "Thành viên VIP") + " – còn " + con + " ngày" + (con === 0 ? " (khoá cuối hôm nay)" : "")];
+  });
+  s.getRange(2, DT_KHOA, ra.length, 2).setValues(ra);
+  s.getRange(2, DT_KHOA, ra.length, 1).setNumberFormat("dd/MM/yyyy");
+  return ra.length;
+}
+function capDungThuNguoiCu() {                            // tặng 1 tuần cho người đăng ký trước bản 238 (hỏi lại trước khi gửi Gmail)
+  const s = sh_("DungThu", H_DT), all = rows_(s, H_DT.length), tv = {};
+  tvRows_(sh_("ThanhVien", H_TV2)).forEach(r => tv[gmail_(r[0])] = 1);
+  const ds = all.filter(r => laEmail_(gmail_(r[0])) && !tv[gmail_(r[0])] && /^0\d{9}$/.test(sdt_(r[1])));
+  if (!ds.length) { try { SpreadsheetApp.getUi().alert("Không còn ai cần cấp: mọi người đăng ký đã có ngày khoá."); } catch (e) { } return 0; }
+  try {
+    const ui = SpreadsheetApp.getUi();
+    const ok = ui.alert("Cấp dùng thử VIP 1 tuần", "Sẽ cấp 1 tuần (khoá sau 7 ngày) và gửi Gmail mật khẩu cho " + ds.length + " giáo viên:\n" + ds.map(r => gmail_(r[0])).join("\n") + "\n\nĐồng ý?", ui.ButtonSet.YES_NO);
+    if (ok !== ui.Button.YES) return 0;
+  } catch (e) { }
+  let n = 0; const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try { ds.forEach(r => { try { if (thuTuan_(gmail_(r[0]), sdt_(r[1])).thu) n++; } catch (e) { Logger.log(e); } }); } finally { lock.releaseLock(); }
+  capNhatNgayKhoa(); Logger.log("Đã cấp dùng thử 1 tuần cho " + n + " giáo viên."); return n;
+}
+function hetHanDungThu() {                                 // chạy mỗi giờ (kèm dongBoThanhVien): báo Gmail cho người hết hạn dùng thử
+  const s = hdr_(sh_("ThanhVien", H_TV2), H_TV2), m = tvCot_(s), now = new Date(); let n = 0;
+  tvRows_(s).forEach((r, i) => {
+    const g = gmail_(r[0]), gc = String(r[2] || ""); if (!laEmail_(g) || gc.indexOf(THU_NHAN) < 0 || gc.indexOf("đã báo hết hạn") >= 0) return;
+    const d = ngayVN_(r[3]); if (!d) return; d.setHours(23, 59, 59); if (d >= now) return;
+    if (n >= 40) return;                                   // mỗi lượt tối đa 40 thư (giữ hạn mức Gmail)
+    try {
+      MailApp.sendEmail({ to: g, name: "Toán Thầy Phùng", subject: "Hết thời gian dùng thử App Giáo viên – Toán Thầy Phùng",
+        htmlBody: '<div style="font:15px/1.6 Arial,sans-serif;color:#0E2452"><p>Chào thầy cô,</p>'
+          + '<p>Thời gian <b>dùng thử VIP 1 tuần</b> App Giáo viên của tài khoản <b>' + g + '</b> đã kết thúc (hết ngày ' + Utilities.formatDate(d, TZ, "dd/MM/yyyy") + ').</p>'
+          + '<p>Thầy cô hãy <b>đăng ký gói “Sở hữu App Giáo viên + File Word” (500k/năm)</b> để tiếp tục <b>tải, tạo file bài giảng không giới hạn</b>: đề theo ma trận, phiếu lý thuyết + BTVN, chuyên đề, giáo án (Word + PDF) và tải file Word trên web toanthayphung.vn.</p>'
+          + '<p style="margin:18px 0"><a href="https://toanthayphung.vn/#goi-word" style="background:#C9A227;color:#0E2452;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:bold">Đăng ký gói thành viên</a></p>'
+          + '<p>Hoặc nhắn Zalo <b>0365.201.693</b> (Th.S Nguyễn Văn Phùng) – kích hoạt ngay trong ngày, tài khoản và tài liệu đã tạo của thầy cô vẫn giữ nguyên.</p>'
+          + '<p>Toán Thầy Phùng</p></div>' });
+      tvGhi_(s, i + 2, "ghi_chu", gc + " · đã báo hết hạn " + Utilities.formatDate(now, TZ, "dd/MM/yyyy")); n++;
+    } catch (e) { Logger.log("Lỗi gửi báo hết hạn " + g + ": " + e); }
+  });
+  if (n) { CacheService.getScriptCache().remove("tv_ds"); Logger.log("Đã báo hết hạn dùng thử cho " + n + " Gmail."); }
+  try { capNhatNgayKhoa(); } catch (e) { }                // bản 238b: cột ngày khoá + trạng thái ở tab DungThu
+  return n;
+}
+function gvDung_(d) {                                    // trừ 1 lượt tải của tài khoản đăng ký
+  const g = gmail_(d.email), sdt = sdt_(d.sdt);
+  const lock = LockService.getScriptLock(); lock.waitLock(10000);
+  try {
+    const t = tinh_(g);
+    if (t.i < 0 || (t.sdt && t.sdt !== sdt)) return { ok: false, dk: false };
+    if (t.con <= 0) return { ok: true, dk: true, con: 0, tran: t.tran, het: true };
+    const row = t.i + 2;
+    t.s.getRange(row, 5).setValue(Number(t.r[4] || 0) + 1);
+    t.s.getRange(row, 9, 1, 2).setValues([[new Date(), chu_(d.viec, 120)]]);
+    sh_("NhatKy", H_NK).appendRow([new Date(), g, "'" + t.sdt, chu_(d.viec, 120), t.con - 1]);
+    return { ok: true, dk: true, con: t.con - 1, tran: t.tran };
+  } finally { lock.releaseLock(); }
+}
+function gvTt_(d) {
+  const g = gmail_(d.email), sdt = sdt_(d.sdt), t = tinh_(g);
+  if (t.i < 0 || (t.sdt && t.sdt !== sdt)) return { ok: true, dk: false };
+  return { ok: true, dk: true, con: t.con, tran: t.tran };
+}
+
+/* =====================================================================
+   BẢN 176 – 🤖 ĐỌC ĐỀ TỪ ẢNH + GIẢI TỪNG BƯỚC BẰNG GEMINI (chỉ thành viên đã đăng nhập Gmail + mật khẩu)
+   • Khoá đặt ở Cài đặt dự án → Thuộc tính tập lệnh → GEMINI_KEY (khoá kiểu mới AQ.… hoặc kiểu cũ AIza… đều được).
+   • Máy chủ tự hỏi Google danh sách mẫu Gemini, chọn mẫu "flash" mới nhất (nhớ 6 giờ); mẫu nào lỗi thì thử mẫu kế tiếp.
+   • Mỗi Gmail tối đa AI_NGAY lượt / ngày (thầy – admin không giới hạn) để không vượt gói miễn phí.
+   ===================================================================== */
+const AI_NGAY = 60;
+const AI_GOC = "https://generativelanguage.googleapis.com/v1beta/";
+function aiKhoa_() { return String(PropertiesService.getScriptProperties().getProperty("GEMINI_KEY") || "").trim(); }
+function aiMau_(key, moi) {
+  const c = CacheService.getScriptCache(); if (!moi) { const v = c.get("ai_mau"); if (v) return JSON.parse(v); }
+  let ds = [];
+  try {
+    const r = UrlFetchApp.fetch(AI_GOC + "models?pageSize=200", { headers: { "x-goog-api-key": key }, muteHttpExceptions: true });
+    if (r.getResponseCode() === 200) {
+      const so = n => { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return m ? +m[1] : 0; };
+      ds = (JSON.parse(r.getContentText()).models || [])
+        .filter(m => (m.supportedGenerationMethods || []).indexOf("generateContent") >= 0)
+        .map(m => String(m.name || "").replace(/^models\//, ""))
+        .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !/image|tts|audio|live|embed|vision-only|exp-\d/.test(n))
+        .sort((a, b) => (/preview/.test(a) - /preview/.test(b)) || (/lite/.test(a) - /lite/.test(b)) || (so(b) - so(a)) || a.localeCompare(b));
+    }
+  } catch (e) { }
+  ["gemini-flash-latest", "gemini-2.5-flash", "gemini-2.0-flash"].forEach(n => { if (ds.indexOf(n) < 0) ds.push(n); });
+  ds = ds.slice(0, 6); c.put("ai_mau", JSON.stringify(ds), 21600); return ds;
+}
+function aiGiai_(d) {
+  const g = gmail_(d.email);
+  if (!tvPhien_(g, d.tk, d.may)) return { ok: false, het: true, loi: "Đọc đề từ ảnh dành cho thành viên – thầy cô đăng nhập Gmail + mật khẩu thành viên nhé." };
+  const key = aiKhoa_(); if (!key) return { ok: false, loi: "Máy chủ chưa gắn khoá Gemini (Thuộc tính tập lệnh GEMINI_KEY)." };
+  const anh = String(d.anh || "").replace(/^data:image\/[\w+.-]+;base64,/, ""), de = String(d.de || "").slice(0, 4000).trim(), lop = String(d.lop || "").replace(/\D/g, "").slice(0, 2);
+  if (anh.length < 200 && !de) return { ok: false, loi: "Chưa có ảnh đề hay đề gõ." };
+  if (anh.length > 7e6) return { ok: false, loi: "Ảnh quá lớn – thầy cô khoanh vùng nhỏ hơn (chỉ phần đề) nhé." };
+  const c = CacheService.getScriptCache(), kn = "ai_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd") + "_" + g, dem = Number(c.get(kn) || 0);
+  if (g !== ADMIN_GM && dem >= AI_NGAY) return { ok: false, loi: "Hôm nay Gmail này đã dùng " + AI_NGAY + " lượt đọc đề bằng AI – mai thầy cô dùng tiếp nhé." };
+  const nhac = [
+    "Bạn là giáo viên Toán Việt Nam giỏi, dạy theo SGK Kết nối tri thức với cuộc sống (2026).",
+    anh.length >= 200 ? "Đọc CHÍNH XÁC đề toán trong ảnh (chép lại đủ, đúng số liệu, đúng các phương án nếu là trắc nghiệm)." : "Đề bài do giáo viên gõ ở dưới.",
+    de ? "Đề / ghi chú giáo viên gõ thêm: " + de : "",
+    lop ? "Học sinh lớp " + lop + "." : "",
+    "Giải bằng cách tối ưu, ngắn gọn nhưng RẤT CHI TIẾT để học sinh yếu cũng hiểu, chia thành các bước \"Bước 1: …\", \"Bước 2: …\", cuối cùng là kết luận.",
+    "Không dùng ký hiệu ⇔ hay ⇒: mỗi lần biến đổi viết thành một dòng mới.",
+    "Viết công thức bằng ký hiệu Unicode thông thường (x², x³, √, π, ≤, ≥, ≠, ∈, ∞, Δ, ·, phân số a/b) – TUYỆT ĐỐI không dùng LaTeX, không dùng Markdown, không dùng dấu $ hay **.",
+    "Nếu là câu trắc nghiệm: kết luận nêu kết quả cụ thể (ví dụ \"Chọn x = 2\"), KHÔNG ghi \"Chọn A/B/C/D\" vì thứ tự phương án có thể bị xáo.",
+    "Nếu đề có nhiều câu, giải lần lượt từng câu (mỗi câu bắt đầu bằng \"Câu 1.\", \"Câu 2.\" trong mảng buoc).",
+    "Chỉ trả về JSON đúng dạng: {\"de\": \"đề bài chép lại\", \"buoc\": [\"Bước 1: …\", \"…\"], \"ket_luan\": \"…\"}. Mỗi phần tử của buoc là một dòng."
+  ].filter(Boolean).join("\n");
+  const parts = [{ text: nhac }]; if (anh.length >= 200) parts.push({ inline_data: { mime_type: /^iVBOR/.test(anh) ? "image/png" : "image/jpeg", data: anh } });
+  const body = JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0.2, responseMimeType: "application/json" } });
+  let loiCuoi = "", ds = aiMau_(key);
+  for (let lan = 0; lan < 2; lan++) {
+    for (const m of ds) {
+      let r; try { r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, payload: body, muteHttpExceptions: true }); }
+      catch (e) { loiCuoi = String(e.message || e); continue; }
+      const code = r.getResponseCode(), txt = r.getContentText();
+      if (code === 200) {
+        let s = ""; try { const j = JSON.parse(txt); s = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(p => p.text || "").join(""); } catch (e) { }
+        s = s.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+        let o = null; try { o = JSON.parse(s); } catch (e) { const k = s.indexOf("{"), k2 = s.lastIndexOf("}"); if (k >= 0 && k2 > k) try { o = JSON.parse(s.slice(k, k2 + 1)); } catch (er) { } }
+        if (!o) { o = { de: "", buoc: s.split(/\n+/).filter(Boolean), ket_luan: "" }; }
+        const sach = t => String(t == null ? "" : t).replace(/\$+/g, "").replace(/\*\*/g, "").replace(/\\\(|\\\)|\\\[|\\\]/g, "").trim();
+        c.put(kn, String(dem + 1), 86400);
+        try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "AI giải", chu_(sach(o.de), 150), "Công cụ", "web"]); } catch (e) { }
+        return { ok: true, mau: m, de: sach(o.de), buoc: (Array.isArray(o.buoc) ? o.buoc : [o.buoc]).map(sach).filter(Boolean).slice(0, 80), ket_luan: sach(o.ket_luan), con: g === ADMIN_GM ? null : AI_NGAY - dem - 1 };
+      }
+      if (code === 429) return { ok: false, loi: "Gemini đang hết lượt miễn phí trong phút này – thầy cô đợi khoảng 1 phút rồi bấm lại nhé." };
+      if (code === 401 || code === 403) { loiCuoi = "Khoá Gemini chưa dùng được (mã " + code + "): " + txt.slice(0, 160); if (/API_KEY_INVALID|PERMISSION_DENIED|SERVICE_DISABLED/.test(txt)) break; continue; }
+      loiCuoi = "Mẫu " + m + " lỗi " + code + ": " + txt.slice(0, 160);      // 404 mẫu không còn / 400 … → thử mẫu kế tiếp
+    }
+    ds = aiMau_(key, true);      // làm mới danh sách mẫu rồi thử lại 1 lần
+  }
+  return { ok: false, loi: "Chưa gọi được Gemini. " + loiCuoi };
+}
+/* chạy thử trong trình soạn thảo: chọn hàm thuAI → ▶ Chạy → xem Nhật ký thực thi */
+function thuAI() {
+  const key = aiKhoa_(); if (!key) { Logger.log("Chưa có GEMINI_KEY trong Thuộc tính tập lệnh."); return; }
+  const ds = aiMau_(key, true); Logger.log("Mẫu Gemini dùng được: " + ds.join(", "));
+  for (const m of ds) {      // thử lần lượt: mẫu nào đang quá tải (503) thì sang mẫu kế tiếp – giống hệt lúc giải toán thật
+    const r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, muteHttpExceptions: true,
+      payload: JSON.stringify({ contents: [{ parts: [{ text: "Giải phương trình x^2 - 5x + 6 = 0, trả lời ngắn bằng tiếng Việt." }] }] }) });
+    const code = r.getResponseCode();
+    if (code === 200) { let t = ""; try { t = JSON.parse(r.getContentText()).candidates[0].content.parts.map(p => p.text).join(""); } catch (e) { }
+      Logger.log("✅ " + m + " – Mã trả về: 200. KHOÁ CHẠY TỐT. Gemini trả lời: " + t.slice(0, 400)); return; }
+    Logger.log("⏭ " + m + " – mã " + code + " (" + (code === 503 ? "đang quá tải, thử mẫu khác" : r.getContentText().slice(0, 160)) + ")");
+    if (code === 401 || code === 403) { Logger.log("❌ Khoá chưa dùng được – thầy chụp dòng này gửi em."); return; }
+  }
+  Logger.log("Mọi mẫu đang bận – thầy đợi vài phút rồi chạy lại thuAI.");
+}
+
+/* =====================================================================
+   BẢN 236 – 📁 TÀI LIỆU ĐÃ TẠO (App Giáo viên): lưu bản ghi các đề / phiếu / chuyên đề / giáo án theo tài khoản thành viên
+   ===================================================================== */
+const H_TL = ["id", "gmail", "ten", "loai", "lop", "mo_ta", "so_cau", "tao_luc", "sua_luc", "file_id", "kich_thuoc"];
+const TL_MAX = 500, TL_MAX_KT = 4 * 1024 * 1024, TL_LOAI = ["xuat", "lt", "cd", "ga"];
+function tlThuMuc_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty("TL_FOLDER");
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const f = DriveApp.createFolder("APP GIÁO VIÊN – TÀI LIỆU ĐÃ TẠO (dữ liệu, không xoá)"); p.setProperty("TL_FOLDER", f.getId()); return f;
+}
+function tlSh_() { const s = hdr_(sh_("TaiLieuDaTao", H_TL), H_TL); return s; }
+function tlGmail_(d) { const g = gmail_(d.email); return tvPhien_(g, d.tk, d.may) ? g : ""; }
+const TL_HET = { ok: false, het: true, loi: "Phiên đăng nhập đã hết – thầy cô đăng nhập lại Gmail thành viên nhé." };
+function tlId_(x) { return String(x || "").replace(/[^\w-]/g, "").slice(0, 40); }
+function tlMs_(x) { const t = x instanceof Date ? x.getTime() : new Date(x).getTime(); return isNaN(t) ? 0 : t; }
+function tlTim_(s, id) { const r = rows_(s, H_TL.length), i = r.findIndex(x => String(x[0]) === id); return i < 0 ? null : { row: i + 2, r: r[i] }; }
+function tlDs_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const ds = rows_(tlSh_(), H_TL.length).filter(r => r[0] && gmail_(r[1]) === g).map(r => ({
+    id: String(r[0]), t: String(r[2]), loai: String(r[3]), L: String(r[4]), mo: String(r[5]), n: Number(r[6]) || 0,
+    tao: tlMs_(r[7]), sua: tlMs_(r[8]), kt: Number(r[10]) || 0 }));
+  ds.sort((a, b) => b.sua - a.sua);
+  return { ok: true, ds };
+}
+function tlLuu_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const id = tlId_(d.id), data = String(d.data || ""), loai = TL_LOAI.indexOf(d.loai) >= 0 ? d.loai : "";
+  if (id.length < 6 || !loai) return { ok: false, loi: "Tài liệu không hợp lệ." };
+  if (!/^[ZJ]/.test(data)) return { ok: false, loi: "Dữ liệu tài liệu không hợp lệ." };
+  if (data.length > TL_MAX_KT) return { ok: false, loi: "Tài liệu quá lớn để lưu (trên 4 MB)." };
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const s = tlSh_(), all = rows_(s, H_TL.length), i = all.findIndex(r => String(r[0]) === id);
+    if (i >= 0 && gmail_(all[i][1]) !== g) return { ok: false, loi: "Mã tài liệu bị trùng – thầy cô bấm Tạo lại rồi lưu nhé." };
+    if (i < 0 && all.filter(r => gmail_(r[1]) === g).length >= TL_MAX) return { ok: false, loi: "Tài khoản đã lưu " + TL_MAX + " tài liệu – thầy cô xoá bớt tài liệu cũ rồi lưu tiếp nhé." };
+    const now = new Date(); let fid = i >= 0 ? String(all[i][9] || "") : "", f = null;
+    if (fid) { try { f = DriveApp.getFileById(fid); if (f.isTrashed()) f = null; else f.setContent(data); } catch (e) { f = null; } }
+    if (!f) { f = tlThuMuc_().createFile(id + ".txt", data, MimeType.PLAIN_TEXT); fid = f.getId(); }
+    const tao0 = Number(d.tao), tao = i >= 0 ? all[i][7] : (tao0 > 1.6e12 && tao0 <= now.getTime() + 6e5 ? new Date(tao0) : now);
+    const row = [id, g, chu_(d.t, 200) || "Tài liệu", loai, chu_(d.L, 12), chu_(d.mo, 300), Math.max(0, Math.min(9999, Number(d.n) || 0)), tao, now, fid, data.length];
+    if (i >= 0) s.getRange(i + 2, 1, 1, H_TL.length).setValues([row]);
+    else { const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_TL.length).setValues([row]); s.getRange(r0, 5).setNumberFormat("@").setValue(chu_(d.L, 12)); }
+    return { ok: true, id, sua: now.getTime() };
+  } finally { lock.releaseLock(); }
+}
+function tlLay_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const x = tlTim_(tlSh_(), tlId_(d.id)); if (!x || gmail_(x.r[1]) !== g) return { ok: false, loi: "Không tìm thấy tài liệu này trong tài khoản." };
+  try { return { ok: true, data: DriveApp.getFileById(String(x.r[9])).getBlob().getDataAsString() }; }
+  catch (e) { return { ok: false, loi: "Không đọc được dữ liệu tài liệu (file dữ liệu có thể đã bị xoá khỏi Drive)." }; }
+}
+function tlXoa_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const s = tlSh_(), x = tlTim_(s, tlId_(d.id)); if (!x || gmail_(x.r[1]) !== g) return { ok: false, loi: "Không tìm thấy tài liệu này trong tài khoản." };
+    try { DriveApp.getFileById(String(x.r[9])).setTrashed(true); } catch (e) { }
+    s.deleteRow(x.row); return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function tlTen_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const t = chu_(d.t, 200); if (!t) return { ok: false, loi: "Tên không được để trống." };
+  const s = tlSh_(), x = tlTim_(s, tlId_(d.id)); if (!x || gmail_(x.r[1]) !== g) return { ok: false, loi: "Không tìm thấy tài liệu này trong tài khoản." };
+  s.getRange(x.row, 3).setValue(t); return { ok: true };
+}
+function thuTaiLieuDaTao() {                              // chạy 1 lần nếu Apps Script cần cấp thêm quyền Drive cho mục Tài liệu đã tạo
+  const f = tlThuMuc_(); tlSh_();
+  Logger.log("Thư mục dữ liệu Tài liệu đã tạo: " + f.getUrl());
+}
+

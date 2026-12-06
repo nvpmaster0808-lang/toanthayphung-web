@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1f3a">
+<title>Làm đề online – Toán Thầy Phùng</title>
+<meta property="og:title" content="Làm đề Toán online – chấm điểm ngay"><meta property="og:description" content="Đề tạo từ App Giáo viên Toán – làm trên điện thoại, nộp bài là có điểm; thầy cô nhận bảng điểm cả lớp.">
+<meta property="og:image" content="https://toanthayphung.vn/bai-viet/lam-the-nao-giup-con-hoc-toan-huong-dan-phu-huynh/anh/anh-bia.jpg">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script>window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$'],['\\[','\\]']]},svg:{fontCache:'global'},startup:{typeset:false}};</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js" async id="mjx"></script>
+<style>
+:root{--navy:#0b1f3a;--navy2:#14306b;--gold:#d4af37;--gold2:#f1d27a;--cream:#fbf7ee;--ink:#1b2333;--muted:#5d6678;--line:#e6dcc2;--ok:#1a7f37;--bad:#c00000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16.5px/1.6 "Be Vietnam Pro",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--navy2)}
+header.top{background:linear-gradient(135deg,#08173a,#14306b);border-bottom:3px double var(--gold);color:#fff}
+header.top .w{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.brand img{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+.brand small{display:block;font-size:10.5px;letter-spacing:.16em;color:#b9c4d8}.brand b{font:700 17px "Playfair Display",serif;color:var(--gold2)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 120px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px;box-shadow:0 6px 18px rgba(6,20,42,.06);margin:0 0 14px}
+.hero{background:radial-gradient(ellipse at 15% 0%,#1d3474,#0b1f3a 60%,#06142a);color:#fff;border-radius:18px;padding:22px 20px;position:relative;margin:0 0 14px}
+.hero:before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(212,175,55,.55);border-radius:13px;pointer-events:none}
+.hero .k{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--navy);background:linear-gradient(180deg,#fbe7a6,#d4af37 60%,#b88d22);padding:4px 12px;border-radius:999px}
+.hero h1{font:800 26px/1.25 "Playfair Display",serif;margin:12px 0 8px;background:linear-gradient(180deg,#fff6d6,#f1d27a 45%,#c99a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .m{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#cfd7e6}.hero .m b{color:var(--gold2)}
+label.f{display:block;font-weight:700;color:var(--navy);margin:4px 0 6px}
+input[type=text],input[type=email]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid #c9b46a;border-radius:12px;background:#fffdf6;outline:none}
+input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;border:1px solid #8a6a14;cursor:pointer;font:800 15.5px "Be Vietnam Pro",sans-serif;text-decoration:none;
+ background:linear-gradient(180deg,#fff3c4,#f1d27a 40%,#d4af37 75%,#b88d22);color:var(--navy);box-shadow:0 3px 0 #7a5c10,0 6px 14px rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5c10}.btn.g{background:#fff;border-color:#c9b46a;box-shadow:0 3px 0 #c9b46a}.btn.n{background:linear-gradient(180deg,#1d3474,#0b1f3a);color:#fff;border-color:#0b1f3a;box-shadow:0 3px 0 #06142a}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:14px;color:var(--muted)}.err{color:var(--bad);font-weight:700}
+.bar{position:sticky;top:0;z-index:20;background:rgba(11,31,58,.97);color:#fff;border-bottom:2px solid var(--gold);margin:-16px -14px 14px;padding:8px 14px;display:flex;align-items:center;gap:10px}
+.bar .t{font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;min-width:62px}.bar .t.low{color:#ff8a8a}
+.bar .p{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.bar .p i{display:block;height:100%;background:linear-gradient(90deg,#f1d27a,#d4af37);width:0}
+.bar .c{font-size:13px;color:#cfd7e6;white-space:nowrap}.bar .btn{padding:8px 14px;font-size:14px}
+h2.sec{font:800 18px/1.3 "Be Vietnam Pro",sans-serif;color:var(--navy);margin:20px 2px 10px;padding-left:10px;border-left:5px solid var(--gold)}
+h3.dang{font-size:15.5px;color:#7a5c10;margin:12px 4px 8px}
+.q{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;margin:0 0 12px}
+.q .h{font-weight:800;color:var(--navy)}.q .h .tag{font-weight:700;font-size:12px;color:#7a5c10;background:#fff3c4;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.q .nd{margin:4px 0 8px;overflow-x:auto}
+.q img.fig{display:block;max-width:100%;max-height:340px;margin:8px auto;background:#fff}
+.ops{display:grid;gap:8px}.ops.c2{grid-template-columns:1fr 1fr}.ops.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+@media(max-width:560px){.ops.c4{grid-template-columns:1fr 1fr}.ops.c2{grid-template-columns:1fr}}
+.op{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:8px;align-items:flex-start;padding:9px 12px;border:1.5px solid #d9dfeb;border-radius:12px;background:#fbfcff;overflow-x:auto}
+.op b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#e8eefc;color:var(--navy);font-size:14px}
+.op[aria-pressed=true]{border-color:var(--gold);background:#fff8e1;box-shadow:0 0 0 2px rgba(212,175,55,.35)}.op[aria-pressed=true] b{background:var(--gold);color:#fff}
+.ds{width:100%;border-collapse:collapse}.ds td{border-top:1px solid #edf0f6;padding:7px 4px;vertical-align:middle}.ds td.y{width:100%;overflow-x:auto}
+.tg{display:flex;gap:6px}.tg button{all:unset;cursor:pointer;padding:6px 12px;border-radius:10px;border:1.5px solid #d9dfeb;font-weight:700;font-size:14px;color:var(--navy);background:#fbfcff;white-space:nowrap}
+.tg button[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.tln{display:flex;gap:8px;align-items:center}.tln input{max-width:200px}
+.tl{background:#f4f6fb;border:1px dashed #c9d6ea;border-radius:12px;padding:10px 12px;font-size:14.5px}
+/* kết quả */
+.score{text-align:center}.score .d{font:800 54px/1 "Playfair Display",serif;color:var(--navy)}.score .d small{font-size:22px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}.chip{padding:5px 12px;border-radius:999px;font-weight:700;font-size:14px;background:#f4f6fb;border:1px solid #dfe5f1}
+.st{display:inline-block;font-weight:800;font-size:13px;border-radius:99px;padding:2px 10px;margin-left:6px}.st.ok{background:#e6f4ea;color:var(--ok)}.st.bad{background:#fde8e8;color:var(--bad)}.st.half{background:#fff3c4;color:#7a5c10}.st.wait{background:#e8eefc;color:var(--navy2)}
+.op.k{border-color:var(--ok);background:#eef8f0}.op.x{border-color:var(--bad);background:#fdf0f0}
+.ans{font-size:14.5px;margin:6px 0}.ans .y{color:var(--navy2);font-weight:700}.ans .k{color:var(--ok);font-weight:800}
+.sol{border-top:1px dashed var(--line);margin-top:10px;padding-top:8px;font-size:15px;overflow-x:auto}.sol .lb{font-weight:800;color:var(--navy2);font-style:italic}.sol .bk{color:#0b5394;font-weight:800}.sol .kl{color:var(--bad);font-weight:800}
+details.sd summary{cursor:pointer;font-weight:700;color:var(--navy2)}
+table.kq{width:100%;border-collapse:collapse;font-size:14.5px}table.kq th{background:var(--navy);color:var(--gold2);text-align:left;padding:8px}table.kq td{border-bottom:1px solid #edf0f6;padding:8px}
+.vipc{border:2px solid #C9A227;background:linear-gradient(180deg,#fffdf6,#fff)}.pt{display:grid;grid-template-columns:minmax(110px,38%) 1fr auto;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.pb{height:10px;border-radius:99px;background:#eef1f7;overflow:hidden}.pb i{display:block;height:100%}.nx{background:#f8f5ea;border-radius:12px;padding:8px 12px;margin-top:10px;font-size:14.5px}.nx p{margin:4px 0}
+.kpb{display:flex;gap:8px}.kpb div{flex:1;text-align:center;border-radius:12px;padding:8px 4px;border:1.5px solid #e6dcc2}.kpb b{display:block;font:800 26px "Playfair Display",serif}.kpb span{font-size:12.5px;color:var(--muted)}
+.kpb .ok b{color:var(--ok)}.kpb .bad b{color:var(--bad)}.kpb .chua b{color:var(--navy2)}
+.sx{margin-top:12px;border:1.5px dashed #C9A227;border-radius:12px;padding:10px;background:#fffcf0}.sxh{font-weight:800;color:#7a5c10;margin-bottom:6px}.sxq{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.okt{color:var(--ok);font-weight:800;margin:6px 0}.badt{color:var(--bad);font-weight:800;margin:6px 0}
+#phieu{display:none;font:13pt/1.45 "Times New Roman",serif;color:#111}body.dangin #phieu{display:block;position:absolute;left:-10000px;top:0;width:180mm}
+#phieu .hd{border:3px double #C9A227;background:#0E2452;color:#fff;border-radius:10px;padding:12px 16px}#phieu .hd small{color:#F1D27A;letter-spacing:.12em;font:700 10pt Arial}#phieu .hd h1{margin:4px 0;font-size:17pt;color:#F1D27A}
+#phieu .bx{display:flex;gap:8px;margin:10px 0}#phieu .bx div{flex:1;border:1px solid #C9A227;border-radius:8px;padding:6px;text-align:center}#phieu .bx b{display:block;font-size:16pt;color:#0E2452}
+#phieu h3{color:#0E2452;border-left:4px solid #C9A227;padding-left:8px;font-size:13pt;margin:16px 0 6px}#phieu .q{margin:6px 0 10px;break-inside:avoid;border:0;padding:0}
+@media print{body.inphieu>*:not(#phieu){display:none!important}body.inphieu #phieu{display:block;position:static;width:auto}body.inphieu{background:#fff}#phieu .hd{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:15mm}}
+.foot{text-align:center;font-size:13px;color:var(--muted);margin-top:24px}
+@media print{.bar,.noprint,header.top{display:none!important}body{background:#fff}.q,.card{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="brand" href="/"><img src="/assets/thay-phung-2.jpg" alt="Thầy Phùng"><span><small>ĐỀ ONLINE · APP GIÁO VIÊN</small><b>Toán Thầy Phùng</b></span></a><a class="btn g noprint" href="/" style="padding:7px 12px;font-size:13.5px">Trang chủ</a></div></header>
+<main id="app"><div class="card"><p class="note">Đang tải đề…</p></div></main>
+<script>
+(function () {
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbzHEm_9kknwIUnZmxkwsy8iRltVT3ZY3H-Yv4_N49uKr5C8HTpEDzxEk_n7sHjPKK_U/exec';
+const $ = s => document.querySelector(s), app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const tx = s => esc(s).replace(/\n/g, '<br>');
+const W = { TN: .25, DS: 1, TLN: .5, TL: 1 }, TEN_LOAI = { TN: 'Trắc nghiệm', DS: 'Đúng – sai', TLN: 'Trả lời ngắn', TL: 'Tự luận' };
+const m = location.hash.match(/^#([0-9A-Za-z]{5,10})(?:~([0-9A-Za-z]{6,12}))?/);  // #MÃ · #MÃ~khoá (giáo viên) · #MÃ!lan (xem lại bài)
+const ID = m ? m[1].toUpperCase() : '', KEY = m && m[2] ? m[2].toUpperCase() : '';
+const ld = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const MAY = (ld('gvapp_may') || {}).id || '';
+const SK = 'gvlam_' + ID;
+let DE = null, S = null, timer = 0;
+async function typeset(el) { for (let i = 0; i < 60 && !(window.MathJax && MathJax.typesetPromise); i++) await new Promise(r => setTimeout(r, 150)); try { await MathJax.startup.promise; await MathJax.typesetPromise([el || app]); } catch (e) {} }
+const imgSrc = s => /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/.test(String(s || '')) ? s : '';
+function plainLen(s) { return String(s).replace(/\\(dfrac|frac)/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}$\\^_ ]/g, '').length; }
+const opCols = ops => { const L = Math.max(...ops.map(plainLen)); return L <= 16 ? 'c4' : L <= 38 ? 'c2' : ''; };
+function solHTML(s) {
+  return String(s || '').split('\n').map(line => {
+    let r = line.match(/^(\s*Bước\s*\d+\s*[:.])(.*)$/); if (r) return `<div><span class="bk">${esc(r[1])}</span>${esc(r[2])}</div>`;
+    r = line.match(/^(\s*Kết luận\s*[:.])(.*)$/); if (r) return `<div><span class="kl">${esc(r[1])}</span>${esc(r[2])}</div>`;
+    r = line.match(/^(\s*(?:Phân tích chung|Đề bài|[a-d]\)\s*(?:Đúng|Sai))\s*[:.]?)(.*)$/); if (r) return `<div><b>${esc(r[1])}</b>${esc(r[2])}</div>`;
+    return `<div>${esc(line)}</div>`;
+  }).join('');
+}
+const fmt = x => (Math.round(x * 100) / 100).toLocaleString('vi-VN');
+const mmss = s => { s = Math.max(0, Math.round(s)); return (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + String(Math.floor(s % 3600 / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+
+/* ---------- so khớp đáp án trả lời ngắn ---------- */
+function soHoa(x) {
+  let s = String(x || '').replace(/\$/g, '').replace(/\\dfrac|\\frac/g, 'f').replace(/\s+/g, '').replace(/−/g, '-');
+  let r = s.match(/^f\{(-?\d+)\}\{(-?\d+)\}$/) || s.match(/^(-?\d+)\/(-?\d+)$/); if (r) return +r[1] / +r[2];
+  s = s.replace(/,/g, '.'); return /^[-+]?\d*\.?\d+$/.test(s) ? parseFloat(s) : NaN;
+}
+function khopTLN(a, k) {
+  const x = soHoa(a), y = soHoa(k);
+  if (!isNaN(x) && !isNaN(y)) return Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(y));
+  const n = v => String(v || '').replace(/\$/g, '').replace(/\s+/g, '').toLowerCase();
+  return !!n(a) && n(a) === n(k);
+}
+
+/* ---------- tải đề ---------- */
+const LAN = (location.hash.match(/^#[0-9A-Za-z]{5,10}!([0-9A-Za-z]{4,16})/) || [])[1] || '';
+const GMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const locked = () => DE && DE.che === 'giu' && !DE.mo;
+const coDA = () => DE && DE.qs.every(q => q.l === 'TL' || q.da);
+const linkXL = () => `${location.origin}/app/lam/#${ID}!${S && S.lan || ''}`;
+function gmailSoan(o) { const p = new URLSearchParams({ view: 'cm', fs: '1' }); ['to', 'cc', 'bcc'].forEach(k => { if (o[k]) p.set(k, o[k]); }); p.set('su', o.su || ''); p.set('body', o.body || ''); return 'https://mail.google.com/mail/?' + p.toString(); }
+async function api(q) { const r = await fetch(API + '?' + new URLSearchParams(q), { redirect: 'follow' }); return r.json(); }
+async function post(o) { const r = await fetch(API, { method: 'POST', body: JSON.stringify(o), redirect: 'follow' }); return r.json(); }
+function napDe(de) { DE = de; DE.items = (DE.items || []).filter(Boolean); DE.qs = DE.items.filter(x => x.l); document.title = (DE.t || 'Đề online') + ' – làm online | Toán Thầy Phùng'; }
+async function boot() {
+  if (!ID) { app.innerHTML = `<div class="card"><p class="err">Link đề chưa đúng.</p><p class="note">Thầy cô/phụ huynh kiểm tra lại link (dạng toanthayphung.vn/app/lam/#ABC123).</p><a class="btn" href="/#luyen-de">Xem đề online trên web</a></div>`; return; }
+  if (KEY) return xemKQ();
+  if (LAN) return xemLai({ lan: LAN });
+  let j = null;
+  try { j = await api({ a: 'de', id: ID }); } catch (e) { j = null; }
+  if (!j || !j.ok) {
+    const c = ld(SK + '_de'); if (c) napDe(c); else { app.innerHTML = `<div class="card"><p class="err">${esc(j && j.loi || 'Mạng chậm, chưa tải được đề.')}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`; return; }
+  } else { napDe(j.de); sv(SK + '_de', DE); }
+  S = ld(SK) || null;
+  if (S && S.done) return ketQua();
+  if (S && S.start) return lamBai();
+  gioiThieu();
+}
+async function xemLai(q) {                               // xem lại bài: link riêng #MÃ!lan hoặc nhập Gmail ở máy khác
+  app.innerHTML = '<div class="card"><p class="note">Đang tải bài làm…</p></div>';
+  let j = null; try { j = await api(Object.assign({ a: 'xl', id: ID }, q.lan ? { lan: q.lan } : { g: q.g })); } catch (e) {}
+  if (!j || !j.ok) { app.innerHTML = `<div class="card"><p class="err">${esc(j && j.loi || 'Mạng chậm, chưa tải được bài làm.')}</p><a class="btn" href="/app/lam/#${ID}">Về trang đề</a></div>`; return; }
+  napDe(j.de); const k = j.kq;
+  S = { ten: k.ten, gm: k.g, lan: k.lan, ans: (k.bai && k.bai.ans) || {}, tc: (k.bai && k.bai.tc) || {}, kp: (k.bai && k.bai.kp) || {}, start: 0, end: Math.round((k.phut || 0) * 60000), done: true, gui: 1, xl: 1,
+    kq: { diem: k.diem, dung: k.dung, tong: k.tong, cho: /Chờ/.test(k.tt) ? 1 : 0 } };
+  ketQua();
+}
+
+function gioiThieu() {
+  const n = DE.qs.length, dem = {}; DE.qs.forEach(q => { dem[q.l] = (dem[q.l] || 0) + 1; });
+  app.innerHTML = `<div class="hero"><span class="k">${DE.vip ? '👑 ' : ''}ĐỀ ONLINE</span><h1>${esc(DE.t)}</h1><div class="m">${DE.L ? `<span>📘 <b>${esc(DE.L)}</b></span>` : ''}<span>📝 <b>${n}</b> câu</span><span>⏱ ${DE.tg ? `<b>${DE.tg}</b> phút` : 'Không giới hạn thời gian'}</span>${DE.gv ? `<span>✍ <b>${esc(DE.gv)}</b></span>` : ''}</div></div>
+  <div class="card"><div class="chips" style="justify-content:flex-start">${Object.keys(dem).map(l => `<span class="chip">${TEN_LOAI[l] || l}: ${dem[l]}</span>`).join('')}</div>
+  <label class="f" for="ten">Họ và tên của con</label><input type="text" id="ten" maxlength="60" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh" value="${esc((ld('gvlam_ten') || ''))}">
+  <label class="f" for="gm" style="margin-top:12px">Gmail của con</label><input type="text" id="gm" maxlength="80" inputmode="email" autocomplete="email" placeholder="vidu@gmail.com" value="${esc((ld('gvlam_gm') || ''))}">
+  <p class="note" style="margin:8px 0 14px">${locked() ? '🔒 Bài kiểm tra: nộp bài con xem được điểm; đáp án và lời giải thầy cô sẽ mở sau khi cả lớp làm xong.' : 'Trắc nghiệm, đúng – sai, trả lời ngắn được chấm ngay khi nộp. Bài tự luận con làm ra giấy, nộp xong xem lời giải từng bước và tự chấm.'} Nộp xong con bấm "Gửi kết quả về Gmail" để lưu bài và gửi cho thầy cô.</p>
+  <button class="btn" id="go" style="width:100%">▶ Bắt đầu làm bài</button><p class="err" id="e" style="margin:8px 0 0"></p>
+  ${DE.vip ? `<p class="note" style="margin:14px 0 0;text-align:center"><a href="#" id="xlg">Con đã làm đề này ở máy khác? Xem lại bài bằng Gmail</a></p>` : ''}</div>
+  <p class="foot">Đề tạo từ App Giáo viên Toán · <a href="/">toanthayphung.vn</a></p>`;
+  $('#go').onclick = () => {
+    const ten = $('#ten').value.trim().replace(/\s+/g, ' '), gm = $('#gm').value.trim().toLowerCase();
+    if (ten.length < 2) { $('#e').textContent = 'Con nhập họ và tên trước khi làm bài nhé.'; $('#ten').focus(); return; }
+    if (!GMAIL_RE.test(gm)) { $('#e').textContent = 'Con nhập đúng Gmail của con (ví dụ: minhanh2010@gmail.com).'; $('#gm').focus(); return; }
+    sv('gvlam_ten', ten); sv('gvlam_gm', gm);
+    S = { ten, gm, start: Date.now(), ans: {}, lan: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }; sv(SK, S); lamBai();
+  };
+  const x = $('#xlg'); if (x) x.onclick = e => { e.preventDefault(); const g = prompt('Nhập Gmail con đã dùng khi làm bài:', ld('gvlam_gm') || ''); if (g && GMAIL_RE.test(g.trim())) xemLai({ g: g.trim().toLowerCase() }); };
+}
+
+/* ---------- làm bài ---------- */
+function qBody(q, i, mode) {                // mode: lam | kq (có đáp án) | xem (đáp án đang giữ – chỉ hiện bài làm)
+  const a = S.ans[i], dis = mode !== 'lam' ? 'disabled' : '';
+  let h = `<div class="nd">${tx(q.nd)}</div>`;
+  if (imgSrc(q.img)) h += `<img class="fig" src="${imgSrc(q.img)}" alt="Hình vẽ câu ${q.n}">`;
+  if (q.l === 'TN') {
+    const k = 'ABCD'.indexOf(q.da);
+    h += `<div class="ops ${opCols(q.op || [])}">${(q.op || []).map((o, j) => {
+      let cl = ''; if (mode === 'kq') { if (j === k) cl = ' k'; else if (a === 'ABCD'[j]) cl = ' x'; }
+      return `<button class="op${cl}" type="button" data-i="${i}" data-v="${'ABCD'[j]}" aria-pressed="${a === 'ABCD'[j]}" ${dis}><b>${'ABCD'[j]}</b><span>${tx(o)}</span></button>`;
+    }).join('')}</div>`;
+  } else if (q.l === 'DS') {
+    const v = a || '????';
+    h += `<table class="ds">${(q.op || []).map((o, j) => `<tr><td class="y"><b>${'abcd'[j]})</b> ${tx(o)}${mode === 'kq' ? ` <span class="st ${v[j] === q.da[j] ? 'ok' : 'bad'}">${q.da[j] === 'Đ' ? 'Đúng' : 'Sai'}</span>` : ''}</td>
+      <td><div class="tg">${['Đ', 'S'].map(t => `<button type="button" data-i="${i}" data-j="${j}" data-v="${t}" aria-pressed="${v[j] === t}" ${dis}>${t === 'Đ' ? 'Đúng' : 'Sai'}</button>`).join('')}</div></td></tr>`).join('')}</table>`;
+  } else if (q.l === 'TLN') {
+    h += `<div class="tln"><label for="t${i}"><b>Đáp số:</b></label><input type="text" id="t${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${esc(a || '')}" ${dis} placeholder="Nhập số"></div>${mode !== 'lam' ? '' : '<p class="note" style="margin:4px 0 0">Số thập phân dùng dấu phẩy hoặc dấu chấm, ví dụ 2,5. Phân số viết dạng 3/4.</p>'}`;
+  } else {
+    h += mode === 'kq' ? '' : mode === 'xem' ? `<div class="tl">✍ Bài tự luận – con ${a === 'chua' ? 'chọn “chưa biết làm”' : 'đã làm ra giấy'}. Khi thầy cô mở đáp án, con so với lời giải và tự chấm.</div>`
+      : `<div class="tl">✍ Bài tự luận: con làm ra giấy. Nộp bài xong, con so với lời giải từng bước và tự chấm.</div><div class="tg" style="margin-top:8px">${[['xong', 'Con đã làm xong'], ['chua', 'Con chưa biết làm']].map(([v, t]) => `<button type="button" data-i="${i}" data-v="${v}" aria-pressed="${a === v}">${t}</button>`).join('')}</div>`;
+  }
+  return h;
+}
+function veDe(mode) {
+  let n = 0, h = '';
+  DE.items.forEach(x => {
+    if (!x.l) { h += x.h === 1 ? `<h2 class="sec">${esc(x.s)}</h2>` : `<h3 class="dang">${esc(x.s)}</h3>`; return; }
+    const i = n++; x.n = i + 1;
+    h += `<div class="q" id="q${i}"><div class="h">Câu ${i + 1}.<span class="tag">${TEN_LOAI[x.l] || x.l}</span>${mode === 'kq' ? trangThai(i) : ''}</div>${qBody(x, i, mode)}${mode === 'kq' ? loiGiai(x, i) : ''}</div>`;
+  });
+  return h;
+}
+function daLam(i) { const q = DE.qs[i], a = S.ans[i]; if (!a) return false; if (q.l === 'DS') return !a.includes('?'); return String(a).trim() !== ''; }
+function capNhatBar() {
+  const n = DE.qs.length, d = DE.qs.filter((_, i) => daLam(i)).length;
+  const p = $('.bar .p i'); if (p) p.style.width = (n ? d / n * 100 : 0) + '%';
+  const c = $('.bar .c'); if (c) c.textContent = `Đã làm ${d}/${n}`;
+}
+function lamBai() {
+  app.innerHTML = `<div class="bar"><span class="t" id="clk">00:00</span><span class="p"><i></i></span><span class="c"></span><button class="btn" id="nop1">Nộp bài</button></div>
+  <div class="card" style="padding:12px 16px"><b style="color:var(--navy)">${esc(DE.t)}</b><div class="note">Học sinh: <b>${esc(S.ten)}</b>${S.gm ? ' · ' + esc(S.gm) : ''} · bài làm được tự lưu trên máy này</div></div>
+  ${veDe('lam')}<div class="card" style="text-align:center"><button class="btn" id="nop2" style="min-width:220px">📤 Nộp bài</button></div>`;
+  capNhatBar(); typeset();
+  app.onclick = onClick; app.oninput = onInput;
+  clearInterval(timer); timer = setInterval(dongHo, 1000); dongHo();
+  $('#nop1').onclick = $('#nop2').onclick = () => nopBai(false);
+}
+function dongHo() {
+  const s = (Date.now() - S.start) / 1000, el = $('#clk'); if (!el) return;
+  if (DE.tg) { const con = DE.tg * 60 - s; el.textContent = mmss(con); el.classList.toggle('low', con < 300); if (con <= 0) nopBai(true); }
+  else el.textContent = mmss(s);
+}
+function onClick(e) {
+  const b = e.target.closest('button[data-i]'); if (!b || b.disabled || !S || S.done) return;
+  const i = +b.dataset.i, q = DE.qs[i];
+  if (q.l === 'DS') { const a = (S.ans[i] || '????').split(''); a[+b.dataset.j] = b.dataset.v; S.ans[i] = a.join('');
+    b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  else { S.ans[i] = b.dataset.v; b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); }
+  sv(SK, S); capNhatBar();
+}
+function onInput(e) { const t = e.target; if (!t.matches('input[data-i]') || !S || S.done) return; S.ans[+t.dataset.i] = t.value.slice(0, 20); sv(SK, S); capNhatBar(); }
+
+/* ---------- chấm ---------- */
+function chamQ(q, a, tc) {                 // → {d, w, s, c}
+  a = a || ''; const w = W[q.l] || .5;
+  if (q.l === 'TN') return a === q.da ? { d: w, w, s: 'ok' } : { d: 0, w, s: 'bad' };
+  if (q.l === 'DS') { let c = 0; for (let j = 0; j < 4; j++) if (a[j] && a[j] === String(q.da || '')[j]) c++; return { d: [0, .1, .25, .5, 1][c] * w, w, s: c === 4 ? 'ok' : c === 0 ? 'bad' : 'half', c }; }
+  if (q.l === 'TLN') return khopTLN(a, q.da) ? { d: w, w, s: 'ok' } : { d: 0, w, s: 'bad' };
+  if (a === 'chua' || tc === 'sai') return { d: 0, w, s: 'bad' };
+  if (tc === 'dung') return { d: w, w, s: 'ok' };
+  return { d: 0, w, s: 'wait' };
+}
+const chamCau = i => chamQ(DE.qs[i], S.ans[i], (S.tc || {})[i]);
+function tongKet() {
+  if (!coDA()) return Object.assign({ diem: 0, dung: 0, tong: DE.qs.length, cho: 0 }, S.kq || {});
+  let d = 0, w = 0, dung = 0, cho = 0;
+  DE.qs.forEach((_, i) => { const r = chamCau(i); d += r.d; w += r.w; if (r.s === 'ok') dung++; if (r.s === 'wait') cho++; });
+  return { diem: w ? Math.round(d / w * 1000) / 100 : 0, dung, tong: DE.qs.length, cho };
+}
+function nopBai(het) {
+  if (!S || S.done) return;
+  if (!het) { const con = DE.qs.filter((_, i) => !daLam(i)).length; if (con && !confirm(`Con còn ${con} câu chưa làm. Con vẫn muốn nộp bài?`)) return; }
+  clearInterval(timer); S.done = true; S.end = Date.now(); sv(SK, S); app.onclick = app.oninput = null;
+  if (coDA()) { guiKQ(); ketQua(het); }
+  else { app.innerHTML = '<div class="card score"><p class="note">Đang chấm bài…</p></div>'; guiKQ().then(() => ketQua(het)); }
+}
+async function guiKQ() {
+  const t = tongKet(), dt = S.start ? (S.end - S.start) / 60000 : 0;
+  const o = { a: 'nopbai', id: ID, lan: S.lan, ten: S.ten, gmail: S.gm || '', ans: S.ans, tc: S.tc || {}, kp: S.kp || {}, diem: t.diem, dung: t.dung, tong: t.tong, phut: dt, may: MAY, xong: !t.cho };
+  try { const j = await post(o); S.gui = j && j.ok ? 1 : 0; if (j && j.ok && j.diem != null) S.kq = { diem: j.diem, dung: j.dung, tong: j.tong, cho: j.cho, dem: j.dem }; }
+  catch (e) { try { navigator.sendBeacon && navigator.sendBeacon(API, new Blob([JSON.stringify(o)], { type: 'text/plain' })); S.gui = 1; } catch (er) { S.gui = 0; } }
+  sv(SK, S); const g = $('#gui'); if (g) g.textContent = S.gui ? '✓ Kết quả đã lưu ở bảng điểm của thầy cô' : 'Chưa lưu được kết quả (mạng yếu) – con bấm "Gửi kết quả về Gmail".';
+}
+
+/* ---------- kết quả ---------- */
+function trangThai(i) { const r = chamCau(i); return ` <span class="st ${r.s}">${r.s === 'ok' ? '✓ Đúng' : r.s === 'bad' ? '✗ Sai' : r.s === 'half' ? `Đúng ${r.c}/4 ý` : 'Chờ tự chấm'}</span>`; }
+function loiGiai(q, i) {
+  const a = S.ans[i] || '';
+  let h = '';
+  if (q.l === 'TN') h += `<div class="ans">Con chọn: <span class="y">${a || '(bỏ trống)'}</span> · Đáp án đúng: <span class="k">${esc(q.da)}</span></div>`;
+  if (q.l === 'TLN') h += `<div class="ans">Con trả lời: <span class="y">${esc(a || '(bỏ trống)')}</span> · Đáp số đúng: <span class="k">${tx(q.da)}</span></div>`;
+  if (q.l === 'TL') {
+    const tc = (S.tc || {})[i];
+    h += a === 'chua' ? '<div class="ans">Con chọn “chưa biết làm” – con đọc kĩ lời giải dưới đây rồi làm lại vào vở nhé.</div>'
+      : `<div class="ans">Con so bài làm trên giấy với lời giải từng bước rồi tự chấm:</div><div class="tg noprint" style="margin:6px 0">${[['dung', '✓ Con làm đúng'], ['sai', '✗ Con làm sai']].map(([v, t]) => `<button type="button" data-tc="${i}" data-v="${v}" aria-pressed="${tc === v}">${t}</button>`).join('')}</div>`;
+  }
+  return h + `<div class="sol"><span class="lb">Lời giải</span>${solHTML(q.lg)}</div>`;
+}
+const caiSai = () => DE.qs.map((q, i) => i).filter(i => { const s = chamCau(i).s; return s === 'bad' || s === 'half'; });
+function kpTrangThai(i) {                  // khắc phục câu sai: ok = làm đúng hết câu tương tự · bad = làm lại vẫn sai · '' = chưa làm lại
+  const q = DE.qs[i], r = (S.kp || {})[i] || {}, n = (q.sx || []).length; if (!n) return 'none';
+  const v = Object.values(r); if (!v.length) return '';
+  return v.includes('bad') ? 'bad' : v.length >= n ? 'ok' : '';
+}
+function kpTong() { const a = caiSai().filter(i => (DE.qs[i].sx || []).length); const o = { n: a.length, ok: 0, bad: 0, chua: 0 }; a.forEach(i => { const s = kpTrangThai(i); if (s === 'ok') o.ok++; else if (s === 'bad') o.bad++; else o.chua++; }); return o; }
+function phanTich() {                      // báo cáo chuyên nghiệp (đề của giáo viên thành viên)
+  const MD = { NB: 'Nhận biết', TH: 'Thông hiểu', VD: 'Vận dụng', VDC: 'Vận dụng cao' }, md = {}, dg = {};
+  DE.qs.forEach((q, i) => { const ok = chamCau(i).s === 'ok';
+    if (q.md) { const o = md[q.md] = md[q.md] || { n: 0, ok: 0 }; o.n++; if (ok) o.ok++; }
+    const k = q.dg || 'Khác', o2 = dg[k] = dg[k] || { n: 0, ok: 0, cau: [] }; o2.n++; if (ok) o2.ok++; else o2.cau.push(i + 1); });
+  const bar = (o, t) => { const p = Math.round(o.ok / o.n * 100); return `<div class="pt"><span>${esc(t)}</span><span class="pb"><i style="width:${p}%;background:${p >= 80 ? '#1a7f37' : p >= 50 ? '#d4af37' : '#c00000'}"></i></span><b>${o.ok}/${o.n}</b></div>`; };
+  const mds = ['NB', 'TH', 'VD', 'VDC'].filter(k => md[k]), dgs = Object.keys(dg);
+  const manh = dgs.filter(k => dg[k].ok === dg[k].n), yeu = dgs.filter(k => dg[k].ok / dg[k].n < .5).sort((a, b) => dg[a].ok / dg[a].n - dg[b].ok / dg[b].n);
+  const kp = kpTong();
+  return `<div class="card vipc"><h2 class="sec" style="margin-top:0">👑 Phân tích kết quả</h2>
+    ${mds.length ? `<h3 class="dang">Theo mức độ</h3>${mds.map(k => bar(md[k], MD[k])).join('')}` : ''}
+    <h3 class="dang">Theo dạng toán</h3>${dgs.map(k => bar(dg[k], k)).join('')}
+    <div class="nx"><p>✅ <b>Con làm tốt:</b> ${manh.length ? manh.map(esc).join('; ') : 'chưa có dạng nào đúng hết – cố lên con nhé!'}</p>
+    ${yeu.length ? `<p>⚠️ <b>Cần ôn lại:</b> ${yeu.map(k => `${esc(k)} (câu ${dg[k].cau.join(', ')})`).join('; ')}</p>` : '<p>🌟 Không có dạng nào dưới 50% – rất tốt!</p>'}</div>
+    ${kp.n ? `<h3 class="dang">🛠 Khắc phục câu sai</h3><div class="kpb"><div class="ok"><b id="kpok">${kp.ok}</b><span>câu đã khắc phục</span></div><div class="bad"><b id="kpbad">${kp.bad}</b><span>làm lại vẫn sai</span></div><div class="chua"><b id="kpchua">${kp.chua}</b><span>chưa làm lại</span></div></div>
+      <p class="note">Mỗi câu sai có câu tương tự (cùng dạng, cùng mức độ) ngay dưới lời giải. Con làm đúng hết câu tương tự là câu đó <b>đã khắc phục</b>.</p>
+      <div class="row noprint"><button class="btn n" id="pdfkp">📄 Phiếu câu chưa khắc phục (PDF gửi phụ huynh)</button></div>` : ''}</div>`;
+}
+function sxHTML(i) {                        // câu tương tự cho câu sai i
+  const q = DE.qs[i], a = q.sx || []; if (!a.length) return '';
+  const st = kpTrangThai(i);
+  return `<div class="sx" id="sx${i}"><div class="sxh">🛠 Luyện sửa câu sai – ${a.length} câu tương tự <span class="st ${st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : 'wait'}" id="sxs${i}">${st === 'ok' ? 'Đã khắc phục' : st === 'bad' ? 'Làm lại vẫn sai' : 'Chưa làm lại'}</span></div>
+    ${a.map((y, j) => { const r = ((S.kp || {})[i] || {})[j];
+      return `<div class="sxq" data-sq="${i}|${j}"><div class="h">Câu ${i + 1}.${j + 1}<span class="tag">${TEN_LOAI[y.l] || y.l}</span></div><div class="nd">${tx(y.nd)}</div>${imgSrc(y.img) ? `<img class="fig" src="${imgSrc(y.img)}" alt="Hình">` : ''}
+      ${y.l === 'TN' ? `<div class="ops ${opCols(y.op || [])}">${(y.op || []).map((o, k) => `<button class="op" type="button" data-sv="${'ABCD'[k]}"><b>${'ABCD'[k]}</b><span>${tx(o)}</span></button>`).join('')}</div>`
+        : y.l === 'DS' ? `<table class="ds">${(y.op || []).map((o, k) => `<tr><td class="y"><b>${'abcd'[k]})</b> ${tx(o)}</td><td><div class="tg">${['Đ', 'S'].map(t => `<button type="button" data-sj="${k}" data-sv="${t}" aria-pressed="false">${t === 'Đ' ? 'Đúng' : 'Sai'}</button>`).join('')}</div></td></tr>`).join('')}</table><button class="btn g" type="button" data-sk style="margin-top:6px">Kiểm tra</button>`
+        : y.l === 'TLN' ? `<div class="tln"><input type="text" inputmode="decimal" placeholder="Nhập đáp số"><button class="btn g" type="button" data-sk>Kiểm tra</button></div>`
+        : `<div class="tl">Con làm ra giấy rồi bấm xem lời giải và tự chấm.</div><div class="tg" style="margin-top:6px"><button type="button" data-st="ok">✓ Con làm đúng</button><button type="button" data-st="bad">✗ Con làm sai</button></div>`}
+      <div class="sxr">${r ? sxKQ(y, r) : ''}</div></div>`; }).join('')}</div>`;
+}
+const sxKQ = (y, r) => `<p class="${r === 'ok' ? 'okt' : 'badt'}">${r === 'ok' ? '✓ Chính xác!' : '✗ Chưa đúng'}${y.l === 'TN' || y.l === 'TLN' ? ` – đáp án: <b>${tx(y.da)}</b>` : y.l === 'DS' ? ` – đáp án: <b>${esc(y.da)}</b>` : ''}</p><details class="sd"><summary>Xem lời giải</summary><div class="sol">${solHTML(y.lg)}</div></details>`;
+function ketQua(het) {
+  const t = tongKet(), phut = Math.max(0, (S.end - S.start) / 60000), kh = locked() || !coDA(), vip = DE.vip && !kh;
+  const dem = {}; if (!kh) DE.qs.forEach((q, i) => { const r = chamCau(i); const o = dem[q.l] = dem[q.l] || { n: 0, ok: 0 }; o.n++; if (r.s === 'ok') o.ok++; });
+  const dm = kh ? (S.kq && S.kq.dem) || {} : dem;
+  app.innerHTML = `<div class="hero"><span class="k">${vip ? '👑 BÁO CÁO KẾT QUẢ' : 'KẾT QUẢ'}</span><h1>${esc(DE.t)}</h1><div class="m"><span>👤 <b>${esc(S.ten)}</b></span>${S.start ? `<span>⏱ ${mmss(phut * 60)}</span>` : ''}${het ? '<span>⌛ Hết giờ – bài tự nộp</span>' : ''}${DE.gv ? `<span>✍ ${esc(DE.gv)}</span>` : ''}</div></div>
+  <div class="card score"><div class="d" id="diem">${fmt(t.diem)}<small> / 10</small></div>
+    <div class="chips">${Object.keys(dm).map(l => `<span class="chip">${TEN_LOAI[l]}: ${dm[l].ok}/${dm[l].n}</span>`).join('')}<span class="chip">Đúng hoàn toàn: <b>${t.dung}/${t.tong}</b></span></div>
+    <p class="note" id="cho">${!kh && t.cho ? `Còn <b>${t.cho}</b> bài tự luận chờ con tự chấm (kéo xuống phần lời giải).` : ''}</p>
+    ${kh ? `<p class="note">🔒 Đáp án và lời giải sẽ hiện khi thầy cô mở. Con mở lại link này (hoặc link trong Gmail) để xem.</p>` : ''}
+    <p class="note" id="gui">${S.gui === 1 ? '✓ Kết quả đã lưu ở bảng điểm của thầy cô' : 'Đang lưu kết quả…'}</p>
+    <div class="row noprint" style="justify-content:center"><a class="btn n" id="mail" target="_blank" rel="noopener">✉️ Gửi kết quả về Gmail</a><button class="btn" id="share">📤 Gửi qua Zalo</button>${kh ? '<button class="btn g" id="kt">↻ Xem đáp án đã mở chưa</button>' : '<button class="btn g" onclick="print()">🖨 In / Lưu PDF</button>'}${!locked() && !S.xl && DE.che !== 'giu' ? '<button class="btn g" id="redo">↻ Làm lại</button>' : ''}</div>
+    <p class="note" style="margin-top:8px">"Gửi kết quả về Gmail" mở Gmail của con, gửi cho chính con${DE.gvm ? ' và thầy cô' : ''} – trong thư có link xem lại bài.</p></div>
+  ${vip ? phanTich() : ''}
+  ${kh ? `<details class="sd card"><summary>Bài làm của con</summary></details>${veDe('xem')}` : `<details class="sd card noprint" open><summary>Đáp án và lời giải chi tiết từng câu</summary></details>${veDe('kq')}`}
+  <div class="card noprint" style="text-align:center"><p style="margin:0 0 10px"><b>Muốn luyện thêm?</b> Hàng trăm đề online miễn phí theo lớp, chấm điểm ngay.</p><a class="btn" href="/#luyen-de">📝 Đề online trên toanthayphung.vn</a></div>
+  <p class="foot">Đề tạo từ App Giáo viên Toán · <a href="/">toanthayphung.vn</a> · Zalo 0365.201.693</p>`;
+  if (vip) caiSai().forEach(i => { const el = $('#q' + i); if (el) el.insertAdjacentHTML('beforeend', sxHTML(i)); });
+  typeset(); window.scrollTo(0, 0);
+  const capMail = () => { const n = tongKet(), kp = vip ? kpTong() : null;
+    $('#mail').href = gmailSoan({ to: S.gm || '', cc: DE.gvm || '', su: `[Kết quả] ${DE.t} – ${S.ten}: ${fmt(n.diem)}/10`,
+      body: `Đề: ${DE.t}\nHọc sinh: ${S.ten}${S.gm ? ' (' + S.gm + ')' : ''}\nĐiểm: ${fmt(n.diem)}/10 – đúng hoàn toàn ${n.dung}/${n.tong} câu${S.start ? '\nThời gian làm: ' + mmss(phut * 60) : ''}\n${Object.keys(dm).map(l => `${TEN_LOAI[l]}: ${dm[l].ok}/${dm[l].n}`).join(' · ')}${kp && kp.n ? `\nKhắc phục câu sai: đã khắc phục ${kp.ok}/${kp.n} · làm lại vẫn sai ${kp.bad} · chưa làm lại ${kp.chua}` : ''}\n\nXem lại bài${kh ? ' (đáp án hiện khi thầy cô mở)' : ' và lời giải'}:\n${linkXL()}\n\nĐề online tạo từ App Giáo viên Toán – toanthayphung.vn` }); };
+  capMail();
+  app.onclick = e => {
+    const b = e.target.closest('button[data-tc]');
+    if (b) {
+      const i = +b.dataset.tc; S.tc = S.tc || {}; S.tc[i] = b.dataset.v; sv(SK, S);
+      b.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+      const q = $('#q' + i + ' .h .st'); if (q) q.outerHTML = trangThai(i).trim();
+      const n = tongKet(); $('#diem').innerHTML = `${fmt(n.diem)}<small> / 10</small>`; $('#cho').innerHTML = n.cho ? `Còn <b>${n.cho}</b> bài tự luận chờ con tự chấm.` : '✓ Đã tự chấm xong phần tự luận.';
+      capMail(); clearTimeout(ketQua.t); ketQua.t = setTimeout(guiKQ, 1500); return;
+    }
+    const sq = e.target.closest('[data-sq]'); if (!sq) return;
+    const [i, j] = sq.dataset.sq.split('|').map(Number), y = DE.qs[i].sx[j]; let r = null;
+    const bv = e.target.closest('button[data-sv]'), bk = e.target.closest('[data-sk]'), bt = e.target.closest('button[data-st]');
+    if (bv && y.l === 'TN') { r = bv.dataset.sv === y.da ? 'ok' : 'bad'; sq.querySelectorAll('.op').forEach(x => { x.disabled = true; x.classList.toggle('k', x.dataset.sv === y.da); if (x === bv && r === 'bad') x.classList.add('x'); }); }
+    else if (bv && y.l === 'DS') { bv.parentNode.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === bv)); return; }
+    else if (bk && y.l === 'DS') { const v = [0, 1, 2, 3].map(k => { const p = sq.querySelector(`button[data-sj="${k}"][aria-pressed="true"]`); return p ? p.dataset.sv : '?'; }).join(''); if (v.includes('?')) { alert('Con chọn Đúng/Sai cho đủ 4 ý nhé.'); return; } r = v === y.da ? 'ok' : 'bad'; }
+    else if (bk && y.l === 'TLN') { const v = sq.querySelector('input').value; if (!v.trim()) return; r = khopTLN(v, y.da) ? 'ok' : 'bad'; }
+    else if (bt) r = bt.dataset.st;
+    if (!r) return;
+    S.kp = S.kp || {}; S.kp[i] = S.kp[i] || {}; S.kp[i][j] = r; sv(SK, S);
+    sq.querySelector('.sxr').innerHTML = sxKQ(y, r); typeset(sq);
+    const st = kpTrangThai(i), el = $('#sxs' + i); if (el) { el.className = 'st ' + (st === 'ok' ? 'ok' : st === 'bad' ? 'bad' : 'wait'); el.textContent = st === 'ok' ? 'Đã khắc phục' : st === 'bad' ? 'Làm lại vẫn sai' : 'Chưa làm lại'; }
+    const k = kpTong(); [['kpok', k.ok], ['kpbad', k.bad], ['kpchua', k.chua]].forEach(([id, v]) => { const x = $('#' + id); if (x) x.textContent = v; });
+    capMail(); clearTimeout(ketQua.t); ketQua.t = setTimeout(guiKQ, 1500);
+  };
+  $('#share').onclick = async () => {
+    const n = tongKet(), kp = vip ? kpTong() : null, txt = `📝 ${DE.t}\n👤 ${S.ten}\n⭐ Điểm: ${fmt(n.diem)}/10 – đúng ${n.dung}/${n.tong} câu${S.start ? `\n⏱ Thời gian: ${mmss(phut * 60)}` : ''}${kp && kp.n ? `\n🛠 Đã khắc phục ${kp.ok}/${kp.n} câu sai` : ''}\n🔗 ${linkXL()}`;
+    try { if (navigator.share) { await navigator.share({ title: 'Kết quả làm đề', text: txt }); return; } } catch (e) { return; }
+    try { await navigator.clipboard.writeText(txt); alert('Đã sao chép kết quả – dán vào Zalo gửi bố mẹ / thầy cô nhé!'); } catch (e) { prompt('Sao chép kết quả:', txt); }
+  };
+  const kt = $('#kt'); if (kt) kt.onclick = async () => { kt.disabled = true; kt.textContent = 'Đang kiểm tra…'; let j = null; try { j = await api({ a: 'de', id: ID }); } catch (e) {}
+    if (j && j.ok && j.de && !(j.de.che === 'giu' && !j.de.mo)) { napDe(j.de); sv(SK + '_de', DE); ketQua(); } else { kt.disabled = false; kt.textContent = '↻ Xem đáp án đã mở chưa'; alert('Thầy cô chưa mở đáp án – con quay lại sau nhé!'); } };
+  const rd = $('#redo'); if (rd) rd.onclick = () => { if (!confirm('Làm lại đề từ đầu? Kết quả lần này vẫn được lưu ở bảng điểm của thầy cô.')) return; S = null; try { localStorage.removeItem(SK); } catch (e) {} gioiThieu(); window.scrollTo(0, 0); };
+  const pk = $('#pdfkp'); if (pk) pk.onclick = phieuKP;
+}
+function phieuKP() {                       // phiếu câu chưa khắc phục – in / lưu PDF gửi phụ huynh
+  const a = caiSai().filter(i => kpTrangThai(i) !== 'ok'), kp = kpTong(), n = tongKet(); let so = 0; const dap = [];
+  const cau = y => { so++; if (y.l !== 'TL') dap.push(`Câu ${so}: ${y.l === 'DS' ? y.da : y.da}`); return `<div class="q"><b>Câu ${so}.</b> ${tx(y.nd)}${imgSrc(y.img) ? `<img src="${imgSrc(y.img)}" style="display:block;max-width:70%;margin:6px auto">` : ''}${y.l === 'TN' ? `<div>${(y.op || []).map((o, k) => `<span style="display:inline-block;min-width:45%;margin:2px 0"><b>${'ABCD'[k]}.</b> ${tx(o)}</span>`).join(' ')}</div>` : y.l === 'DS' ? (y.op || []).map((o, k) => `<div><b>${'abcd'[k]})</b> ${tx(o)} &nbsp; ☐ Đúng ☐ Sai</div>`).join('') : '<div style="height:70px;border-bottom:1px dotted #999"></div>'}</div>`; };
+  const body = a.length ? a.map(i => { const q = DE.qs[i], st = kpTrangThai(i); return `<h3>Câu ${i + 1} trong đề (${st === 'bad' ? 'làm lại vẫn sai' : 'chưa làm lại'}${q.dg ? ' · ' + esc(q.dg) : ''})</h3>${cau(q)}${(q.sx || []).map(cau).join('')}`; }).join('') : '<p>🎉 Con đã khắc phục hết các câu sai!</p>';
+  let ph = document.getElementById('phieu'); if (!ph) { ph = document.createElement('div'); ph.id = 'phieu'; document.body.appendChild(ph); }
+  ph.innerHTML = `<div class="hd"><small>${DE.vip ? '👑 ' : ''}BÁO CÁO GỬI PHỤ HUYNH · ĐỀ ONLINE</small><h1>Phiếu câu chưa khắc phục</h1>Học sinh: <b>${esc(S.ten)}</b> · Đề: ${esc(DE.t)} · Điểm: <b>${fmt(n.diem)}/10</b>${DE.gv ? ' · ' + esc(DE.gv) : ''} · ${new Date().toLocaleDateString('vi-VN')}</div>
+  <div class="bx"><div><b>${kp.n}</b>câu sai có bài luyện</div><div><b style="color:#1a7f37">${kp.ok}</b>đã khắc phục</div><div><b style="color:#c00000">${kp.bad}</b>làm lại vẫn sai</div><div><b>${kp.chua}</b>chưa làm lại</div></div>
+  <p>Kính gửi phụ huynh: dưới đây là các câu con đã làm sai mà <b>chưa khắc phục</b>, kèm câu tương tự để con luyện lại. Con có thể làm trên giấy, hoặc mở lại link bài làm để làm ngay trên điện thoại: ${esc(linkXL())}</p>
+  ${body}${dap.length ? `<h3>Đáp án (để phụ huynh kiểm tra)</h3><p>${dap.map(esc).join(' · ')}</p>` : ''}`;
+  document.body.classList.add('dangin'); typeset(ph).then(() => { document.body.classList.add('inphieu'); setTimeout(() => { print(); }, 300); });
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('inphieu', 'dangin'));
+
+/* ---------- trang quản lý & kết quả cho giáo viên ---------- */
+async function xemKQ() {
+  let j = null, d = null;
+  try { [j, d] = await Promise.all([api({ a: 'kq', id: ID, k: KEY }), api({ a: 'de', id: ID, k: KEY }).catch(() => null)]); } catch (e) {}
+  if (!j || !j.ok) { app.innerHTML = `<div class="card"><p class="err">${esc(j && j.loi || 'Mạng chậm, chưa tải được kết quả.')}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`; return; }
+  const qs = d && d.ok ? (d.de.items || []).filter(x => x && x.l) : [];
+  const ds = (j.ds || []).sort((a, b) => b.t - a.t), dd = ds.map(x => x.diem);
+  const tb = dd.length ? dd.reduce((a, b) => a + b, 0) / dd.length : 0, link = `${location.origin}/app/lam/#${ID}`;
+  const gms = [...new Set(ds.map(x => x.g).filter(g => GMAIL_RE.test(g)))];
+  const kpOf = x => { const k = x.kp; if (!k) return ''; let ok = 0, bad = 0; Object.keys(k).forEach(i => { const v = Object.values(k[i] || {}); if (!v.length) return; if (v.includes('bad')) bad++; else if (v.length >= ((qs[+i] && qs[+i].sx) || []).length) ok++; });
+    return ok || bad ? `<br><span class="note">🛠 khắc phục ${ok} · vẫn sai ${bad}</span>` : ''; };
+  document.title = 'Quản lý: ' + j.tieu_de;
+  const tk = qs.map((q, i) => { let ok = 0, n = 0; ds.forEach(x => { const s = (x.st || [])[i]; if (s) { n++; if (s === 'ok') ok++; } }); return { i, q, ok, n, p: n ? ok / n : 1 }; });
+  const kho = tk.filter(x => x.n).sort((a, b) => a.p - b.p).slice(0, 5);
+  const gui = () => gmailSoan({ to: j.gvm || '', bcc: gms.join(','), su: `[Đáp án] ${j.tieu_de}`, body: `Các con thân mến,\n\n${j.gv ? j.gv : 'Thầy/cô'} đã mở đáp án và lời giải chi tiết đề "${j.tieu_de}".\nCác con mở link dưới đây để xem lại bài làm, đáp án và lời giải từng câu:\n${link}\n(Trên máy con đã làm bài sẽ tự hiện bài làm; ở máy khác con bấm "Xem lại bài bằng Gmail" và nhập Gmail đã dùng khi làm bài.)\n\nĐiểm trung bình cả lớp: ${fmt(tb)} · ${ds.length} lượt nộp.\n${kho.length ? 'Câu nhiều bạn sai: ' + kho.map(x => 'Câu ' + (x.i + 1)).join(', ') + ' – các con xem kĩ lời giải nhé.\n' : ''}\nĐề online tạo từ App Giáo viên Toán – toanthayphung.vn` });
+  const mot = x => gmailSoan({ to: x.g, cc: j.gvm || '', su: `[Kết quả] ${j.tieu_de} – ${x.ten}: ${fmt(x.diem)}/10`, body: `Chào ${x.ten},\n\nKết quả đề "${j.tieu_de}": ${fmt(x.diem)}/10 – đúng ${x.dung}/${x.tong} câu.\nXem lại bài${j.che === 'giu' && !j.mo ? '' : ' và lời giải'}: ${link}!${x.lan}\n\n${j.gv || 'Thầy/cô'}` });
+  app.innerHTML = `<div class="hero"><span class="k">${j.vip ? '👑 ' : ''}QUẢN LÝ ĐỀ ONLINE</span><h1>${esc(j.tieu_de)}</h1><div class="m">${j.lop ? `<span>📘 <b>${esc(j.lop)}</b></span>` : ''}<span>📝 <b>${j.so_cau}</b> câu</span><span>👥 <b>${ds.length}</b> lượt nộp</span><span>Mã đề <b>${ID}</b></span>${j.gvm ? `<span>✉ ${esc(j.gvm)}</span>` : ''}</div></div>
+  <div class="card"><div class="chips" style="justify-content:flex-start"><span class="chip">Điểm TB: <b>${fmt(tb)}</b></span><span class="chip">Cao nhất: <b>${dd.length ? fmt(Math.max(...dd)) : '–'}</b></span><span class="chip">Thấp nhất: <b>${dd.length ? fmt(Math.min(...dd)) : '–'}</b></span><span class="chip">${j.che === 'giu' ? (j.mo ? '🔓 Đáp án đã mở' : '🔒 Đang giữ đáp án') : '📖 Luyện tập – lời giải hiện ngay'}</span></div>
+    <label class="f">Link làm bài gửi học sinh</label><div class="row"><input type="text" readonly value="${esc(link)}" style="flex:1;min-width:200px" onclick="this.select()"><button class="btn" id="cp">Sao chép</button><a class="btn g" href="${esc(link)}" target="_blank" rel="noopener">Mở đề</a></div>
+    <div class="row" style="margin-top:12px">${j.che === 'giu' ? `<button class="btn ${j.mo ? 'g' : 'n'}" id="moda">${j.mo ? '🔒 Khoá đáp án lại' : '🔓 Mở đáp án cho cả lớp'}</button>` : ''}<a class="btn" id="guilop" target="_blank" rel="noopener" ${gms.length ? '' : 'style="opacity:.5;pointer-events:none"'}>✉️ Gửi đáp án cho cả lớp (${gms.length} Gmail)</a></div>
+    <p class="note">Thư gửi bằng <b>Gmail của thầy cô</b> (học sinh ở ô BCC, không thấy Gmail của nhau) – không giới hạn bởi web. ${j.che === 'giu' ? 'Nên bấm <b>Mở đáp án</b> khi cả lớp đã làm xong rồi mới gửi.' : ''} Trang này chỉ người có link quản lý mới mở được.</p></div>
+  ${kho.length ? `<div class="card"><h2 class="sec" style="margin-top:0">📊 Câu nhiều học sinh sai nhất</h2><table class="kq"><tr><th>Câu</th><th>Loại</th><th>Dạng / mức độ</th><th>Đúng</th></tr>${kho.map(x => `<tr><td><b>Câu ${x.i + 1}</b></td><td>${TEN_LOAI[x.q.l] || x.q.l}</td><td>${esc(x.q.dg || '')}${x.q.md ? ' · ' + ({ NB: 'Nhận biết', TH: 'Thông hiểu', VD: 'Vận dụng', VDC: 'Vận dụng cao' }[x.q.md] || x.q.md) : ''}</td><td><b style="color:${x.p < .5 ? '#c00000' : '#1b2333'}">${x.ok}/${x.n}</b> (${Math.round(x.p * 100)}%)</td></tr>`).join('')}</table>
+    <details class="sd" style="margin-top:8px"><summary>Tỉ lệ đúng từng câu</summary><div class="chips" style="justify-content:flex-start">${tk.map(x => `<span class="chip" title="${esc(x.q.dg || '')}">C${x.i + 1}: ${x.n ? Math.round(x.p * 100) + '%' : '–'}</span>`).join('')}</div></details></div>` : ''}
+  <div class="card" style="overflow-x:auto">${ds.length ? `<table class="kq"><tr><th>#</th><th>Họ tên · Gmail</th><th>Điểm</th><th>Đúng</th><th>Thời gian</th><th>Nộp lúc</th><th></th></tr>${ds.map((x, i) => `<tr><td>${i + 1}</td><td><b>${esc(x.ten)}</b>${x.g ? `<br><span class="note">${esc(x.g)}</span>` : ''}${/Chờ/.test(x.tt) ? '<br><span class="note">chờ tự chấm tự luận</span>' : ''}${kpOf(x)}</td><td><b>${fmt(x.diem)}</b></td><td>${x.dung}/${x.tong}</td><td>${mmss(x.phut * 60)}</td><td>${new Date(x.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })}</td><td>${x.g ? `<a href="${esc(mot(x))}" target="_blank" rel="noopener" title="Gửi kết quả cho em này">✉️</a>` : ''}</td></tr>`).join('')}</table>
+    <div class="row" style="margin-top:12px"><button class="btn g" id="csv">⬇ Tải bảng điểm (Excel/CSV)</button><button class="btn g" onclick="location.reload()">↻ Cập nhật</button></div>` : '<p class="note">Chưa có học sinh nào nộp bài. Gửi link làm bài ở trên cho học sinh nhé!</p>'}</div>`;
+  $('#cp').onclick = async () => { try { await navigator.clipboard.writeText(link); $('#cp').textContent = 'Đã chép ✓'; } catch (e) { prompt('Sao chép link:', link); } };
+  const g = $('#guilop'); if (g) { g.href = gui(); g.onclick = e => { if (j.che === 'giu' && !j.mo && !confirm('Đáp án đang giữ – học sinh mở link sẽ chưa thấy lời giải. Thầy cô vẫn gửi thư?')) e.preventDefault(); }; }
+  const mo = $('#moda'); if (mo) mo.onclick = async () => { mo.disabled = true; let r = null; try { r = await post({ a: 'moda', id: ID, k: KEY, mo: j.mo ? 0 : 1 }); } catch (e) {}
+    if (r && r.ok) { location.reload(); } else { mo.disabled = false; alert((r && r.loi) || 'Mạng chậm, thầy cô thử lại.'); } };
+  const c = $('#csv'); if (c) c.onclick = () => {
+    const rows = [['STT', 'Họ tên', 'Gmail', 'Điểm', 'Số câu đúng', 'Tổng câu', 'Thời gian (phút)', 'Nộp lúc'].concat(qs.map((_, i) => 'C' + (i + 1)))].concat(ds.map((x, i) => [i + 1, x.ten, x.g || '', String(x.diem).replace('.', ','), x.dung, x.tong, String(Math.round(x.phut * 10) / 10).replace('.', ','), new Date(x.t).toLocaleString('vi-VN')]
+      .concat(qs.map((_, k) => ({ ok: 'Đ', bad: 'S', wait: '?' })[(x.st || [])[k]] || (/^half/.test((x.st || [])[k] || '') ? '½' : '')))));
+    const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `Ket_qua_${ID}.csv`; a.click();
+  };
+}
+window.addEventListener('hashchange', () => location.reload());
+boot();
+})();
+</script>
+<script src="/assets/quay-lai.js?v=147" defer></script>
+</body>
+</html>

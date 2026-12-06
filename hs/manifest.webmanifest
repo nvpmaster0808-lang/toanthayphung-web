@@ -1,0 +1,17 @@
+{
+  "id": "/hs/",
+  "name": "APP HỌC SINH VIP – Toán Thầy Phùng",
+  "short_name": "HS VIP",
+  "description": "App học sinh VIP lớp Toán Thầy Phùng: đề VIP, BTVN, đáp án, luyện HSA/TSA/SPT/V-ACT, game.",
+  "start_url": "/hs/",
+  "scope": "/hs/",
+  "display": "standalone",
+  "background_color": "#0E2452",
+  "theme_color": "#0E2452",
+  "icons": [
+    { "src": "/hs/icon-192.png?v=195", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/hs/icon-512.png?v=195", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/hs/icon-maskable-192.png?v=195", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/hs/icon-maskable-512.png?v=195", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

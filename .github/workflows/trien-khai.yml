@@ -1,0 +1,71 @@
+# TỰ ĐƯA WEB toanthayphung.vn LÊN CLOUDFLARE
+# Mỗi lần có code mới trên nhánh main:
+#   1) Web  -> Cloudflare Pages, dự án "toanthayphung" (thay việc kéo thả file zip).
+#   2) Worker SEO "toanthayphung-seo" -> chỉ khi file _seo/worker.js thay đổi
+#      (chỉ thay mã, giữ nguyên tên miền, lịch chạy và cài đặt của Worker).
+# Chạy tay: tab Actions -> "Trien khai web" -> Run workflow.
+name: Trien khai web
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['.github/workflows/kiem-tra-cloudflare.yml', 'README.md']
+  workflow_dispatch:
+    inputs:
+      worker:
+        description: 'Đưa lại cả Worker SEO (có/không)'
+        type: boolean
+        default: false
+concurrency:
+  group: trien-khai
+  cancel-in-progress: false
+env:
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: 22cc5984cb5e0e32ca4d3d37c0907adf
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Gom file web (bo file rieng tu)
+        run: |
+          mkdir dist
+          tar --exclude='./.git' --exclude='./.github' --exclude='./dist' \
+              --exclude='./_seo' --exclude='./_cong_cu' --exclude='*.gs' \
+              --exclude='./HUONG-DAN.txt' --exclude='./README.md' \
+              --exclude='./Mau_danh_sach_tai_lieu.xlsx' --exclude='./Mau_tab_Luyen_de.csv' \
+              --exclude='./TEN-GON-CHUONG-BAI.txt' -cf - . | tar -xf - -C dist
+          echo "So file: $(find dist -type f | wc -l)  Dung luong: $(du -sh dist | cut -f1)"
+      - name: Dua web len Cloudflare Pages
+        run: npx -y wrangler@4 pages deploy dist --project-name=toanthayphung --branch=main --commit-dirty=true --commit-message="${GITHUB_SHA::7}"
+      - name: Kiem tra web
+        run: |
+          sleep 20
+          for p in / /app/ /app/dem.json; do
+            c=$(curl -s -o /dev/null -w '%{http_code}' "https://toanthayphung.vn$p?ci=$GITHUB_RUN_ID")
+            echo "$p -> $c"; [ "$c" = "200" ] || exit 1
+          done
+
+  worker-seo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Worker co thay doi khong
+        id: doi
+        run: |
+          if [ "${{ inputs.worker }}" = "true" ] || ! git rev-parse -q --verify HEAD~1 >/dev/null \
+             || ! git diff --quiet HEAD~1 HEAD -- _seo/worker.js; then echo "co=1" >> $GITHUB_OUTPUT; else echo "Worker khong doi, bo qua."; fi
+      - name: Dua ma Worker SEO len (giu nguyen ten mien, lich chay)
+        if: steps.doi.outputs.co == '1'
+        run: |
+          cp _seo/worker.js /tmp/w.mjs && node --check /tmp/w.mjs
+          curl -sS -X PUT "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/toanthayphung-seo/content" \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            -F 'metadata={"main_module":"worker.js"};type=application/json' \
+            -F "worker.js=@_seo/worker.js;filename=worker.js;type=application/javascript+module" > kq.json
+          python3 -c "import json; d=json.load(open('kq.json')); print('Worker:', d['success'], d.get('errors')); assert d['success']"

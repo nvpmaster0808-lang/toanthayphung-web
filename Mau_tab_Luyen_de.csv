@@ -1,0 +1,79 @@
+﻿Mã đề,Tên đề,Lớp,Cấu trúc,Thời gian (phút),Link PDF đề,Ngày đăng,Phần,Câu,Nội dung,A,B,C,D,Đáp án,Lời giải,Link ảnh,Mảng kiến thức,Dạng bài,Kiến thức – công thức cần nhớ,Mức độ
+TNTHPT-01,Đề luyện thi TN THPT môn Toán – Đề số 01 (phạm vi HK1 lớp 12),12,TN THPT,90,,18/11/2026,I,1,Hàm số $y = x^3 - 3x^2 + 2$ nghịch biến trên khoảng nào dưới đây?,"$(0;\,2)$","$(-\infty;\,0)$","$(2;\,+\infty)$","$(-2;\,0)$",A,"Bước 1: $y' = 3x^2 - 6x = 3x(x-2)$.
+Bước 2: $y' < 0$ khi $0 < x < 2$.
+Kết luận: hàm số nghịch biến trên $(0;\,2)$.",,Ứng dụng đạo hàm,Tính đơn điệu của hàm số,$f'(x)<0$ trên khoảng $K$ thì hàm số nghịch biến trên $K$; $f'(x)>0$ thì đồng biến.,NB
+TNTHPT-01,,,,,,,I,2,Giá trị cực đại của hàm số $y = x^3 - 3x + 1$ bằng,$3$,$-1$,$1$,$5$,A,"Bước 1: $y' = 3x^2 - 3 = 0$ khi $x = \pm 1$.
+Bước 2: $y'$ đổi dấu từ $+$ sang $-$ khi đi qua $x = -1$ nên hàm số đạt cực đại tại $x = -1$.
+Kết luận: $y_{CĐ} = y(-1) = -1 + 3 + 1 = 3$.",,Ứng dụng đạo hàm,Cực trị của hàm số,"Giải $f'(x)=0$; $f'$ đổi dấu từ $+$ sang $-$ là điểm cực đại, từ $-$ sang $+$ là điểm cực tiểu.",NB
+TNTHPT-01,,,,,,,I,3,"Giá trị lớn nhất của hàm số $f(x) = x + \dfrac{4}{x}$ trên đoạn $[1;\,4]$ bằng",$5$,$4$,$6$,$\dfrac{17}{4}$,A,"Bước 1: $f'(x) = 1 - \dfrac{4}{x^2} = 0$ khi $x = 2 \in [1;4]$.
+Bước 2: $f(1) = 5$, $f(2) = 4$, $f(4) = 5$.
+Kết luận: $\max\limits_{[1;4]} f(x) = 5$.",,Ứng dụng đạo hàm,GTLN – GTNN trên đoạn,"Trên $[a;b]$: so sánh $f(a)$, $f(b)$ và $f(x_i)$ với $f'(x_i)=0$, $x_i\in[a;b]$.",TH
+TNTHPT-01,,,,,,,I,4,Tiệm cận ngang của đồ thị hàm số $y = \dfrac{2x - 1}{x + 1}$ là đường thẳng,$y = 2$,$x = -1$,$y = -1$,$x = 2$,A,"Bước 1: $\lim\limits_{x \to \pm\infty} \dfrac{2x-1}{x+1} = 2$.
+Kết luận: tiệm cận ngang là $y = 2$ (còn $x = -1$ là tiệm cận đứng).",,Ứng dụng đạo hàm,Đường tiệm cận,"$y=\dfrac{ax+b}{cx+d}$ có tiệm cận ngang $y=\dfrac{a}{c}$, tiệm cận đứng $x=-\dfrac{d}{c}$.",NB
+TNTHPT-01,,,,,,,I,5,Đồ thị hàm số $y = \dfrac{x + 1}{x - 2}$ cắt trục tung tại điểm có tung độ bằng,$-\dfrac{1}{2}$,$-1$,$\dfrac{1}{2}$,$2$,A,"Bước 1: Giao điểm với trục tung có hoành độ $x = 0$.
+Kết luận: $y(0) = \dfrac{0+1}{0-2} = -\dfrac{1}{2}$.",,Ứng dụng đạo hàm,Đồ thị – giao với trục tọa độ,Giao với trục tung: cho $x=0$; giao với trục hoành: giải $y=0$.,NB
+TNTHPT-01,,,,,,,I,6,"Trong không gian $Oxyz$, cho $\vec a = (1;\,-2;\,3)$ và $\vec b = (2;\,1;\,0)$. Tích vô hướng $\vec a \cdot \vec b$ bằng",$0$,$4$,$-4$,$6$,A,Kết luận: $\vec a \cdot \vec b = 1 \cdot 2 + (-2) \cdot 1 + 3 \cdot 0 = 0$.,,Vectơ – tọa độ trong không gian,Tích vô hướng hai vectơ,$\vec a\cdot\vec b=x_1x_2+y_1y_2+z_1z_2$.,NB
+TNTHPT-01,,,,,,,I,7,"Trong không gian $Oxyz$, cho $A(1;\,2;\,3)$ và $B(3;\,0;\,-1)$. Tọa độ trung điểm $I$ của đoạn $AB$ là","$(2;\,1;\,1)$","$(4;\,2;\,2)$","$(1;\,-1;\,-2)$","$(2;\,-2;\,-4)$",A,"Kết luận: $I\left(\dfrac{1+3}{2};\,\dfrac{2+0}{2};\,\dfrac{3-1}{2}\right) = (2;\,1;\,1)$.",,Vectơ – tọa độ trong không gian,Tọa độ trung điểm,$I\left(\dfrac{x_A+x_B}{2};\dfrac{y_A+y_B}{2};\dfrac{z_A+z_B}{2}\right)$.,NB
+TNTHPT-01,,,,,,,I,8,"Trong không gian $Oxyz$, độ dài của vectơ $\vec u = (2;\,-1;\,2)$ bằng",$3$,$9$,$\sqrt{5}$,$5$,A,Kết luận: $|\vec u| = \sqrt{2^2 + (-1)^2 + 2^2} = \sqrt{9} = 3$.,,Vectơ – tọa độ trong không gian,Độ dài vectơ,$|\vec u|=\sqrt{x^2+y^2+z^2}$.,NB
+TNTHPT-01,,,,,,,I,9,Cho hình hộp $ABCD.A'B'C'D'$. Vectơ $\overrightarrow{AB} + \overrightarrow{AD} + \overrightarrow{AA'}$ bằng vectơ nào dưới đây?,$\overrightarrow{AC'}$,$\overrightarrow{AC}$,$\overrightarrow{BD'}$,$\overrightarrow{CA'}$,A,"Kết luận: theo quy tắc hình hộp, $\overrightarrow{AB} + \overrightarrow{AD} + \overrightarrow{AA'} = \overrightarrow{AC'}$.",,Vectơ – tọa độ trong không gian,Quy tắc hình hộp,$\overrightarrow{AB}+\overrightarrow{AD}+\overrightarrow{AA'}=\overrightarrow{AC'}$.,TH
+TNTHPT-01,,,,,,,I,10,Thời gian (phút) hoàn thành bài tập của 40 học sinh: $[0;10)$: 5 học sinh; $[10;20)$: 12; $[20;30)$: 15; $[30;40)$: 6; $[40;50)$: 2. Khoảng biến thiên của mẫu số liệu ghép nhóm trên là,$50$,$40$,$15$,$45$,A,Kết luận: khoảng biến thiên $R = 50 - 0 = 50$ (phút).,,Thống kê mẫu số liệu ghép nhóm,Khoảng biến thiên,$R=a_{k+1}-a_1$ (đầu mút phải nhóm cuối trừ đầu mút trái nhóm đầu).,NB
+TNTHPT-01,,,,,,,I,11,Thời gian (phút) hoàn thành bài tập của 40 học sinh: $[0;10)$: 5 học sinh; $[10;20)$: 12; $[20;30)$: 15; $[30;40)$: 6; $[40;50)$: 2. Số trung bình của mẫu số liệu ghép nhóm trên là,$22$,$20$,$25$,"$23{,}5$",A,"Bước 1: Giá trị đại diện các nhóm: $5;\,15;\,25;\,35;\,45$.
+Bước 2: $\bar x = \dfrac{5\cdot5 + 15\cdot12 + 25\cdot15 + 35\cdot6 + 45\cdot2}{40} = \dfrac{880}{40}$.
+Kết luận: $\bar x = 22$.",,Thống kê mẫu số liệu ghép nhóm,Số trung bình,"$\bar x=\dfrac{n_1x_1+\dots+n_kx_k}{n}$, $x_i$ là giá trị đại diện (trung điểm nhóm).",TH
+TNTHPT-01,,,,,,,I,12,Một hộp có $5$ viên bi đỏ và $4$ viên bi xanh. Lấy ngẫu nhiên đồng thời $2$ viên bi. Xác suất để lấy được $2$ viên bi cùng màu là,$\dfrac{4}{9}$,$\dfrac{5}{9}$,$\dfrac{5}{18}$,$\dfrac{1}{6}$,A,"Bước 1: $n(\Omega) = C_9^2 = 36$.
+Bước 2: Số cách lấy 2 bi cùng màu: $C_5^2 + C_4^2 = 10 + 6 = 16$.
+Kết luận: $P = \dfrac{16}{36} = \dfrac{4}{9}$.",,Xác suất (lớp 11),Xác suất cổ điển dùng tổ hợp,$P(A)=\dfrac{n(A)}{n(\Omega)}$; $C_n^k=\dfrac{n!}{k!(n-k)!}$.,TH
+TNTHPT-01,,,,,,,II,1,Cho hàm số $f(x) = x^3 - 3x^2 - 9x + 5$.,$f'(x) = 3x^2 - 6x - 9$.,"Hàm số đồng biến trên khoảng $(-1;\,3)$.",Giá trị cực tiểu của hàm số bằng $-22$.,"Giá trị lớn nhất của hàm số trên đoạn $[-2;\,4]$ bằng $10$.",ĐSĐĐ,"Phân tích chung: $f'(x) = 3x^2 - 6x - 9 = 3(x+1)(x-3)$; $f' > 0$ trên $(-\infty;-1)$ và $(3;+\infty)$, $f' < 0$ trên $(-1;3)$.
+a) Đúng: đạo hàm trực tiếp.
+b) Sai: trên $(-1;\,3)$ thì $f'(x) < 0$ nên hàm số nghịch biến.
+c) Đúng: cực tiểu tại $x = 3$, $f(3) = 27 - 27 - 27 + 5 = -22$.
+d) Đúng: $f(-2) = 3$, $f(-1) = 10$, $f(3) = -22$, $f(4) = -15$ nên giá trị lớn nhất là $10$.",,Ứng dụng đạo hàm,"Khảo sát tổng hợp: đơn điệu, cực trị, GTLN",Lập bảng biến thiên từ dấu $f'(x)$; GTLN trên đoạn so sánh giá trị đầu mút và cực trị.,TH
+TNTHPT-01,,,,,,,II,2,"Trong không gian $Oxyz$, cho ba điểm $A(1;\,0;\,2)$, $B(2;\,1;\,0)$, $C(0;\,2;\,1)$.","$\overrightarrow{AB} = (1;\,1;\,-2)$.",$AB \perp AC$.,$AB = \sqrt{6}$.,"Điểm $D$ để $ABCD$ là hình bình hành có tọa độ $(1;\,3;\,-1)$.",ĐSĐS,"Phân tích chung: $\overrightarrow{AB} = (1;1;-2)$, $\overrightarrow{AC} = (-1;2;-1)$.
+a) Đúng.
+b) Sai: $\overrightarrow{AB} \cdot \overrightarrow{AC} = -1 + 2 + 2 = 3 \ne 0$.
+c) Đúng: $AB = \sqrt{1 + 1 + 4} = \sqrt{6}$.
+d) Sai: $ABCD$ là hình bình hành khi $\overrightarrow{AD} = \overrightarrow{BC} = (-2;1;1)$ nên $D(-1;\,1;\,3)$.",,Vectơ – tọa độ trong không gian,Vuông góc – hình bình hành,$\vec a\perp\vec b\Leftrightarrow\vec a\cdot\vec b=0$; $ABCD$ là hình bình hành $\Leftrightarrow\overrightarrow{AD}=\overrightarrow{BC}$.,TH
+TNTHPT-01,,,,,,,II,3,"Một vật chuyển động thẳng có quãng đường $s(t) = t^3 - 6t^2 + 9t$ (mét), $t$ tính bằng giây, $0 \le t \le 5$.",Vận tốc của vật là $v(t) = 3t^2 - 12t + 9$ (m/s).,"Tại thời điểm $t = 2$ giây, vận tốc của vật bằng $-3$ m/s.",Gia tốc của vật tại thời điểm $t = 1$ giây bằng $0$.,"Trong khoảng thời gian $[0;\,5]$, vận tốc lớn nhất của vật bằng $24$ m/s.",ĐĐSĐ,"Phân tích chung: $v(t) = s'(t)$, $a(t) = v'(t) = 6t - 12$.
+a) Đúng.
+b) Đúng: $v(2) = 12 - 24 + 9 = -3$.
+c) Sai: $a(1) = 6 - 12 = -6$.
+d) Đúng: $v'(t) = 0$ khi $t = 2$; $v(0) = 9$, $v(2) = -3$, $v(5) = 24$ nên vận tốc lớn nhất là $24$ m/s.",,Ứng dụng đạo hàm,Chuyển động: vận tốc – gia tốc,"$v(t)=s'(t)$, $a(t)=v'(t)$.",VD
+TNTHPT-01,,,,,,,II,4,Thời gian tự học (giờ/tuần) của $40$ học sinh: $[2;4)$: 6; $[4;6)$: 10; $[6;8)$: 14; $[8;10)$: 7; $[10;12)$: 3.,Khoảng biến thiên của mẫu số liệu bằng $10$.,"Số trung bình của mẫu số liệu bằng $6{,}55$.","Tứ phân vị thứ nhất $Q_1 = 4{,}8$.","Độ lệch chuẩn của mẫu số liệu lớn hơn $2{,}5$.",ĐĐĐS,"Phân tích chung: giá trị đại diện $3;\,5;\,7;\,9;\,11$; $n = 40$.
+a) Đúng: $R = 12 - 2 = 10$.
+b) Đúng: $\bar x = \dfrac{18 + 50 + 98 + 63 + 33}{40} = \dfrac{262}{40} = 6{,}55$.
+c) Đúng: $\dfrac{n}{4} = 10$ thuộc nhóm $[4;6)$: $Q_1 = 4 + \dfrac{10 - 6}{10}\cdot 2 = 4{,}8$.
+d) Sai: $s^2 = \dfrac{1920}{40} - 6{,}55^2 \approx 5{,}10$ nên $s \approx 2{,}26 < 2{,}5$.",,Thống kê mẫu số liệu ghép nhóm,"Trung bình, tứ phân vị, độ lệch chuẩn","$Q_1=a_m+\dfrac{\frac n4-C}{n_m}h$; $s^2=\dfrac{\sum n_ix_i^2}{n}-\bar x^2$, $s=\sqrt{s^2}$.",VD
+TNTHPT-01,,,,,,,III,1,"Từ một tấm bìa hình vuông cạnh $30$ cm, người ta cắt bỏ ở bốn góc bốn hình vuông bằng nhau cạnh $x$ (cm) rồi gấp lại thành một chiếc hộp không nắp. Tìm $x$ để thể tích chiếc hộp lớn nhất.",,,,,5,"Bước 1: $V(x) = x(30 - 2x)^2$ với $0 < x < 15$.
+Bước 2: $V'(x) = (30 - 2x)(30 - 6x) = 0$ khi $x = 5$ (nhận) hoặc $x = 15$ (loại).
+Bước 3: $V'$ đổi dấu từ $+$ sang $-$ tại $x = 5$.
+Kết luận: $x = 5$ cm.",,Ứng dụng đạo hàm,Bài toán tối ưu hình học,"Lập hàm $V(x)$, tìm điều kiện của $x$, giải $V'(x)=0$ và lập bảng biến thiên.",VD
+TNTHPT-01,,,,,,,III,2,"Trong không gian $Oxyz$, cho $A(1;\,2;\,-1)$ và $B(3;\,-2;\,3)$. Tính độ dài đoạn thẳng $AB$.",,,,,6,"Bước 1: $\overrightarrow{AB} = (2;\,-4;\,4)$.
+Kết luận: $AB = \sqrt{4 + 16 + 16} = 6$.",,Vectơ – tọa độ trong không gian,Khoảng cách hai điểm,$AB=\sqrt{(x_B-x_A)^2+(y_B-y_A)^2+(z_B-z_A)^2}$.,TH
+TNTHPT-01,,,,,,,III,3,Tính tổng giá trị cực đại và giá trị cực tiểu của hàm số $y = \dfrac{x^2 + 3}{x - 1}$.,,,,,4,"Bước 1: $y' = \dfrac{x^2 - 2x - 3}{(x - 1)^2} = 0$ khi $x = -1$ hoặc $x = 3$.
+Bước 2: $y_{CĐ} = y(-1) = -2$; $y_{CT} = y(3) = 6$.
+Kết luận: tổng bằng $-2 + 6 = 4$.",,Ứng dụng đạo hàm,Cực trị hàm phân thức,$\left(\dfrac uv\right)'=\dfrac{u'v-uv'}{v^2}$.,VD
+TNTHPT-01,,,,,,,III,4,Thời gian (phút) hoàn thành bài tập của 40 học sinh: $[0;10)$: 5 học sinh; $[10;20)$: 12; $[20;30)$: 15; $[30;40)$: 6; $[40;50)$: 2. Tính khoảng tứ phân vị của mẫu số liệu ghép nhóm trên (làm tròn đến hàng phần mười).,,,,,"14,5","Bước 1: $\dfrac{n}{4} = 10$ thuộc nhóm $[10;20)$: $Q_1 = 10 + \dfrac{10 - 5}{12}\cdot 10 \approx 14{,}17$.
+Bước 2: $\dfrac{3n}{4} = 30$ thuộc nhóm $[20;30)$: $Q_3 = 20 + \dfrac{30 - 17}{15}\cdot 10 \approx 28{,}67$.
+Kết luận: $\Delta_Q = Q_3 - Q_1 = 14{,}5$.",,Thống kê mẫu số liệu ghép nhóm,Khoảng tứ phân vị,$\Delta_Q=Q_3-Q_1$; $Q_3=a_m+\dfrac{\frac{3n}4-C}{n_m}h$.,VD
+TNTHPT-01,,,,,,,III,5,Một người gửi $100$ triệu đồng vào ngân hàng với lãi suất $6\%$/năm theo hình thức lãi kép. Sau ít nhất bao nhiêu năm thì người đó nhận được số tiền (cả gốc và lãi) lớn hơn $150$ triệu đồng?,,,,,7,"Bước 1: Sau $n$ năm số tiền là $100 \cdot 1{,}06^n$ (triệu đồng).
+Bước 2: $1{,}06^n > 1{,}5$ khi $n > \log_{1{,}06} 1{,}5 \approx 6{,}96$.
+Kết luận: ít nhất $7$ năm.",,Hàm số mũ – logarit (lớp 11),Lãi kép,Sau $n$ kì: $A(1+r)^n$; $(1+r)^n>k\Leftrightarrow n>\log_{1+r}k$.,VD
+TNTHPT-01,,,,,,,III,6,"Lợi nhuận khi bán $x$ sản phẩm của một doanh nghiệp là $P(x) = -0{,}02x^2 + 40x - 5000$ (nghìn đồng). Lợi nhuận lớn nhất là bao nhiêu triệu đồng?",,,,,15,"Bước 1: $P'(x) = -0{,}04x + 40 = 0$ khi $x = 1000$, và $P'$ đổi dấu từ $+$ sang $-$.
+Bước 2: $P(1000) = -20\,000 + 40\,000 - 5000 = 15\,000$ (nghìn đồng).
+Kết luận: lợi nhuận lớn nhất là $15$ triệu đồng.",,Ứng dụng đạo hàm,Tối ưu trong kinh tế,"Tìm $x$ để $P'(x)=0$, $P'$ đổi dấu từ $+$ sang $-$ thì $P$ đạt lớn nhất.",VD
+TOAN9-01,"Luyện tập nhanh Toán 9 – Căn thức, hệ phương trình, tỉ số lượng giác",9,Trắc nghiệm + trả lời ngắn,20,,18/11/2026,I,1,Giá trị của $\sqrt{16 \cdot 25}$ bằng,$20$,$41$,$400$,$9$,A,Kết luận: $\sqrt{16 \cdot 25} = \sqrt{16} \cdot \sqrt{25} = 4 \cdot 5 = 20$.,,Căn bậc hai – căn thức,Khai phương một tích,"$\sqrt{ab}=\sqrt a\cdot\sqrt b$ với $a,b\ge0$.",NB
+TOAN9-01,,,,,,,I,2,Điều kiện xác định của biểu thức $\sqrt{2x - 6}$ là,$x \ge 3$,$x > 3$,$x \le 3$,$x \ge -3$,A,"Kết luận: cần $2x - 6 \ge 0$, tức là $x \ge 3$.",,Căn bậc hai – căn thức,Điều kiện xác định của căn,$\sqrt A$ xác định khi $A\ge0$.,NB
+TOAN9-01,,,,,,,I,3,Biểu thức $\sqrt{(2 - \sqrt{5})^2}$ bằng,$\sqrt{5} - 2$,$2 - \sqrt{5}$,$2 + \sqrt{5}$,$-2 - \sqrt{5}$,A,Kết luận: $\sqrt{(2 - \sqrt5)^2} = |2 - \sqrt5| = \sqrt5 - 2$ vì $\sqrt5 > 2$.,,Căn bậc hai – căn thức,Hằng đẳng thức căn,$\sqrt{A^2}=|A|$.,TH
+TOAN9-01,,,,,,,I,4,Nghiệm của hệ phương trình $\begin{cases} x + y = 5 \\ x - y = 1 \end{cases}$ là,"$(3;\,2)$","$(2;\,3)$","$(4;\,1)$","$(1;\,4)$",A,"Bước 1: Cộng từng vế: $2x = 6$, nên $x = 3$.
+Kết luận: $y = 5 - 3 = 2$, nghiệm $(3;\,2)$.",,Hệ phương trình bậc nhất hai ẩn,Giải hệ bằng phương pháp cộng,Cộng (trừ) từng vế để khử một ẩn.,NB
+TOAN9-01,,,,,,,I,5,Nghiệm của bất phương trình $3x - 6 > 0$ là,$x > 2$,$x < 2$,$x > -2$,$x \ge 2$,A,"Kết luận: $3x > 6$, nên $x > 2$.",,Bất phương trình bậc nhất một ẩn,Giải bất phương trình bậc nhất,Chia hai vế cho số dương giữ nguyên chiều; chia cho số âm đổi chiều.,NB
+TOAN9-01,,,,,,,I,6,Giá trị của $\sin 30^\circ$ bằng,$\dfrac{1}{2}$,$\dfrac{\sqrt{3}}{2}$,$\dfrac{\sqrt{2}}{2}$,$\sqrt{3}$,A,Kết luận: $\sin 30^\circ = \dfrac{1}{2}$.,,Tỉ số lượng giác,Giá trị lượng giác góc đặc biệt,"$\sin30^\circ=\dfrac12$, $\cos30^\circ=\dfrac{\sqrt3}2$, $\tan45^\circ=1$.",NB
+TOAN9-01,,,,,,,I,7,"Cho tam giác $ABC$ vuông tại $A$ có $AB = 3$ cm, $AC = 4$ cm. Khi đó $\cos B$ bằng",$\dfrac{3}{5}$,$\dfrac{4}{5}$,$\dfrac{3}{4}$,$\dfrac{4}{3}$,A,"Bước 1: $BC = \sqrt{3^2 + 4^2} = 5$ cm.
+Kết luận: $\cos B = \dfrac{AB}{BC} = \dfrac{3}{5}$.",,Tỉ số lượng giác,Tỉ số lượng giác trong tam giác vuông,$\cos B=\dfrac{\text{cạnh kề}}{\text{cạnh huyền}}$; định lí Pythagore.,TH
+TOAN9-01,,,,,,,I,8,Tổng các nghiệm của phương trình $(x - 2)(2x + 3) = 0$ bằng,$\dfrac{1}{2}$,$-\dfrac{1}{2}$,$\dfrac{7}{2}$,$-\dfrac{7}{2}$,A,"Bước 1: $x = 2$ hoặc $x = -\dfrac{3}{2}$.
+Kết luận: tổng các nghiệm là $2 - \dfrac{3}{2} = \dfrac{1}{2}$.",,Phương trình quy về bậc nhất,Phương trình tích,$A\cdot B=0$ khi $A=0$ hoặc $B=0$.,TH
+TOAN9-01,,,,,,,III,1,Tính giá trị của biểu thức $\left(\sqrt{12} - \sqrt{27} + \sqrt{75}\right) : \sqrt{3}$.,,,,,4,"Bước 1: $\sqrt{12} - \sqrt{27} + \sqrt{75} = 2\sqrt3 - 3\sqrt3 + 5\sqrt3 = 4\sqrt3$.
+Kết luận: $4\sqrt3 : \sqrt3 = 4$.",,Căn bậc hai – căn thức,Đưa thừa số ra ngoài dấu căn,"$\sqrt{a^2b}=a\sqrt b$ với $a\ge0$, $b\ge0$.",TH
+TOAN9-01,,,,,,,III,2,Mua $2$ cây bút và $3$ quyển vở hết $39$ nghìn đồng; mua $3$ cây bút và $2$ quyển vở hết $36$ nghìn đồng. Giá một quyển vở là bao nhiêu nghìn đồng?,,,,,9,"Bước 1: Gọi giá bút, vở là $x$, $y$ (nghìn đồng): $2x + 3y = 39$; $3x + 2y = 36$.
+Bước 2: Cộng từng vế: $x + y = 15$; trừ từng vế: $y - x = 3$.
+Kết luận: $y = 9$ (nghìn đồng).",,Hệ phương trình bậc nhất hai ẩn,Giải bài toán bằng cách lập hệ,Gọi ẩn – lập hệ – giải – đối chiếu điều kiện – trả lời.,VD

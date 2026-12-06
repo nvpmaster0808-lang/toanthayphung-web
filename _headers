@@ -1,0 +1,178 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+  X-XSS-Protection: 0
+
+# Bản 63 (22/11/2026): cho trình duyệt nhớ file để giảm lượt truy cập + dung lượng Netlify tính credits
+# File JS: nhớ 1 ngày. Trang HTML gọi kèm ?v=63 – khi sửa file JS nhớ tăng số ?v=… trong thẻ <script> để học sinh nhận bản mới ngay.
+/assets/menu-lop.js
+  Cache-Control: public, max-age=86400
+/assets/tai-word-tv.js
+  Cache-Control: public, max-age=86400
+/assets/quay-lai.js
+  Cache-Control: public, max-age=86400
+/assets/khung.js
+  Cache-Control: public, max-age=86400
+/assets/tuyet-roi.js
+  Cache-Control: public, max-age=86400
+/assets/nhac-giang-sinh.js
+  Cache-Control: public, max-age=86400
+/assets/quang-cao.js
+  Cache-Control: public, max-age=86400
+/assets/thanh-trai.js
+  Cache-Control: public, max-age=86400
+/assets/bai-viet.js
+  Cache-Control: public, max-age=86400
+/assets/tuong-tac.js
+  Cache-Control: public, max-age=86400
+# Bản 81 (24/11/2026): khung xem PDF ngay trên trang tài liệu (gọi kèm ?v=81)
+/assets/xem-pdf.js
+  Cache-Control: public, max-age=86400
+# Bản 74 (23/11/2026): trò chơi Vạn Giới Toán Tiên – file câu hỏi luôn gọi kèm ?v=… nên cho trình duyệt nhớ 30 ngày
+# (mỗi máy chỉ tải một lần; khi sửa câu hỏi chỉ cần tăng VER trong assets/tro-choi.js)
+/assets/tro-choi.js
+  Cache-Control: public, max-age=86400
+/assets/tro-choi-de.js
+  Cache-Control: public, max-age=2592000
+/assets/vgtt/*
+  Cache-Control: public, max-age=2592000
+# Bản 79 (23/11/2026): ảnh Đạo Thân 3D và khí cụ – nhớ 30 ngày (đổi ảnh thì đổi tên file)
+/assets/dao-than/*
+  Cache-Control: public, max-age=2592000
+# Ảnh, icon: nhớ 7 ngày
+/assets/thay-phung-2.jpg
+  Cache-Control: public, max-age=604800
+/assets/thay-phung-gioi-thieu-2.jpg
+  Cache-Control: public, max-age=604800
+/favicon.ico
+  Cache-Control: public, max-age=604800
+/favicon-16x16.png
+  Cache-Control: public, max-age=604800
+/favicon-32x32.png
+  Cache-Control: public, max-age=604800
+/favicon-48x48.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon.png
+  Cache-Control: public, max-age=604800
+/apple-touch-icon-precomposed.png
+  Cache-Control: public, max-age=604800
+/android-chrome-192x192.png
+  Cache-Control: public, max-age=604800
+/android-chrome-512x512.png
+  Cache-Control: public, max-age=604800
+# Danh sách tên bài cho mục Tin tức: nhớ 1 giờ
+/assets/tin-moi.json
+  Cache-Control: public, max-age=3600
+# Trang HTML: nhớ 5 phút (dữ liệu tài liệu/đề vẫn đọc trực tiếp từ Google Sheet nên luôn mới)
+/
+  Cache-Control: public, max-age=300
+/index.html
+  Cache-Control: public, max-age=300
+/tai-lieu/*
+  Cache-Control: public, max-age=300
+/luyen-de/*
+  Cache-Control: public, max-age=300
+/bai-viet/*
+  Cache-Control: public, max-age=300
+/toan-6/*
+  Cache-Control: public, max-age=300
+/toan-7/*
+  Cache-Control: public, max-age=300
+/toan-8/*
+  Cache-Control: public, max-age=300
+/toan-9/*
+  Cache-Control: public, max-age=300
+/toan-10/*
+  Cache-Control: public, max-age=300
+/toan-11/*
+  Cache-Control: public, max-age=300
+/toan-12/*
+  Cache-Control: public, max-age=300
+/gioi-thieu/*
+  Cache-Control: public, max-age=300
+/lien-he/*
+  Cache-Control: public, max-age=300
+/chinh-sach-bao-mat/*
+  Cache-Control: public, max-age=300
+/dieu-khoan-su-dung/*
+  Cache-Control: public, max-age=300
+# Bản 78 (23/11/2026): chống trang lạ nhúng (iframe) web của thầy để lừa bấm; chặn chèn mã qua thẻ base/object
+/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'
+
+# Bản 82 (25/11/2026): đoạn trích nội dung tài liệu – chỉ để Worker ghép vào trang /tai-lieu/…, không lập chỉ mục riêng
+/nd/*
+  X-Robots-Tag: noindex
+  Cache-Control: public, max-age=3600
+/404.html
+  X-Robots-Tag: noindex
+
+# Bản 114 (28/11/2026): App Giáo viên nằm trong web ở /app/ – khoá bằng Cloudflare Access (đường dẫn /app), không cho Google lập chỉ mục
+/app/*
+  X-Robots-Tag: noindex, nofollow
+  X-Frame-Options: SAMEORIGIN
+/app/
+  Cache-Control: no-cache
+/app/index.html
+  Cache-Control: no-cache
+/app/app.js
+  Cache-Control: no-cache
+/app/omml.js
+  Cache-Control: no-cache
+/app/giao-an-san.js
+  Cache-Control: no-cache
+/app/giao-an/danh-sach.json
+  Cache-Control: no-cache
+# Bản 193: APP HỌC SINH VIP – luôn lấy bản mới
+/hs/app.js
+  Cache-Control: no-cache
+/hs/
+  Cache-Control: no-cache
+/app/tro-giang.js
+  Cache-Control: no-cache
+/app/dung-thu.js
+  Cache-Control: no-cache
+/app/thanh-vien/*
+  Cache-Control: no-cache
+/app/lam/*
+  Cache-Control: no-cache
+/app/sw.js
+  Cache-Control: no-cache
+# Bản 140 (29/11/2026): file danh mục chương – bài – dạng của App Giáo viên không cho trình duyệt nhớ (luôn lấy bản mới)
+/app/kho.json
+  Cache-Control: no-cache
+/app/dang.json
+  Cache-Control: no-cache
+/app/lt.json
+  Cache-Control: no-cache
+/app/hsg_map.json
+  Cache-Control: no-cache
+/app/luyenthi.json
+  Cache-Control: no-cache
+/app/dh_map.json
+  Cache-Control: no-cache
+/app/*.json
+  Cache-Control: private, max-age=3600
+# Bản 154 (30/11/2026): kho App Giáo viên đã mã hoá – tên file theo mã băm nội dung nên cho nhớ lâu
+/app/d/*
+  Cache-Control: public, max-age=31536000, immutable
+  X-Robots-Tag: noindex, nofollow
+/app/vendor/*
+  Cache-Control: public, max-age=604800
+
+/btvn/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: public, max-age=86400
+
+/assets/btvn/*
+  Cache-Control: public, max-age=604800
+
+/assets/vendor/*
+  Cache-Control: public, max-age=604800
+
+# Bản 168: service worker app Công cụ – luôn lấy bản mới để cập nhật app
+/cong-cu/sw.js
+  Cache-Control: no-cache

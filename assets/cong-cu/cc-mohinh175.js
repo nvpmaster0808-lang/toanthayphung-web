@@ -1,0 +1,354 @@
+/* =====================================================================
+   MÔ HÌNH 3D ĐỘNG – BẢN 175 (app Công cụ, Toán Thầy Phùng)
+   • 🔪 Cắt đôi: cắt khối bằng mặt phẳng (song song đáy / qua trục – mặt chéo, xoay được góc), kéo thanh để tách 2 nửa, tô vàng mặt cắt
+   • 📐 Trải phẳng: mở dần các mặt thành hình khai triển (lăng trụ, hình hộp, chóp, chóp cụt, trụ, nón, nón cụt)
+   • 🌀 Quay tròn xoay: hình phẳng (chữ nhật, tam giác vuông, hình thang vuông, nửa hình tròn) quay quanh trục, thanh 0°–360° + tốc độ
+   • ✋ Kéo đỉnh: kéo đỉnh đáy / đỉnh S / đỉnh mặt trên – hình vẫn giữ đúng tính chất (đáy hình bình hành vẫn là hình bình hành…)
+   Kéo vùng trống để xoay, lăn chuột / chụm 2 ngón để phóng to. Nét thấy liền, nét khuất đứt, mặt cắt vàng.
+   ===================================================================== */
+(function (W) {
+  'use strict';
+  const D = document, NAVY = '#0b1f3a', VANG = '#b8860b', XANH = 'rgba(34,209,253,', VANG_NEN = 'rgba(212,175,55,0.55)';
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]], mul = (a, k) => [a[0] * k, a[1] * k, a[2] * k];
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], crs = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const len = a => Math.hypot(a[0], a[1], a[2]), nv = a => { const l = len(a) || 1; return mul(a, 1 / l); };
+  const tb = ps => mul(ps.reduce((s, p) => add(s, p), [0, 0, 0]), 1 / ps.length);
+  function quay(p, A, u, g) {      // quay điểm p quanh trục qua A, phương u (đơn vị), góc g
+    const v = sub(p, A), c = Math.cos(g), s = Math.sin(g);
+    return add(A, add(add(mul(v, c), mul(crs(u, v), s)), mul(u, dot(u, v) * (1 - c))));
+  }
+  const DINH = 'ABCDEFGH';
+  const day = (n, r) => { const t0 = (-90 - 180 / n) * Math.PI / 180; return Array.from({ length: n }, (_, i) => { const t = t0 + 2 * Math.PI * i / n; return [r * Math.cos(t), r * Math.sin(t), 0]; }); };
+
+  /* ================= 1. CÁC KHỐI (mặt hướng ra ngoài) ================= */
+  const KHOI = [
+    ['lapphuong', 'Hình lập phương'], ['hhcn', 'Hình hộp chữ nhật'], ['hinhhop', 'Hình hộp (xiên)'], ['lt3', 'Lăng trụ đứng tam giác đều'], ['lt4', 'Lăng trụ đứng tứ giác đều'], ['lt5', 'Lăng trụ đứng ngũ giác đều'], ['lt6', 'Lăng trụ đứng lục giác đều'],
+    ['lt3x', 'Lăng trụ xiên tam giác'], ['lt4x', 'Lăng trụ xiên tứ giác'],
+    ['tudien', 'Tứ diện đều'], ['chop3', 'Chóp tam giác đều'], ['chop3vg', 'Chóp S.ABC, SA ⊥ đáy'], ['chop4', 'Chóp tứ giác đều'], ['chop4vg', 'Chóp S.ABCD, SA ⊥ đáy (đáy vuông)'], ['chop4hcn', 'Chóp S.ABCD, đáy chữ nhật, SA ⊥ đáy'],
+    ['chop5', 'Chóp ngũ giác đều'], ['chop6', 'Chóp lục giác đều'], ['batdien', 'Bát diện đều'],
+    ['cut3', 'Chóp cụt tam giác đều'], ['cut4', 'Chóp cụt tứ giác đều'], ['cut5', 'Chóp cụt ngũ giác đều'], ['cut6', 'Chóp cụt lục giác đều'],
+    ['tru', 'Hình trụ'], ['non', 'Hình nón'], ['noncut', 'Hình nón cụt'], ['cau', 'Mặt cầu (chỉ cắt đôi)']];
+  function lamKhoi(m) {
+    const P = {}, F = []; let cay = 'chuoi';
+    const lt = (B, h, sh, tron) => { const n = B.length, N = B.map((_, i) => tron ? '_a' + i : DINH[i]), N2 = N.map(a => tron ? a.replace('_a', '_b') : a + "'");
+      B.forEach((p, i) => { P[N[i]] = p; P[N2[i]] = add(p, sh || [0, 0, h]); });
+      F.push({ v: N.slice().reverse(), loai: 'day' }); N.forEach((a, i) => { const j = (i + 1) % n; F.push({ v: [a, N[j], N2[j], N2[i]], loai: 'ben', tron }); }); F.push({ v: N2.slice(), loai: 'tren' });
+      if (tron) { P.O = [0, 0, 0]; P["O'"] = [0, 0, h]; } };
+    const chop = (B, S, tron) => { const n = B.length, N = B.map((_, i) => tron ? '_a' + i : DINH[i]); B.forEach((p, i) => P[N[i]] = p); P.S = S;
+      F.push({ v: N.slice().reverse(), loai: 'day' }); N.forEach((a, i) => F.push({ v: [a, N[(i + 1) % n], 'S'], loai: 'ben', tron })); if (tron) P.O = [0, 0, 0]; };
+    const cut = (B, k, h, tron) => { const n = B.length, N = B.map((_, i) => tron ? '_a' + i : DINH[i]), N2 = N.map(a => tron ? a.replace('_a', '_b') : a + "'");
+      B.forEach((p, i) => { P[N[i]] = p; P[N2[i]] = [p[0] * k, p[1] * k, h]; });
+      F.push({ v: N.slice().reverse(), loai: 'day' }); N.forEach((a, i) => { const j = (i + 1) % n; F.push({ v: [a, N[j], N2[j], N2[i]], loai: 'ben', tron }); }); F.push({ v: N2.slice(), loai: 'tren' });
+      if (tron) { P.O = [0, 0, 0]; P["O'"] = [0, 0, h]; } };
+    const NT = 40;
+    if (m === 'lapphuong') lt([[-0.7, -0.7, 0], [0.7, -0.7, 0], [0.7, 0.7, 0], [-0.7, 0.7, 0]], 1.4);
+    else if (m === 'hhcn') lt([[-1, -0.6, 0], [1, -0.6, 0], [1, 0.6, 0], [-1, 0.6, 0]], 1.0);
+    else if (m === 'hinhhop') lt([[-1, -0.55, 0], [0.75, -0.55, 0], [1.05, 0.55, 0], [-0.7, 0.55, 0]], 1.1, [0.45, 0.35, 1.1]);
+    else if (/^lt(\d)x$/.test(m)) { const n = +m[2]; lt(day(n, 0.9), 1.25, [0.55, 0.4, 1.25]); }
+    else if (/^lt(\d)$/.test(m)) { const n = +m[2]; lt(day(n, n === 6 ? 0.8 : 0.9), 1.4); }
+    else if (m === 'tudien') { const B = day(3, 1); chop(B, [0, 0, Math.sqrt(2 / 3) * Math.sqrt(3)]); cay = 'sao'; }
+    else if (m === 'chop3vg') { const B = day(3, 1); chop(B, [B[0][0], B[0][1], 1.5]); cay = 'sao'; }
+    else if (m === 'chop4hcn') { const B = [[-1, -0.6, 0], [1, -0.6, 0], [1, 0.6, 0], [-1, 0.6, 0]]; chop(B, [B[0][0], B[0][1], 1.4]); cay = 'sao'; }
+    else if (/^chop(\d)$/.test(m)) { chop(day(+m[4], 1), [0, 0, 1.6]); cay = 'sao'; }
+    else if (m === 'batdien') { const a = 1.05; [['A', [a, 0, 0]], ['B', [0, a, 0]], ['C', [-a, 0, 0]], ['D', [0, -a, 0]], ['S', [0, 0, a]], ['S\'', [0, 0, -a]]].forEach(([k, p]) => P[k] = p);
+      const v = ['A', 'B', 'C', 'D']; v.forEach((x, i) => { const y = v[(i + 1) % 4]; F.push({ v: [x, y, 'S'], loai: i === 0 ? 'day' : 'ben' }); F.push({ v: [y, x, "S'"], loai: 'ben' }); }); cay = 'bfs'; }
+    else if (m === 'chop4vg') { const B = [[-0.75, -0.75, 0], [0.75, -0.75, 0], [0.75, 0.75, 0], [-0.75, 0.75, 0]]; chop(B, [B[0][0], B[0][1], 1.5]); cay = 'sao'; }
+    else if (/^cut(\d)/.test(m)) { const n = +m[3]; cut(day(n, 1), 0.5, 1.1); }
+    else if (m === 'tru') lt(day(NT, 0.9), 1.6, null, true);
+    else if (m === 'non') { chop(day(NT, 1), [0, 0, 1.7], true); }
+    else if (m === 'noncut') cut(day(NT, 1), 0.55, 1.2, true);
+    else if (m === 'cau') { const nu = 12, nv2 = 24, R = 1.05; const ten = (i, j) => i === 0 ? '_n' : i === nu ? '_s' : '_c' + i + '_' + (j % nv2);
+      for (let i = 0; i <= nu; i++) for (let j = 0; j < nv2; j++) { const th = Math.PI * i / nu, ph = 2 * Math.PI * j / nv2; P[ten(i, j)] = [R * Math.sin(th) * Math.cos(ph), R * Math.sin(th) * Math.sin(ph), R * Math.cos(th)]; }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nv2; j++) { const v = [ten(i, j), ten(i + 1, j), ten(i + 1, j + 1), ten(i, j + 1)].filter((x, k, a) => a.indexOf(x) === k); F.push({ v: v.reverse(), loai: 'ben', tron: true }); }
+      P.O = [0, 0, 0]; }
+    // hướng mặt ra ngoài (theo tâm khối)
+    const G = tb(Object.keys(P).filter(k => !/^O/.test(k)).map(k => P[k]));
+    F.forEach(f => { const q = f.v.map(k => P[k]), n = phap(q); if (dot(n, sub(tb(q), G)) < 0) f.v.reverse(); });
+    return { m, P, F, cay };
+  }
+  function phap(q) { let n = [0, 0, 0]; for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; n = add(n, [(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])]); } return nv(n); }
+
+  /* ================= 2. BỘ VẼ (chiếu song song, nét khuất đứt) ================= */
+  function Cam(c, az, el, k, mx, my) {      // mx, my: tâm khung hình (theo toạ độ màn hình chưa phóng) → hình luôn nằm giữa khung
+    mx = mx || 0; my = my || 0;
+    const R = [-Math.sin(az), Math.cos(az), 0], U = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)], C = [Math.cos(el) * Math.cos(az), Math.cos(el) * Math.sin(az), Math.sin(el)];
+    const cx = c.width / 2, cy = c.height / 2 + 8;
+    return { R, U, C, k, az, el, P: p => [cx + k * (dot(p, R) - mx), cy - k * (dot(p, U) - my)], sau: p => dot(p, C),
+      matPhang: (X, Y, z) => { const u = (X - cx) / k + mx, yu = (cy - Y) / k + my, w = (z * Math.cos(el) - yu) / Math.max(0.12, Math.sin(el)); return [-Math.sin(az) * u + Math.cos(az) * w, Math.cos(az) * u + Math.sin(az) * w, z]; } };
+  }
+  function vua(c, az, el, pts, zoom) {      // camera vừa khung cho tập điểm
+    const R = [-Math.sin(az), Math.cos(az), 0], U = [-Math.sin(el) * Math.cos(az), -Math.sin(el) * Math.sin(az), Math.cos(el)];
+    let a = 1e9, b = -1e9, d = 1e9, e = -1e9; pts.forEach(p => { const x = dot(p, R), y = dot(p, U); a = Math.min(a, x); b = Math.max(b, x); d = Math.min(d, y); e = Math.max(e, y); });
+    const k = Math.min((c.width - 70) / Math.max(0.3, b - a), (c.height - 80) / Math.max(0.3, e - d)) * (zoom || 1);
+    return Cam(c, az, el, k, (a + b) / 2, (d + e) / 2);
+  }
+  /* mặt: {q:[điểm 3D], fill, n:pháp tuyến ngoài, canh:[[i,j,kieu]] (kieu: 'thuong' | 'an' (không vẽ) | 'luon' (luôn liền)) , nhom} */
+  function veCanh(x, cam, mats, nhan, opt) {
+    opt = opt || {};
+    const ms = mats.map(m => Object.assign(m, { d: dot(tb(m.q), cam.C), truoc: opt.haiMat || dot(m.n || phap(m.q), cam.C) > 1e-6 }));
+    ms.slice().sort((a, b) => a.d - b.d).forEach(m => { const s = m.q.map(cam.P); x.beginPath(); s.forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.fillStyle = m.fill || (XANH + (m.truoc ? '0.30)' : '0.16)')); x.fill(); });
+    // cạnh: gom theo toạ độ 2 đầu (sau khi biến đổi) để biết cạnh chung → nét liền nếu có mặt kề nhìn thấy
+    const E = new Map(), k3 = p => p.map(v => v.toFixed(4)).join(',');
+    ms.forEach(m => m.q.forEach((a, i) => { const b = m.q[(i + 1) % m.q.length], ka = k3(a), kb = k3(b), key = ka < kb ? ka + '|' + kb : kb + '|' + ka; const kieu = (m.canh && m.canh[i]) || 'thuong';
+      const e = E.get(key) || { a, b, mats: [], kieu: [] }; e.mats.push(m); e.kieu.push(kieu); E.set(key, e); }));
+    const lien = [], dut = [];
+    E.forEach(e => {
+      const anHet = e.kieu.every(k => k === 'an');
+      if (anHet) { if (e.mats.length === 1) (e.mats[0].truoc ? lien : dut).push(e); else if (e.mats.length === 2 && e.mats[0].truoc !== e.mats[1].truoc) lien.push(e); return; }      // cạnh tự do (mép hình khai triển / mép phần đã quay) vẫn vẽ      // đường bao (mặt cong): chỉ vẽ ở chỗ chuyển thấy/khuất
+      if (e.kieu.some(k => k === 'luon') || e.mats.some(m => m.truoc)) lien.push(e); else dut.push(e);
+    });
+    x.lineCap = x.lineJoin = 'round';
+    x.strokeStyle = NAVY; x.lineWidth = 1; x.setLineDash([5, 4]); x.beginPath(); dut.forEach(e => { const a = cam.P(e.a), b = cam.P(e.b); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); }); x.stroke();
+    x.setLineDash([]); x.lineWidth = 1.8; x.beginPath(); lien.forEach(e => { const a = cam.P(e.a), b = cam.P(e.b); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); }); x.stroke();
+    ms.filter(m => m.vien).forEach(m => { x.strokeStyle = m.vien; x.lineWidth = 2.2; x.beginPath(); m.q.map(cam.P).forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); });
+    // tên đỉnh (bỏ trùng chỗ)
+    const daVe = []; x.font = 'italic bold 16px "Times New Roman",serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    const tam = cam.P(tb(ms.flatMap(m => m.q)));
+    (nhan || []).forEach(([t, p]) => { const s = cam.P(p); if (daVe.some(d => d[0] === t && Math.hypot(d[1] - s[0], d[2] - s[1]) < 6)) return; daVe.push([t, s[0], s[1]]);
+      const dx = s[0] - tam[0], dy = s[1] - tam[1], L = Math.hypot(dx, dy) || 1, X = s[0] + dx / L * 13, Y = s[1] + dy / L * 13;
+      x.lineWidth = 3; x.strokeStyle = '#fff'; x.strokeText(t, X, Y); x.fillStyle = NAVY; x.fillText(t, X, Y); x.fillStyle = NAVY; x.beginPath(); x.arc(s[0], s[1], 2.2, 0, 7); x.fill(); });
+  }
+  const tenHien = t => !/^_/.test(t);
+
+  /* ================= 3. TRẢI PHẲNG ================= */
+  function cayTrai(K) {
+    const F = K.F, cha = new Array(F.length).fill(-1), hinge = [], g = F.map(() => []);
+    const ke = (i, j) => { const A = F[i].v, B = F[j].v; for (let a = 0; a < A.length; a++) { const p = A[a], q = A[(a + 1) % A.length]; for (let b = 0; b < B.length; b++) if (B[b] === q && B[(b + 1) % B.length] === p) return [p, q]; } return null; };
+    const goc = F.findIndex(f => f.loai === 'day'), ben = F.map((f, i) => i).filter(i => F[i].loai === 'ben'), tren = F.findIndex(f => f.loai === 'tren');
+    if (K.cay === 'bfs') { const da = [goc], hang = [goc]; cha[goc] = -1; while (hang.length) { const a = hang.shift(); F.forEach((f, j) => { if (da.includes(j)) return; const h = ke(a, j); if (h) { cha[j] = a; hinge[j] = h; da.push(j); hang.push(j); } }); } }
+    else if (K.cay === 'sao') ben.forEach(i => { cha[i] = goc; hinge[i] = ke(goc, i); });
+    else { ben.forEach((i, k) => { if (k === 0) { cha[i] = goc; hinge[i] = ke(goc, i); } else { cha[i] = ben[k - 1]; hinge[i] = ke(ben[k - 1], i); } }); if (tren >= 0) { cha[tren] = ben[0]; hinge[tren] = ke(ben[0], tren); } }
+    // góc mở: góc giữa 2 pháp tuyến ngoài, dấu sao cho mặt con nằm ngoài khi phẳng
+    const goc0 = F.map((f, i) => { if (cha[i] < 0 || !hinge[i]) return 0; const P = K.P, A = P[hinge[i][0]], u = nv(sub(P[hinge[i][1]], A)), n1 = phap(F[cha[i]].v.map(k => P[k])), n2 = phap(f.v.map(k => P[k]));
+      const th = Math.acos(Math.max(-1, Math.min(1, dot(n1, n2)))), c = tb(f.v.map(k => P[k]));
+      for (const s of [1, -1]) { const c2 = quay(c, A, u, s * th), n3 = phap(f.v.map(k => quay(P[k], A, u, s * th))); if (dot(n3, n1) > 0.999) return s * th; }
+      return th; });
+    return { cha, hinge, goc0, thu: thuTu(cha) };
+  }
+  function thuTu(cha) { const o = [], tham = {}; const di = i => { if (tham[i]) return; if (cha[i] >= 0) di(cha[i]); tham[i] = 1; o.push(i); }; cha.forEach((_, i) => di(i)); return o; }
+  function traiPhang(K, T, t) {      // → mặt đã biến đổi
+    const P = K.P, bd = [];      // bd[i] = hàm biến đổi điểm của mặt i
+    T.thu.forEach(i => { const c = T.cha[i]; if (c < 0) { bd[i] = p => p; return; } const A = P[T.hinge[i][0]], u = nv(sub(P[T.hinge[i][1]], A)), g = T.goc0[i] * t, f = bd[c]; bd[i] = p => f(quay(p, A, u, g)); });
+    return K.F.map((f, i) => ({ q: f.v.map(k => bd[i](P[k])), n: (() => { const q0 = f.v.map(k => P[k]), n0 = phap(q0), c0 = tb(q0); return nv(sub(bd[i](add(c0, n0)), bd[i](c0))); })(),
+      canh: f.v.map((a, j) => { const b = f.v[(j + 1) % f.v.length]; return f.tron && laCanhTron(K, f, a, b) ? 'an' : 'thuong'; }), ten: f.v, bd: bd[i] }));
+  }
+  function laCanhTron(K, f, a, b) { return K.F.some(g => g !== f && g.tron && g.v.includes(a) && g.v.includes(b)); }
+
+  /* ================= 4. CẮT ĐÔI ================= */
+  function catDoi(K, n, d, tach) {
+    const P = K.P, A = [], B = [], diemCat = [];
+    K.F.forEach(f => { const q = f.v.map(k => P[k]), on = phap(q);
+      const tren = [], duoi = [], cTren = [], cDuoi = [];
+      for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length], fa = dot(n, a) - d, fb = dot(n, b) - d, canh = f.tron && laCanhTron(K, f, f.v[i], f.v[(i + 1) % q.length]) ? 'an' : 'thuong';
+        if (fa >= 0) { tren.push(a); cTren.push(canh); } if (fa <= 0) { duoi.push(a); cDuoi.push(canh); }
+        if (fa * fb < 0) { const t = fa / (fa - fb), p = add(a, mul(sub(b, a), t)); tren.push(p); cTren.push(fb >= 0 ? canh : 'luon'); duoi.push(p); cDuoi.push(fb <= 0 ? canh : 'luon'); diemCat.push(p); }
+        else if (Math.abs(fa) < 1e-9) diemCat.push(a); }
+      if (tren.length >= 3) A.push({ q: tren, n: on, canh: cTren }); if (duoi.length >= 3) B.push({ q: duoi, n: on, canh: cDuoi }); });
+    const U = []; diemCat.forEach(p => { if (!U.some(q => len(sub(p, q)) < 1e-7)) U.push(p); });
+    let S = 0;
+    if (U.length >= 3) { const c = tb(U), e1 = nv(sub(U[0], c)), e2 = crs(n, e1); U.sort((a, b) => Math.atan2(dot(sub(a, c), e2), dot(sub(a, c), e1)) - Math.atan2(dot(sub(b, c), e2), dot(sub(b, c), e1)));
+      for (let i = 0; i < U.length; i++) S += len(crs(sub(U[i], c), sub(U[(i + 1) % U.length], c))) / 2;
+      A.push({ q: U.slice(), n: mul(n, -1), fill: VANG_NEN, canh: U.map(() => 'luon'), vien: VANG }); B.push({ q: U.slice(), n, fill: VANG_NEN, canh: U.map(() => 'luon'), vien: VANG }); }
+    const dA = mul(n, tach), dB = mul(n, -tach);
+    return { mats: A.map(m => Object.assign(m, { q: m.q.map(p => add(p, dA)) })).concat(B.map(m => Object.assign(m, { q: m.q.map(p => add(p, dB)) }))), dA, dB, S };
+  }
+
+  /* ================= 5. QUAY TẠO KHỐI TRÒN XOAY ================= */
+  const HP = {
+    hcn: { ten: 'Hình chữ nhật → hình TRỤ', q: [[0, 0], [0.9, 0], [0.9, 1.5], [0, 1.5]], nhan: ['O', 'A', 'B', "O'"] },
+    tgv: { ten: 'Tam giác vuông → hình NÓN', q: [[0, 0], [1, 0], [0, 1.6]], nhan: ['O', 'A', 'S'] },
+    thang: { ten: 'Hình thang vuông → hình NÓN CỤT', q: [[0, 0], [1, 0], [0.55, 1.2], [0, 1.2]], nhan: ['O', 'A', 'B', "O'"] },
+    nua: { ten: 'Nửa hình tròn → MẶT CẦU', q: Array.from({ length: 25 }, (_, i) => { const t = -Math.PI / 2 + Math.PI * i / 24; return [Math.cos(t), Math.sin(t) + 1]; }), nhan: null },
+    tgx: { ten: 'Tam giác có cạnh trên trục → 2 hình nón chung đáy', q: [[0, 0], [0.9, 0.7], [0, 1.6]], nhan: ['B', 'A', 'C'] }
+  };
+  function quayTX(hp, phi) {
+    const q = hp.q, mats = [], g0c = [q.reduce((s, p) => s + p[0], 0) / q.length, q.reduce((s, p) => s + p[1], 0) / q.length], N = Math.max(2, Math.ceil(phi / (Math.PI / 18))), pt = (r, z, g) => [r * Math.cos(g), r * Math.sin(g), z];
+    for (let i = 0; i < q.length; i++) { const a = q[i], b = q[(i + 1) % q.length]; if (a[0] < 1e-9 && b[0] < 1e-9) continue;      // cạnh nằm trên trục không tạo mặt
+      for (let j = 0; j < N; j++) { const g0 = phi * j / N, g1 = phi * (j + 1) / N, Q = [pt(a[0], a[1], g0), pt(b[0], b[1], g0), pt(b[0], b[1], g1), pt(a[0], a[1], g1)].filter((p, k, arr) => arr.findIndex(z => len(sub(z, p)) < 1e-9) === k);
+        if (Q.length >= 3) { const gm = (g0 + g1) / 2, trong = [g0c[0] * Math.cos(gm), g0c[0] * Math.sin(gm), g0c[1]]; let n = phap(Q); if (dot(n, sub(tb(Q), trong)) < 0) n = mul(n, -1); mats.push({ q: Q, n, fill: XANH + '0.20)', canh: Q.map(() => 'an') }); } } }
+    return mats;
+  }
+
+  /* ================= 6. KÉO ĐỈNH GIỮ TÍNH CHẤT ================= */
+  const DAY_KD = [['hbh', 'Hình bình hành'], ['hcn', 'Hình chữ nhật'], ['vuong', 'Hình vuông'], ['thoi', 'Hình thoi'], ['thang', 'Hình thang (AB ∥ CD)'], ['tgdeu', 'Tam giác đều'], ['tgvuong', 'Tam giác vuông tại A'], ['tuy', 'Tứ giác tuỳ ý']];
+  const KIEU_KD = [['chop_vg', 'Chóp, SA ⊥ đáy'], ['chop_tam', 'Chóp, chân đường cao tại tâm đáy'], ['chop_tuy', 'Chóp, đỉnh S tuỳ ý'], ['lt_dung', 'Lăng trụ đứng'], ['lt_xien', 'Lăng trụ xiên']];
+  function kdMoi(dayK) {
+    if (dayK === 'tgdeu') return day(3, 1).map(p => p.slice());
+    if (dayK === 'tgvuong') return [[-0.6, -0.6, 0], [0.9, -0.6, 0], [-0.6, 0.8, 0]];
+    if (dayK === 'vuong') return [[-0.7, -0.7, 0], [0.7, -0.7, 0], [0.7, 0.7, 0], [-0.7, 0.7, 0]];
+    if (dayK === 'hcn') return [[-0.9, -0.55, 0], [0.9, -0.55, 0], [0.9, 0.55, 0], [-0.9, 0.55, 0]];
+    if (dayK === 'thoi') return [[-1, 0, 0], [0, -0.6, 0], [1, 0, 0], [0, 0.6, 0]];
+    if (dayK === 'thang') return [[-1, -0.6, 0], [1, -0.6, 0], [0.5, 0.6, 0], [-0.5, 0.6, 0]];
+    if (dayK === 'tuy') return [[-0.9, -0.6, 0], [0.8, -0.7, 0], [1, 0.6, 0], [-0.5, 0.7, 0]];
+    return [[-1, -0.5, 0], [0.7, -0.5, 0], [1, 0.5, 0], [-0.7, 0.5, 0]];      // hình bình hành
+  }
+  function kdRang(B, i, p, dayK) {      // kéo đỉnh i của đáy tới p (mặt z=0) – giữ đúng tính chất
+    const b = B.map(q => q.slice()); p = [p[0], p[1], 0];
+    const n = b.length, quayQuanh = (O, s0, s1) => { const v0 = sub(s0, O), v1 = sub(s1, O), L0 = len(v0) || 1, k = len(v1) / L0, g = Math.atan2(v1[1], v1[0]) - Math.atan2(v0[1], v0[0]), c = Math.cos(g), s = Math.sin(g);
+      return b.map(q => { const v = sub(q, O); return [O[0] + k * (v[0] * c - v[1] * s), O[1] + k * (v[0] * s + v[1] * c), 0]; }); };
+    if (dayK === 'tuy') { b[i] = p; return b; }
+    if (dayK === 'tgdeu' || dayK === 'vuong') return quayQuanh(tb(b), b[i], p);
+    if (dayK === 'tgvuong') { if (i === 0) { const d = sub(p, b[0]); return b.map(q => add(q, d)); }      // kéo A: tịnh tiến
+      const A = b[0], j = i === 1 ? 2 : 1, u = nv(sub(p, A)), Lj = len(sub(b[j], A)), w = [-u[1], u[0], 0], s = dot(sub(b[j], A), w) >= 0 ? 1 : -1; b[i] = p; b[j] = add(A, mul(w, s * Lj)); return b; }
+    if (dayK === 'hbh') { b[i] = p; if (i === 2) b[3] = add(b[0], sub(b[2], b[1])); else b[2] = add(b[1], sub(b[3], b[0])); return b; }
+    if (dayK === 'hcn') { if (i <= 1) { const W2 = len(sub(b[3], b[0])); b[i] = p; const u = nv(sub(b[1], b[0])), w = [-u[1], u[0], 0]; b[3] = add(b[0], mul(w, W2)); b[2] = add(b[1], mul(w, W2)); }
+      else { const u = nv(sub(b[1], b[0])), w = [-u[1], u[0], 0], W2 = Math.max(0.15, dot(sub(p, b[0]), w)); b[3] = add(b[0], mul(w, W2)); b[2] = add(b[1], mul(w, W2)); } return b; }
+    if (dayK === 'thoi') { const O = tb(b); if (i === 0 || i === 2) { b[i] = p; b[(i + 2) % 4] = sub(mul(O, 2), p); const u = nv(sub(b[2], b[0])), w = [-u[1], u[0], 0], h = len(sub(b[1], O)); b[1] = sub(O, mul(w, h)); b[3] = add(O, mul(w, h)); }
+      else { const u = nv(sub(b[2], b[0])), w = [-u[1], u[0], 0], h = Math.max(0.1, Math.abs(dot(sub(p, O), w))), s = i === 1 ? -1 : 1, sg = Math.sign(dot(sub(p, O), w)) || s; b[i] = add(O, mul(w, h * sg)); b[(i + 2) % 4] = sub(O, mul(w, h * sg)); } return b; }
+    if (dayK === 'thang') { const dCD = len(sub(b[2], b[3]));
+      if (i <= 1) { b[i] = p; const u = nv(sub(b[1], b[0])); b[2] = add(b[3], mul(u, dCD)); }
+      else if (i === 3) { b[3] = p; const u = nv(sub(b[1], b[0])); b[2] = add(b[3], mul(u, dCD)); }
+      else { const u = nv(sub(b[1], b[0])), t = dot(sub(p, b[3]), u); b[2] = add(b[3], mul(u, Math.max(0.1, t))); } return b; }
+    b[i] = p; return b;
+  }
+  function kdKhoi(st) {      // → {P, F} từ trạng thái kéo đỉnh
+    const B = st.B, n = B.length, N = B.map((_, i) => DINH[i]), P = {}, F = [];
+    B.forEach((p, i) => P[N[i]] = p);
+    if (/^chop/.test(st.kieu)) {
+      const H = st.kieu === 'chop_vg' ? B[0] : st.kieu === 'chop_tam' ? tb(B) : [st.S[0], st.S[1], 0];
+      P.S = [H[0], H[1], st.h]; if (st.kieu !== 'chop_vg') P.H = [H[0], H[1], 0];
+      F.push({ v: N.slice() }); N.forEach((a, i) => F.push({ v: [a, N[(i + 1) % n], 'S'] }));
+    } else { const v = st.kieu === 'lt_dung' ? [0, 0, st.h] : [st.v[0], st.v[1], st.h]; N.forEach((a, i) => P[a + "'"] = add(B[i], v)); F.push({ v: N.slice() }, { v: N.map(a => a + "'") }); N.forEach((a, i) => { const j = (i + 1) % n; F.push({ v: [a, N[j], N[j] + "'", a + "'"] }); }); }
+    const G = tb(Object.values(P)); F.forEach(f => { const q = f.v.map(k => P[k]); if (dot(phap(q), sub(tb(q), G)) < 0) f.v.reverse(); });
+    return { P, F };
+  }
+  function kdMoTa(st) {
+    const B = st.B, d2 = (a, b) => len(sub(a, b)), f = v => (Math.round(v * 100) / 100).toString().replace('.', ',');
+    const t = { hbh: 'ABCD là hình bình hành: AB ∥ CD, AD ∥ BC', hcn: 'ABCD là hình chữ nhật: 4 góc vuông', vuong: 'ABCD là hình vuông', thoi: 'ABCD là hình thoi: AC ⊥ BD', thang: 'ABCD là hình thang: AB ∥ CD', tgdeu: 'ABC đều', tgvuong: 'ABC vuông tại A', tuy: 'Tứ giác tuỳ ý' }[st.day];
+    const k = { chop_vg: 'SA ⊥ (đáy)', chop_tam: 'SH ⊥ (đáy), H là tâm đáy', chop_tuy: 'SH ⊥ (đáy), H tuỳ ý', lt_dung: 'cạnh bên ⊥ đáy', lt_xien: 'cạnh bên song song, bằng nhau' }[st.kieu];
+    return `${t} · ${k} · AB = ${f(d2(B[0], B[1]))}, AC = ${f(d2(B[0], B[2]))}, chiều cao h = ${f(st.h)}`;
+  }
+
+  /* ================= 7. CỬA SỔ ================= */
+  function moHinh() {
+    const T = W.CCToan174; if (!T || !T._cuaSo) return;
+    const w = T._cuaSo('cs175mh', '🧊 Mô hình 3D động', 860); if (!w) return;
+    w.classList.add('oxy', 'mh'); const th = w.querySelector('.cs-than');
+    const S = { che: 'cat', m: 'lapphuong', az: 0.55, el: 0.42, k: 1, tach: 0.35, catKieu: 'ngang', catGoc: 0, catNg: 35, catVT: 0, t3d: null, t: 0, hp: 'hcn', phi: 0, chay: false, toc: 60,
+      kd: { day: 'hbh', kieu: 'chop_vg', B: kdMoi('hbh'), h: 1.4, S: [0, 0], v: [0.4, 0.3] }, keo: null };
+    th.innerHTML = `<div class="o-trai">
+        <div class="mh-tab">${[['cat', '🔪 Cắt đôi'], ['trai', '📐 Trải phẳng'], ['quay', '🌀 Quay tròn xoay'], ['kd', '✋ Kéo đỉnh']].map(([k, t]) => `<button data-mc="${k}">${t}</button>`).join('')}</div>
+        <div class="mh-dk"></div><div class="o-kq mh-kq"></div></div>
+      <div class="o-phai"><canvas></canvas><div class="o-zoom"><button data-mz="+">＋</button><button data-mz="-">－</button><button data-mz="0" title="Về góc nhìn ban đầu">⟲</button></div><small class="mh-goi">Kéo vùng trống để xoay · lăn chuột / chụm 2 ngón để phóng to</small></div>`;
+    const cv = th.querySelector('canvas'), dk = th.querySelector('.mh-dk'), kq = th.querySelector('.mh-kq');
+    let Wc = 540, Hc = 470; cv.width = Wc * 2; cv.height = Hc * 2; cv.style.width = Wc + 'px'; cv.style.height = Hc + 'px';
+    // bản 179: cửa sổ kéo to / nhỏ ở các góc → khung hình 3D co giãn theo
+    w._coGian = () => { const tr = th.querySelector('.o-trai'), cs = getComputedStyle(th), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+      const canh = tr && tr.offsetTop === th.querySelector('.o-phai').offsetTop;      // 2 cột nằm cạnh nhau
+      const rong = Math.max(260, (th.clientWidth - pad) - (canh ? tr.offsetWidth + 12 : 0)), cao = Math.max(220, w.clientHeight - (w.querySelector('.cs-dau').offsetHeight || 40) - 46 - (canh ? 0 : (tr ? tr.offsetHeight : 0)));
+      const nW = Math.round(rong), nH = Math.round(Math.min(cao, W.innerHeight)); if (nW === Wc && nH === Hc) return; Wc = nW; Hc = nH;
+      cv.width = Wc * 2; cv.height = Hc * 2; cv.style.width = Wc + 'px'; cv.style.height = Hc + 'px'; ve(); };
+    let K = lamKhoi(S.m), TP = null;
+    const chon = (ten, ds, gt) => `<select data-mo="${ten}">${ds.map(([k, t]) => `<option value="${k}"${k === gt ? ' selected' : ''}>${t}</option>`).join('')}</select>`;
+    const thanh = (ten, nhan, a, b, buoc, gt) => `<label class="mh-sl"><span>${nhan} <b data-gt="${ten}">${gt}</b></span><input type="range" data-mo="${ten}" min="${a}" max="${b}" step="${buoc}" value="${gt}"></label>`;
+    function veDK() {
+      th.querySelectorAll('[data-mc]').forEach(b => b.classList.toggle('on', b.dataset.mc === S.che));
+      const ds = S.che === 'trai' ? KHOI.filter(k => k[0] !== 'cau') : KHOI;
+      if (S.che === 'cat') { const ten = Object.keys(lamKhoi(S.m).P).filter(t => tenHien(t) && !/^O/.test(t)), tg = S.t3d || ten.slice(0, 3);
+        dk.innerHTML = chon('m', ds, S.m) + chon('catKieu', [['ngang', 'Song song với đáy'], ['doc', 'Thẳng đứng / chứa trục – mặt chéo (xoay được)'], ['xien', 'Mặt phẳng xiên (chỉnh góc nghiêng)'], ['3dinh', 'Qua 3 đỉnh tự chọn']], S.catKieu)
+        + (S.catKieu === '3dinh' && !/tru|non|cau/.test(S.m) ? `<div class="o-nut">Qua ${[0, 1, 2].map(i => `<select data-mo="t3d${i}">${ten.map(t => `<option${t === tg[i] ? ' selected' : ''}>${t}</option>`).join('')}</select>`).join('')}</div>` : '')
+        + (S.catKieu === 'doc' || S.catKieu === 'xien' ? thanh('catGoc', 'Hướng mặt cắt (°)', 0, 180, 1, S.catGoc) : '') + (S.catKieu === 'xien' ? thanh('catNg', 'Góc nghiêng so với đáy (°)', 5, 85, 1, S.catNg) : '')
+        + (S.catKieu !== '3dinh' ? thanh('catVT', 'Vị trí mặt cắt (%)', -90, 90, 1, S.catVT) : '') + thanh('tach', 'Tách 2 nửa', 0, 1.2, 0.05, S.tach); }
+      else if (S.che === 'trai') dk.innerHTML = chon('m', ds, ds.some(k => k[0] === S.m) ? S.m : 'lapphuong') + thanh('t', 'Mở', 0, 100, 1, Math.round(S.t * 100)) + `<div class="o-nut"><button data-mb="mo" class="chinh">▶ Mở dần</button><button data-mb="gap">◀ Gấp lại</button><button data-mb="tren" title="Nhìn thẳng từ trên xuống">⬇ Nhìn từ trên</button></div>`;
+      else if (S.che === 'quay') dk.innerHTML = chon('hp', Object.entries(HP).map(([k, o]) => [k, o.ten]), S.hp) + thanh('phi', 'Góc quay', 0, 360, 1, Math.round(S.phi)) + thanh('toc', 'Tốc độ (°/giây)', 10, 180, 5, S.toc)
+        + `<div class="o-nut"><button data-mb="chay" class="chinh">${S.chay ? '⏸ Dừng' : '▶ Quay'}</button><button data-mb="0">↺ Về 0°</button><button data-mb="360">⟳ 360°</button></div>`;
+      else dk.innerHTML = chon('kdDay', DAY_KD, S.kd.day) + chon('kdKieu', KIEU_KD, S.kd.kieu) + `<div class="mh-goi2">Kéo các đỉnh <b>A, B, C, D</b> (trên mặt đáy), kéo <b>S</b> / đỉnh mặt trên lên xuống để đổi chiều cao${S.kd.kieu === 'chop_tuy' || S.kd.kieu === 'lt_xien' ? ', kéo ngang để dời chân đường cao' : ''}.</div>`;
+      if (S.che === 'trai' && S.m === 'cau') S.m = 'lapphuong';
+      K = lamKhoi(S.m); TP = null; ve();
+    }
+    function ve(xc, op) {
+      if (!(xc && xc.setTransform)) { xc = null; op = null; } const x = xc || cv.getContext('2d'), kk = op ? op.k : 2; x.setTransform(kk, 0, 0, kk, 0, 0); if (!op || !op.trong) { x.fillStyle = '#fff'; x.fillRect(0, 0, Wc, Hc); }
+      const kc = { width: Wc, height: Hc };
+      let cam;
+      if (S.che === 'trai') { TP = TP || cayTrai(K); cam = vua(kc, S.az, S.el, traiPhang(K, TP, 0).concat(traiPhang(K, TP, 1)).flatMap(m => m.q), S.k); }
+      else if (S.che === 'quay') { const pts = []; HP[S.hp].q.forEach(q => { for (let g = 0; g < 360; g += 30) pts.push([q[0] * Math.cos(g * Math.PI / 180), q[0] * Math.sin(g * Math.PI / 180), q[1]]); pts.push([0, 0, q[1] + 0.5], [0, 0, q[1] - 0.4]); }); cam = vua(kc, S.az, S.el, pts, S.k * 0.92); }
+      else if (S.che === 'kd') { if (!S.keo || S.keo.xoay || !S.camKD) { const KD0 = kdKhoi(S.kd); S.camKD = vua(kc, S.az, S.el, Object.values(KD0.P).concat(Object.values(KD0.P).map(p => mul(p, 1.25))), S.k * 0.85); } cam = S.camKD; }
+      else { const pts = Object.values(K.P).flatMap(p => [add(p, [0, 0, 0.9]), add(p, [0, 0, -0.9]), add(p, [0.6, 0.6, 0]), add(p, [-0.6, -0.6, 0])]); cam = vua(kc, S.az, S.el, pts, S.k * 1.1); }
+      if (S.che === 'cat') {
+        const zs = Object.values(K.P).map(p => p[2]), z0 = Math.min(...zs), z1 = Math.max(...zs), g = S.catGoc * Math.PI / 180;
+        const ng = S.catNg * Math.PI / 180, tamK = tb(Object.entries(K.P).filter(([t]) => !/^O/.test(t)).map(([, p]) => p));
+        let n = S.catKieu === 'ngang' ? [0, 0, 1] : S.catKieu === 'doc' ? [Math.cos(g), Math.sin(g), 0] : [Math.sin(ng) * Math.cos(g), Math.sin(ng) * Math.sin(g), Math.cos(ng)], d;
+        if (S.catKieu === '3dinh' && !/tru|non|cau/.test(S.m)) { const ten = Object.keys(K.P).filter(t => tenHien(t) && !/^O/.test(t)), tg = (S.t3d || ten.slice(0, 3)).map(t => K.P[t]);
+          const c3 = crs(sub(tg[1], tg[0]), sub(tg[2], tg[0])); if (len(c3) < 1e-9) { kq.innerHTML = '<span class="loi">3 đỉnh thẳng hàng – chọn 3 đỉnh khác.</span>'; veCanh(x, cam, K.F.map(f => ({ q: f.v.map(k => K.P[k]), n: phap(f.v.map(k => K.P[k])) })), []); return; } n = nv(c3); d = dot(n, tg[0]); }
+        else { n = nv(n); const pr = Object.values(K.P).map(p => dot(n, p)), a = Math.min(...pr), b = Math.max(...pr); d = (a + b) / 2 + (S.catVT / 100) * (b - a) / 2; }
+        const r = catDoi(K, n, d, S.tach), nh = [];
+        Object.entries(K.P).forEach(([t, p]) => { if (!tenHien(t)) return; const s = dot(n, p) - d; nh.push([t, add(p, s >= -1e-9 ? r.dA : r.dB)]); });
+        veCanh(x, cam, r.mats, nh);
+        kq.innerHTML = `Mặt cắt (tô vàng) ${S.catKieu === '3dinh' ? 'qua ' + (S.t3d || []).join(', ') : S.catKieu === 'ngang' ? 'song song với đáy' : S.catKieu === 'doc' ? (/tru|non|cau/.test(S.m) ? 'chứa trục – là ' + (S.m === 'tru' ? 'hình chữ nhật' : S.m === 'non' ? 'tam giác cân' : S.m === 'noncut' ? 'hình thang cân' : 'hình tròn lớn') : 'thẳng đứng qua tâm') : 'xiên'}.<br>Diện tích mặt cắt ≈ ${(Math.round(r.S * 1000) / 1000).toString().replace('.', ',')} (đơn vị mô hình).`;
+      } else if (S.che === 'trai') {
+        TP = TP || cayTrai(K); const ms = traiPhang(K, TP, S.t), nh = [];
+        ms.forEach(m => m.ten.forEach((t, i) => { if (tenHien(t)) nh.push([t, m.q[i]]); }));
+        veCanh(x, cam, ms, nh, { haiMat: S.t > 0.02 });
+        kq.innerHTML = S.t >= 0.999 ? `✅ Hình khai triển của <b>${(KHOI.find(k => k[0] === S.m) || [])[1]}</b> gồm ${K.F.filter(f => !f.tron).length + (/tru|non/.test(S.m) ? (S.m === 'tru' ? 3 : S.m === 'non' ? 2 : 3) : 0)} mảnh${/tru/.test(S.m) ? ': 1 hình chữ nhật + 2 hình tròn' : S.m === 'non' ? ': 1 hình quạt + 1 hình tròn' : S.m === 'noncut' ? ': 1 hình vành khuyên (quạt) + 2 hình tròn' : ''}.` : `Đang mở ${Math.round(S.t * 100)}% – kéo thanh "Mở" hoặc bấm ▶ Mở dần.`;
+      } else if (S.che === 'quay') {
+        const hp = HP[S.hp], phi = S.phi * Math.PI / 180, ms = quayTX(hp, phi), zs = hp.q.map(q => q[1]), z0 = Math.min(...zs), z1 = Math.max(...zs);
+        const hinh = g => hp.q.map(q => [q[0] * Math.cos(g), q[0] * Math.sin(g), q[1]]);
+        ms.push({ q: hinh(phi), n: [-Math.sin(phi), Math.cos(phi), 0], fill: XANH + '0.70)', canh: hp.q.map(() => 'luon'), vien: NAVY });
+        veCanh(x, cam, ms, []);
+        // hình ban đầu (nét đứt) + trục + cung góc
+        x.setLineDash([5, 4]); x.strokeStyle = '#607d8b'; x.lineWidth = 1; x.beginPath(); hinh(0).map(cam.P).forEach((p, i) => i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.closePath(); x.stroke(); x.setLineDash([]);
+        const a = cam.P([0, 0, z0 - 0.35]), b = cam.P([0, 0, z1 + 0.45]); x.strokeStyle = '#c62828'; x.lineWidth = 1.6; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke();
+        const g = Math.atan2(b[1] - a[1], b[0] - a[0]); x.fillStyle = '#c62828'; x.beginPath(); x.moveTo(b[0], b[1]); x.lineTo(b[0] - 10 * Math.cos(g - 0.35), b[1] - 10 * Math.sin(g - 0.35)); x.lineTo(b[0] - 10 * Math.cos(g + 0.35), b[1] - 10 * Math.sin(g + 0.35)); x.fill();
+        x.font = 'italic 15px "Times New Roman",serif'; x.textAlign = 'left'; x.fillText('trục', b[0] + 8, b[1] + 6);
+        // đường đi của các đỉnh (cung tròn)
+        hp.q.forEach(q => { if (q[0] < 1e-9) return; x.strokeStyle = '#1565c0'; x.lineWidth = 1; const N = 60; for (let i = 0; i < N; i++) { const g0 = phi * i / N, g1 = phi * (i + 1) / N, p0 = [q[0] * Math.cos(g0), q[0] * Math.sin(g0), q[1]], p1 = [q[0] * Math.cos(g1), q[0] * Math.sin(g1), q[1]];
+          x.setLineDash(dot(p0, cam.C) < 0 ? [4, 4] : []); const s0 = cam.P(p0), s1 = cam.P(p1); x.beginPath(); x.moveTo(s0[0], s0[1]); x.lineTo(s1[0], s1[1]); x.stroke(); } x.setLineDash([]); });
+        if (hp.nhan) { x.font = 'italic bold 15px "Times New Roman",serif'; hp.nhan.forEach((t, i) => { const q = hp.q[i], p = cam.P([q[0] * Math.cos(phi), q[0] * Math.sin(phi), q[1]]); x.fillStyle = NAVY; x.fillText(t, p[0] + 6, p[1] - 6); }); }
+        x.font = 'bold 15px "Be Vietnam Pro",Arial'; x.fillStyle = '#c62828'; x.textAlign = 'left'; x.fillText(`Góc quay: ${Math.round(S.phi)}°`, 14, 24);
+        kq.innerHTML = `${hp.ten}. ${S.phi >= 359.5 ? '✅ Quay đủ 1 vòng (360°) → được khối tròn xoay.' : 'Kéo thanh hoặc bấm ▶ Quay.'}`;
+      } else {
+        const KD = kdKhoi(S.kd), ms = KD.F.map(f => ({ q: f.v.map(k => KD.P[k]), n: phap(f.v.map(k => KD.P[k])), canh: f.v.map(() => 'thuong') })), nh = Object.entries(KD.P).filter(([t]) => tenHien(t));
+        veCanh(x, cam, ms, nh);
+        const H = KD.P.H || (S.kd.kieu === 'chop_vg' ? null : null); if (KD.P.H) { const a = cam.P(KD.P.S), b = cam.P(KD.P.H); x.setLineDash([5, 4]); x.strokeStyle = NAVY; x.lineWidth = 1; x.beginPath(); x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); x.setLineDash([]); }
+        S.cam = cam; S.KD = KD;
+        kq.innerHTML = kdMoTa(S.kd);
+      }
+      S.cam = cam;
+    }
+    // ----- điều khiển -----
+    th.addEventListener('click', e => {
+      const c = e.target.closest('[data-mc]'); if (c) { S.che = c.dataset.mc; S.chay = false; S.az = 0.55; S.el = S.che === 'quay' ? 0.3 : 0.42; S.k = 1; S.camKD = null; veDK(); return; }
+      const z = e.target.closest('[data-mz]'); if (z) { if (z.dataset.mz === '0') { S.az = 0.55; S.el = 0.42; S.k = 1; } else S.k *= z.dataset.mz === '+' ? 1.15 : 1 / 1.15; ve(); return; }
+      const b = e.target.closest('[data-mb]'); if (!b) return; const k = b.dataset.mb;
+      if (k === 'mo' || k === 'gap') hoatHinh(k === 'mo' ? 1 : 0);
+      else if (k === 'tren') { S.el = 1.5; S.az = -Math.PI / 2; ve(); }
+      else if (k === 'chay') { S.chay = !S.chay; if (S.chay && S.phi >= 359.5) S.phi = 0; b.textContent = S.chay ? '⏸ Dừng' : '▶ Quay'; if (S.chay) lap(); }
+      else if (k === '0' || k === '360') { S.phi = +k; capNhatThanh(); ve(); }
+    });
+    th.addEventListener('input', e => { const i = e.target.closest('[data-mo]'); if (!i) return; const k = i.dataset.mo, v = i.value;
+      if (k === 'm') { S.m = v; K = lamKhoi(v); TP = null; S.t3d = null; if (S.che === 'cat') { veDK(); return; } } else if (k === 'catKieu') { S.catKieu = v; veDK(); return; } else if (/^t3d\d$/.test(k)) { const ten = Object.keys(K.P).filter(t => tenHien(t) && !/^O/.test(t)); S.t3d = S.t3d || ten.slice(0, 3); S.t3d[+k[3]] = v; } else if (k === 'hp') S.hp = v;
+      else if (k === 'kdDay') { S.kd.day = v; S.kd.B = kdMoi(v); } else if (k === 'kdKieu') { S.kd.kieu = v; veDK(); return; }
+      else if (k === 't') S.t = +v / 100; else S[k] = +v;
+      const g = th.querySelector(`[data-gt="${k}"]`); if (g) g.textContent = v; ve(); });
+    const capNhatThanh = () => { ['phi', 't'].forEach(k => { const i = th.querySelector(`input[data-mo="${k}"]`), g = th.querySelector(`[data-gt="${k}"]`), v = k === 't' ? Math.round(S.t * 100) : Math.round(S.phi); if (i) i.value = v; if (g) g.textContent = v; }); };
+    let hen = 0;
+    function hoatHinh(dich) { cancelAnimationFrame(hen); const t0 = performance.now(), a = S.t; const buoc = n => { const u = Math.min(1, (n - t0) / 1600); S.t = a + (dich - a) * (0.5 - Math.cos(Math.PI * u) / 2); capNhatThanh(); ve(); if (u < 1 && w.isConnected) hen = requestAnimationFrame(buoc); }; hen = requestAnimationFrame(buoc); }
+    function lap() { let tr = performance.now(); const buoc = n => { if (!S.chay || !w.isConnected || S.che !== 'quay') return; S.phi = Math.min(360, S.phi + S.toc * (n - tr) / 1000); tr = n; capNhatThanh(); ve(); if (S.phi >= 360) { S.chay = false; const b = th.querySelector('[data-mb=chay]'); if (b) b.textContent = '▶ Quay'; return; } hen = requestAnimationFrame(buoc); }; hen = requestAnimationFrame(buoc); }
+    w._dong = () => { S.chay = false; cancelAnimationFrame(hen); };
+    // kéo: xoay hình / kéo đỉnh
+    const ngon = new Map(); let d0 = 0, hv = 0;
+    const toaDo = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * Wc / r.width, (e.clientY - r.top) * Hc / r.height]; };
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); const p = toaDo(e); ngon.set(e.pointerId, p);
+      if (ngon.size === 2) { const [a, b] = [...ngon.values()]; d0 = Math.hypot(a[0] - b[0], a[1] - b[1]); S.keo = null; return; }
+      if (S.che === 'kd' && S.cam && S.KD) { let tot = null, dt = 16; Object.entries(S.KD.P).forEach(([t, q]) => { if (t === 'H') return; const s = S.cam.P(q), k = Math.hypot(s[0] - p[0], s[1] - p[1]); if (k < dt) { dt = k; tot = t; } });
+        if (tot) { S.keo = { dinh: tot, p0: p, h0: S.kd.h, S0: S.kd.S.slice(), v0: S.kd.v.slice() }; return; } }
+      S.keo = { xoay: 1, p0: p, az: S.az, el: S.el }; });
+    cv.addEventListener('pointermove', e => { if (!ngon.has(e.pointerId)) return; const p = toaDo(e); ngon.set(e.pointerId, p);
+      if (ngon.size === 2 && d0) { const [a, b] = [...ngon.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); S.k *= d / d0; d0 = d; cancelAnimationFrame(hv); hv = requestAnimationFrame(ve); return; }
+      const K0 = S.keo; if (!K0) return;
+      if (K0.xoay) { S.az = K0.az - (p[0] - K0.p0[0]) * 0.01; S.el = Math.max(0.12, Math.min(1.55, K0.el + (p[1] - K0.p0[1]) * 0.01)); }
+      else { const cam = S.cam, t = K0.dinh, i = DINH.indexOf(t);
+        if (/^[A-H]$/.test(t) && i < S.kd.B.length) S.kd.B = kdRang(S.kd.B, i, cam.matPhang(p[0], p[1], 0), S.kd.day);
+        else { const dy = (K0.p0[1] - p[1]) / cam.k / Math.max(0.3, Math.cos(cam.el)), ngang = (S.kd.kieu === 'chop_tuy' && t === 'S') || (S.kd.kieu === 'lt_xien' && /'/.test(t));
+          if (ngang && !e.shiftKey && Math.abs(p[0] - K0.p0[0]) > Math.abs(p[1] - K0.p0[1])) { const q = cam.matPhang(p[0], p[1], S.kd.h), q0 = cam.matPhang(K0.p0[0], K0.p0[1], S.kd.h);
+            if (t === 'S') S.kd.S = [K0.S0[0] + q[0] - q0[0], K0.S0[1] + q[1] - q0[1]]; else S.kd.v = [K0.v0[0] + q[0] - q0[0], K0.v0[1] + q[1] - q0[1]]; }
+          else S.kd.h = Math.max(0.3, Math.min(3, K0.h0 + dy)); } }
+      cancelAnimationFrame(hv); hv = requestAnimationFrame(ve); });
+    const tha = e => { ngon.delete(e.pointerId); if (ngon.size < 2) d0 = 0; S.keo = null; };
+    cv.addEventListener('pointerup', tha); cv.addEventListener('pointercancel', tha);
+    cv.addEventListener('wheel', e => { e.preventDefault(); S.k *= e.deltaY > 0 ? 0.9 : 1.1; ve(); }, { passive: false });
+    w._anh = () => (W.CCAnhNet ? W.CCAnhNet(Wc, Hc, (x, op) => ve(x, op)) : { src: cv.toDataURL('image/png'), w: cv.width, h: cv.height }); w._S = S;
+    veDK();
+  }
+  W.CCMoHinh175 = { moHinh, veCanh, catDoi, cayTrai, traiPhang, phap, _thu: { lamKhoi, cayTrai, traiPhang, catDoi, kdRang, kdMoi } };
+})(window);
