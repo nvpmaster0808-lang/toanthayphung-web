@@ -1,5 +1,5 @@
 /* =====================================================================
-   TỔNG HỢP ĐÁNH GIÁ TOÀN DIỆN (ĐGTD) – TỰ ĐỘNG – toanthayphung.vn – bản 196 (04/12/2026)
+   TỔNG HỢP ĐÁNH GIÁ TOÀN DIỆN (ĐGTD) – TỰ ĐỘNG – toanthayphung.vn – bản 247 (07/12/2026: tính cả em quá hạn App HS VIP)
    Cột "File PDF đánh giá toàn diện": link file phiếu của từng em (tab "VIP – Phiếu ĐGTD", BTVN.gs bản 196 ghi khi
    thầy / trợ giảng bấm 📨 GỬI BÁO CÁO hoặc 📚 TẢI PHIẾU ĐGTD CẢ LỚP – máy ghép phiếu trên trình duyệt rồi lưu Drive).
    ---------------------------------------------------------------------
@@ -35,6 +35,8 @@ var TH_NGAY_THEO_DOI = 21;         // chỉ cập nhật các bộ có bài nộ
 var TH_COT_SHEET = 10;             // cột J tab "VIP – Nguồn BTVN"
 var TH_TAB = ["Tổng quan đánh giá", "Điểm thành phần", "Phiếu BTVN chữa bệnh", "Đáp án BTVN chữa bệnh", "Báo cáo lớp"];
 var TH_NAVY = "#0b1f3a", TH_GOLD = "#f1d27a";
+var TH_DS_HS_ID = "1zOR-h13GcvkVUlg7sqSsVixXhebOjA2plFgy5rdgFRU";   // Sheet "DANH SÁCH HỌC SINH VIP – BGO (trợ giảng quản lý)"
+var TH_BO_QUA = /-0000$|^00-|^09-0001$/;                            // tài khoản demo / thử của thầy
 
 function thCaiDat() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === "thChayDinhKy") ScriptApp.deleteTrigger(t); });
@@ -94,8 +96,15 @@ function thTenPhan_(e, i) {
   return "P" + (i + 1) + " " + ten;
 }
 function thHsVip_() {
-  var sh = vipSS_().getSheetByName("HS VIP"), o = {}; if (!sh || sh.getLastRow() < 2) return o;
-  sh.getRange(2, 1, sh.getLastRow() - 1, 6).getDisplayValues().forEach(function (r) { var m = String(r[0]).trim(); if (m) o[m] = { ten: r[1], sdt: r[2], gmailPh: r[5] }; });
+  var sh = vipSS_().getSheetByName("HS VIP"), o = {};
+  if (sh && sh.getLastRow() >= 2) sh.getRange(2, 1, sh.getLastRow() - 1, 6).getDisplayValues().forEach(function (r) { var m = String(r[0]).trim(); if (m) o[m] = { ten: r[1], sdt: r[2], gmailPh: r[5] }; });
+  // bản 247 (07/12/2026): em QUÁ HẠN App HS VIP bị gỡ khỏi "HS VIP" nhưng vẫn là học sinh của lớp → lấy thêm từ Sheet trợ giảng
+  try {
+    SpreadsheetApp.openById(TH_DS_HS_ID).getSheets().forEach(function (t) {
+      if (!/^Lớp/i.test(t.getName()) || t.getLastRow() < 2) return;
+      t.getRange(2, 1, t.getLastRow() - 1, 3).getDisplayValues().forEach(function (r) { var m = String(r[0]).trim(); if (m && !o[m]) o[m] = { ten: r[1], sdt: r[2], gmailPh: "" }; });
+    });
+  } catch (err) { }
   return o;
 }
 function thXepLoai_(x) { return x >= 9 ? "Xuất sắc" : x >= 8 ? "Giỏi" : x >= 6.5 ? "Khá" : x >= 5 ? "Trung bình" : "Cần cố gắng"; }
@@ -105,13 +114,14 @@ function thCatChuong_(s) { return String(s || "").replace(/^Chương\s+[IVXLC]+\
 function thDuLieu_(all, bo, ds, n) {
   var vip = thHsVip_(), phanTen = bo.ds.map(function (m, i) { return thTenPhan_(all[m], i); });
   var lam = {};                                   // lam[ma][made] = bài cuối
-  ds.forEach(function (b) { if (!vip[b.ma] || /-0000$/.test(b.ma)) return; (lam[b.ma] = lam[b.ma] || {})[b.made] = b; });
+  // bản 247: MỌI em đã nộp bài đều vào tổng hợp (kể cả em quá hạn app / chưa có trong danh sách) – chỉ bỏ tài khoản demo, thử
+  var tenBai = {}; ds.forEach(function (b) { if (TH_BO_QUA.test(b.ma)) return; tenBai[b.ma] = b.ten; (lam[b.ma] = lam[b.ma] || {})[b.made] = b; });
   var pdf = {}; try { (typeof btTdAll_ === "function" ? btTdAll_() : []).forEach(function (x) { if (x.bo === bo.goc && x.link) pdf[x.ma] = x.link; }); } catch (err) { }
   var phieu = {};
   btPhieuAll_().forEach(function (x) { if (x.bo !== bo.goc || !x.link) return; var c = phieu[x.ma]; phieu[x.ma] = { link: x.link, linkDa: x.linkDa || (c && c.linkDa) || "" }; });
   var cau = {};                                   // thống kê từng câu: cau[made][id] = {n, dung}
   var hs = Object.keys(lam).map(function (ma) {
-    var o = { ma: ma, ten: vip[ma].ten || "", sdt: vip[ma].sdt, gmailPh: vip[ma].gmailPh, phan: [], thieu: [], cd: {}, hong: [] };
+    var hv = vip[ma] || {}, o = { ma: ma, ten: hv.ten || tenBai[ma] || "", sdt: hv.sdt || "", gmailPh: hv.gmailPh || "", phan: [], thieu: [], cd: {}, hong: [] };
     bo.ds.forEach(function (m, i) {
       var b = lam[ma][m], e = all[m];
       if (!b || !e) { o.phan.push(null); o.thieu.push("P" + (i + 1)); return; }
