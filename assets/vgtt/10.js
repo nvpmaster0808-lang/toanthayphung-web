@@ -2896,3 +2896,100 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const K="10", c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 252 (07/12/2026): TƯ DUY ĐẶT TRỤC – 10.24.7.1 (xếp số vào các hàng đi qua ô tâm, tổng các hàng bằng nhau) ====
+   1 mẫu VD (cảnh giới 8), hàm sinh dùng chung với kho chung / App Giáo viên: bốc 1 trong 21 bộ số (gốc 7 ô + 20 bộ 7 ô / 9 ô), mỗi bộ đã vét cạn bằng máy. */
+// Mẫu hàm sinh dùng chung (kho + App Giáo viên + game): Tư duy đặt trục – 10.24.7.1
+// sinh(r, opt): r() trả số ngẫu nhiên [0,1); opt.goc=true → đúng câu gốc (n=10, c=10, m=3)
+(function (G) {
+  const NAVY = '#1F3864', CY = '#22D1FD';
+  const C = (n, k) => { if (k < 0 || k > n) return 0; let v = 1; for (let i = 1; i <= k; i++) v = v * (n - k + i) / i; return Math.round(v); };
+  const fact = k => k <= 1 ? 1 : k * fact(k - 1);
+  const vn = x => String(x).replace('.', ',');
+  const BO = [];
+  for (const m of [3, 4]) for (let n = 7; n <= 15; n++) for (const cl of ['max', 'min']) {
+    const c = cl === 'max' ? n : 1, a0 = c === 1 ? 2 : 1, b0 = c === 1 ? n : n - 1;
+    let P = 0; for (let S = 2 * a0 + 1; S <= 2 * b0 - 1; S++) { const t = S / 2, k = Math.floor(Math.min(t - a0, b0 - t) + 0.5); P += C(k, m); }
+    const T = P * fact(m) * 2 ** m;
+    if (P >= 3 && T <= 9999 && !(m === 3 && n === 10)) BO.push({ m, n, c, a0, b0 });
+  }
+  function hinhDe(m, nhan) { // nhan: null (đề) hoặc mảng nhãn [tâm, ô1, ô2, ...]
+    const R = 17, L = 78, cx = 100, cy = 100; let s = '';
+    const pts = [];
+    for (let i = 0; i < m; i++) {
+      const g = Math.PI / 2 + i * Math.PI / m;
+      pts.push([cx + L * Math.cos(g), cy - L * Math.sin(g)], [cx - L * Math.cos(g), cy + L * Math.sin(g)]);
+    }
+    for (const [x1, y1] of pts) {
+      const d = Math.hypot(cx - x1, cy - y1), ux = (cx - x1) / d, uy = (cy - y1) / d;
+      s += `<line x1="${(x1 + ux * R).toFixed(1)}" y1="${(y1 + uy * R).toFixed(1)}" x2="${(cx - ux * R).toFixed(1)}" y2="${(cy - uy * R).toFixed(1)}" stroke="${NAVY}" stroke-width="1.2" stroke-dasharray="5 4"/>`;
+    }
+    const tron = (x, y, t, tam) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${R}" fill="${tam ? '#FFE9A8' : CY}" fill-opacity="${tam ? 0.7 : 0.35}" stroke="${NAVY}" stroke-width="1.4"/>` +
+      (t ? `<text x="${x.toFixed(1)}" y="${(y + 5.5).toFixed(1)}" text-anchor="middle" font-family="Times New Roman,Times,serif" font-size="16" font-style="${/^\d+$/.test(t) ? 'normal' : 'italic'}" fill="${NAVY}">${t}</text>` : '');
+    pts.forEach((p, i) => s += tron(p[0], p[1], nhan ? nhan[i + 1] : '', false));
+    s += tron(cx, cy, nhan ? nhan[0] : '', true);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">${s}</svg>`;
+  }
+  function hinhTruc(a0, b0, t) { // trục số a0..b0, trục đối xứng tại t, các cung nối cặp đối xứng
+    const dx = 34, x0 = 24, W = x0 * 2 + dx * (b0 - a0), yL = 120, X = v => x0 + (v - a0) * dx;
+    let s = `<line x1="${x0 - 14}" y1="${yL}" x2="${W - x0 + 14}" y2="${yL}" stroke="${NAVY}" stroke-width="1.3"/>`;
+    for (let v = a0; v <= b0; v++) s += `<line x1="${X(v)}" y1="${yL - 4}" x2="${X(v)}" y2="${yL + 4}" stroke="${NAVY}" stroke-width="1.3"/><text x="${X(v)}" y="${yL + 22}" text-anchor="middle" font-family="Times New Roman,Times,serif" font-size="16" fill="${NAVY}">${v}</text>`;
+    let hmax = 0;
+    for (let d = (t % 1 ? 0.5 : 1); t - d >= a0 && t + d <= b0; d++) {
+      const xa = X(t - d), xb = X(t + d), h = 12 + 9 * d; hmax = Math.max(hmax, h);
+      s += `<path d="M${xa} ${yL - 6} C${xa} ${yL - 6 - h},${xb} ${yL - 6 - h},${xb} ${yL - 6}" fill="none" stroke="#0B5394" stroke-width="1.2"/>`;
+    }
+    const top = yL - 6 - hmax * 0.75 - 18;
+    s += `<line x1="${X(t)}" y1="${top}" x2="${X(t)}" y2="${yL + 6}" stroke="#C00000" stroke-width="1.3" stroke-dasharray="5 4"/>`;
+    s += `<text x="${X(t)}" y="${top - 8}" text-anchor="middle" font-family="Times New Roman,Times,serif" font-size="16" fill="#C00000">trục ${vn(t)}</text>`;
+    const H = yL + 34, y0 = Math.min(0, top - 28);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${y0} ${W} ${H - y0}" width="${W}" height="${H - y0}">${s}</svg>`;
+  }
+  function sinh(r, opt) {
+    opt = opt || {};
+    const p = opt.goc ? { m: 3, n: 10, c: 10, a0: 1, b0: 9 } : (opt.bo || BO[Math.floor(r() * BO.length)]);
+    const { m, n, c, a0, b0 } = p, N = 2 * m + 1;
+    const ds = []; for (let S = 2 * a0 + 1; S <= 2 * b0 - 1; S++) { const t = S / 2, k = Math.floor(Math.min(t - a0, b0 - t) + 0.5); ds.push({ S, t, k }); }
+    const tot = ds.filter(o => o.k >= m), P = tot.reduce((u, o) => u + C(o.k, m), 0), T = P * fact(m) * 2 ** m;
+    const X = n <= 12 ? `\\{${Array.from({ length: n }, (_, i) => i + 1).join(';')}\\}` : `\\{1;2;3;\\dots;${n}\\}`;
+    const q = `Cho tập $X=${X}$ và $${N}$ ô hình tròn được bố trí như hình vẽ bên dưới. Mỗi ô hình tròn chỉ xếp được tối đa một số từ $X$. Hỏi có tất cả bao nhiêu cách xếp $${N}$ số được chọn từ tập $X$ để xếp vào $${N}$ ô hình tròn, sao cho cứ ba ô hình tròn thẳng hàng đều chứa số $${c}$, tổng của ba ô hình tròn thẳng hàng là bằng nhau?`;
+    const L = 'abcdefgh'.slice(0, 2 * m).split(''), cap = [], tong = [];
+    for (let i = 0; i < m; i++) { cap.push(`(${L[2 * i]};${L[2 * i + 1]})`); tong.push(`${L[2 * i]}+${L[2 * i + 1]}`); }
+    const Rset = `\\{${a0};${a0 + 1};\\dots;${b0}\\}`;
+    const nhom = {}; tot.forEach(o => (nhom[o.k] = nhom[o.k] || []).push(o));
+    const ks = Object.keys(nhom).map(Number).sort((x, y) => y - x);
+    const dongTruc = ks.map(k => `trục $${nhom[k].map(o => vn(o.t)).join('\\,;\\ ')}$ mỗi trục có $${k}$ cặp`).join('; ');
+    const mid = (a0 + b0) / 2, vd = tot.filter(o => o.k === ks[0]).sort((x, y) => Math.abs(x.t - mid) - Math.abs(y.t - mid))[0], vdPairs = []; for (let d = (vd.t % 1 ? 0.5 : 1); vd.t - d >= a0 && vd.t + d <= b0; d++) vdPairs.push(`${vd.t - d}+${vd.t + d}`);
+    const tongC = ks.map(k => `${nhom[k].length}\\cdot C_{${k}}^{${m}}`).join('+'), tongV = ks.map(k => nhom[k].length * C(k, m)).join('+');
+    const tMin = vn(tot[0].t), tMax = vn(tot[tot.length - 1].t);
+    const bac = [
+      [`Số $${c}$ phải nằm ở ô giữa.`,
+       `Công thức dùng: Không có (lập luận vị trí).\\nDùng thế nào: Có $${m}$ bộ ba ô thẳng hàng; bộ nào cũng phải chứa số $${c}$, mà mỗi số chỉ được xếp một lần.\\nLàm chi tiết:\\n• Các bộ ba thẳng hàng chỉ có chung đúng một ô là ô ở giữa.\\n• Nếu $${c}$ ở một ô bên ngoài thì chỉ có $1$ hàng chứa $${c}$, các hàng còn lại không chứa – vô lí.\\n• Vậy ô giữa là số $${c}$.`],
+      [`Gọi các cặp ô đối nhau qua tâm là $${cap.join(',\\ ')}$ thì $${tong.join('=')}=S$, các số lấy từ $${Rset}$.`,
+       `Công thức dùng: Tổng một hàng $=${c}+(\\text{tổng hai ô hai đầu})$.\\nDùng thế nào: Ba hàng có cùng số hạng $${c}$ ở giữa nên tổng các hàng bằng nhau khi và chỉ khi tổng hai số ở hai đầu mỗi hàng bằng nhau.\\nLàm chi tiết:\\n• Bỏ số $${c}$ đi, $${2 * m}$ ô ngoài lấy $${2 * m}$ số khác nhau từ $${Rset}$ (gồm $${b0 - a0 + 1}$ số liên tiếp).\\n• Bài toán trở thành: chọn $${m}$ cặp số rời nhau có cùng tổng $S$ rồi xếp vào $${m}$ hàng.`],
+      [`Đặt trục: hai số có tổng $S$ đối xứng nhau qua điểm $t=\\dfrac{S}{2}$ trên trục số. Đếm số cặp trên mỗi trục, giữ các trục có từ $${m}$ cặp trở lên: ${dongTruc}.`,
+       `Công thức dùng: $u+v=S \\Leftrightarrow \\dfrac{u+v}{2}=t$, tức $u=t-d$, $v=t+d$ với $d>0$.\\nDùng thế nào: Mỗi cặp cùng tổng $S$ là hai điểm cách đều trục $t$; các cặp trên cùng một trục có khoảng cách $d$ khác nhau nên không bao giờ dùng chung số.\\nLàm chi tiết:\\n• Trên đoạn $${Rset}$, số cặp đối xứng qua trục $t$ bằng số giá trị $d$ thoả mãn $t-d\\ge ${a0}$ và $t+d\\le ${b0}$.\\n• Trục càng gần chính giữa $${vn((a0 + b0) / 2)}$ thì càng nhiều cặp; ví dụ trục $${vn(vd.t)}$: $${vdPairs.join(';\\ ')}$ (${vdPairs.length} cặp).\\n• Các trục nhỏ hơn $${tMin}$ hoặc lớn hơn $${tMax}$ có ít hơn $${m}$ cặp nên loại.`],
+      [`Số cách chọn $${m}$ cặp cùng trục: $${tongC}=${tongV}=${P}$.`,
+       `Công thức dùng: Số tổ hợp chập $k$ của $n$: $C_n^k=\\dfrac{n!}{k!(n-k)!}$; quy tắc cộng cho các trục khác nhau.\\nDùng thế nào: Trên trục có $k$ cặp, chọn $${m}$ cặp (không tính thứ tự) có $C_k^{${m}}$ cách; cộng theo từng trục.\\nLàm chi tiết:\\n` + ks.map(k => `• $${nhom[k].length}$ trục có $${k}$ cặp: $${nhom[k].length}\\cdot C_{${k}}^{${m}}=${nhom[k].length}\\cdot ${C(k, m)}=${nhom[k].length * C(k, m)}$.`).join('\\n') + `\\n• Cộng lại: $${P}$ cách.`],
+      [`Xếp $${m}$ cặp vào $${m}$ hàng có $${m}!$ cách, mỗi cặp đổi chỗ hai đầu có $2$ cách: $${P}\\cdot ${m}!\\cdot 2^{${m}}=${T}$.`,
+       `Công thức dùng: Hoán vị $P_${m}=${m}!=${fact(m)}$; quy tắc nhân.\\nDùng thế nào: Mỗi bộ $${m}$ cặp đã chọn được gán vào $${m}$ hàng (thứ tự quan trọng), rồi trong mỗi hàng chọn số nào ở đầu nào.\\nLàm chi tiết:\\n• Gán cặp vào hàng: $${m}!=${fact(m)}$ cách.\\n• Mỗi cặp $2$ cách đặt, $${m}$ cặp: $2^{${m}}=${2 ** m}$ cách.\\n• Tổng: $${P}\\cdot ${fact(m)}\\cdot ${2 ** m}=${T}$.\\nKiểm tra lại: Số $${c}$ cố định ở tâm nên không nhân thêm.`]
+    ];
+    const lgGame = `Phân tích: Ô giữa thuộc mọi hàng nên chứa số $${c}$; các cặp ô đối nhau có cùng tổng $S$ – đặt trục $t=\\dfrac{S}{2}$ để đếm các cặp đối xứng.\\n` +
+      bac.map((b, i) => `Bước ${i + 1}: ${b[0]} ⟦${b[1]}⟧`).join('\\n') + `\\nKết luận: Có $${T}$ cách xếp.`;
+    const lgKho = bac.map((b, i) => `Bước ${i + 1}: ${b[0]}\\n${b[1]}`).join('\\n') + `\\nKết luận: Có $${T}$ cách xếp.`;
+    const nhan = [String(c)].concat(L);
+    return {
+      t: 'num', q, a: String(T), lg: lgGame.replace(/\\n/g, '\n'), lgKho: lgKho.replace(/\\n/g, '\n'),
+      goiy: `Số $${c}$ phải ở ô giữa; các cặp đối nhau có cùng tổng – đặt trục để đếm cặp.`,
+      fig: hinhDe(m, null), figLg: hinhDe(m, nhan), figTruc: hinhTruc(a0, b0, vd.t), bo: p, P
+    };
+  }
+  G.DAT_TRUC = { sinh, BO };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+(function(){"use strict";
+  const TAG="10|Chương VIII. Đại số tổ hợp|Bài 24. Hoán vị, chỉnh hợp và tổ hợp|10.24.7.1 Tư duy đặt trục: xếp số vào các hàng qua ô tâm có tổng bằng nhau|VD|cảnh giới 8|Phát triển từ bài xếp 7 số vào 7 ô tròn";
+  const g=r=>{const o=window.DAT_TRUC.sinh(r,{goc:r()<0.2});return{t:'num',q:o.q,a:o.a,lg:o.lg,gy:o.goiy,fig:o.fig,tag:TAG};};g.tag=TAG;
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  if(G["10"]&&G["10"][7])G["10"][7].lv[7].push(g);else(CHO["10|7"]=CHO["10|7"]||[]).push({lv:7,g});
+})();

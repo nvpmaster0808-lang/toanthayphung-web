@@ -1,3 +1,13 @@
+BẢN 252 (07/12/2026): BÀI "XẾP 7 SỐ VÀO 7 Ô TRÒN" (THẦY GỬI ẢNH) – DẠNG MỚI "TƯ DUY ĐẶT TRỤC" LÊN APP GIÁO VIÊN + GAME
+  1) App Giáo viên: dạng mới 10.24.7 "Tư duy đặt trục: đếm các cặp số cùng tổng (đối xứng qua trục S/2)" + tiểu dạng 10.24.7.1
+     (xếp số vào các hàng đi qua ô tâm, tổng các hàng bằng nhau). Thêm 6 câu lớp 10 (gốc L10-002285, đáp số 768 + 5 bản nhân
+     L10-002285-B1…B5, hình SVG theo số liệu vào hinh10); chuyển L10-001618, L10-001619 từ 10.23.5.3 sang 10.24.7.1.
+     Đã mã hoá lại kho (app/d/*.bin), dem.json: tổng 26 340 câu. app/index.html: app.js?v=252.
+  2) Game Vạn Giới Toán Tiên – lớp 10, Chương VIII: 1 mẫu VD (cảnh giới 8) dùng hàm sinh DAT_TRUC (21 bộ số 7 ô / 9 ô, mỗi bộ đã
+     vét cạn bằng máy), lời giải 2 tầng có nút Xem chi tiết, hình SVG theo số liệu. assets/vgtt/10.js; tro-choi.js VER = "33",
+     trang gọi tro-choi.js?v=252.
+  CÁCH CẬP NHẬT: code lên GitHub (kho toanthayphung-web, nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 251 (07/12/2026): 8 BÀI THỂ TÍCH KHỐI TRÒN XOAY (THẦY GỬI ẢNH) LÊN APP GIÁO VIÊN + GAME
   1) App Giáo viên: thêm 24 câu lớp 12 – Chương IV, Bài 13 (8 câu gốc L12-003858 → L12-003865 + 16 bản nhân, mỗi câu 2 bản),
      app/bank12_4 (bank12 __parts = 4); hình SVG theo số liệu từng bản vào hg12 (khoá "@<mã câu>").
