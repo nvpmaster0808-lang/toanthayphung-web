@@ -1,3 +1,12 @@
+BẢN 251 (07/12/2026): 8 BÀI THỂ TÍCH KHỐI TRÒN XOAY (THẦY GỬI ẢNH) LÊN APP GIÁO VIÊN + GAME
+  1) App Giáo viên: thêm 24 câu lớp 12 – Chương IV, Bài 13 (8 câu gốc L12-003858 → L12-003865 + 16 bản nhân, mỗi câu 2 bản),
+     app/bank12_4 (bank12 __parts = 4); hình SVG theo số liệu từng bản vào hg12 (khoá "@<mã câu>").
+     2 tiểu dạng mới: 12.13.2.4 (hình phẳng ghép cung tròn – đoạn thẳng – đa giác quay quanh trục), 12.13.2.5 (phần chung hai khối cầu).
+     Đã mã hoá lại kho (app/d/*.bin), dem.json: tổng 26 334 câu. app/index.html: app.js?v=251.
+  2) Game Vạn Giới Toán Tiên – lớp 12, Chương IV: 8 mẫu mới (VD → cảnh giới 8, VDC → cảnh giới 10), mỗi mẫu bốc 1 trong 3 bản đã kiểm,
+     lời giải 2 tầng có nút Xem chi tiết, hình SVG theo số liệu. assets/vgtt/12.js; tro-choi.js VER = "32", trang gọi tro-choi.js?v=251.
+  CÁCH CẬP NHẬT: code lên GitHub (kho toanthayphung-web, nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 250 (07/12/2026): ĐỀ CƯƠNG ÔN TẬP HK1 TOÁN 11 – THPT CHUYÊN HÀ NỘI – AMSTERDAM 2026-2027 LÊN APP GIÁO VIÊN + GAME
   1) App Giáo viên: thêm 608 câu lớp 11 (152 câu gốc L11-002574 → L11-002725 + 456 bản nhân, mỗi câu 3 bản), app/bank11_3 (bank11 __parts = 3);
      hình đề câu gốc vào hinh11, hình bản nhân (đổi tên điểm theo từng bản) vào hg11. Đã mã hoá lại kho (app/d/*.bin), dem.json: tổng 26 310 câu.
