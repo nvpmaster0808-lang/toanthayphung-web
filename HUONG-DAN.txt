@@ -1,3 +1,12 @@
+BẢN 250 (07/12/2026): ĐỀ CƯƠNG ÔN TẬP HK1 TOÁN 11 – THPT CHUYÊN HÀ NỘI – AMSTERDAM 2026-2027 LÊN APP GIÁO VIÊN + GAME
+  1) App Giáo viên: thêm 608 câu lớp 11 (152 câu gốc L11-002574 → L11-002725 + 456 bản nhân, mỗi câu 3 bản), app/bank11_3 (bank11 __parts = 3);
+     hình đề câu gốc vào hinh11, hình bản nhân (đổi tên điểm theo từng bản) vào hg11. Đã mã hoá lại kho (app/d/*.bin), dem.json: tổng 26 310 câu.
+     app/index.html: app.js?v=250.
+  2) Game Vạn Giới Toán Tiên – lớp 11: 152 mẫu mới (Chương I, II, IV, V), mỗi mẫu bốc ngẫu nhiên 1 trong 4 bản đã kiểm (gốc + 3 bản nhân),
+     cảnh giới theo mức độ (NB 2, TH 5, VD 8, VDC 10), lời giải 2 tầng có nút Xem chi tiết, 46 bản có hình SVG theo đúng tên điểm.
+     assets/vgtt/11.js; tro-choi.js VER = "31", trang gọi tro-choi.js?v=250.
+  CÁCH CẬP NHẬT: code lên GitHub (kho toanthayphung-web, nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 249 (07/12/2026): APP HỌC SINH VIP – CÔNG THỨC TOÁN → 🧩 DẠNG TOÁN THƯỜNG GẶP THEO ĐÚNG DẠNG APP GIÁO VIÊN (MẪU: TOÁN 12 CHƯƠNG IV NGUYÊN HÀM – TÍCH PHÂN)
   - 53 dạng/tiểu dạng khớp mã dạng App Giáo viên (Bài 11: 11, Bài 12: 12, Bài 13: 30). Mỗi dạng: khung Công thức – lý thuyết (hiện sẵn),
     Phương pháp giải, ví dụ mẫu giải chi tiết (Bước 1… Kết luận, ẩn đến khi bấm), bài tự luyện có nút Đáp số. 68 ví dụ, 53 bài tự luyện, 35 hình.
