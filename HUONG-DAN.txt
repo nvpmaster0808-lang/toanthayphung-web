@@ -1,3 +1,9 @@
+BẢN 246 (07/12/2026): APP HỌC SINH VIP – CÔNG THỨC TOÁN: BÍ KÍP + SƠ ĐỒ TƯ DUY TỪNG BÀI
+  - 150 bí kíp mới (lớp 10: 68, lớp 11: 50, lớp 12: 32; 78 siêu bí kíp, 59 hình mới), gắn theo bài, có nút lọc theo bài.
+  - 79 sơ đồ tư duy theo từng bài (nút Cả chương / Bài 1 / Bài 2 …), vẫn 2D/3D.
+  - Công thức dài tự xuống dòng / thu nhỏ vừa điện thoại.
+  - Files: hs/cong-thuc.js (V=246), hs/index.html (?v=246), hs/cong-thuc/l10|l11|l12.json. Không cần sửa Apps Script.
+
 BẢN 246 (07/12/2026): Khu vực giáo viên → mỗi đề VIP / bộ ĐGTD có thẻ "💬 TIN NHẮN ZALO GỬI NHÓM LỚP": tin tổng kết lớp soạn sẵn (số em đã làm, điểm TB, phổ điểm, tuyên dương em từ 8 điểm, tuỳ chọn kèm bảng điểm, nhắc BTVN + khắc phục lỗi sai trên App HS VIP) – bấm 📋 Sao chép rồi dán vào nhóm Zalo.
 BẢN 245 (07/12/2026): GỘP bản 243 (banner báo cáo mới, App HS VIP mở tạm 10 lần, App Công cụ theo hồ sơ GV, SEO) + bản 244 (419 câu TSA lên App Giáo viên, Bí cảnh TSA 40 mẫu trong game, bí kíp công thức lớp 12)
   Lấy từ 244: app/app.js, app/index.html, app/dem.json (25 702 câu), app/d/*.bin, assets/tro-choi.js (VER 30), assets/vgtt/dgnl.js, hs/cong-thuc.js + hs/cong-thuc/l12.json.
