@@ -800,7 +800,7 @@ function kpCau_(p, ma) {
   var con = ds.filter(function (x) { return !daLam[x.lan]; });
   if (!con.length && ds.length > 1) { var cuoi = thu[thu.length - 1]; con = ds.filter(function (x) { return x.lan !== cuoi; }); }   // đã làm hết các bản → quay vòng nhưng tránh bản vừa làm
   if (!con.length) con = ds;
-  if (con.length) { k = Math.max(0, lan - 1 - thu.length) % con.length; c = con[k]; } else { c = { lan: daThi ? 0 : 1, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img }; khoa = deKhoa; }   // không có bản nhân → câu gốc: chỉ mở khi đề đã mở đáp án
+  if (con.length) { k = Math.max(0, lan - 1 - (ds.length - con.length)) % con.length; c = con[k]; } else { c = { lan: daThi ? 0 : 1, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img }; khoa = deKhoa; }   // không có bản nhân → câu gốc: chỉ mở khi đề đã mở đáp án
   var phan = q0.phan, opts = (c.o || []).slice(), da = String(c.da || "").trim(), lg = khoa ? "" : (c.lg || "");
   if (phan === "I") {
     var di = "ABCD".indexOf(da.toUpperCase().charAt(0)); if (di < 0) di = 0;
