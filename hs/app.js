@@ -86,27 +86,40 @@
      đặt con trỏ vào ô là hiện danh sách tài khoản demo, chạm 1 lần là điền đủ Mã số + SĐT + 2 Gmail. Chỉ lưu trên máy đó (không gửi đi đâu),
      máy học sinh không có danh sách này nên không hiện gì. Thoát app vẫn giữ danh sách. */
   const DEMO_GM = "nvpmaster0808@gmail.com", DEMO_SDT = "0365201693", DM = "hs_demo218";
-  const dsDemo = () => (lsGet(DM) || []).filter(x => x && MA_RE.test(x.ma || ""));
-  function nhoDemo(h, gm, gp) { if (gm !== DEMO_GM && gp !== DEMO_GM) return; const L = dsDemo().filter(x => x.ma !== h.ma); L.unshift({ ma: h.ma, ten: h.ten || "" }); lsSet(DM, L.slice(0, 30)); }
-  function dienDemo(x) { $("#dMa").value = x.ma; $("#dSdt").value = DEMO_SDT; $("#dGm").value = DEMO_GM; $("#dGp").value = DEMO_GM; ["dMa", "dSdt", "dGm", "dGp"].forEach(id => $("#" + id).classList.remove("bad")); anGoiY(); const b = $("#dBtn"); if (b) b.focus(); }
+  /* bản 248: MÁY NHỚ TÀI KHOẢN CHO MỌI HỌC SINH VIP (mọi khối 6–12), giống tài khoản demo của thầy ở trên.
+     Đăng nhập thành công 1 lần trên máy nào thì máy đó nhớ Mã số + SĐT phụ huynh + 2 Gmail (chỉ lưu trên máy, không gửi đi đâu).
+     Lần sau (kể cả sau khi bấm Thoát app) chỉ cần đặt con trỏ vào ô bất kì → hiện danh sách tài khoản đã dùng trên máy,
+     chạm 1 lần là điền đủ cả 4 ô. Máy dùng chung (anh chị em) thì hiện nhiều tài khoản; bấm ✕ để xoá tài khoản khỏi máy. */
+  const NHO = "hs_nho248";
+  const dsNho = () => {
+    let L = (lsGet(NHO) || []).filter(x => x && MA_RE.test(x.ma || ""));
+    const D = lsGet(DM);                                          // chuyển danh sách demo cũ (bản 218) sang danh sách chung
+    if (Array.isArray(D) && D.length) { D.forEach(x => { if (x && MA_RE.test(x.ma || "") && !L.some(y => y.ma === x.ma)) L.push({ ma: x.ma, ten: x.ten || "", sdt: DEMO_SDT, gm: DEMO_GM, gp: DEMO_GM }); }); lsSet(NHO, L.slice(0, 40)); lsDel(DM); }
+    return L;
+  };
+  function nhoTk(h, sdt, gm, gp) { const L = dsNho().filter(x => x.ma !== h.ma); L.unshift({ ma: h.ma, ten: h.ten || "", sdt, gm, gp }); lsSet(NHO, L.slice(0, 40)); }
+  function xoaNho(ma) { lsSet(NHO, dsNho().filter(x => x.ma !== ma)); }
+  function dienTk(x) { $("#dMa").value = x.ma; $("#dSdt").value = x.sdt || ""; $("#dGm").value = x.gm || ""; $("#dGp").value = x.gp || ""; ["dMa", "dSdt", "dGm", "dGp"].forEach(id => $("#" + id).classList.remove("bad")); $("#dMsg").textContent = ""; anGoiY(); const b = $("#dBtn"); if (b) b.focus(); }
   function anGoiY() { const g = $("#demoGoi"); if (g) g.remove(); }
+  const anSdt = s => { s = String(s || ""); return s.length > 6 ? s.slice(0, 3) + "****" + s.slice(-3) : s; };
   function hienGoiY(inp) {
-    const L = dsDemo(); anGoiY(); if (!L.length) return;
+    anGoiY(); let L = dsNho(); if (!L.length) return;
+    const q = (inp.value || "").trim().toLowerCase();             // gõ dần thì lọc theo chữ đã gõ ở ô đó
+    if (q) { const k = { dMa: "ma", dSdt: "sdt", dGm: "gm", dGp: "gp" }[inp.id], qq = inp.id === "dSdt" ? q.replace(/\D/g, "") : q;
+      const F = L.filter(x => String(x[k] || "").toLowerCase().indexOf(qq) >= 0); if (F.length) L = F; }
     const r = inp.getBoundingClientRect(), g = document.createElement("div"); g.id = "demoGoi";
-    g.style.cssText = `position:fixed;left:${Math.round(r.left)}px;top:${Math.round(r.bottom + 4)}px;width:${Math.round(Math.max(r.width, 260))}px;max-height:46vh;overflow:auto;background:#fff;border:1px solid #c9a227;border-radius:12px;box-shadow:0 10px 28px rgba(11,31,92,.25);z-index:9999;padding:6px;font-size:15px`;
-    let v = "";
-    if (inp.id === "dSdt") v = `<button type="button" data-sdt="1" style="display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:8px;cursor:pointer">📞 <b>${DEMO_SDT}</b></button>`;
-    else if (inp.id === "dGm" || inp.id === "dGp") v = `<button type="button" data-gm="1" style="display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:8px;cursor:pointer">✉ <b>${DEMO_GM}</b> <small>(điền cả 2 dòng Gmail)</small></button>`;
-    else v = `<div style="padding:4px 10px 6px;color:#6b5a1a;font-size:13px">👑 Tài khoản demo của thầy – chạm để điền đủ</div>` + L.map((x, i) => `<button type="button" data-i="${i}" style="display:block;width:100%;text-align:left;padding:10px 12px;border:0;background:none;border-radius:8px;cursor:pointer"><b>${esc(x.ma)}</b>${x.ten ? " · " + esc(x.ten) : ""}</button>`).join("");
-    g.innerHTML = v; document.body.appendChild(g);
+    g.style.cssText = `position:fixed;left:${Math.round(r.left)}px;top:${Math.round(r.bottom + 4)}px;width:${Math.round(Math.max(r.width, 270))}px;max-width:calc(100vw - 16px);max-height:46vh;overflow:auto;background:#fff;border:1px solid #c9a227;border-radius:12px;box-shadow:0 10px 28px rgba(11,31,92,.25);z-index:9999;padding:6px;font-size:15px`;
+    g.innerHTML = `<div style="padding:4px 10px 6px;color:#6b5a1a;font-size:13px">👑 Tài khoản đã dùng trên máy này – chạm để điền đủ</div>` +
+      L.map(x => `<div style="display:flex;align-items:center;gap:4px"><button type="button" data-ma="${esc(x.ma)}" style="flex:1;min-width:0;display:block;text-align:left;padding:9px 12px;border:0;background:none;border-radius:8px;cursor:pointer;line-height:1.35"><b>${esc(x.ma)}</b>${x.ten ? " · " + esc(x.ten) : ""}<br><small style="color:#6b7385;word-break:break-all">📞 ${esc(anSdt(x.sdt))}${x.gm ? " · ✉ " + esc(x.gm) : ""}</small></button><button type="button" data-xoa="${esc(x.ma)}" title="Xoá tài khoản này khỏi máy" style="flex:none;border:0;background:none;color:#a33;font-size:16px;padding:8px 10px;cursor:pointer">✕</button></div>`).join("");
+    document.body.appendChild(g);
     g.addEventListener("pointerdown", e => e.preventDefault());      // giữ con trỏ trong ô, không đóng bàn phím
     g.addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.sdt) { $("#dSdt").value = DEMO_SDT; anGoiY(); return; }
-      if (b.dataset.gm) { $("#dGm").value = DEMO_GM; $("#dGp").value = DEMO_GM; anGoiY(); return; }
-      dienDemo(L[+b.dataset.i]); });
+      if (b.dataset.xoa) { if (confirm("Xoá tài khoản " + b.dataset.xoa + " khỏi danh sách gợi ý trên máy này?")) { xoaNho(b.dataset.xoa); hienGoiY(inp); } return; }
+      const x = dsNho().find(y => y.ma === b.dataset.ma); if (x) dienTk(x); });
   }
   ["dMa", "dSdt", "dGm", "dGp"].forEach(id => { const i = $("#" + id); if (!i) return; i.setAttribute("autocomplete", "off");
     i.addEventListener("focus", () => hienGoiY(i)); i.addEventListener("click", () => { if (!$("#demoGoi")) hienGoiY(i); });
+    i.addEventListener("input", () => hienGoiY(i));
     i.addEventListener("blur", () => setTimeout(anGoiY, 150)); });
   window.addEventListener("resize", anGoiY); window.addEventListener("scroll", anGoiY, true);
   function bad(id, t) { const i = $("#" + id); if (i) { i.classList.add("bad"); i.focus(); } $("#dMsg").textContent = t; return false; }
@@ -135,7 +148,7 @@
     const h = j.hs || {};
     lsSet(TK, { ma: h.ma, ten: h.ten, tok: h.tok, loai: h.loai || "VIP", gm: h.gm || "", gs: !!h.gs, gp: !!h.gp });
     lsSet(CU, { ma: h.ma, ten: h.ten, gm, gp });
-    nhoDemo(h, gm, gp);
+    nhoTk(h, sdt, gm, gp);
     S.bai = j.bai || []; vao(true);
     toast("✔ Chào " + esc(h.ten) + "!"); hienTam(j);
   });
@@ -152,7 +165,7 @@
     toast(esc(j.tb));
   }
   function thoat() {
-    if (!confirm("Em thoát App Học sinh VIP trên máy này?")) return;
+    if (!confirm("Em thoát App Học sinh VIP trên máy này?\n\n(Máy vẫn nhớ thông tin đăng nhập – lần sau em chỉ cần chạm vào ô Mã số rồi chọn tài khoản của mình.)")) return;
     lsDel(TK); lsDel(CU); lsDel("hs_app_bo"); S.acc = null; S.bai = []; S.vip = null; S.bo = null;
     ["dMa", "dSdt", "dGm", "dGp", "dTen"].forEach(id => { const i = $("#" + id); if (i) i.value = ""; });
     hienDn("Em đã thoát app.");
