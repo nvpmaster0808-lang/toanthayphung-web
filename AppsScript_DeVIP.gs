@@ -164,7 +164,7 @@ function vipMaGhi_(ma) { return "'" + String(ma || "").replace(/^'+/, ""); }
 var VIP_TAB_NB = "VIP – Câu nhân bản", VIP_NB_MEM = {};
 function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, … ], … } – lưu đệm 6 giờ theo đề
   if (VIP_NB_MEM[made]) return VIP_NB_MEM[made];
-  var C = vipC_(), k0 = "vnb210_" + made, n = C.get(k0), out = null;
+  var C = vipC_(), k0 = "vnb253_" + made, n = C.get(k0), out = null;
   if (n === "0") out = {};
   else if (n) {
     var ks = []; for (var i = 0; i < +n; i++) ks.push(k0 + "_" + i);
@@ -200,10 +200,15 @@ function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, …
   return (VIP_NB_MEM[made] = out);
 }
 function vipBoDau_(s) { return vipNorm_(s).replace(/\s+/g, ""); }
+/* bản 253: "chữ kí" của 1 câu = lời dẫn + các phương án / ý (bỏ dấu, bỏ khoảng trắng). Hai câu chỉ TRÙNG khi trùng cả lời dẫn lẫn phương án:
+   câu lí thuyết kiểu "Hàm số nào là hàm số lẻ?" có lời dẫn giống nhau nhưng 4 phương án khác nhau vẫn là câu tương tự hợp lệ (trước đây bị loại hết) */
+function vipKy_(nd, o) { return vipBoDau_(String(nd || "") + "|" + (o || []).filter(function (x) { return String(x || "").trim() !== ""; }).join("|")); }
 function vipPool_(e, q) {   // các bản nhân dùng được để TRỘN ĐỀ cho câu q
-  var goc = vipBoDau_(q.nd), L = vipNbDe_(e.ma)[q.id] || [], co = function (x) { return String(x || "").trim() !== ""; };
+  var goc = vipKy_(q.nd, q.opts), L = vipNbDe_(e.ma)[q.id] || [], co = function (x) { return String(x || "").trim() !== ""; }, gap = {};
   return L.filter(function (c) {
-    if (!(c.lan > 0) || c.lan >= VIP_VA_LOI_LAN || !co(c.nd) || !co(c.da) || vipBoDau_(c.nd) === goc) return false;   // bản 236: Lần ≥ 100 = câu vá lỗi riêng từng em
+    var ky = vipKy_(c.nd, c.o);   // bản 253: so cả lời dẫn + phương án (không chỉ lời dẫn), bỏ cả bản nhân trùng nhau
+    if (!(c.lan > 0) || c.lan >= VIP_VA_LOI_LAN || !co(c.nd) || !co(c.da) || ky === goc || gap[ky]) return false;
+    gap[ky] = 1;   // bản 236: Lần ≥ 100 = câu vá lỗi riêng từng em
     if (q.img && !co(c.img)) return false;
     if (q.phan === "I") return c.o.every(co) && "ABCD".indexOf(String(c.da).trim().toUpperCase().charAt(0)) >= 0;
     if (q.phan === "II") return c.o.every(co) && vipTF_(c.da).length === 4;
@@ -366,7 +371,7 @@ function vipTron_(e) {   // mã trộn riêng cho từng học sinh – bản 21
 function vipGet_(p) {
   try {
     var a = String(p.vip || "");
-    if (a === "ping") return vipOut_({ ok: true, vip: 1, v: 210, tron: true, bt: typeof btPost_ === "function", tab: !!vipSS_().getSheetByName(VIP_TAB) });
+    if (a === "ping") return vipOut_({ ok: true, vip: 1, v: 253, tron: true, bt: typeof btPost_ === "function", tab: !!vipSS_().getSheetByName(VIP_TAB) });
     if (a === "ds") { var r = vipDs_(); try { vipHenGio_(); } catch (err) { console.error(err); } return vipOut_(r); }
     return vipOut_({ ok: false, error: "Yêu cầu không hợp lệ" });
   } catch (err) { console.error(err); return vipOut_({ ok: false, busy: /Lock|timed out|too many/i.test(String(err)), error: "Máy chủ đề VIP đang bận, em thử lại sau ít phút." }); }

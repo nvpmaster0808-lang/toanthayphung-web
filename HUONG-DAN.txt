@@ -1,3 +1,18 @@
+BẢN 253 (07/12/2026): SỬA LỖI "KHẮC PHỤC LỖI SAI" RA LẠI ĐÚNG CÂU CŨ (HỌC SINH LỚP 11 PHẢN ÁNH – ĐỀ VIP20)
+  Nguyên nhân (em kiểm 242 lượt gọi máy chủ + nhật kí "VIP – Khắc phục"):
+   a) Máy chủ loại bản nhân có LỜI DẪN trùng câu gốc → câu lí thuyết kiểu "Hàm số nào là hàm số lẻ?" (VIP20 câu I.2) bị loại cả 10 bản,
+      chỉ còn câu gốc → bấm "bài tương tự" bao nhiêu lần cũng ra lại đúng câu trong đề (chỉ đảo phương án).
+   b) Máy chủ chọn bản theo số lần máy em gửi lên; mở lại cửa sổ / tải lại trang là máy em đếm lại từ 1 → ra lại bản vừa làm sai
+      (18 lần trong nhật kí, 4 em 10-0225, 10-0264, 10-0151, 10-0279).
+  Sửa:
+   1) AppsScript_DeVIP.gs + AppsScript_BTVN.gs: so trùng theo cả lời dẫn + phương án (vipKy_), bỏ bản nhân trùng nhau; máy chủ đọc nhật kí
+      "VIP – Khắc phục" và LUÔN ra bản em CHƯA làm (hết bản thì quay vòng nhưng tránh bản vừa làm) – mở lại, tải lại, đổi máy đều không lặp.
+      Đổi khoá đệm câu nhân bản vnb210_ → vnb253_ (đọc lại ngay tab "VIP – Câu nhân bản"). ping v = 253.
+   2) assets/hoc-sinh.js (?v=253): nhớ tiến độ từng ải trên máy em; câu vừa làm bị xoá khỏi bộ nhớ tải sẵn; hiện "bản x/y" đúng.
+   3) Dữ liệu: viết lại lời dẫn 10 bản nhân VIP20 câu I.2 cho khác nhau.
+  CÁCH CẬP NHẬT: web tự lên Cloudflare khi code lên GitHub. Apps Script: dán AppsScript_DeVIP.gs + AppsScript_BTVN.gs vào dự án Apps Script
+  chấm bài (Sheet "Danh sách tài liệu web" → Tiện ích mở rộng → Apps Script) → Lưu → Triển khai → Quản lý các bản triển khai → ✏ → Phiên bản mới → Triển khai.
+
 BẢN 252 (07/12/2026): BÀI "XẾP 7 SỐ VÀO 7 Ô TRÒN" (THẦY GỬI ẢNH) – DẠNG MỚI "TƯ DUY ĐẶT TRỤC" LÊN APP GIÁO VIÊN + GAME
   1) App Giáo viên: dạng mới 10.24.7 "Tư duy đặt trục: đếm các cặp số cùng tổng (đối xứng qua trục S/2)" + tiểu dạng 10.24.7.1
      (xếp số vào các hàng đi qua ô tâm, tổng các hàng bằng nhau). Thêm 6 câu lớp 10 (gốc L10-002285, đáp số 768 + 5 bản nhân

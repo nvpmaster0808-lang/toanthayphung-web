@@ -1252,8 +1252,12 @@ async function kpApDung2(j,napThieu){
   }
   const seen=new Set(); KP.ds=[];
   KP.raw.filter(b=>b.mo).forEach(b=>b.cau.forEach(c=>{ const k=b.made+"|"+c.id; if(seen.has(k)) return; seen.add(k); KP.ds.push(Object.assign({made:b.made,ten:b.ten},c)); }));
+  { const st=kpTienDo(); KP.ds.forEach(c=>{ const v=st[c.made+"|"+c.id]; if(v&&v.lan) c.lan=Math.max(c.lan||0,+v.lan||0); }); }   // bản 253: nhớ em đã làm tới bản nào → mở lại không ra lại câu cũ
   kpTong(); kpTaiHet();
 }
+/* bản 253: tiến độ từng ải lưu trên máy em (đếm bản tương tự đã làm); máy chủ cũng tự bỏ các bản em đã làm theo nhật kí */
+function kpTienDo(){ try{ return lsGet("kp253_"+KP.ma)||{}; }catch(e){ return {}; } }
+function kpLuuTienDo(c){ try{ const st=kpTienDo(); st[c.made+"|"+c.id]={lan:c.lan||0,t:Date.now()}; lsSet("kp253_"+KP.ma,st); }catch(e){} }
 function kpTong(){
   const khoa=KP.raw.filter(b=>!b.mo), con=KP.ds.filter(c=>!c.xong);
   kpHead();
@@ -1301,7 +1305,7 @@ async function kpCau(){
   if(!j||!j.ok){ kpVe(`<div class="kp-win"><div class="big">📡</div><p>${esc((j&&j.error)||"Mạng chập chờn – em thử lại nhé.")}</p><div class="kp-btns" style="justify-content:center"><button class="btn btn-gold" type="button" id="kpCauLai">↻ Thử lại</button><button class="btn btn-line" type="button" id="kpVeDs">☰ Danh sách lỗi sai</button></div></div>`); return; }
   KP.q=j.q; KP.tk=j.tk; KP.tong=j.tong; KP.lanQ=j.lan; KP.kk=j.kk||""; KP.khoa=!!j.khoa&&!KP.kk;   // bản 213: bài tương tự luôn kèm khoá chấm + lời giải → chấm ngay trên máy (< 0,1 s)
   const q=j.q, so=KP.ds.filter(x=>x.xong).length+1;
-  const msg=KP.thongBao||`Ải ${so}: <b>${qNhan(c)}</b> của đề <b>${esc(c.ten)}</b> – em đã làm ${c.st==="none"?"bỏ trống":c.st==="part"?"sai một số ý":"sai"}. Đây là <b>bài tương tự – nhân bản, chỉ thay số</b>${j.lan?` (bản ${j.lan}/${j.tong})`:""}, không phải câu cũ. Làm đúng để vượt ải!`;
+  const msg=KP.thongBao||`Ải ${so}: <b>${qNhan(c)}</b> của đề <b>${esc(c.ten)}</b> – em đã làm ${c.st==="none"?"bỏ trống":c.st==="part"?"sai một số ý":"sai"}. Đây là <b>bài tương tự – nhân bản, chỉ thay số</b>${(j.so||j.lan)?` (bản ${j.so||j.lan}/${j.tong})`:""}, không phải câu cũ. Làm đúng để vượt ải!`;
   KP.thongBao="";
   let ui="";
   if(q.phan==="I") ui=`<div class="kp-op">${q.opts.map((o,i)=>`<button type="button" data-kpop="${"ABCD"[i]}"><b>${"ABCD"[i]}.</b><span>${rich(o)}</span></button>`).join("")}</div>`;
@@ -1347,7 +1351,8 @@ async function kpTra(){
   const khoa=!!(j.khoa||KP.khoa);   // bản 210: thầy chưa mở đáp án → chỉ báo Đúng / Sai, không hiện đáp án + lời giải
   if(q.phan==="I"){ document.querySelectorAll("#kpBd [data-kpop]").forEach(b=>{ if(!khoa&&b.dataset.kpop===j.da) b.classList.add("dung"); else if(b.dataset.kpop===ans) b.classList.add(j.dung?"dung":"sai"); }); }
   let kq;
-  c.lan=Math.max(c.lan||0,KP.lanQ||KP.lan);
+  c.lan=Math.max(c.lan||0,KP.lanQ||KP.lan); kpLuuTienDo(c);
+  [KP.lan,KP.lanQ].forEach(l=>{ if(l) delete KP.pre[c.made+"|"+c.id+"|"+l]; });   // bản 253: câu vừa làm không bao giờ được lấy lại từ bộ nhớ tải sẵn
   if(j.dung){
     c.xong=true; KP.chuoi++; const xp=10+(KP.gyDung?0:5)+Math.max(0,5-(c.thu||0)*2); KP.xp+=xp;
     kq=`<div class="kp-sys ok">🎉 <b>Hệ thống: CHÍNH XÁC!</b> Em đã vượt ải ${qNhan(c)} <span class="kp-xp">+${xp} XP</span>${KP.chuoi>1?` · 🔥 chuỗi ${KP.chuoi} câu đúng liên tiếp`:""}</div>`;

@@ -766,6 +766,24 @@ function kpVerEm_(ma, made) {   // phiên bản từng câu em đã nhận ở l
   try { vipC_().put("kpv_" + ma + "_" + made, JSON.stringify(v), 21600); } catch (err) { }
   return v;
 }
+function kpDaThu_(ma, made, id) {   // bản 253: các phiên bản em đã làm ở phần khắc phục của câu này (theo thời gian) – đệm 5 phút, kpTra_ xoá đệm khi ghi
+  var C = vipC_(), key = "kpthu253_" + ma, h = C.get(key), m = null;
+  if (h) { try { m = JSON.parse(h); } catch (err) { m = null; } }
+  if (!m) {
+    m = {}; var sh = vipSS_().getSheetByName(KP_TAB_LOG);
+    if (sh && sh.getLastRow() >= 2) {
+      var last = sh.getLastRow(), n = Math.min(last - 1, 6000), r0 = last - n + 1;
+      var v = sh.getRange(r0, 2, n, 4).getDisplayValues(), raw = sh.getRange(r0, 2, n, 1).getValues();
+      v.forEach(function (r, i) {
+        if (vipMaO_(raw[i][0], r[0]) !== ma) return;
+        var t = /Nhân bản\s*(\d+)/i.exec(r[3]), l = t ? +t[1] : (/^\s*Câu gốc/i.test(r[3]) ? 0 : null); if (l === null) return;
+        var kk = vipMade_(r[1]) + "|" + String(r[2]).trim(); (m[kk] = m[kk] || []).push(l);
+      });
+    }
+    try { C.put(key, JSON.stringify(m), 300); } catch (err) { }
+  }
+  return m[made + "|" + id] || [];
+}
 function kpCau_(p, ma) {
   var made = vipMade_(p.made), id = String(p.id || ""), lan = Math.max(1, parseInt(p.lan, 10) || 1);
   var e = vipAll_()[made]; if (!e) return { ok: false, error: "Đề này hiện không còn trên web." };
@@ -773,9 +791,16 @@ function kpCau_(p, ma) {
   // bản 213: phần LÀM LẠI CÂU SAI luôn mở đáp án + lời giải của bài tương tự (kể cả khi đề VIP chưa mở đáp án) → máy em chấm NGAY.
   // Chỉ CÂU GỐC của đề VIP là còn khoá cho tới khi thầy mở đáp án (để không lộ đáp án đề thật).
   var deKhoa = !vipDaMo_(e), khoa = false, daThi = +(kpVerEm_(ma, made)[id]) || 0;
-  var goc = vipBoDau_(q0.nd), ds = kpNb_(made, id).filter(function (x) { return x.lan !== daThi && vipBoDau_(x.nd) !== goc; }), k = 0, c;   // bỏ bản trùng câu gốc + bản em đã thi
+  // bản 253: (1) so trùng theo cả lời dẫn + phương án (vipKy_), bỏ bản nhân trùng nhau; (2) bỏ mọi bản em ĐÃ làm ở phần khắc phục
+  // (đọc nhật kí "VIP – Khắc phục") → mở lại cửa sổ / tải lại trang / đổi máy cũng KHÔNG ra lại câu vừa làm.
+  var goc = vipKy_(q0.nd, q0.opts), gap = {}, k = 0, c;
+  var ds = kpNb_(made, id).filter(function (x) { var ky = vipKy_(x.nd, x.o); if (x.lan === daThi || ky === goc || gap[ky]) return false; gap[ky] = 1; return true; });   // bỏ bản trùng câu gốc + bản em đã thi + bản trùng nhau
   if (daThi && !deKhoa) ds.push({ lan: 0, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img });       // em thi bản nhân → câu gốc cũng là bài tương tự (chỉ khi đã mở đáp án)
-  if (ds.length) { k = (lan - 1) % ds.length; c = ds[k]; } else { c = { lan: daThi ? 0 : 1, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img }; khoa = deKhoa; }   // không có bản nhân → câu gốc: chỉ mở khi đề đã mở đáp án
+  var thu = kpDaThu_(ma, made, id), daLam = {}; thu.forEach(function (l) { daLam[l] = 1; });
+  var con = ds.filter(function (x) { return !daLam[x.lan]; });
+  if (!con.length && ds.length > 1) { var cuoi = thu[thu.length - 1]; con = ds.filter(function (x) { return x.lan !== cuoi; }); }   // đã làm hết các bản → quay vòng nhưng tránh bản vừa làm
+  if (!con.length) con = ds;
+  if (con.length) { k = Math.max(0, lan - 1 - thu.length) % con.length; c = con[k]; } else { c = { lan: daThi ? 0 : 1, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img }; khoa = deKhoa; }   // không có bản nhân → câu gốc: chỉ mở khi đề đã mở đáp án
   var phan = q0.phan, opts = (c.o || []).slice(), da = String(c.da || "").trim(), lg = khoa ? "" : (c.lg || "");
   if (phan === "I") {
     var di = "ABCD".indexOf(da.toUpperCase().charAt(0)); if (di < 0) di = 0;
@@ -787,7 +812,8 @@ function kpCau_(p, ma) {
   var keyDS = phan === "II" ? vipTF_(da) : [], keys3 = String(da).split(/[;|]/).map(function (x) { return x.trim(); }).filter(Boolean);
   var hien = phan === "II" ? keyDS.map(function (v, i) { return "abcd".charAt(i) + ") " + (v === "D" ? "Đúng" : "Sai"); }).join(" · ") : phan === "III" ? (keys3[0] || da) : da;
   var kk = khoa ? "" : kpMa_(JSON.stringify({ phan: phan, da: phan === "II" ? keyDS : da, keys: keys3, hien: hien, lg: lg }), tk);
-  return { ok: true, q: { phan: phan, nd: c.nd, opts: phan === "III" ? [] : opts, img: c.img || "", dang: q0.dang, gy: c.gy || "" }, tk: tk, tong: ds.length || 1, lan: k + 1, kk: kk, khoa: khoa };
+  // bản 253: lan = số thứ tự máy em xin (để máy em đếm tiếp), so = bản thứ mấy trong bộ câu tương tự (để hiện "bản so/tong")
+  return { ok: true, q: { phan: phan, nd: c.nd, opts: phan === "III" ? [] : opts, img: c.img || "", dang: q0.dang, gy: c.gy || "" }, tk: tk, tong: ds.length || 1, lan: lan, so: (ds.indexOf(c) + 1) || 1, kk: kk, khoa: khoa };
 }
 function kpMa_(str, tk) {   // UTF-8 → XOR theo tk → base64 (trình duyệt giải bằng kpGiai)
   var u = unescape(encodeURIComponent(str)), out = [];
@@ -813,6 +839,7 @@ function kpTra_(p, ma) {
   try {
     var ss = vipSS_(), sh = ss.getSheetByName(KP_TAB_LOG);
     if (!sh) { sh = ss.insertSheet(KP_TAB_LOG); sh.getRange(1, 1, 1, 7).setValues([["Thời gian", "Mã số", "Mã đề", "Câu", "Lần", "Kết quả", "Trả lời"]]).setFontWeight("bold"); sh.getRange("B:B").setNumberFormat("@"); }
+    try { vipC_().remove("kpthu253_" + ma); } catch (err) { }   // bản 253: câu vừa làm tính ngay là "đã làm"
     sh.appendRow([vipNow_(), vipMaGhi_(ma), x.made, x.id, (x.lan ? "Nhân bản " + x.lan : "Câu gốc") + " · thử " + (parseInt(p.thu, 10) || 1) + (x.khoa ? " · chưa mở đáp án" : ""), dung ? "Đúng" : "Sai", vipSafe_(tl, 30)]);
   } catch (err) { console.error(err); }
   if (x.khoa) return { ok: true, dung: dung, khoa: true, da: "", lg: "", het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };   // bản 210: chưa mở đáp án → chỉ báo Đúng / Sai
