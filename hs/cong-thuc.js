@@ -1,5 +1,5 @@
 /* =====================================================================
-   APP HỌC SINH VIP – MỤC 📐 CÔNG THỨC TOÁN (bản 226, 05/12/2026)
+   APP HỌC SINH VIP – MỤC 📐 CÔNG THỨC TOÁN (bản 226, 05/12/2026; bản 249: Dạng toán thường gặp theo mã dạng App GV)
    Mỗi lớp: các chương cả năm (tóm tắt rất gọn). Mỗi chương 3 bản:
    📘 Lý thuyết chi tiết · 📐 Công thức trọng tâm SGK (ví dụ ẩn – bấm mới hiện lời giải; nút tải PDF in) ·
    🔥 Bí kíp (công thức nhanh, mẹo Casio – chứng minh / nguyên lí + ví dụ, đều ẩn đến khi bấm).
@@ -7,7 +7,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  const GOC = '/hs/cong-thuc/', V = '246';
+  const GOC = '/hs/cong-thuc/', V = '249';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DATA = {}; let KX = null;
   function napKatex() {
@@ -23,7 +23,7 @@
   async function toan(el) {
     await napKatex();
     try {
-      el.querySelectorAll('[data-tex]').forEach(n => { if (n.dataset.xong) return; n.dataset.xong = 1; try { window.katex.render(n.dataset.tex, n, { displayMode: true, throwOnError: false }); vua(n); } catch (e) { n.textContent = n.dataset.tex; } });
+      el.querySelectorAll('[data-tex]').forEach(n => { if (n.dataset.xong) { if (!n.dataset.vua && n.clientWidth) { n.dataset.vua = 1; try { vua(n); } catch (e) { } } return; } n.dataset.xong = 1; try { window.katex.render(n.dataset.tex, n, { displayMode: true, throwOnError: false }); if (n.clientWidth) { n.dataset.vua = 1; vua(n); } } catch (e) { n.textContent = n.dataset.tex; } });
       window.renderMathInElement && window.renderMathInElement(el, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false, ignoredClasses: ['ct-f'] });
     } catch (e) { }
   }
@@ -138,7 +138,28 @@
 .sd.d3 .sd-goc{aspect-ratio:auto;border-radius:22px;padding:14px}.sd.d3 .sd-cot.l .sd-nh,.sd.d3 .sd-cot.r .sd-nh{transform:none}.sd.d3::before{border-left:4px solid #F1D27A;box-shadow:0 0 12px #F1D27A}.sd.d3 .sd-nh::before{border-top-width:4px}
 .sd-cot{display:contents}.sd-nh{position:relative;order:var(--o);margin-left:30px}.sd-nh::before{content:"";position:absolute;left:-20px;top:16px;width:18px;border-top:3px solid var(--m)}
 .sd::before{content:"";position:absolute;left:24px;top:60px;bottom:30px;border-left:3px solid #F1D27A}}
-@media (max-width:600px){.ct-ch{padding:12px}.ct-an{font-size:14.2px}.ct-f .katex{font-size:1.02em}}`;
+@media (max-width:600px){.ct-ch{padding:12px}.ct-an{font-size:14.2px}.ct-f .katex{font-size:1.02em}}
+.dg-gt{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#EEF5FF;border:1px solid #c6dbf5;color:#24324f;font-size:14px;line-height:1.55}
+.ct-it.dg2{border-left:5px solid #0B5394;padding:0;overflow:hidden}
+.ct-it.dg2.tieu{margin-left:18px;border-left-color:#C9A227;background:#fffdf6}
+.dg-h{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:100%;padding:11px 14px;background:linear-gradient(90deg,#f3f7ff,#fff)}
+.dg2.tieu .dg-h{background:linear-gradient(90deg,#fff6d8,#fffdf6)}
+.dg-ma{flex:none;padding:1px 9px;border-radius:999px;background:#0E2452;color:#F1D27A;font-size:12px;font-weight:800;letter-spacing:.02em}
+.dg2.tieu .dg-ma{background:#C9A227;color:#0E2452}
+.dg-ten{flex:1 1 0;min-width:180px;color:#0B3F7A;font-weight:800;font-size:15.5px;line-height:1.4}
+.dg2.tieu .dg-ten{color:#5a4300;font-size:15px}
+.dg-mui{margin-left:auto;font-style:normal;color:#0E2452;font-weight:800;transition:transform .2s}
+.dg-h[aria-expanded=false] .dg-mui{transform:rotate(-90deg)}
+.dg-b{padding:4px 14px 12px}.dg-b[hidden]{display:none}
+.dg-ghi{margin:6px 0;padding:6px 10px;border-radius:10px;background:#FFF1F1;color:#a11;font-size:13.5px;font-weight:700}
+.dg-lt{margin:6px 0 10px;padding:8px 12px 10px;border-radius:12px;background:#FFFCEF;border:1.5px solid #e9d27c}
+.dg-nhan{font-weight:800;color:#0E2452;font-size:14px;margin:2px 0 4px}
+.dg-lt ul{margin:4px 0 0;padding-left:20px}.dg-lt li{margin:4px 0;line-height:1.6;overflow-x:auto;overflow-y:hidden}
+.dg-vd,.dg-tl{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid #E2E5EE;background:#fff;line-height:1.65;font-size:14.8px}
+.dg-tl{background:#F7FBF7;border-color:#cfe6cf}
+.dg-vd .de,.dg-tl .de{margin-bottom:6px;overflow-x:auto;overflow-y:hidden}.dg-vd .de b{color:#0B5394}.dg-tl .de b{color:#1f7a3a}
+.ct-an.kq{background:#EFFAF1;border-color:#a8d8b3;color:#14532d;font-weight:600}
+@media (max-width:600px){.ct-it.dg2.tieu{margin-left:8px}.dg-b{padding:2px 10px 10px}.dg-vd,.dg-tl{padding:9px 10px;font-size:14.3px}}`;
   function css() { if (document.getElementById('ctCss')) return; const s = document.createElement('style'); s.id = 'ctCss'; s.textContent = CSS; document.head.appendChild(s); }
   /* công thức dài: tách thành nhiều dòng (gathered) để vừa màn hình điện thoại */
   const tach = f => { const ps = String(f).split(/[;,]?\\qquad|;\\quad|\\quad(?=\s*\()/).map(x => x.trim()).filter(Boolean).map(x => x[0] === '[' ? '{}' + x : x);
@@ -148,7 +169,7 @@
   function vdHtml(v, nhan) {
     return `<div class="de"><b>${nhan || 'Ví dụ.'}</b> ${esc(v.de)}</div><div><b style="color:#0B5394">Lời giải</b></div>${(v.b || []).map(x => `<div class="bu">${buoc(x)}</div>`).join('')}<div class="kl">Kết luận: ${esc(v.kl)}</div>`;
   }
-  let ST = { lop: '12', ch: null, tab: 'lt', sdm: '2d', sdi: -1, bkb: '' };
+  let ST = { lop: '12', ch: null, tab: 'lt', sdm: '2d', sdi: -1, bkb: '', dgb: '' };
   let ROOT = null;
   async function veDs() {
     const el = ROOT; el.innerHTML = '<div class="wait"><span class="sp"></span>Đang tải…</div>';
@@ -185,7 +206,7 @@
       than = chon + `<div class="sd-mode" role="group" aria-label="Kiểu sơ đồ"><button type="button" data-sdm="2d" aria-pressed="${ST.sdm !== '3d'}">2D</button><button type="button" data-sdm="3d" aria-pressed="${ST.sdm === '3d'}">3D ✨</button></div><div class="sd${ST.sdm === '3d' ? ' d3' : ''}" id="sdMap"><svg aria-hidden="true"></svg><div class="sd-cot l">${trai.join('')}</div><div class="sd-goc"><small>${si < 0 ? `CHƯƠNG ${esc(c.so)}` : esc((SB[si].ten.match(/^Bài\s*\d+/) || ['BÀI'])[0].toUpperCase())} · TOÁN ${esc(ST.lop)}</small>${esc(si < 0 ? c.ten : SB[si].ten.replace(/^Bài\s*\d+\.\s*/, ''))}</div><div class="sd-cot r">${phai.join('')}</div></div>
         <p class="ct-note">${si < 0 ? 'Sơ đồ tóm tắt công thức trọng tâm SGK + bí kíp của cả chương' : 'Sơ đồ chi tiết của riêng bài này (công thức SGK + bí kíp)'} – bấm tên bài ở trên để xem sơ đồ từng bài, bấm 2D / 3D để đổi kiểu sơ đồ.</p>`;
     } else if (ST.tab === 'lt') than = (c.lt || []).map(s => `<div class="ct-sec"><h4>${esc(s.h)}</h4><ul>${s.ds.map(x => `<li>${ht(x)}</li>`).join('')}</ul>${s.hinh ? `<div class="ct-hinh">${s.hinh}</div>` : ''}</div>`).join('');
-    else if (ST.tab === 'dang') than = (c.dang && c.dang.length) ? c.dang.map(x => `<div class="ct-it dg"><b class="t">${esc(x.t)}</b>${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="pp" aria-expanded="false">🧭 Phương pháp giải</button><button type="button" data-cta="vd" aria-expanded="false">👁 Ví dụ mẫu + lời giải</button></div><div class="ct-an pp" data-k="pp" hidden><ol>${(x.pp || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol></div><div class="ct-an" data-k="vd" hidden>${vdHtml(x.vd, 'Ví dụ mẫu.')}</div></div>`).join('') + '<p class="ct-note">Mỗi dạng: bấm “Phương pháp giải” trước, tự làm ví dụ rồi mới bấm xem lời giải nhé.</p>'
+    else if (ST.tab === 'dang') than = (c.dang || []).some(x => x.ma) ? DANG(c) : (c.dang && c.dang.length) ? c.dang.map(x => `<div class="ct-it dg"><b class="t">${esc(x.t)}</b>${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="pp" aria-expanded="false">🧭 Phương pháp giải</button><button type="button" data-cta="vd" aria-expanded="false">👁 Ví dụ mẫu + lời giải</button></div><div class="ct-an pp" data-k="pp" hidden><ol>${(x.pp || []).map(p => `<li>${esc(p)}</li>`).join('')}</ol></div><div class="ct-an" data-k="vd" hidden>${vdHtml(x.vd, 'Ví dụ mẫu.')}</div></div>`).join('') + '<p class="ct-note">Mỗi dạng: bấm “Phương pháp giải” trước, tự làm ví dụ rồi mới bấm xem lời giải nhé.</p>'
       : '<div class="ct-chua">⏳ Thầy đang hệ thống dạng toán thường gặp cho chương này – sắp có trong app.</div>';
     else if (ST.tab === 'ct') than = (c.pdf ? `<div class="ct-top"><a class="ct-pdf" href="${GOC + c.pdf}" target="_blank" rel="noopener" download>⬇ Tải PDF công thức chương ${esc(c.so)} (in A4)</a></div>` : '')
       + (c.ct || []).map((x, i) => `<div class="ct-it"><b class="t"><i>${i + 1}.</i>${esc(x.t)}</b><div class="ct-f" data-tex="${esc(tach(x.f))}"></div>${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}${x.vd ? `<div class="ct-nut"><button type="button" data-cta aria-expanded="false">👁 Xem ví dụ + lời giải</button></div><div class="ct-an" hidden>${vdHtml(x.vd)}</div>` : ''}</div>`).join('');
@@ -194,6 +215,27 @@
       than = (DS.length ? `<div class="sd-bai bk-loc" role="group" aria-label="Lọc bí kíp theo bài"><button type="button" data-bkb="" aria-pressed="${!loc}">Tất cả (${BK.length})</button>${DS.map(b => `<button type="button" data-bkb="${esc(b)}" aria-pressed="${loc === b}" title="${esc(b)}">${esc((b.match(/^Bài\s*\d+/) || [b])[0])} (${BK.filter(x => x.bai === b).length})</button>`).join('')}</div>` : '')
       + BK.map((x, i) => { if (loc && x.bai !== loc) return ''; const g = x.bai || (DS.length ? '⭐ Bí kíp trọng tâm cả chương' : ''); const hd = g && g !== cu ? `<div class="bk-nhom">${esc(g)}</div>` : ''; cu = g; return hd + BKIT(x, i); }).join('')
       + '<p class="ct-note">Bí kíp dùng để làm nhanh và kiểm tra đáp án; bài tự luận em vẫn trình bày theo cách SGK nhé.</p>'; }
+    /* bản 249: Dạng toán thường gặp theo đúng mã dạng App Giáo viên – công thức hiện sẵn, lời giải / đáp số ẩn đến khi bấm */
+    function DANG(c) {
+      const DG = c.dang || [], DS = [...new Set(DG.map(x => x.bai).filter(Boolean))], loc = DS.includes(ST.dgb) ? ST.dgb : '';
+      const dem = b => DG.filter(x => !b || x.bai === b).length;
+      let cu = null;
+      return `<div class="dg-gt">🧩 <b>${DG.length} dạng</b> khớp đúng mã dạng toán trên App Giáo viên. Mỗi dạng: công thức – lý thuyết → phương pháp → ví dụ mẫu giải chi tiết → bài tự luyện có đáp số. Tiểu dạng (dạng nâng cao) bấm vào tên để mở.</div>`
+        + (DS.length > 1 ? `<div class="sd-bai" role="group" aria-label="Lọc dạng theo bài"><button type="button" data-dgb="" aria-pressed="${!loc}">Tất cả (${dem('')})</button>${DS.map(b => `<button type="button" data-dgb="${esc(b)}" aria-pressed="${loc === b}" title="${esc(b)}">${esc((b.match(/^Bài\s*\d+/) || [b])[0])} (${dem(b)})</button>`).join('')}</div>` : '')
+        + DG.map(x => { if (loc && x.bai !== loc) return ''; const hd = x.bai && x.bai !== cu ? `<div class="bk-nhom">${esc(x.bai)}</div>` : ''; cu = x.bai; return hd + DGIT(x); }).join('')
+        + '<p class="ct-note">Học nhanh: đọc khung công thức → tự làm ví dụ → bấm “Lời giải chi tiết” để so → làm bài tự luyện rồi mới bấm “Đáp số” nhé.</p>';
+    }
+    function DGIT(x) {
+      const tieu = !!x.cha, f = x.f || [], lt = x.lt || [], vd = Array.isArray(x.vd) ? x.vd : (x.vd ? [x.vd] : []), tl = x.tl || [];
+      const lg = v => `${(v.b || []).map(s => `<div class="bu">${buoc(s)}</div>`).join('')}<div class="kl">Kết luận: ${ht(v.kl)}</div>`;
+      return `<div class="ct-it dg2${tieu ? ' tieu' : ''}"><button type="button" class="dg-h" data-dgt aria-expanded="${!tieu}"><span class="dg-ma">${tieu ? 'Tiểu dạng' : 'Dạng'} ${esc(x.ma)}</span><span class="dg-ten">${esc(x.t)}</span><i class="dg-mui" aria-hidden="true">▾</i></button>
+        <div class="dg-b"${tieu ? ' hidden' : ''}>${x.ghi ? `<div class="dg-ghi">📌 ${esc(x.ghi)}</div>` : ''}
+        ${(f.length || lt.length || x.hinh) ? `<div class="dg-lt"><div class="dg-nhan">📘 Công thức – lý thuyết</div>${f.map(t => `<div class="ct-f" data-tex="${esc(tach(t))}"></div>`).join('')}${lt.length ? `<ul>${lt.map(t => `<li>${ht(t)}</li>`).join('')}</ul>` : ''}${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}</div>` : ''}
+        ${(x.pp || []).length ? `<div class="ct-nut"><button type="button" data-cta="pp" aria-expanded="false">🧭 Phương pháp giải</button></div><div class="ct-an pp" data-k="pp" hidden><ol>${x.pp.map(p => `<li>${ht(p)}</li>`).join('')}</ol></div>` : ''}
+        ${vd.map((v, i) => `<div class="dg-vd"><div class="de"><b>Ví dụ ${vd.length > 1 ? i + 1 : 'mẫu'}.</b> ${ht(v.de)}</div>${v.hinh ? `<div class="ct-hinh">${v.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="lg${i}" aria-expanded="false">👁 Lời giải chi tiết</button></div><div class="ct-an" data-k="lg${i}" hidden>${lg(v)}</div></div>`).join('')}
+        ${tl.map((v, i) => `<div class="dg-tl"><div class="de"><b>✍ Bài tự luyện${tl.length > 1 ? ' ' + (i + 1) : ''}.</b> ${ht(v.de)}</div>${v.hinh ? `<div class="ct-hinh">${v.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="da${i}" aria-expanded="false">🔑 Đáp số</button></div><div class="ct-an kq" data-k="da${i}" hidden>${ht(v.da)}</div></div>`).join('')}
+        </div></div>`;
+    }
     function BKIT(x, i) { return `<div class="ct-it bk${x.sieu ? ' sieu' : ''}"><b class="t"><i>${x.sieu ? '⚡' : '🔥'} ${i + 1}.</i>${esc(x.t)}${x.sieu ? '<span class="ct-sieu">SIÊU BÍ KÍP</span>' : ''}</b><div class="ct-f" data-tex="${esc(tach(x.f))}"></div>${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="cm" aria-expanded="false">💡 Chứng minh / nguyên lí</button><button type="button" data-cta="vd" aria-expanded="false">👁 Ví dụ minh hoạ</button></div><div class="ct-an cm" data-k="cm" hidden>${esc(x.cm)}</div><div class="ct-an" data-k="vd" hidden>${vdHtml(x.vd)}</div></div>`; }
     ROOT.innerHTML = `<div class="ctw"><div class="ct-top"><button type="button" class="bk" data-ctds>◀ Các chương Toán ${esc(ST.lop)}</button></div>
       <div class="ct-h">Chương ${esc(c.so)}. ${esc(c.ten)}</div>
@@ -203,13 +245,15 @@
   }
   document.addEventListener('click', ev => {
     if (!ROOT || !ROOT.isConnected) return;
-    const t = ev.target.closest && ev.target.closest('[data-ctl],[data-ctc],[data-ctds],[data-cta],[data-sdm],[data-sdb],[data-bkb]'); if (!t || !ROOT.contains(t)) return;
+    const t = ev.target.closest && ev.target.closest('[data-ctl],[data-ctc],[data-ctds],[data-cta],[data-sdm],[data-sdb],[data-bkb],[data-dgb],[data-dgt]'); if (!t || !ROOT.contains(t)) return;
     if (t.dataset.sdb != null) { ST.sdi = +t.dataset.sdb; veCh(); return; }
     if (t.dataset.bkb != null) { ST.bkb = t.dataset.bkb; veCh(); return; }
+    if (t.dataset.dgb != null) { ST.dgb = t.dataset.dgb; veCh(); return; }
+    if (t.hasAttribute('data-dgt')) { const b = t.nextElementSibling; if (!b) return; const mo = b.hidden; b.hidden = !mo; t.setAttribute('aria-expanded', String(mo)); if (mo) toan(b); return; }
     if (t.dataset.sdm) { ST.sdm = t.dataset.sdm; try { localStorage.setItem('hs_ct_sdm', ST.sdm); } catch (e) { } veCh(); return; }
     if (t.dataset.ctl) { ST.lop = t.dataset.ctl; ST.ch = null; try { localStorage.setItem('hs_ct_lop', ST.lop); } catch (e) { } veDs(); return; }
     if (t.hasAttribute('data-ctds')) { ST.ch = null; veDs(); window.scrollTo(0, 0); return; }
-    if (t.dataset.ctc != null) { if (ST.ch !== +t.dataset.ctc) { ST.sdi = -1; ST.bkb = ''; } ST.ch = +t.dataset.ctc; ST.tab = t.dataset.ctt || 'lt'; veCh(); window.scrollTo(0, 0); return; }
+    if (t.dataset.ctc != null) { if (ST.ch !== +t.dataset.ctc) { ST.sdi = -1; ST.bkb = ''; ST.dgb = ''; } ST.ch = +t.dataset.ctc; ST.tab = t.dataset.ctt || 'lt'; veCh(); window.scrollTo(0, 0); return; }
     if (t.hasAttribute('data-cta')) {
       const it = t.closest('.ct-it'), k = t.dataset.cta, an = k ? it.querySelector(`.ct-an[data-k="${k}"]`) : it.querySelector('.ct-an');
       if (!an) return; const mo = an.hidden; an.hidden = !mo; t.setAttribute('aria-expanded', String(mo));
@@ -222,7 +266,7 @@
       try { const c = localStorage.getItem('hs_ct_lop'); if (/^1[0-2]$/.test(c || '')) l = c; } catch (e) { }
       if (!/^1[0-2]$/.test(l)) l = '12';
       let m = '2d'; try { m = localStorage.getItem('hs_ct_sdm') === '3d' ? '3d' : '2d'; } catch (e) { }
-      ST = { lop: l, ch: null, tab: 'lt', sdm: m, sdi: -1, bkb: '' }; veDs();
+      ST = { lop: l, ch: null, tab: 'lt', sdm: m, sdi: -1, bkb: '', dgb: '' }; veDs();
     }
   };
 })();

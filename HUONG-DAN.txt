@@ -1,3 +1,9 @@
+BẢN 249 (07/12/2026): APP HỌC SINH VIP – CÔNG THỨC TOÁN → 🧩 DẠNG TOÁN THƯỜNG GẶP THEO ĐÚNG DẠNG APP GIÁO VIÊN (MẪU: TOÁN 12 CHƯƠNG IV NGUYÊN HÀM – TÍCH PHÂN)
+  - 53 dạng/tiểu dạng khớp mã dạng App Giáo viên (Bài 11: 11, Bài 12: 12, Bài 13: 30). Mỗi dạng: khung Công thức – lý thuyết (hiện sẵn),
+    Phương pháp giải, ví dụ mẫu giải chi tiết (Bước 1… Kết luận, ẩn đến khi bấm), bài tự luyện có nút Đáp số. 68 ví dụ, 53 bài tự luyện, 35 hình.
+  - Nút lọc theo bài; tiểu dạng thu gọn, bấm tên để mở. Các chương khác giữ kiểu cũ cho đến khi làm tiếp.
+  - Files: hs/cong-thuc.js (V=249), hs/index.html (?v=249), hs/cong-thuc/l12.json. Không cần sửa Apps Script.
+
 BẢN 246 (07/12/2026): APP HỌC SINH VIP – CÔNG THỨC TOÁN: BÍ KÍP + SƠ ĐỒ TƯ DUY TỪNG BÀI
   - 150 bí kíp mới (lớp 10: 68, lớp 11: 50, lớp 12: 32; 78 siêu bí kíp, 59 hình mới), gắn theo bài, có nút lọc theo bài.
   - 79 sơ đồ tư duy theo từng bài (nút Cả chương / Bài 1 / Bài 2 …), vẫn 2D/3D.
