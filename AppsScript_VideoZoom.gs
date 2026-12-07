@@ -64,6 +64,7 @@ function vzChay() {
   if (!lock.tryLock(20000)) return;
   try {
     var ss = SpreadsheetApp.getActive(), log = vzLog_();
+    try { vzLichSu(); } catch (e) { Logger.log('Bổ sung lộ trình: ' + e); }   // làm tiếp phần bổ sung 3 tháng trước nếu còn
     var daXuLy = {};
     var lv = log.getLastRow() > 1 ? log.getRange(2, 2, log.getLastRow() - 1, 1).getValues() : [];
     lv.forEach(function (r) { daXuLy[r[0]] = 1; });
@@ -98,7 +99,7 @@ function vzChay() {
       if (!plCache) plCache = vzPlaylistCuaToi_();
       var pl = vzLayPlaylist_(ss, kq, plCache);
       var trongPl = YouTube.PlaylistItems.list('contentDetails', { playlistId: pl.id, videoId: v.id }).items || [];
-      if (!trongPl.length) YouTube.PlaylistItems.insert({ snippet: { playlistId: pl.id, resourceId: { kind: 'youtube#video', videoId: v.id } } }, 'snippet');
+      if (!trongPl.length) vzThem_(pl.id, v.id);
       // 3) link playlist vào lộ trình
       var link = 'https://www.youtube.com/playlist?list=' + pl.id;
       var cellLink = kq.sheet.getRange(kq.hang, kq.cotLink);
@@ -239,4 +240,101 @@ function vzLog_() {
 function vzNgay_(d, f) { return Utilities.formatDate(d, VZ_TZ, f); }
 function vzBao_(noiDung) {
   try { MailApp.sendEmail(Session.getEffectiveUser().getEmail(), '🎬 Video Zoom cần thầy xem', noiDung + '\n\nMở tab "' + VZ_LOG + '" trong Sheet lộ trình để xem.'); } catch (e) { }
+}
+
+/* ======================================================================
+ *  BỔ SUNG LỘ TRÌNH 3 THÁNG TRƯỚC (từ video đã quay) – chạy 1 lần, tự làm tiếp
+ *  • Đọc mọi video tải lên từ VZ_LS_TU đến trước tuần đầu của lộ trình.
+ *  • Video có "LỚP xx" trong tên → khoá (theo K20xx/2Kxx trong tên, không có thì theo lớp
+ *    ở THỜI KHOÁ BIỂU), ca (có chữ MỞ RỘNG = ca mở rộng), tuần = thứ Hai của buổi học.
+ *  • Chèn đủ các tuần còn thiếu lên đầu tab khoá (TUẦN ghi 0, -1, -2…), ghi tên bài
+ *    lấy từ tên video, tạo playlist "Không công khai" cho mỗi bài và cho video vào.
+ *  • YouTube giới hạn lượt mỗi ngày: hết lượt thì dừng, lần chạy 30 phút sau tự làm tiếp.
+ * ====================================================================== */
+var VZ_LS_TU = new Date(Date.UTC(2026, 8, 6, 17));    // từ thứ Hai 07/09/2026 (giờ VN)
+
+function vzLichSu() {
+  var P = PropertiesService.getScriptProperties();
+  if (P.getProperty('vzLichSuXong') === '1') return;
+  var ss = SpreadsheetApp.getActive(), tkb = vzDocTkb_(ss), log = vzLog_();
+  var lopKhoa = {}; tkb.forEach(function (c) { lopKhoa[c.lop] = c.khoa; });
+  // 1) đọc video tải lên
+  var ch = YouTube.Channels.list('contentDetails', { mine: true }).items[0], up = ch.contentDetails.relatedPlaylists.uploads;
+  var ids = [], tok, het = false;
+  do {
+    var r = YouTube.PlaylistItems.list('contentDetails', { playlistId: up, maxResults: 50, pageToken: tok });
+    (r.items || []).forEach(function (i) { if (new Date(i.contentDetails.videoPublishedAt) >= VZ_LS_TU) ids.push(i.contentDetails.videoId); else het = true; });
+    tok = r.nextPageToken;
+  } while (tok && !het);
+  var nhom = {};                                   // khoá|thứ Hai|ca → {bai[], vid[]}
+  for (var k = 0; k < ids.length; k += 50) {
+    (YouTube.Videos.list('snippet', { id: ids.slice(k, k + 50).join(',') }).items || []).forEach(function (v) {
+      var ten = v.snippet.title, lop = (ten.match(/(?:LỚP|Lớp|lớp)\s*(\d{1,2})/) || [])[1];
+      if (!lop) return;
+      var km = ten.match(/(?:K20|2K)(\d{2})/), khoa = km ? '2K' + (+km[1]) : lopKhoa[lop];
+      if (!khoa) return;
+      var mr = /MỞ RỘNG|Mở rộng|mở rộng|NÂNG CAO|Nâng cao|nâng cao|\bMR\b/.test(ten);
+      var d = new Date(v.snippet.publishedAt); if (+vzNgay_(d, 'H') < 5) d = new Date(d.getTime() - 6 * 3600e3);
+      var thu = +vzNgay_(d, 'u') % 7, hai = vzNgay_(new Date(d.getTime() - ((thu + 6) % 7) * 864e5), 'dd/MM/yyyy');
+      var bai = ten.replace(/(?:LỚP|Lớp|lớp)\s*\d{1,2}/, '').replace(/MỞ RỘNG|Mở rộng|mở rộng/, '').replace(/[-_ ]*(?:K20|2K)\d{2}\b/g, '')
+        .replace(/[-_ ]*VER\s*\d+/ig, '').replace(/\s*[-_]+\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      var key = khoa + '|' + hai + '|' + (mr ? 'MR' : 'CB');
+      if (!nhom[key]) nhom[key] = { khoa: khoa, lop: lop, hai: hai, mr: mr, bai: [], vid: [] };
+      if (nhom[key].bai.indexOf(bai) < 0) nhom[key].bai.push(bai);
+      nhom[key].vid.push(v.id);
+    });
+  }
+  // 2) chèn tuần còn thiếu vào từng tab khoá (chỉ làm 1 lần)
+  if (P.getProperty('vzLichSuHang') !== '1') {
+    var dsKhoa = {}; for (var key in nhom) dsKhoa[nhom[key].khoa] = nhom[key].lop;
+    for (var kh in dsKhoa) {
+      var sh = ss.getSheetByName('20' + ('0' + kh.replace(/^.*K/i, '')).slice(-2)); if (!sh) continue;
+      var v = sh.getDataRange().getDisplayValues(), h = v[1], dau = vzChuanNgay_(v[2][1]);
+      if (!dau) continue;
+      var p = dau.split('/'), t0 = new Date(Date.UTC(+p[2], +p[1] - 1, +p[0], 5)), tuan = [];
+      for (var w = 1; ; w++) { var tw = new Date(t0.getTime() - w * 7 * 864e5); if (tw < VZ_LS_TU) break; tuan.unshift({ so: 1 - w, ngay: vzNgay_(tw, 'dd/MM/yyyy') }); }
+      if (!tuan.length) continue;
+      var c = function (ten) { return h.indexOf(ten); };
+      var rows = tuan.map(function (tw) {
+        var row = h.map(function () { return ''; });
+        row[0] = tw.so; row[1] = tw.ngay; row[2] = dsKhoa[kh];
+        var cb = nhom[kh + '|' + tw.ngay + '|CB'], mr = nhom[kh + '|' + tw.ngay + '|MR'];
+        if (cb && c('CA CƠ BẢN · BÀI HỌC') >= 0) row[c('CA CƠ BẢN · BÀI HỌC')] = cb.bai.join(' / ');
+        if (mr && c('CA MỞ RỘNG · BÀI HỌC') >= 0) row[c('CA MỞ RỘNG · BÀI HỌC')] = mr.bai.join(' / ');
+        if (c('GHI CHÚ') >= 0) row[c('GHI CHÚ')] = 'Bổ sung 07/12/2026 từ video đã quay' + (cb || mr ? '' : ' – tuần này chưa có video');
+        return row;
+      });
+      sh.insertRowsBefore(3, rows.length);
+      sh.getRange(3, 1, rows.length, h.length).setValues(rows).setNumberFormat('@');
+    }
+    P.setProperty('vzLichSuHang', '1');
+  }
+  // 3) playlist + cho video vào (dừng khi hết lượt YouTube, lần sau làm tiếp)
+  var xong = JSON.parse(P.getProperty('vzLichSuVid') || '{}'), cache = vzPlaylistCuaToi_();
+  try {
+    for (var key in nhom) {
+      var g = nhom[key], tenPl = g.khoa + ' · Toán ' + g.lop + ' · ' + (g.mr ? 'Mở rộng ' : '') + g.bai.join(' / ') + (g.mr ? '' : ' · Ca cơ bản');
+      tenPl = tenPl.slice(0, 150);
+      var id = ''; for (var pid in cache) if (cache[pid].trim() === tenPl) { id = pid; break; }
+      if (!id) { id = YouTube.Playlists.insert({ snippet: { title: tenPl }, status: { privacyStatus: 'unlisted' } }, 'snippet,status').id; cache[id] = tenPl; }
+      g.vid.forEach(function (vid) {
+        if (xong[vid]) return;
+        vzThem_(id, vid);
+        xong[vid] = 1; log.appendRow([vzNgay_(new Date(), 'dd/MM/yyyy HH:mm'), vid, '', '', g.lop, g.khoa, g.mr ? 'Mở rộng' : 'Cơ bản', g.bai.join(' / '), 'https://www.youtube.com/playlist?list=' + id, 'XONG – bổ sung lộ trình', 'tuần ' + g.hai]);
+      });
+      // ghi link playlist vào lộ trình
+      var sh2 = ss.getSheetByName('20' + ('0' + g.khoa.replace(/^.*K/i, '')).slice(-2)), v2 = sh2.getDataRange().getDisplayValues();
+      var cl = v2[1].indexOf(g.mr ? 'LINK VIDEO MỞ RỘNG' : 'LINK VIDEO');
+      for (var i = 2; i < v2.length; i++) if (vzChuanNgay_(v2[i][1]) === g.hai) { sh2.getRange(i + 1, cl + 1).setValue('https://www.youtube.com/playlist?list=' + id); break; }
+    }
+    P.setProperty('vzLichSuXong', '1');
+  } finally { P.setProperty('vzLichSuVid', JSON.stringify(xong)); }
+}
+
+/* Cho video vào playlist, YouTube báo lỗi tạm thời thì đợi rồi thử lại (tối đa 4 lần). */
+function vzThem_(pl, vid) {
+  for (var i = 0; ; i++) {
+    try { return YouTube.PlaylistItems.insert({ snippet: { playlistId: pl, resourceId: { kind: 'youtube#video', videoId: vid } } }, 'snippet'); }
+    catch (e) { if (i >= 3 || /quota/i.test(String(e))) throw e; Utilities.sleep(3000 * (i + 1)); }
+  }
 }
