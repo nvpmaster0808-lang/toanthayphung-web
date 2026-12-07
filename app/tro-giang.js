@@ -4,6 +4,8 @@
    • Bấm vào → nhập mật khẩu trợ giảng → chọn LỚP 12, 11, 10… → danh sách đề VIP (mới nhất trên cùng; các phần của cùng
      1 bài đánh giá toàn diện gộp thành 1 thẻ) → bấm thẻ → BẢNG SHEET ĐỀ + ĐÁP ÁN BTVN của bài đó.
      Em nào có đề mà chưa có đáp án thì máy tự ghép nốt (giữ trang mở), rồi cập nhật bảng.
+   • Bản 254 (07/12/2026): bấm thẻ đề → 2 PHẦN: (1) Bảng Sheet đề + đáp án BTVN · (2) Danh sách báo cáo chi tiết bài kiểm tra VIP
+     (từng em: điểm từng phần, ĐTB, nút 📊 mở báo cáo giống bản gửi phụ huynh ngay trong app, có Tải PDF / Chia sẻ Zalo).
    • Đang ở chế độ trợ giảng: KHÔNG bấm được mục nào khác của App Giáo viên.
    • Thành viên VIP (đăng nhập Gmail, không phải thầy) KHÔNG bấm được mục Trợ giảng.
    • Tài khoản thầy (nvpmaster0808@gmail.com) dùng được tất cả.
@@ -54,7 +56,7 @@
   VIEWS.push('tg');
   const bd = () => document.getElementById('tgbd');
   const BOK = 'gvapp_tg_bo';      // nhớ cách gom phần → bài (12 giờ) để lần sau mở ngay
-  const S = { lop: '', ds: null, bo: (() => { try { const o = JSON.parse(localStorage.getItem(BOK) || 'null'); return o && Date.now() - o.t < 12 * 3600e3 ? o.bo : {}; } catch (e) { return {}; } })(), busy: false };
+  const S = { lop: '', ds: null, bo: (() => { try { const o = JSON.parse(localStorage.getItem(BOK) || 'null'); return o && Date.now() - o.t < 12 * 3600e3 ? o.bo : {}; } catch (e) { return {}; } })(), busy: false, phieu: {}, vip: null, vipP: null, bc: {} };
   const nhoBo = () => { try { localStorage.setItem(BOK, JSON.stringify({ t: Date.now(), bo: S.bo })); } catch (e) { } };
 
   function capNhatNav() {
@@ -146,9 +148,13 @@
     // bản 238: bảng thống kê + Sheet BTVN hiện NGAY DƯỚI đề vừa bấm (không còn nằm tít dưới cùng)
     if (nut) { nut.after(box); document.querySelectorAll('[data-tgbo]').forEach(x => x.classList.toggle('dangmo', x === nut)); }
     box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    const tieuDe = `<h2><span class="step">3</span>BẢNG SHEET ĐỀ + ĐÁP ÁN BTVN ĐỀ NÀY</h2><p style="margin:0 0 6px"><b>${E(o.ten || goc)}</b>${o.ds.length > 1 ? ` <span class="hint">(${E(o.ds.join(', '))})</span>` : ''}</p>`;
-    const st = h => { box.innerHTML = `<div class="card tgkq">${tieuDe}${h}</div>`; };
     if (!k) { veMatKhau(); return; }
+    // bản 254: 2 phần – PHẦN 1 bảng Sheet đề + đáp án BTVN · PHẦN 2 danh sách báo cáo chi tiết bài kiểm tra VIP
+    box.innerHTML = `<div id="tgkq1"></div><div id="tgkq2"></div>`;
+    const b1 = box.querySelector('#tgkq1');
+    veBaoCao(o, box.querySelector('#tgkq2'));
+    const tieuDe = `<h2><span class="step">1</span>PHẦN 1 · BẢNG SHEET ĐỀ + ĐÁP ÁN BTVN</h2><p style="margin:0 0 6px"><b>${E(o.ten || goc)}</b>${o.ds.length > 1 ? ` <span class="hint">(${E(o.ds.join(', '))})</span>` : ''}</p>`;
+    const st = h => { b1.innerHTML = `<div class="card tgkq">${tieuDe}${h}</div>`; };
     S.busy = true; let khoa = null;
     try { if (navigator.wakeLock) khoa = await navigator.wakeLock.request('screen'); } catch (e) { }
     try {
@@ -161,6 +167,7 @@
       st(the(j, `<div class="tgst">🔎 Đang kiểm tra em nào còn thiếu đáp án…</div>`));
       // ghép nốt ĐÁP ÁN cho em đã có phiếu đề mà chưa có đáp án
       const lj = await goi({ a: 'gv_vip_bt_list', key: k, made: goc });
+      if (lj && lj.ok) S.phieu[goc] = lj.phieu || [];
       const P = {}; ((lj && lj.phieu) || []).forEach(x => { if (x.link) P[x.ma] = P[x.ma] || x; if (x.linkDa) P[x.ma] = x; });
       const can = Object.values(P).filter(x => !x.linkDa).map(x => x.ma);
       if (can.length) {
@@ -173,6 +180,7 @@
             try { const r = await BTVNWEB.chuanBi({ post: b => goi(b), key: k, ma: can[i], made: goc }); if (r && r.linkDa) ok++; } catch (e) { }
           }
           const j2 = await goi({ a: 'gv_vip_bt_sheet', key: k, made: goc }); if (j2 && j2.ok) j = j2;
+          const lj2 = await goi({ a: 'gv_vip_bt_list', key: k, made: goc }, 1); if (lj2 && lj2.ok) S.phieu[goc] = lj2.phieu || [];
           st(the(j, `<div class="tgst">✔ <b>XONG</b> – đã ghép thêm đáp án cho ${ok}/${can.length} em${ok < can.length ? ' (em chưa ghép được: báo thầy)' : ''}.</div>`));
           return;
         }
@@ -180,10 +188,121 @@
       st(the(j, `<div class="tgst">✔ <b>Bảng đã đầy đủ.</b></div>`));
     } finally { S.busy = false; try { if (khoa) khoa.release(); } catch (e) { } }
   }
+  /* =====================================================================
+     BẢN 254 (07/12/2026) – PHẦN 2: DANH SÁCH BÁO CÁO CHI TIẾT BÀI KIỂM TRA VIP
+     Mỗi em đã làm bài: điểm từng phần, điểm TB, nút 📊 → mở NGAY TRONG APP đúng bản báo cáo gửi phụ huynh
+     (trang /?tgbc=<mã đề gốc>&hs=<mã số>, dựng bởi assets/giao-vien.js bản 254) – có Tải PDF / Chia sẻ Zalo.
+     Dữ liệu: lệnh gv_vip (mật khẩu trợ giảng, máy chủ đổi sang quyền thầy) – tải 1 lần, giữ 3 phút, gửi sẵn cho khung báo cáo.
+     ===================================================================== */
+  const nso = s => { const x = parseFloat(String(s == null ? '' : s).replace(',', '.')); return isFinite(x) ? x : null; };
+  const vn = x => String(Math.round(x * 100) / 100).replace('.', ',');
+  const ngay = s => { const m = String(s || '').match(/(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).getTime() : 0; };
+  const mau = x => x == null ? '' : x < 5 ? 'r' : x < 6.5 ? 'o' : x < 8 ? 'b' : 'g';
+  const css2 = document.createElement('style');
+  css2.textContent = `#tg .tgbc-top{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#tg .tgbc-top input{flex:1;min-width:180px;font-size:16px;padding:10px 12px;border:1.5px solid #d9c27a;border-radius:12px}
+#tg .tgbc-top select{font-size:15px;padding:9px 10px;border:1.5px solid #d9c27a;border-radius:12px;background:#fff}
+#tg .tgbc-l{display:grid;gap:8px;margin-top:8px}
+#tg .tgbc-r{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;background:#fff;border:1px solid #eadfba;border-radius:14px;padding:10px 12px}
+#tg .tgbc-r .n>b{display:block;color:#0b1f3a;font-size:16px}#tg .tgbc-r .n small{color:#5d6678;display:block}
+#tg .tgbc-r .n .d{font-size:13.5px;margin-top:3px;color:#1b2333}
+#tg .tgbc-r .tb{text-align:center;min-width:64px;border-radius:12px;padding:4px 8px;font-size:12px;color:#5d6678;background:#f6f8fc}
+#tg .tgbc-r .tb b{display:block;font-size:20px;color:#0b1f3a}
+#tg .tgbc-r .tb.r{background:#fdecea}#tg .tgbc-r .tb.r b{color:#c62828}#tg .tgbc-r .tb.o{background:#fff4d6}#tg .tgbc-r .tb.o b{color:#a15c00}
+#tg .tgbc-r .tb.b{background:#e3f2fd}#tg .tgbc-r .tb.b b{color:#1565c0}#tg .tgbc-r .tb.g{background:#e8f5e9}#tg .tgbc-r .tb.g b{color:#2e7d32}
+#tg .tgbc-r button{border:0;border-radius:999px;padding:10px 14px;font:700 14px inherit;cursor:pointer;background:#0b1f3a;color:#f1d27a;white-space:nowrap}
+#tg .tgbc-r.thieu{background:#fffaf0}
+@media(max-width:600px){#tg .tgbc-r{grid-template-columns:1fr auto}#tg .tgbc-r button{grid-column:1/-1}}
+#tgbcKhung{position:fixed;inset:0;z-index:9999;background:#0b1f3a;display:flex;flex-direction:column}
+#tgbcKhung .bar{display:flex;gap:10px;align-items:center;padding:8px 10px;color:#f1d27a;border-bottom:2px solid #d4af37;padding-top:max(8px,env(safe-area-inset-top))}
+#tgbcKhung .bar b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tgbcKhung .bar button{border:0;border-radius:999px;padding:9px 16px;font:700 14px inherit;cursor:pointer;background:linear-gradient(180deg,#f3d77d,#c9a227);color:#0b1f3a}
+#tgbcKhung iframe{flex:1;width:100%;border:0;background:#e9edf4}`;
+  document.head.appendChild(css2);
+  async function layVip(moi) {
+    if (!moi && S.vip && Date.now() - S.vip.t < 180e3) return S.vip.j;
+    if (!S.vipP) S.vipP = goi({ a: 'gv_vip', key: layKey() }, 2).then(j => { S.vipP = null; if (j && j.ok) S.vip = { t: Date.now(), j }; return j; }, () => { S.vipP = null; return null; });
+    return S.vipP;
+  }
+  async function veBaoCao(o, el, moi) {
+    if (!el) return;
+    const goc = o.bo, parts = (o.ds && o.ds.length ? o.ds : [goc]).map(x => String(x).toUpperCase()).sort((a, b) => soVip(a) - soVip(b));
+    const nhieu = parts.length > 1;
+    const khung = h => { el.innerHTML = `<div class="card tgkq" style="margin-top:12px"><h2><span class="step">2</span>PHẦN 2 · BÁO CÁO CHI TIẾT BÀI KIỂM TRA VIP</h2>${h}</div>`; };
+    khung(`<div class="tgst">⏳ Đang tải bài làm của cả lớp… (lần đầu có thể mất 10–20 giây)</div>`);
+    const j = await layVip(moi);
+    if (!el.isConnected) return;
+    if (!j || !j.ok) {
+      khung(`<div class="tgwarn">⚠ ${E((j && j.error) || 'Chưa tải được danh sách bài làm – mạng chập chờn.')}</div><p style="margin-top:10px"><button class="tgbtn line" data-tgbclai="${E(goc)}">↻ Tải lại</button></p>`);
+      if (j && /mật khẩu/i.test(j.error || '')) { datKey(''); capNhatNav(); }
+      return;
+    }
+    const H = {};
+    (j.bai || []).forEach(b => {
+      const i = parts.indexOf(String(b.made || '').toUpperCase()); if (i < 0) return;
+      const h = H[b.ma] = H[b.ma] || { ma: String(b.ma), ten: b.ten || b.ma, p: [] };
+      if (!h.p[i] || ngay(b.t) >= ngay(h.p[i].t)) h.p[i] = b;
+      if (b.ten) h.ten = b.ten;
+    });
+    const L = Object.values(H).map(h => {
+      const sc = h.p.filter(Boolean).map(b => nso(b.diem)).filter(x => x != null);
+      return Object.assign(h, { so: h.p.filter(Boolean).length, tb: sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : null, luc: Math.max(0, ...h.p.filter(Boolean).map(b => ngay(b.t))) });
+    });
+    S.bc[goc] = { L, parts };
+    if (!L.length) { khung(`<p class="hint">Chưa em nào nộp bài này.</p>`); return; }
+    const du = L.filter(h => h.so === parts.length), tbs = du.map(h => h.tb).filter(x => x != null), tbLop = tbs.length ? tbs.reduce((a, b) => a + b, 0) / tbs.length : null;
+    khung(`<div class="so"><div><small>Em đã làm</small><b>${L.length}</b></div>${nhieu ? `<div><small>Làm đủ ${parts.length} phần</small><b>${du.length}</b></div>` : ''}<div><small>Điểm TB lớp</small><b>${tbLop == null ? '–' : vn(tbLop)}</b></div><div><small>Dưới 5 điểm</small><b style="color:#c62828">${L.filter(h => h.tb != null && h.tb < 5).length}</b></div></div>
+      <p class="hint" style="margin:4px 0 6px">Bấm <b>📊 Xem báo cáo</b> để mở báo cáo chi tiết của em – <b>giống bản gửi Gmail phụ huynh</b>: điểm từng phần, từng câu đúng/sai, điểm mạnh – điểm yếu, kiến thức cần khắc phục, quy trình ôn tập. Dùng để tư vấn phụ huynh và đôn đốc em; trong báo cáo có nút <b>Tải PDF</b> / <b>Chia sẻ Zalo</b>.</p>
+      <div class="tgbc-top"><input type="search" data-tgbcloc="${E(goc)}" placeholder="🔎 Tìm tên hoặc mã số…"><select data-tgbcxep="${E(goc)}"><option value="tb">Điểm thấp → cao</option><option value="tbg">Điểm cao → thấp</option><option value="ten">Theo tên</option><option value="ma">Theo mã số</option></select><button class="tgbtn line" data-tgbclai="${E(goc)}" style="padding:9px 14px">↻ Tải lại</button></div>
+      <div class="tgbc-l" data-tgbcl="${E(goc)}"></div>`);
+    veDs(goc, el);
+  }
+  const tenRieng = s => String(s || '').trim().split(/\s+/).pop() || '';
+  function veDs(goc, el) {
+    const D = S.bc[goc]; if (!D) return;
+    const box = el.querySelector('[data-tgbcl]'); if (!box) return;
+    const q = ((el.querySelector('[data-tgbcloc]') || {}).value || '').trim().toLowerCase(), xep = (el.querySelector('[data-tgbcxep]') || {}).value || 'tb';
+    const nhieu = D.parts.length > 1, vnc = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
+    let L = D.L.filter(h => !q || vnc((h.ten + ' ' + h.ma).toLowerCase()).includes(vnc(q)));
+    const cmpT = (a, b) => tenRieng(a.ten).localeCompare(tenRieng(b.ten), 'vi') || a.ten.localeCompare(b.ten, 'vi');
+    L.sort(xep === 'ten' ? cmpT : xep === 'ma' ? (a, b) => a.ma.localeCompare(b.ma) : (a, b) => ((xep === 'tbg' ? -1 : 1) * ((a.tb == null ? 99 : a.tb) - (b.tb == null ? 99 : b.tb))) || cmpT(a, b));
+    box.innerHTML = L.map((h, i) => {
+      const d = D.parts.map((m, k) => { const b = h.p[k]; return nhieu ? `P${k + 1} <b>${b ? E(String(b.diem).replace('.', ',')) : '<span style="color:#b26a00">chưa làm</span>'}</b>` : `Điểm <b>${b ? E(String(b.diem).replace('.', ',')) : '–'}</b>`; }).join(' · ');
+      const luc = h.luc ? new Date(h.luc).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '';
+      return `<div class="tgbc-r${nhieu && h.so < D.parts.length ? ' thieu' : ''}"><div class="n"><b>${i + 1}. ${E(h.ten)}</b><small>Mã ${E(h.ma)}${nhieu ? ` · ${h.so}/${D.parts.length} phần` : ''}${luc ? ' · nộp ' + E(luc) : ''}</small><div class="d">${d}</div></div>
+        <div class="tb ${mau(h.tb)}">${nhieu ? 'ĐTB' : 'Điểm'}<b>${h.tb == null ? '–' : vn(h.tb)}</b></div><button type="button" data-tgbcxem="${E(h.ma)}" data-tgbcgoc="${E(goc)}" data-tgbcten="${E(h.ten)}">📊 Xem báo cáo</button></div>`;
+    }).join('') || '<p class="hint">Không có em nào khớp.</p>';
+  }
+  /* mở báo cáo NGAY TRONG APP (khung toàn màn hình) – App gửi sẵn mật khẩu (2 phút) + dữ liệu đã tải cho trang báo cáo */
+  function moBaoCao(goc, ma, ten) {
+    try { localStorage.setItem('gv_tg_bc', JSON.stringify({ k: layKey(), t: Date.now() })); } catch (e) { }
+    const cu = document.getElementById('tgbcKhung'); if (cu) cu.remove();
+    const ov = document.createElement('div'); ov.id = 'tgbcKhung';
+    ov.innerHTML = `<div class="bar"><b>📊 ${E(ten)} · ${E(ma)} · ${E(goc)}</b><button type="button" id="tgbcDong">✕ Đóng</button></div><iframe title="Báo cáo chi tiết" allow="web-share; clipboard-write" src="/?tgbc=${encodeURIComponent(goc)}&hs=${encodeURIComponent(ma)}"></iframe>`;
+    document.body.appendChild(ov); document.body.style.overflow = 'hidden';
+    ov.querySelector('#tgbcDong').onclick = dongBaoCao;
+    history.pushState({ tgbc: 1 }, '', location.href);
+  }
+  function dongBaoCao() {
+    const ov = document.getElementById('tgbcKhung'); if (!ov) return;
+    ov.remove(); document.body.style.overflow = ''; try { localStorage.removeItem('gv_tg_bc'); } catch (e) { }
+    if (history.state && history.state.tgbc) history.back();
+  }
+  window.addEventListener('popstate', () => { const ov = document.getElementById('tgbcKhung'); if (ov) { ov.remove(); document.body.style.overflow = ''; try { localStorage.removeItem('gv_tg_bc'); } catch (e) { } } });
+  window.addEventListener('message', ev => {
+    if (ev.origin !== location.origin || !ev.data || !ev.data.tgbcCan) return;
+    const f = document.querySelector('#tgbcKhung iframe'); if (!f || ev.source !== f.contentWindow) return;
+    const goc = String(ev.data.goc || '');
+    try { ev.source.postMessage({ tgbcData: { vip: S.vip && S.vip.j, phieu: S.phieu[goc] || null } }, location.origin); } catch (e) { }
+  });
   bd().addEventListener('click', e => {
     const l = e.target.closest('[data-tglop]'); if (l && !l.disabled) { chonLop(l.dataset.tglop); return; }
+    const x = e.target.closest('[data-tgbcxem]'); if (x) { moBaoCao(x.dataset.tgbcgoc, x.dataset.tgbcxem, x.dataset.tgbcten); return; }
+    const r = e.target.closest('[data-tgbclai]'); if (r) { const g = r.dataset.tgbclai, el = r.closest('#tgkq2'); if (el) veBaoCao(S.bo[g] || { bo: g, ds: [g] }, el, true); return; }
     const b = e.target.closest('[data-tgbo]'); if (b) { moBang(b.dataset.tgbo, b); }
   });
+  bd().addEventListener('input', e => { const t = e.target.closest('[data-tgbcloc],[data-tgbcxep]'); if (!t) return; const el = t.closest('#tgkq2'); if (el) veDs(t.dataset.tgbcloc || t.dataset.tgbcxep, el); });
+  bd().addEventListener('change', e => { const t = e.target.closest('[data-tgbcxep]'); if (!t) return; const el = t.closest('#tgkq2'); if (el) veDs(t.dataset.tgbcxep, el); });
   capNhatNav();
   if (cheDoTG() || location.hash === '#tg') setTimeout(() => _show('tg'), 0);
 })();

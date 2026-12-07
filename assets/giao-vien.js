@@ -1343,6 +1343,129 @@ window.CAU_HINH_GV = Object.assign({
     body.addEventListener("change", ev => { if (ev.target.id === "gv2First") { ev.stopPropagation(); G.first = ev.target.checked; renderHome(); } }, true);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bind2); else bind2();
+
+  /* =========================================================
+     BẢN 254 (07/12/2026) – BÁO CÁO CHI TIẾT BÀI VIP CHO TRỢ GIẢNG
+     App Giáo viên → Trợ giảng → lớp → đề VIP → PHẦN 2 → bấm tên em → mở link /?tgbc=<mã đề gốc>&hs=<mã số>
+     • Mở trong khung của App: App gửi sẵn dữ liệu đề VIP (postMessage) và mật khẩu trợ giảng (localStorage gv_tg_bc,
+       hạn 2 phút, đọc xong xoá ngay) → không tải lại, không phải nhập mật khẩu.
+     • Mở riêng ngoài App: đã vào khu vực giáo viên trong phiên này thì dùng luôn, chưa thì hỏi mật khẩu.
+     • Nội dung GIỐNG HỆT bản gửi Gmail phụ huynh: bài nhiều phần đã làm đủ → phiếu ĐÁNH GIÁ TOÀN DIỆN
+       (tổng quát, ưu/nhược điểm, kiến thức cần khắc phục, quy trình ôn tập 4 bước, chi tiết từng phần);
+       còn lại → báo cáo chi tiết từng phần em đã làm (kèm phiếu BTVN nếu có).
+     • Nút 📥 Tải PDF · 📤 Chia sẻ (Zalo, Messenger…) để trợ giảng gửi phụ huynh.
+     ========================================================= */
+  (function tgBaoCao() {
+    let Q; try { Q = new URLSearchParams(location.search); } catch (e) { return; }
+    const goc0 = String(Q.get("tgbc") || "").toUpperCase().trim(), hsMa = String(Q.get("hs") || "").trim();
+    if (!/^VIP\d{1,5}$/.test(goc0) || !/^[0-9A-Za-z-]{4,20}$/.test(hsMa)) return;
+    try { history.replaceState(null, "", location.pathname); } catch (e) { }
+    const trongKhung = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+    const S = { pages: null, blob: null, ten: "", busy: false };
+    const st = document.createElement("style");
+    st.textContent = `#tgbcOv{position:fixed;inset:0;z-index:10000;background:#e9edf4;display:flex;flex-direction:column;visibility:visible!important}
+#tgbcOv .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 10px;background:#0b1f3a;color:#f1d27a;border-bottom:2px solid #d4af37}
+#tgbcOv .bar b{flex:1;min-width:160px;font:700 15px/1.3 "Be Vietnam Pro",system-ui,sans-serif}
+#tgbcOv .bar button{border:0;border-radius:999px;padding:9px 14px;font:700 14px system-ui,sans-serif;cursor:pointer;background:linear-gradient(180deg,#f3d77d,#c9a227);color:#0b1f3a}
+#tgbcOv .bar button.x{background:#fff;color:#0b1f3a}#tgbcOv .bar button:disabled{opacity:.45;cursor:default}
+#tgbcBd{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 6px 48px}
+#tgbcBd .rp-page{margin:0 auto 16px;box-shadow:0 4px 18px rgba(11,31,58,.14);border-radius:6px}
+#tgbcBd .w{max-width:794px;margin:0 auto 12px;background:#fff;border:1.5px solid #d4af37;border-radius:14px;padding:14px 16px;font:15px/1.55 "Be Vietnam Pro",system-ui,sans-serif;color:#1b2333}
+#tgbcBd .w.warn{background:#fff8e1}#tgbcBd .w input{width:100%;font-size:17px;padding:11px 12px;border:1.5px solid #d9c27a;border-radius:10px;margin:8px 0}
+#tgbcBd .w button{border:0;border-radius:999px;padding:10px 18px;font:700 15px system-ui,sans-serif;cursor:pointer;background:#0b1f3a;color:#f1d27a}
+#tgbcBd .tt{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#tgbcBd .tt span{background:#f6f8fc;border:1px solid #e1e8f3;border-radius:10px;padding:6px 10px;font-size:14px}
+#tgbcOv.khung .bar{justify-content:flex-end;padding:6px 10px}#tgbcOv.khung .bar b{display:none}
+body.tgbc-mo{overflow:hidden!important}body.tgbc-mo #toast{z-index:10001}`;
+    document.head.appendChild(st);
+    const ov = document.createElement("div"); ov.id = "tgbcOv"; if (trongKhung) ov.className = "khung";
+    ov.innerHTML = `<div class="bar"><b id="tgbcTen">📊 Báo cáo chi tiết bài VIP · ${esc(hsMa)}</b><button type="button" id="tgbcPdf" disabled>📥 Tải PDF</button><button type="button" id="tgbcChia" disabled>📤 Chia sẻ</button>${trongKhung ? "" : `<button type="button" class="x" id="tgbcX">✕ Đóng</button>`}</div><div id="tgbcBd"><div class="w">⏳ Đang mở báo cáo của em <b>${esc(hsMa)}</b>…</div></div>`;
+    const gan = () => { document.body.appendChild(ov); document.body.classList.add("tgbc-mo"); };
+    if (document.body) gan(); else document.addEventListener("DOMContentLoaded", gan);
+    const bd = () => document.getElementById("tgbcBd");
+    const vn2 = x => String(Math.round(x * 100) / 100).replace(".", ",");
+    function layKey() {
+      let k = "";
+      try { const o = JSON.parse(localStorage.getItem("gv_tg_bc") || "null"); localStorage.removeItem("gv_tg_bc"); if (o && o.k && Date.now() - (+o.t || 0) < 120000) k = String(o.k); } catch (e) { }
+      if (!k) { try { k = sessionStorage.getItem("gv_pass") || ""; } catch (e) { } }
+      return k;
+    }
+    function hoiApp() {                       // xin dữ liệu App Giáo viên đã tải sẵn (đỡ phải tải lại vài MB)
+      if (!trongKhung) return Promise.resolve(null);
+      return new Promise(ok => {
+        let xong = false; const h = ev => { if (ev.origin !== location.origin || !ev.data || !ev.data.tgbcData) return; xong = true; window.removeEventListener("message", h); ok(ev.data.tgbcData); };
+        window.addEventListener("message", h);
+        try { window.parent.postMessage({ tgbcCan: 1, ma: hsMa, goc: goc0 }, location.origin); } catch (e) { }
+        setTimeout(() => { if (!xong) { window.removeEventListener("message", h); ok(null); } }, 2500);
+      });
+    }
+    function hoiMk(loi) {
+      bd().innerHTML = `<div class="w"><b>🔑 Mật khẩu trợ giảng</b><p style="margin:4px 0 0;color:${loi ? "#c62828" : "#5d6678"}">${esc(loi || "Nhập mật khẩu trợ giảng (hoặc mật khẩu khu vực giáo viên) để xem báo cáo của em " + hsMa + ".")}</p>
+        <input type="password" id="tgbcMk" autocomplete="current-password" placeholder="Mật khẩu"><button type="button" id="tgbcVao">Xem báo cáo</button></div>`;
+      const ip = document.getElementById("tgbcMk"), go = () => { const k = ip.value.trim(); if (k) chay(k, true); };
+      ip.focus(); ip.onkeydown = e => { if (e.key === "Enter") go(); }; document.getElementById("tgbcVao").onclick = go;
+    }
+    const loiBox = (t, k) => { bd().innerHTML = `<div class="w warn">⚠ ${t}<div style="margin-top:10px"><button type="button" id="tgbcLai">↻ Thử lại</button></div></div>`; document.getElementById("tgbcLai").onclick = () => chay(k, true); };
+    async function chay(k, tuTai) {
+      if (S.busy) return; S.busy = true;
+      try {
+        bd().innerHTML = `<div class="w">⏳ Đang tải bài làm của em <b>${esc(hsMa)}</b>…</div>`;
+        const app = tuTai ? null : await hoiApp();
+        let j = app && app.vip && app.vip.ok ? app.vip : null;
+        if (!j) {
+          if (!k) { hoiMk(); return; }
+          bd().innerHTML = `<div class="w">⏳ Đang tải dữ liệu đề VIP… (lần đầu có thể mất 10–20 giây)</div>`;
+          j = await vipPost({ a: "gv_vip", key: k }).catch(() => null);
+          if (!j || !j.ok) { if (j && /mật khẩu|quá nhiều|khoá/i.test(j.error || "")) hoiMk(j.error); else loiBox(esc((j && j.error) || "Mạng chập chờn – chưa tải được dữ liệu."), k); return; }
+          try { if (tuTai) sessionStorage.setItem("gv_pass", k); } catch (e) { }
+        }
+        vipApply(j);
+        const d = G.vip.de.find(x => btGoc(x) === goc0) || G.vip.de.find(x => x.ma === goc0);
+        if (!d) { loiBox(`Không tìm thấy đề ${esc(goc0)} trên máy chủ.`, k); return; }
+        const ps = btParts(d), o = btHs(ps)[hsMa];
+        if (!o) { bd().innerHTML = `<div class="w warn">Em mã số <b>${esc(hsMa)}</b> chưa nộp phần nào của đề ${esc(goc0)}.</div>`; return; }
+        const rs = ps.map(p => o[p.ma]).filter(Boolean), du = rs.length === ps.length, ten = rs[0].name;
+        S.ten = ten;
+        // link phiếu BTVN của em (để báo cáo có link + QR phiếu BTVN như bản gửi phụ huynh)
+        let phieu = app && Array.isArray(app.phieu) ? app.phieu : null;
+        if (!phieu && k) { const lj = await vipPost({ a: "gv_vip_bt_list", key: k, made: btGoc(d) }).catch(() => null); phieu = (lj && lj.phieu) || []; }
+        const pf = (phieu || []).filter(x => x.ma === hsMa && x.link).pop(), link = pf ? pf.link : "";
+        S.pages = ps.length > 1 && du ? phieuTD(hsMa, rs, ps, link)
+          : rs.map(r => { let h = vipDoc(r); if (link && ps.length === 1) h = h.replace(/<\/div>\s*$/, btBlock(link) + "</div>"); return h; });
+        const sc = rs.map(r => +r.res.score || 0), tb = sc.reduce((a, b) => a + b, 0) / (sc.length || 1);
+        const tenPh = p => ps.length > 1 ? "Phần " + (ps.indexOf(p) + 1) : "Điểm";
+        const thieu = ps.filter(p => !o[p.ma]).map(p => tenPh(p));
+        document.getElementById("tgbcTen").textContent = "📊 " + ten + " · " + hsMa + " · " + goc0;
+        bd().innerHTML = `<div class="w"><b>Tóm tắt nhanh cho trợ giảng</b> – ${esc(ten)} (mã ${esc(hsMa)})
+          <div class="tt">${ps.map(p => `<span>${esc(tenPh(p))}: <b>${o[p.ma] ? vn(o[p.ma].res.score) : "chưa làm"}</b></span>`).join("")}${ps.length > 1 ? `<span>Điểm TB phần đã làm: <b>${vn2(tb)}</b></span>` : ""}${pf ? `<span><a href="${esc(pf.link)}" target="_blank" rel="noopener">📗 Phiếu BTVN của em</a></span>` : ""}</div>
+          ${thieu.length ? `<p style="margin:8px 0 0;color:#8a6a14">⚠ Em chưa làm: <b>${esc(thieu.join(", "))}</b> – nhắc em làm bù; làm đủ các phần mới có phiếu đánh giá toàn diện. Dưới đây là báo cáo các phần em đã làm.</p>` : ""}
+          <p style="margin:8px 0 0;font-size:13.5px;color:#5d6678">Báo cáo dưới đây giống bản gửi Gmail phụ huynh. Bấm <b>📥 Tải PDF</b> hoặc <b>📤 Chia sẻ</b> để gửi phụ huynh qua Zalo.</p></div>${S.pages.join("")}`;
+        typeset(bd()); try { await window.qrFill(bd()); } catch (e) { }
+        S.blob = null; ["tgbcPdf", "tgbcChia"].forEach(i => { const b = document.getElementById(i); if (b) b.disabled = false; });
+      } finally { S.busy = false; }
+    }
+    const tenFile = () => fileName("Bao-cao-" + hsMa + "-" + S.ten + "-" + goc0);
+    async function taoPdf(btn) {
+      if (S.blob) return S.blob;
+      const cu = btn.textContent; btn.disabled = true;
+      try {
+        const blobs = [];
+        for (let i = 0; i < S.pages.length; i++) { btn.textContent = `⏳ Trang ${i + 1}/${S.pages.length}…`; try { const b = await pdfMake(S.pages[i], { blob: true, nhanh: true }); if (b) blobs.push(b); } catch (e) { console.warn(e); } }
+        btn.textContent = "⏳ Đang gộp…"; S.blob = await tdGop(blobs); return S.blob;
+      } finally { btn.textContent = cu; btn.disabled = false; }
+    }
+    function taiVe(blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = tenFile() + ".pdf"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
+    ov.addEventListener("click", async ev => {
+      const b = ev.target.closest("button"); if (!b) return;
+      if (b.id === "tgbcX") { location.href = "/"; return; }
+      if (!S.pages || (b.id !== "tgbcPdf" && b.id !== "tgbcChia")) return;
+      const blob = await taoPdf(b); if (!blob) { toast("Chưa tạo được PDF – bấm lại nhé"); return; }
+      if (b.id === "tgbcPdf") { taiVe(blob); toast("✔ Đã tải báo cáo PDF"); return; }
+      const f = new File([blob], tenFile() + ".pdf", { type: "application/pdf" });
+      try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Báo cáo bài VIP – " + S.ten, text: "Báo cáo chi tiết bài kiểm tra VIP của em " + S.ten + " (" + hsMa + ")" }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+      taiVe(blob); toast("Máy chưa chia sẻ trực tiếp được – đã tải PDF, thầy/cô gửi file qua Zalo nhé");
+    });
+    setTimeout(() => chay(layKey(), false), 300);
+  })();
 })();
 /* báo cho trang chính biết file này đã nạp xong */
 if (window.__gvResolve) window.__gvResolve();
