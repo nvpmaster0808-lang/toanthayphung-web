@@ -248,7 +248,7 @@ function vzBao_(noiDung) {
  *  • Đọc mọi video tải lên từ VZ_LS_TU đến trước tuần đầu của lộ trình.
  *  • Video có "LỚP xx" trong tên → khoá (theo K20xx/2Kxx trong tên, không có thì theo lớp
  *    ở THỜI KHOÁ BIỂU), ca (có chữ MỞ RỘNG = ca mở rộng), tuần = thứ Hai của buổi học.
- *  • Chèn đủ các tuần còn thiếu lên đầu tab khoá (TUẦN ghi 0, -1, -2…), ghi tên bài
+ *  • Chèn đủ các tuần còn thiếu lên đầu tab khoá (đã chạy 07/12/2026; cột TUẦN sau đó được đánh lại theo tuần năm học: tuần 1 = 07/09/2026, QĐ 2308/QĐ-BGDĐT), ghi tên bài
  *    lấy từ tên video, tạo playlist "Không công khai" cho mỗi bài và cho video vào.
  *  • YouTube giới hạn lượt mỗi ngày: hết lượt thì dừng, lần chạy 30 phút sau tự làm tiếp.
  * ====================================================================== */
