@@ -5,6 +5,12 @@ Disallow: /luyen-vecto/
 Disallow: /_seo/
 Disallow: /app/
 Disallow: /btvn/
+# Bản 247 (07/12/2026): link lọc bằng JS (/?lop=…, /?ld=…) chỉ là trang chủ lọc sẵn, đã có thẻ chính tắc về trang chủ.
+# Chặn để Google dồn lượt thu thập cho trang tài liệu, đề online, bài viết thật (/toan-6/ … /toan-12/ đã có đủ link).
+Disallow: /*?lop=
+Disallow: /*?ld=
+Disallow: /*&lop=
+Disallow: /*&ld=
 
 # Bot không mang lại học sinh, chỉ tốn lượt truy cập
 User-agent: GoogleOther
