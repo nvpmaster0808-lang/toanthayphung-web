@@ -501,6 +501,65 @@ window.CAU_HINH_GV = Object.assign({
   }
   const toLocalInput = s => { const m = String(s || "").match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2})[:h](\d{2})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}T${m[4].padStart(2, "0")}:${m[5]}` : ""; };
   const fromLocalInput = v => { const m = String(v || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/); return m ? `${m[3]}/${m[2]}/${m[1]} ${m[4]}:${m[5]}` : ""; };
+  /* ---------- BẢN 246 (07/12/2026): TIN NHẮN ZALO TỔNG KẾT LỚP – thầy / trợ giảng bấm "Sao chép" rồi dán vào nhóm Zalo ----------
+     Đề lẻ: điểm từng em (bài mới nhất của mỗi mã). Bộ đánh giá toàn diện: điểm TB các phần, chỉ em đã nộp đủ phần. */
+  function zlData(d) {
+    const ps = btParts(d), bo = ps.length > 1, rows = [], thieu = [];
+    if (bo) {
+      const hs = btHs(ps);
+      Object.keys(hs).forEach(m => { const o = hs[m], rs = ps.map(p => o[p.ma]).filter(Boolean);
+        if (rs.length === ps.length) rows.push({ ten: rs[0].name, ma: m, sc: rs.reduce((a, r) => a + (+r.res.score || 0), 0) / rs.length });
+        else thieu.push(rs[0].name + " (" + rs.length + "/" + ps.length + " phần)"); });
+    } else {
+      const last = {}; vipList(d.ma).forEach(r => { if (!last[r.hsMa] || (last[r.hsMa].date || 0) < (r.date || 0)) last[r.hsMa] = r; });
+      Object.keys(last).forEach(m => rows.push({ ten: last[m].name, ma: m, sc: +last[m].res.score || 0 }));
+    }
+    rows.sort((a, b) => b.sc - a.sc);
+    return { ps, bo, rows, thieu, daMo: ps.every(p => p.daMo) };
+  }
+  function zlText(d, op) {
+    const z = zlData(d), R = z.rows, f = x => String(Math.round(x * 100) / 100).replace(".", ","), now = new Date();
+    const ngay = String(now.getDate()).padStart(2, "0") + "/" + String(now.getMonth() + 1).padStart(2, "0") + "/" + now.getFullYear();
+    const ten = z.bo ? (String(d.ten || "").replace(/\s*[-–·]?\s*(PHẦN|Phần)\s*\d+.*$/, "") || btGoc(d)) : d.ten;
+    const L = [`📢 KẾT QUẢ ${z.bo ? "BÀI ĐÁNH GIÁ TOÀN DIỆN" : "BÀI KIỂM TRA"}: ${ten}`, `📅 Lớp ${d.lop || "–"} · cập nhật ${ngay}`, ""];
+    if (!R.length) { L.push("⏳ Chưa có em nào " + (z.bo ? "nộp đủ các phần." : "nộp bài.")); }
+    else {
+      const tb = R.reduce((a, r) => a + r.sc, 0) / R.length;
+      L.push(`👥 Đã làm${z.bo ? " đủ " + z.ps.length + " phần" : ""}: ${R.length} em · Điểm TB cả lớp: ${f(tb)}`);
+      const bins = [["9 – 10", r => r.sc >= 9], ["8 – dưới 9", r => r.sc >= 8 && r.sc < 9], ["6,5 – dưới 8", r => r.sc >= 6.5 && r.sc < 8], ["5 – dưới 6,5", r => r.sc >= 5 && r.sc < 6.5], ["dưới 5", r => r.sc < 5]];
+      L.push("📊 Phổ điểm: " + bins.map(([n, t]) => [n, R.filter(t).length]).filter(x => x[1]).map(x => x[0] + ": " + x[1] + " em").join(" · "));
+      if (op.top) {
+        const G8 = R.filter(r => r.sc >= 8), C = G8.length ? G8 : R.slice(0, 3);   // tuyên dương em từ 8 điểm (tối đa 5, đồng điểm thì lấy hết); lớp chưa ai 8 thì 3 em cao nhất
+        let k = Math.min(5, C.length); while (k < C.length && C[k].sc === C[k - 1].sc) k++;
+        L.push("", "🏆 TUYÊN DƯƠNG:"); C.slice(0, k).forEach((r, i) => L.push(`${["🥇", "🥈", "🥉"][i] || "⭐"} ${r.ten} – ${f(r.sc)} điểm`));
+      }
+      if (op.bang) { L.push("", "📋 BẢNG ĐIỂM CẢ LỚP:"); R.forEach((r, i) => L.push(`${i + 1}. ${r.ten} – ${f(r.sc)}`)); }
+    }
+    if (z.thieu.length) L.push("", `⏰ Chưa làm đủ các phần (${z.thieu.length} em): ${z.thieu.join(", ")} – các em hoàn thành sớm nhé!`);
+    L.push("", z.daMo ? "📨 Báo cáo chi tiết + phiếu BTVN của từng em đã được gửi về Gmail của học sinh và phụ huynh."
+      : "📨 Báo cáo chi tiết + phiếu BTVN của từng em sẽ được gửi về Gmail học sinh và phụ huynh khi cả lớp làm xong.");
+    L.push("📝 Các em vào App Học sinh VIP: https://toanthayphung.vn/hs/ → \"BTVN TUẦN NÀY\" để làm bài tập về nhà và \"Khắc phục lỗi sai ĐỀ VIP\" để làm lại câu sai.");
+    if (op.loi) L.push("", "💪 Em nào điểm chưa như mong muốn đừng nản: làm hết BTVN và khắc phục câu sai, tuần sau chắc chắn tiến bộ!");
+    L.push("", "Thầy Phùng – Zalo 0365.201.693");
+    return L.join("\n");
+  }
+  function zlCard(d) {
+    return `<div class="vc" style="grid-column:1/-1;border:2px solid #0068ff;background:#f3f8ff"><h5>💬 TIN NHẮN ZALO GỬI NHÓM LỚP</h5>
+      <p>Tin tổng kết lớp soạn sẵn từ kết quả mới nhất – thầy / trợ giảng bấm <b>📋 Sao chép</b> rồi dán vào nhóm Zalo (sửa trực tiếp trong ô trước khi chép cũng được).</p>
+      <div class="vrow" style="flex-wrap:wrap;gap:6px 14px;font-size:13px">
+        <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="gvZlOp" data-k="top" checked> Tuyên dương các em từ 8 điểm (tối đa 5)</label>
+        <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="gvZlOp" data-k="bang"> Kèm bảng điểm cả lớp</label>
+        <label style="display:flex;gap:5px;align-items:center"><input type="checkbox" class="gvZlOp" data-k="loi" checked> Lời động viên</label></div>
+      <textarea id="gvZlTxt" rows="12" style="width:100%;box-sizing:border-box;margin-top:8px;font:13.5px/1.5 system-ui,sans-serif;padding:8px;border:1px solid #b9cdf0;border-radius:8px">${esc(zlText(d, { top: true, bang: false, loi: true }))}</textarea>
+      <div class="vrow" style="flex-wrap:wrap;gap:8px;margin-top:6px"><button class="btn btn-gold" type="button" id="gvZlCopy" style="font-weight:800">📋 Sao chép tin Zalo</button>
+        <a class="btn btn-line" href="https://chat.zalo.me/" target="_blank" rel="noopener">💬 Mở Zalo web</a></div>
+      <small>Trên điện thoại: bấm Sao chép → mở app Zalo → vào nhóm lớp → giữ ô chat → Dán.</small></div>`;
+  }
+  async function zlCopy() {
+    const ta = $("#gvZlTxt"); if (!ta) return; const t = ta.value;
+    try { await navigator.clipboard.writeText(t); toast("✔ Đã sao chép – thầy mở nhóm Zalo và dán vào nhé"); }
+    catch (e) { ta.focus(); ta.select(); try { document.execCommand("copy"); toast("✔ Đã sao chép – thầy mở nhóm Zalo và dán vào nhé"); } catch (x) { toast("Thầy giữ vào ô tin nhắn → Chọn tất cả → Sao chép nhé"); } }
+  }
   function renderVip(ma) {
     const d = G.vip.de.find(x => x.ma === ma); if (!d) { renderHome(); return; }
     G.view = "vip"; G.vipMa = ma; setUrl("/giao-vien");
@@ -511,6 +570,7 @@ window.CAU_HINH_GV = Object.assign({
       <p class="gv2-sub">Lớp ${esc(d.lop || "–")} · ${d.tg} phút · ${(d.qs || []).length} câu · ${l.length} bài đã nộp${G.vip.luc ? " · dữ liệu lúc " + esc(G.vip.luc) : ""}${G.vip.quota != null ? " · Thư còn gửi được hôm nay (Gmail + Brevo): " + G.vip.quota + " thư" : ""}</p>
       <div class="gv-vip">
         ${btCard(d)}
+        ${zlCard(d)}
         <div class="vc"><h5>🔑 Pass làm bài</h5><p>Pass hiện tại: <b class="vp">${esc(d.pass || "chưa đặt")}</b></p>
           <div class="vrow"><input id="gvVipPassIn" inputmode="numeric" maxlength="4" placeholder="Pass mới (4 số)"><button class="btn btn-gold" type="button" id="gvVipPass">Đổi pass</button></div>
           <small>Đổi pass xong, học sinh vào sau phải dùng pass mới; em đang làm dở vẫn nộp bài bình thường.</small></div>
@@ -899,6 +959,8 @@ window.CAU_HINH_GV = Object.assign({
       if (!confirm(`Mở đáp án đề này cho mọi học sinh xem ngay bây giờ?\n\nĐồng thời gửi báo cáo PDF chi tiết về Gmail của ${n} học sinh đã làm (máy thầy tạo từng file, thầy giữ trang mở đến khi xong).`)) return true;
       vipSet({ da: true }, "✔ Đã MỞ đáp án").then(ok => { if (ok && n) vipGuiMail(); }); return true; }
     if (hit("#gvVipAn")) { stop(); if (confirm("Ẩn đáp án lại? (Huỷ luôn giờ hẹn nếu có)")) vipSet({ da: false, hen: "" }, "✔ Đã ẨN đáp án"); return true; }
+    if (hit("#gvZlCopy")) { stop(); zlCopy(); return true; }
+    if (hit(".gvZlOp")) { const op = {}; document.querySelectorAll(".gvZlOp").forEach(c => op[c.dataset.k] = c.checked); const ta = $("#gvZlTxt"), d1 = G.vip.de.find(z => z.ma === G.vipMa); if (ta && d1) ta.value = zlText(d1, op); return true; }
     if (hit("#gvBtGui")) { stop(); btGui(G.vipMa); return true; }
     if ((x = hit("[data-btgui1]"))) { stop(); btGui(G.vipMa, [x.dataset.btgui1]); return true; }
     if ((x = hit("[data-tdpdf]"))) { stop(); tdTai(G.vipMa, [x.dataset.tdpdf]); return true; }

@@ -1,3 +1,4 @@
+BẢN 246 (07/12/2026): Khu vực giáo viên → mỗi đề VIP / bộ ĐGTD có thẻ "💬 TIN NHẮN ZALO GỬI NHÓM LỚP": tin tổng kết lớp soạn sẵn (số em đã làm, điểm TB, phổ điểm, tuyên dương em từ 8 điểm, tuỳ chọn kèm bảng điểm, nhắc BTVN + khắc phục lỗi sai trên App HS VIP) – bấm 📋 Sao chép rồi dán vào nhóm Zalo.
 BẢN 245 (07/12/2026): GỘP bản 243 (banner báo cáo mới, App HS VIP mở tạm 10 lần, App Công cụ theo hồ sơ GV, SEO) + bản 244 (419 câu TSA lên App Giáo viên, Bí cảnh TSA 40 mẫu trong game, bí kíp công thức lớp 12)
   Lấy từ 244: app/app.js, app/index.html, app/dem.json (25 702 câu), app/d/*.bin, assets/tro-choi.js (VER 30), assets/vgtt/dgnl.js, hs/cong-thuc.js + hs/cong-thuc/l12.json.
   Trang có trò chơi gọi tro-choi.js?v=245; hs/index.html gọi cong-thuc.js?v=245 (V = '245'). Mọi phần khác giữ bản 243.
