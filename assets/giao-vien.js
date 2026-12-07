@@ -1455,6 +1455,10 @@ body.tgbc-mo{overflow:hidden!important}body.tgbc-mo #toast{z-index:10001}`;
     }
     function taiVe(blob) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = tenFile() + ".pdf"; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); }
     ov.addEventListener("click", async ev => {
+      // bản 254b: link trong báo cáo (phiếu BTVN Drive, làm lại câu sai…) luôn mở TAB MỚI –
+      // Google Drive không chạy bên trong khung App (báo "Bạn cần có quyền truy cập" dù đã đăng nhập)
+      const a = ev.target.closest("a[href]");
+      if (a) { const h = a.getAttribute("href") || ""; if (h && h.charAt(0) !== "#" && !/^javascript:/i.test(h)) { ev.preventDefault(); window.open(a.href, "_blank", "noopener"); } return; }
       const b = ev.target.closest("button"); if (!b) return;
       if (b.id === "tgbcX") { location.href = "/"; return; }
       if (!S.pages || (b.id !== "tgbcPdf" && b.id !== "tgbcChia")) return;
