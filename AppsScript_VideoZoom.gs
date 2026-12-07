@@ -65,6 +65,7 @@ function vzChay() {
   try {
     var ss = SpreadsheetApp.getActive(), log = vzLog_();
     try { vzLichSu(); } catch (e) { Logger.log('Bổ sung lộ trình: ' + e); }   // làm tiếp phần bổ sung 3 tháng trước nếu còn
+    try { var np = vzTaoPlaylist(); if (np) Logger.log('Đã tạo thêm ' + np + ' danh sách phát.'); } catch (e) { Logger.log('Tạo danh sách phát: ' + e); }
     var daXuLy = {};
     var lv = log.getLastRow() > 1 ? log.getRange(2, 2, log.getLastRow() - 1, 1).getValues() : [];
     lv.forEach(function (r) { daXuLy[r[0]] = 1; });
@@ -338,4 +339,37 @@ function vzThem_(pl, vid) {
     try { return YouTube.PlaylistItems.insert({ snippet: { playlistId: pl, resourceId: { kind: 'youtube#video', videoId: vid } } }, 'snippet'); }
     catch (e) { if (i >= 3 || /quota/i.test(String(e))) throw e; Utilities.sleep(3000 * (i + 1)); }
   }
+}
+
+/* ======================================================================
+ *  TẠO TRƯỚC CÁC DANH SÁCH PHÁT CÒN THIẾU (tab "DANH SÁCH PLAYLIST")
+ *  Dòng nào cột ĐÃ TẠO? chưa TRUE → tạo playlist "Không công khai" đúng tên cột F
+ *  (có sẵn playlist cùng tên thì dùng lại), ghi link cột H, tick cột I và ghi link
+ *  vào lộ trình của khoá (ô LINK VIDEO / LINK VIDEO MỞ RỘNG còn trống).
+ *  Hết lượt YouTube trong ngày thì dừng, lần chạy 30 phút sau tự làm tiếp.
+ * ====================================================================== */
+function vzTaoPlaylist() {
+  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName(VZ_PL), v = sh.getDataRange().getDisplayValues();
+  var can = [];
+  for (var i = 2; i < v.length; i++) if (String(v[i][5]).trim() && String(v[i][8]).toUpperCase() !== 'TRUE') can.push(i);
+  if (!can.length) return 0;
+  var cache = vzPlaylistCuaToi_(), n = 0, tabs = {};
+  for (var j = 0; j < can.length; j++) {
+    var r = can[j], ten = String(v[r][5]).trim().slice(0, 150), id = '';
+    for (var k in cache) if (cache[k].trim() === ten) { id = k; break; }
+    if (!id) { id = YouTube.Playlists.insert({ snippet: { title: ten }, status: { privacyStatus: 'unlisted' } }, 'snippet,status').id; cache[id] = ten; }
+    var link = 'https://www.youtube.com/playlist?list=' + id;
+    sh.getRange(r + 1, 8, 1, 2).setValues([[link, true]]); n++;
+    // ghi vào lộ trình
+    var tab = '20' + ('0' + String(v[r][1]).replace(/^.*K20?/i, '')).slice(-2), lt = ss.getSheetByName(tab);
+    if (!lt) continue;
+    if (!tabs[tab]) tabs[tab] = lt.getDataRange().getDisplayValues();
+    var lv = tabs[tab], cl = lv[1].indexOf(/mở rộng/i.test(v[r][3]) ? 'LINK VIDEO MỞ RỘNG' : 'LINK VIDEO'), tuan = vzChuanNgay_(v[r][2]);
+    if (cl < 0) continue;
+    for (var h = 2; h < lv.length; h++) if (vzChuanNgay_(lv[h][1]) === tuan) {
+      if (!String(lv[h][cl]).trim()) { lt.getRange(h + 1, cl + 1).setValue(link); lv[h][cl] = link; }
+      break;
+    }
+  }
+  return n;
 }
