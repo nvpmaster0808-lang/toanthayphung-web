@@ -27,7 +27,7 @@
   const gmOk = s => /^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(String(s || "").trim());
   const vn = x => String(x == null ? "" : x).replace(".", ",");
   function toast(t) { const n = $("#toast"); n.innerHTML = t; n.classList.add("on"); clearTimeout(n._t); n._t = setTimeout(() => n.classList.remove("on"), 2800); }
-  /* bản 226: mỗi mã số 1 điện thoại + 1 máy tính bảng + 1 máy tính – gửi kèm mã máy + loại máy cho máy chủ Tài khoản HS */
+  /* bản 248: mỗi mã số VIP tối đa 2 máy bất kì (máy thứ 3 đăng nhập → máy sớm nhất tự thoát) – gửi kèm mã máy + loại máy cho máy chủ Tài khoản HS */
   function maMayHs() { let id = ""; try { id = localStorage.getItem("hs_may") || ""; if (!/^[A-Za-z0-9]{8,24}$/.test(id)) { id = "H" + Array.from({ length: 11 }, () => "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 32)]).join(""); localStorage.setItem("hs_may", id); } } catch (e) { } return id; }
   function loaiMayHs() { const u = navigator.userAgent || "", tp = navigator.maxTouchPoints || 0;
     if (/iPad/.test(u) || (/Macintosh/.test(u) && tp > 1) || (/Android/.test(u) && !/Mobile/.test(u)) || /Tablet|Kindle|Silk|PlayBook/.test(u)) return "mtb";

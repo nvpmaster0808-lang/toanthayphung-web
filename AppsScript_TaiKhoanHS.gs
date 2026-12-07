@@ -111,7 +111,7 @@ function route_(p) {
     if (['hs_dn', 'hs_luu', 'hs_xem', 'hs_mail', 'hs_bd', 'hs_ph', 'hs_vao', 'hs_may'].indexOf(a) < 0) return { ok: false, error: 'Yêu cầu không hợp lệ.' };
     const ma = ma_(p.ma);
     if (!ma || !veOk_(ma, p.tok)) return { ok: false, khong: true, error: 'Em đăng nhập lại nhé (web đã đổi cách đăng nhập để bảo vệ tài khoản).' };
-    const bi = biDayRa_(ma, p);                   // bản 226: máy khác CÙNG LOẠI vừa đăng nhập mã này → máy này tự thoát
+    const bi = biDayRa_(ma, p);                   // bản 248: mã này đã đăng nhập trên 2 máy khác mới hơn → máy này tự thoát
     if (bi) return { ok: false, khong: true, bi: true, error: bi };
     if (a === 'hs_may') return { ok: true };
     switch (a) {
@@ -175,7 +175,7 @@ function ve_(ma) {
   const k = PropertiesService.getScriptProperties().getProperty('BI_MAT') || 'chua-cai-dat';
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature('hs|' + ma, k)).slice(0, 24);
 }
-/* ---------- BẢN 226: HỌC SINH VIP – MỖI MÃ SỐ 3 MÁY THEO LOẠI: 1 điện thoại + 1 máy tính bảng + 1 máy tính ----------
+/* ---------- BẢN 226 (ĐÃ THAY bằng bản 248 ngay dưới: tối đa 2 máy bất kì): MỖI MÃ SỐ 3 MÁY THEO LOẠI ----------
    Lưu ở Script Properties "may_<mã>" = {dt:{id,t}, mtb:…, mt:…}. Đăng nhập máy mới cùng loại → thay máy cũ; máy cũ gửi lệnh
    bất kỳ (App HS VIP kiểm mỗi 90 giây) sẽ bị báo khong → tự thoát. Máy chưa có chỗ (đăng nhập từ trước bản 226) tự nhận chỗ.
    Thầy gỡ hết máy của 1 em: chạy goMayHs("09-0001") trong trình soạn Apps Script. */
@@ -184,22 +184,38 @@ function mayIdHs_(p) { const id = String(p.may || ''); return /^[A-Za-z0-9]{8,24
 function loaiHs_(p) { const l = String(p.loai || ''); return LOAI_MAY_HS[l] ? l : ''; }
 function mayHs_(ma) { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('may_' + ma) || '{}') || {}; } catch (e) { return {}; } }
 function ghiMayHs_(ma, o) { PropertiesService.getScriptProperties().setProperty('may_' + ma, JSON.stringify(o)); }
-function datMayHs_(r, p) {                       // sau khi đăng nhập VIP thành công: máy này chiếm chỗ của loại máy của nó
+/* ---------- BẢN 248 (thay luật 3 máy theo loại của bản 226): MỖI MÃ SỐ VIP TỐI ĐA 2 MÁY BẤT KÌ
+   (1 máy của học sinh + 1 máy của phụ huynh – điện thoại, máy tính bảng hay máy tính đều tính là 1 máy).
+   "may_<mã>" = {ds:[{id,n,t}, …]} xếp từ máy đăng nhập sớm nhất → muộn nhất. Máy thứ 3 đăng nhập → máy đăng nhập
+   sớm nhất bị gạch khỏi danh sách và tự thoát ở lần kiểm kế tiếp (App HS VIP kiểm mỗi 90 giây + khi mở lại app).
+   Máy đã có chỗ đăng nhập lại → chuyển thành máy mới nhất. Dữ liệu kiểu cũ (bản 226) tự chuyển: giữ 2 máy đăng nhập muộn nhất. */
+const MAX_MAY_HS = 2;
+function soNgay_(t) { const m = String(t || '').match(/^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2}):(\d{2})/); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +m[6]).getTime() : 0; }
+function dsMayHs_(ma) {
+  const o = mayHs_(ma);
+  if (Array.isArray(o.ds)) return o.ds.filter(x => x && x.id);
+  const L = Object.keys(LOAI_MAY_HS).map(k => o[k]).filter(x => x && x.id).map(x => ({ id: x.id, n: soNgay_(x.t), t: x.t || '' }));   // kiểu cũ bản 226
+  L.sort((a, b) => a.n - b.n);
+  return L.slice(-MAX_MAY_HS);
+}
+function datMayHs_(r, p) {                       // sau khi đăng nhập VIP thành công: máy này thành máy mới nhất; quá 2 máy → bỏ máy sớm nhất
+  const lk = LockService.getScriptLock(); let khoa = false;
   try {
-    const id = mayIdHs_(p), l = loaiHs_(p), hs = r && r.ok && r.hs;
-    if (!hs || hs.loai !== 'VIP' || !id || !l) return r;
-    const o = mayHs_(hs.ma);
-    Object.keys(o).forEach(k => { if (k !== l && o[k] && o[k].id === id) delete o[k]; });
-    if (!o[l] || o[l].id !== id) { o[l] = { id: id, t: now_() }; ghiMayHs_(hs.ma, o); }
-  } catch (e) { }
+    const id = mayIdHs_(p), hs = r && r.ok && r.hs;
+    if (!hs || hs.loai !== 'VIP' || !id) return r;
+    khoa = lk.tryLock(8000);
+    const L = dsMayHs_(hs.ma).filter(x => x.id !== id);
+    L.push({ id: id, n: Date.now(), t: now_() });
+    ghiMayHs_(hs.ma, { ds: L.slice(-MAX_MAY_HS) });
+  } catch (e) { } finally { if (khoa) lk.releaseLock(); }
   return r;
 }
 function biDayRa_(ma, p) {
-  const id = mayIdHs_(p), l = loaiHs_(p); if (!id || !l) return '';
-  const o = mayHs_(ma);
-  if (!o[l]) { if (Object.keys(o).length) { o[l] = { id: id, t: now_() }; try { ghiMayHs_(ma, o); } catch (e) { } } return ''; }   // máy cũ (trước bản 226) tự nhận chỗ
-  if (o[l].id === id) return '';
-  return 'Mã số ' + ma + ' vừa đăng nhập trên một ' + LOAI_MAY_HS[l] + ' khác nên máy này đã tự thoát. Mỗi mã số chỉ dùng 1 điện thoại, 1 máy tính bảng và 1 máy tính. Đây là máy của em thì em đăng nhập lại nhé.';
+  const id = mayIdHs_(p); if (!id) return '';
+  const o = mayHs_(ma), L = dsMayHs_(ma);
+  if (L.some(x => x.id === id)) { if (!Array.isArray(o.ds)) { try { ghiMayHs_(ma, { ds: L }); } catch (e) { } } return ''; }
+  if (L.length < MAX_MAY_HS) { L.push({ id: id, n: Date.now(), t: now_() }); try { ghiMayHs_(ma, { ds: L }); } catch (e) { } return ''; }   // còn chỗ (máy đăng nhập từ trước) → tự nhận chỗ
+  return 'Mã số ' + ma + ' vừa đăng nhập trên máy thứ 3 nên máy này đã tự thoát. Mỗi mã số chỉ dùng tối đa 2 máy (1 máy của em + 1 máy của bố/mẹ). Đây là máy của em thì em đăng nhập lại nhé (máy đăng nhập sớm nhất còn lại sẽ tự thoát).';
 }
 function goMayHs(ma) { PropertiesService.getScriptProperties().deleteProperty('may_' + ma_(ma)); }
 function veOk_(ma, tok) { return !!tok && String(tok) === ve_(ma); }

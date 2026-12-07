@@ -74,7 +74,7 @@ function giay(s){ const m=String(s||"").match(/(\d+)\s*phút\s*(\d+)\s*giây/); 
 function ngay(t){ return String(t||"").replace(/:\d\d$/,""); }
 /* bản 174: mọi lệnh gửi kèm "vé" máy chủ cấp lúc đăng nhập */
 function veGan(o){ const a=lsGet(TK); o=a&&a.tok&&o&&o.ma===a.ma&&!o.tok?Object.assign({},o,{tok:a.tok}):o; return mayGan(o); }
-/* bản 226: gửi kèm mã máy + loại máy (mỗi mã số VIP: 1 điện thoại + 1 máy tính bảng + 1 máy tính; máy mới cùng loại → máy cũ tự thoát) */
+/* bản 248: gửi kèm mã máy + loại máy (mỗi mã số VIP tối đa 2 máy bất kì; máy thứ 3 đăng nhập → máy đăng nhập sớm nhất tự thoát) */
 function mayGan(o){ try{ if(!o||o.may) return o; let id=localStorage.getItem("hs_may")||"";
   if(!/^[A-Za-z0-9]{8,24}$/.test(id)){ id="H"+Array.from({length:11},()=>"23456789ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random()*32)]).join(""); localStorage.setItem("hs_may",id); }
   const u=navigator.userAgent||"", tp=navigator.maxTouchPoints||0;
