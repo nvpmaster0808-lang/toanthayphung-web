@@ -315,6 +315,7 @@ function vzLichSu() {
     for (var key in nhom) {
       var g = nhom[key], tenPl = g.khoa + ' · Toán ' + g.lop + ' · ' + (g.mr ? 'Mở rộng ' : '') + g.bai.join(' / ') + (g.mr ? '' : ' · Ca cơ bản');
       tenPl = tenPl.slice(0, 150);
+      if (g.vid.every(function (x) { return xong[x]; })) continue;   // nhóm đã xong (thầy có thể đã sửa tay)
       var id = ''; for (var pid in cache) if (cache[pid].trim() === tenPl) { id = pid; break; }
       if (!id) { id = YouTube.Playlists.insert({ snippet: { title: tenPl }, status: { privacyStatus: 'unlisted' } }, 'snippet,status').id; cache[id] = tenPl; }
       g.vid.forEach(function (vid) {
@@ -325,7 +326,7 @@ function vzLichSu() {
       // ghi link playlist vào lộ trình
       var sh2 = ss.getSheetByName('20' + ('0' + g.khoa.replace(/^.*K/i, '')).slice(-2)), v2 = sh2.getDataRange().getDisplayValues();
       var cl = v2[1].indexOf(g.mr ? 'LINK VIDEO MỞ RỘNG' : 'LINK VIDEO');
-      for (var i = 2; i < v2.length; i++) if (vzChuanNgay_(v2[i][1]) === g.hai) { sh2.getRange(i + 1, cl + 1).setValue('https://www.youtube.com/playlist?list=' + id); break; }
+      for (var i = 2; i < v2.length; i++) if (vzChuanNgay_(v2[i][1]) === g.hai) { if (!String(v2[i][cl]).trim()) sh2.getRange(i + 1, cl + 1).setValue('https://www.youtube.com/playlist?list=' + id); break; }
     }
     P.setProperty('vzLichSuXong', '1');
   } finally { P.setProperty('vzLichSuVid', JSON.stringify(xong)); }
