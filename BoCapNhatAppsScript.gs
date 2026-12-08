@@ -24,7 +24,8 @@
         "oauthScopes": [
           "https://www.googleapis.com/auth/script.projects",
           "https://www.googleapis.com/auth/script.deployments",
-          "https://www.googleapis.com/auth/drive.metadata.readonly",
+          "https://www.googleapis.com/auth/drive.readonly",
+          "https://www.googleapis.com/auth/userinfo.email",
           "https://www.googleapis.com/auth/script.external_request"
         ],
         "webapp": { "executeAs": "USER_DEPLOYING", "access": "ANYONE_ANONYMOUS" }
@@ -47,18 +48,18 @@ function cnGoi_(url, method, body) {
   var o = { method: method || "get", headers: { Authorization: "Bearer " + cnTok_() }, muteHttpExceptions: true, contentType: "application/json" };
   if (body) o.payload = JSON.stringify(body);
   var r = UrlFetchApp.fetch(url, o), c = r.getResponseCode(), t = r.getContentText();
+  if (c === 403 && /has not been used|disabled|SERVICE_DISABLED|User has not enabled/i.test(t)) throw new Error("Apps Script API CHƯA BẬT – mở https://script.google.com/home/usersettings → bật Google Apps Script API → đợi 2 phút → chạy lại. Chi tiết: " + t.slice(0, 200));
   if (c >= 300) throw new Error("Lỗi " + c + " " + url.replace(CN_API, "") + ": " + t.slice(0, 300));
   return t ? JSON.parse(t) : {};
 }
-/* mọi dự án Apps Script trong Drive của thầy (trừ chính bộ này) */
+/* mọi dự án Apps Script trong Drive của thầy (trừ chính bộ này) – bản 256c: dùng DriveApp (không cần bật Drive API) */
 function cnDuAn_() {
-  var ds = [], tk = "", minh = ScriptApp.getScriptId();
-  do {
-    var q = encodeURIComponent("mimeType='application/vnd.google-apps.script' and trashed=false and 'me' in owners");
-    var j = cnGoi_("https://www.googleapis.com/drive/v3/files?pageSize=200&fields=nextPageToken,files(id,name)&q=" + q + (tk ? "&pageToken=" + tk : ""));
-    (j.files || []).forEach(function (f) { if (f.id !== minh) ds.push(f); });
-    tk = j.nextPageToken || "";
-  } while (tk);
+  var ds = [], minh = ScriptApp.getScriptId(), me = Session.getEffectiveUser().getEmail(), it = DriveApp.getFilesByType(MimeType.GOOGLE_APPS_SCRIPT);
+  while (it.hasNext()) {
+    var f = it.next(); if (f.getId() === minh || f.isTrashed()) continue;
+    try { var o = f.getOwner(); if (o && me && o.getEmail() !== me) continue; } catch (err) { }
+    ds.push({ id: f.getId(), name: f.getName() });
+  }
   CN_THEM.forEach(function (id) { if (id && !ds.some(function (f) { return f.id === id; })) ds.push({ id: id, name: "(dự án gắn Sheet " + id.slice(0, 8) + "…)" }); });
   return ds;
 }
