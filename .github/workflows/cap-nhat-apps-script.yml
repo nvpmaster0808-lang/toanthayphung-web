@@ -50,9 +50,9 @@ jobs:
           import json, os, sys, subprocess
           f = sys.argv[1]
           msg = subprocess.run(['git', 'log', '-1', '--format=%s'], capture_output=True, text=True).stdout.strip()
-          print(json.dumps({'key': os.environ['KEY'], 'ten': f, 'ma': open(f, encoding='utf-8').read(), 'ghi': ('GitHub ' + os.environ.get('GITHUB_SHA', '')[:7] + ' ' + msg)[:90]}))
+          print(json.dumps({'key': os.environ['KEY'].strip(), 'ten': f, 'ma': open(f, encoding='utf-8').read(), 'ghi': ('GitHub ' + os.environ.get('GITHUB_SHA', '')[:7] + ' ' + msg)[:90]}))
           PY
-            R=$(curl -sSL --max-time 300 -H 'Content-Type: text/plain;charset=utf-8' --data-binary @/tmp/body.json "$URL")
+            R=$(curl -sSL --max-time 300 -H "Content-Type: text/plain;charset=utf-8" --data-binary @/tmp/body.json "$(echo $URL | tr -d "[:space:]")")
             echo "$f -> $R"
             echo "$R" | python3 -c "import sys,json; d=json.load(sys.stdin); sys.exit(0 if d.get('ok') else 1)" || LOI=1
           done
