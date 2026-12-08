@@ -156,7 +156,7 @@ function btChot_(all, bo, ma, n) {
     var sh = btPhieuSheet_(), s = JSON.stringify(o);
     if (x) sh.getRange(x.row, BT_COT_CHOT).setValue(s);   // phiếu cũ (trước bản 154) chưa có cột chốt
     else { var hs = vipHs_(ma); sh.appendRow([vipNow_(), bo.goc, vipMaGhi_(ma), vipSafe_(hs ? hs.ten : "", 60), "", "", "", "", "",
-      "Điểm " + String(k.diem).replace(".", ",") + (" · phiếu " + ({ A: "A (0 – 5 điểm, 55 câu)", B: "B (5 – 7 điểm, 55 câu)", C: "C (7 – dưới 8, 50 câu)", D: "D (8 – dưới 10, 65 câu)", E: "E (10 điểm, 70 câu)" }[o.chon.k5] || "cũ")) + " · đã chốt câu, đang lưu file", "", s]); }
+      "Điểm " + String(k.diem).replace(".", ",") + (" · phiếu " + ({ A: "A (0 – 5 điểm, 55 câu)", B: "B (5 – 7 điểm, 55 câu)", C: "C (7 – dưới 8, 55 câu)", D: "D (8 – dưới 10, 65 câu)", E: "E (10 điểm, 70 câu)" }[o.chon.k5] || "cũ")) + " · đã chốt câu, đang lưu file", "", s]); }
     return { c: o, moi: true };
   } finally { L.releaseLock(); }
 }
@@ -374,7 +374,7 @@ function btKiemTra() {
                                                                        không vượt bài sau)              chương đang học rồi chương trước / lớp dưới)
    A: 0 – 5      20: vá lỗi + NB, TH các dạng ca lý thuyết                M6: 10 · M7: 10                  M8: 10 · M9: 5                                    55
    B: 5 < x ≤ 7  20: vá lỗi + TH, ~3 câu mức 8                            M7: 10 · M8: 10                  M9: 10 · M10: 5                                   55
-   C: 7 < x < 8  15: vá lỗi + TH, ~3 câu mức 8, 2 câu mức 9               M8: 10 · M8,5: 10                M9: 10 · M9,5: 5                                  50
+   C: 7 < x < 8  20: vá lỗi + TH, ~3 câu mức 8, 2 câu mức 9               M8: 10 · M8,5: 10                M9: 10 · M9,5: 5                                  55
    D: 8 ≤ x < 10 20: vá lỗi, còn lại mức vận dụng, 2 câu VDC bài vừa học   M8,5: 10 · M9: 5 · M10: 5        M9: 5 · M10: 5 · HSG8: 5 · HSG9: 5 · HSG10: 5     65
    E: 10         20: vận dụng, vận dụng cao của bài đang học              M9,5: 10 · M10: 10               M10: 10 · HSG8: 5 · HSG9: 10 · HSG10: 5          70
    Mức của câu: cột 13 của items (số 6 … 10); thiếu thì suy từ NB 6 · TH 7 · VD 8,5 (VD trích đề GHK/HK 8) · VDC 9,5 (VDC đề HSG 10).
@@ -392,7 +392,7 @@ function btChon5(items, kq, seedStr, opt) {
   var KH = {
     A: { n1: 20, p2: [[6, 10], [7, 10]], p3: [[8, 10], [9, 5]], h3: [] },
     B: { n1: 20, p2: [[7, 10], [8, 10]], p3: [[9, 10], [10, 5]], h3: [] },
-    C: { n1: 15, p2: [[8, 10], [8.5, 10]], p3: [[9, 10], [9.5, 5]], h3: [] },
+    C: { n1: 20, p2: [[8, 10], [8.5, 10]], p3: [[9, 10], [9.5, 5]], h3: [] },
     D: { n1: 20, p2: [[8.5, 10], [9, 5], [10, 5]], p3: [[9, 5], [10, 5]], h3: [[8, 5], [9, 5], [10, 5]] },
     E: { n1: 20, p2: [[9.5, 10], [10, 10]], p3: [[10, 10]], h3: [[8, 5], [9, 10], [10, 5]] }
   }[band];

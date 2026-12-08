@@ -2,7 +2,7 @@ BẢN 260 (09/12/2026): BTVN 5 PHIẾU THEO ĐIỂM BÀI KIỂM TRA (bảng th�
   Điểm x          Phần 1                                         Phần 2 (cả chương đang học)   Phần 3 (các chương từ đầu năm; HSG ưu tiên chương đang học)   Tổng
   A: 0 – 5        20: vá lỗi + NB, TH các dạng ca lý thuyết        M6: 10 · M7: 10               M8: 10 · M9: 5                                                55
   B: 5 < x ≤ 7    20: vá lỗi + TH + ~3 câu mức 8                   M7: 10 · M8: 10               M9: 10 · M10: 5                                               55
-  C: 7 < x < 8    15: vá lỗi + TH + ~3 câu mức 8 + 2 câu mức 9     M8: 10 · M8,5: 10             M9: 10 · M9,5: 5                                              50
+  C: 7 < x < 8    20: vá lỗi + TH + ~3 câu mức 8 + 2 câu mức 9     M8: 10 · M8,5: 10             M9: 10 · M9,5: 5                                              55
   D: 8 ≤ x < 10   20: vá lỗi + vận dụng + 2 câu VDC bài vừa học    M8,5: 10 · M9: 5 · M10: 5     3A M9: 5 · M10: 5 · 3B HSG 8: 5 · HSG 9: 5 · HSG 10: 5         65
   E: 10           20: vận dụng, vận dụng cao bài đang học          M9,5: 10 · M10: 10            3A M10: 10 · 3B HSG 8: 5 · HSG 9: 10 · HSG 10: 5               70
   • btChon5 (assets/btvn/btvn-chon.js = AppsScript_BTVN.gs): mức câu đọc ở cột 13 của it.json (6…10); nguồn cũ chưa có cột này thì suy
