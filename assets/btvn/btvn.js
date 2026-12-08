@@ -38,13 +38,26 @@
       else push({ t: "pdf", doc: "src", pg: v[0], h: v[1], ny: v[2], nx: v[3] || 0, so }, GAP.cau);
     };
     const tieuDang = (key, ten, lv) => { const b = hp(key); if (!b) return; dang++; b.dang = dang; b.muc = { lv: lv || 1, text: `Dạng ${dang}. ${ten}` }; push(b, GAP.dau - 4, true); };
-    const L10 = !!o.chon.l10;   // bản 212: cấu trúc lớp 10 – đánh số dạng lại từ 1 ở mỗi phần, Phần 3 chia 3A / 3B
+    const K5 = o.chon.k5 ? o.chon : null;   // bản 260: BTVN 5 phiếu theo điểm (A ≤ 5 · B ≤ 7 · C < 8 · D < 10 · E = 10)
+    const L10 = !K5 && !!o.chon.l10;   // bản 212: cấu trúc lớp 10 – đánh số dạng lại từ 1 ở mỗi phần, Phần 3 chia 3A / 3B
+    const phan5 = (k, ghi, lv) => { const b = txtPhan(ghi); if (!b) return; if (lv) { b.font = "bi"; b.size = 13; b.h = 19; } b.muc = { lv: lv || 0, text: ghi }; push(b, lv ? GAP.dau - 4 : GAP.dau, true); if (VUI && !lv) push(VUI.coVu(k), 3, true); };
+    const nhomMuc = (gs, lv) => gs.forEach(g => { if (!g.ids.length) return; phan5("m", `Mức ${String(g.m).replace(".", ",")} – ${g.ids.length} bài`, lv); g.ids.forEach(cau); });
+    if (K5) {
+      phan5("p1", K5.ten5.p1); K5.p1.forEach(g => { tieuDang("d:" + g.code, M.dang[g.code] || g.code); g.ids.forEach(cau); });
+      if ((K5.p2m || []).length) { phan5("p2", K5.ten5.p2); nhomMuc(K5.p2m, 1); }
+      if ((K5.p3a || []).length || (K5.p3b || []).length) {
+        phan5("p3", K5.ten5.p3);
+        if ((K5.p3a || []).length) { phan5("s", K5.ten5.p3a, 1); nhomMuc(K5.p3a, 2); }
+        if ((K5.p3b || []).length) { phan5("s", K5.ten5.p3b, 1); nhomMuc(K5.p3b, 2); }
+      }
+    } else {
     const g1 = !!(o.chon.gioi && M.head.p1g), g9 = !g1 && !!(o.chon.muc9 && M.head.p19); phan(g1 ? "p1g" : g9 ? "p19" : "p1", g1 ? (o.ten.p1g || o.ten.p1) : g9 ? (o.ten.p19 || o.ten.p1) : o.ten.p1); o.chon.p1.forEach(g => { tieuDang("d:" + g.code, M.dang[g.code] || g.code); g.ids.forEach(cau); });
     if (o.chon.p2.length) { const k2 = o.chon.p2k || "p2"; phan(k2, o.ten[k2] || TEN2[k2] || o.ten.p2); o.chon.p2.forEach(g => { if (g.code) tieuDang("d:" + g.code, M.dang[g.code] || g.code); else { const ch = M.chuong[g.ch - 1] || ""; tieuDang("c:" + ch, "Vận dụng – vận dụng cao: " + ch.replace(/^Chương [IVX]+\.\s*/, "")); } g.ids.forEach(cau); }); }
     if (L10 && o.chon.p3a && (o.chon.p3a.length || (o.chon.p3b || []).length)) {
       phan("p3", o.ten.p3); push(hp("p3note"), 2, true);
       [["p3a", o.chon.p3a], ["p3b", o.chon.p3b]].forEach(([k, ds]) => { if (!ds || !ds.length) return; phan(k, (o.ten[k] || k), 1); ds.forEach(g => { tieuDang("d:" + g.code, M.dang[g.code] || g.code, 2); g.ids.forEach(cau); }); });
     } else if (o.chon.p3.length) { phan("p3", o.ten.p3); push(hp("p3note"), 2, true); o.chon.p3.forEach(cau); }
+    }
     if (VUI) push(VUI.hop("ket"), GAP.dau);
     // ---- mục lục: số dòng biết trước
     const mucDong = B.filter(b => b.muc), LH = 17;
@@ -155,9 +168,9 @@
       const VF = { b: await out.embedFont(b64u8(o.vui.f.b), { subset: true }), m: await out.embedFont(b64u8(o.vui.f.m), { subset: true }) };
       const IM = {}; const anh = async k => IM[k] || (IM[k] = o.vui.img[k] ? await out.embedPng(b64u8(o.vui.img[k])) : null);
       const c = o.chon || {}, M = o.map || {}, hd = M.head || {};
-      const band = c.gioi && hd.p1g ? "g" : c.muc9 && hd.p19 ? "t" : c.p2k === "p2y" ? "y" : "k";
+      const band = c.k5 ? { A: "y", B: "y", C: "k", D: "t", E: "g" }[c.k5] : c.gioi && hd.p1g ? "g" : c.muc9 && hd.p19 ? "t" : c.p2k === "p2y" ? "y" : "k";
       let h = 0; const key = String((o.hs && o.hs.ma) || "") + "|" + (o.boTen || "") + "|" + (o.ngay || ""); for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) >>> 0;
-      const ten = String((o.hs && o.hs.ten) || "").trim().split(/\s+/).pop() || "em";
+      const tu = String((o.hs && o.hs.ten) || "").trim().split(/\s+/).filter(Boolean), ten = tu.length >= 3 ? tu.slice(-2).join(" ") : (tu.pop() || "em");   // gọi cả tên đệm, vd "Minh Anh"
       const loi = LOI[band][h % LOI[band].length], stk = STK_MO[band][(h >>> 4) % 4];
       const sachV = (t, f) => { const cs = f._cs || (f._cs = new Set(f.getCharacterSet())); return Array.from(String(t)).map(ch => cs.has(ch.codePointAt(0)) || ch === " " ? ch : "").join(""); };
       const cat = (t, f, sz, w) => { const ws = sachV(t, f).split(/\s+/), L = []; let d = ""; for (const x of ws) { const thu = d ? d + " " + x : x; if (f.widthOfTextAtSize(thu, sz) > w && d) { L.push(d); d = x; } else d = thu; } if (d) L.push(d); return L; };
@@ -171,7 +184,7 @@
       for (const k of [stk, "trophy", "party", "chick", "rocket", "crown"]) await anh(k);   // nhúng sẵn sticker cần vẽ (mỗi ảnh 1 lần)
       return {
         hop(k) { const d = HOP[k], L = cat(d.loi, VF.m, SZ, d.stk2 ? TW - 40 : TW); return { t: "vui", k: "hop", d, L, h: Math.max(IMG + 2 * PAD, 2 * PAD + 17 + L.length * LH2) }; },
-        coVu(k) { const v = CO_VU[k.replace(/^(p\d).*$/, "$1")]; return v ? { t: "vui", k: "cv", stk: v[0], text: v[1], h: 19 } : null; },
+        coVu(k) { const v = CO_VU[String(k).replace(/^(p\d).*$/, "$1")]; return v ? { t: "vui", k: "cv", stk: v[0], text: v[1], h: 19 } : null; },
         ve(pg, b) {
           const rgbm = o2;
           if (b.k === "hop") {
