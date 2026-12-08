@@ -1,3 +1,17 @@
+BẢN 255 (08/12/2026): 4 BÀI THẦY GỬI ẢNH (LIVESTREAM "NGÀY 09") LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "GIẢI, NHÂN 2"
+  1) App Giáo viên: thêm 21 câu.
+     - Lớp 10 – Chương VIII, Bài 23: tiểu dạng mới 10.23.5.7 "Con kiến đi trên cạnh hình lập phương: phân lớp đỉnh theo khoảng cách,
+       đếm đường đi khép kín tránh đỉnh cấm" – câu gốc L10-002286 (HSG Phú Thọ, đáp số 1029) + 2 bản nhân B1, B2 (147; 7203), hình lập phương
+       theo số liệu từng bản vào hinh10.
+     - Lớp 11 – Bài 5: L11-002573 (HSG Bắc Ninh, 29) + 5 bản nhân (tiểu dạng 11.5.1.1).
+     - Lớp 12 – Bài 20 (ĐGNL): L12-003846 (năm tấm thẻ, 48) + 5 bản (12.20.13.1); Bài 19: L12-003847 (hai hộp bóng – Bayes, 73) + 5 bản (12.19.2.2).
+       (3 bài này đã có trong kho chung từ 07/12 nhưng chưa lên app – nay đưa lên, thêm 3 tiểu dạng vào dang.json.)
+     Đã mã hoá lại kho (app/d/*.bin), dem.json: tổng 26 361 câu. app/index.html: app.js?v=255.
+  2) Game Vạn Giới Toán Tiên: 4 mẫu, mỗi mẫu bốc 1 trong 3 bản đã kiểm (gốc + 2 bản nhân), lời giải 2 tầng có nút Xem chi tiết:
+     lớp 10 Chương VIII (cảnh giới 10, có hình lập phương), lớp 11 Chương II (cảnh giới 10), lớp 12 Chương VI (cảnh giới 10),
+     Bí cảnh ĐGNL – HSA (cảnh giới 8). assets/vgtt/10.js, 11.js, 12.js, dgnl.js; tro-choi.js VER = "34", trang gọi tro-choi.js?v=255.
+  CÁCH CẬP NHẬT: code lên GitHub (kho toanthayphung-web, nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 253 (07/12/2026): SỬA LỖI "KHẮC PHỤC LỖI SAI" RA LẠI ĐÚNG CÂU CŨ (HỌC SINH LỚP 11 PHẢN ÁNH – ĐỀ VIP20)
   Nguyên nhân (em kiểm 242 lượt gọi máy chủ + nhật kí "VIP – Khắc phục"):
    a) Máy chủ loại bản nhân có LỜI DẪN trùng câu gốc → câu lí thuyết kiểu "Hàm số nào là hàm số lẻ?" (VIP20 câu I.2) bị loại cả 10 bản,
