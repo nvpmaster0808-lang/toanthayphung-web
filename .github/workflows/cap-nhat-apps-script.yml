@@ -6,7 +6,7 @@ name: Cap nhat Apps Script
 on:
   push:
     branches: [main]
-    paths: ['AppsScript_*.gs', '.github/workflows/cap-nhat-apps-script.yml', '.capnhat']
+    paths: ['AppsScript_*.gs', 'BoCapNhatAppsScript.gs', '.github/workflows/cap-nhat-apps-script.yml', '.capnhat']
   workflow_dispatch:
     inputs:
       tep:
@@ -33,9 +33,9 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             if [ "${{ inputs.tep }}" = "tat-ca" ]; then T=$(ls AppsScript_*.gs); else T="${{ inputs.tep }}"; fi
           elif git rev-parse -q --verify HEAD~1 >/dev/null; then
-            T=$(git diff --name-only HEAD~1 HEAD -- 'AppsScript_*.gs')
+            T=$(git diff --name-only HEAD~1 HEAD -- 'AppsScript_*.gs' 'BoCapNhatAppsScript.gs')
             # tệp .capnhat: mỗi dòng 1 tên tệp cần đẩy lại (dùng khi chỉ muốn triển khai lại, không sửa mã)
-            if git diff --name-only HEAD~1 HEAD | grep -qx '.capnhat'; then T="$T $(grep -o 'AppsScript_[A-Za-z0-9_]*\.gs' .capnhat || true)"; fi
+            if git diff --name-only HEAD~1 HEAD | grep -qx '.capnhat'; then T="$T $(grep -oE '(AppsScript_[A-Za-z0-9_]*|BoCapNhatAppsScript)\.gs' .capnhat || true)"; fi
           else T=$(ls AppsScript_*.gs); fi
           T=$(echo $T | tr ' ' '\n' | sort -u | tr '\n' ' ')
           echo "Tep: $T"; echo "tep=$T" >> $GITHUB_OUTPUT

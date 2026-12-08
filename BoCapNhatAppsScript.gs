@@ -1,5 +1,5 @@
 /* =====================================================================
-   BỘ TỰ CẬP NHẬT MÁY CHỦ APPS SCRIPT – toanthayphung.vn (bản 256, 08/12/2026)
+   BỘ TỰ CẬP NHẬT MÁY CHỦ APPS SCRIPT – toanthayphung.vn (bản 256d, 08/12/2026 – tự cập nhật chính nó, báo rõ lỗi đọc dự án)
    ---------------------------------------------------------------------
    Mục đích: Claude sửa tệp AppsScript_*.gs trên GitHub → GitHub gửi mã mới về đây → bộ này tự:
      1) tìm đúng dự án Apps Script + đúng tệp đang chạy mã đó (theo tên tệp, kiểm tra trùng tên hàm),
@@ -68,10 +68,12 @@ function cnTrung_(a, b) { var B = {}; b.forEach(function (x) { B[x] = 1; }); var
 function cnChuan_(s) { return String(s || "").toLowerCase().replace(/^appsscript_/, "").replace(/\.gs$/, "").replace(/[^a-z0-9]/g, ""); }
 
 /* tìm (dự án, tệp) đang chạy mã này: trùng tên tệp + trùng ≥30% tên hàm; không trùng tên thì lấy tệp trùng hàm ≥70% */
+var CN_LOI = [];
 function cnTim_(ten, ma) {
   var ham = cnHam_(ma), kq = [], duPhong = [];
+  CN_LOI = [];
   cnDuAn_().forEach(function (p) {
-    var c; try { c = cnGoi_(CN_API + p.id + "/content"); } catch (err) { return; }
+    var c; try { c = cnGoi_(CN_API + p.id + "/content"); } catch (err) { CN_LOI.push(p.name + ": " + String(err.message || err).slice(0, 220)); return; }
     (c.files || []).forEach(function (f) {
       if (f.type !== "SERVER_JS") return;
       var tl = cnTrung_(ham, cnHam_(f.source));
@@ -82,7 +84,8 @@ function cnTim_(ten, ma) {
   return kq.length ? kq : duPhong;
 }
 function cnCapNhat_(ten, ma, ghi) {
-  var ds = cnTim_(ten, ma); if (!ds.length) return { ok: false, ten: ten, error: "Không tìm thấy tệp " + ten + " trong dự án Apps Script nào của thầy." };
+  if (cnChuan_(ten) === "bocapnhatappsscript") return cnTuCapNhat_(ma, ghi);   // bản 256d: bộ cập nhật tự cập nhật chính nó
+  var ds = cnTim_(ten, ma); if (!ds.length) return { ok: false, ten: ten, error: "Không tìm thấy tệp " + ten + " trong dự án Apps Script nào của thầy.", loiDoc: CN_LOI };
   var out = [];
   ds.forEach(function (x) {
     var c = cnGoi_(CN_API + x.id + "/content");
@@ -112,13 +115,35 @@ function doPost(e) {
   if (!key || !o || o.key !== key) { Utilities.sleep(1500); return cnOut_({ ok: false, error: "Sai mã bí mật" }); }
   var L = LockService.getScriptLock(); if (!L.tryLock(60000)) return cnOut_({ ok: false, error: "Đang bận" });
   try {
-    if (o.thu) return cnOut_({ ok: true, thu: true, duAn: cnDuAn_().map(function (p) { return p.name; }) });
+    if (o.thu) return cnOut_({ ok: true, thu: true, ban: CN_BAN, duAn: cnDuAn_().map(function (p) {
+      try { var c = cnGoi_(CN_API + p.id + "/content"); return p.name + " [" + p.id.slice(0, 10) + "…]: " + (c.files || []).map(function (f) { return f.name; }).join(", "); }
+      catch (err) { return p.name + " [" + p.id.slice(0, 10) + "…]: LỖI " + String(err.message || err).slice(0, 220); }
+    }) });
     if (!o.ten || !o.ma || String(o.ma).length < 50) return cnOut_({ ok: false, error: "Thiếu mã" });
     return cnOut_(cnCapNhat_(String(o.ten), String(o.ma), String(o.ghi || "")));
   } catch (err) { return cnOut_({ ok: false, error: String(err.message || err) }); }
   finally { L.releaseLock(); }
 }
-function doGet() { return cnOut_({ ok: true, boCapNhat: 256 }); }
+function doGet() { return cnOut_({ ok: true, boCapNhat: CN_BAN }); }
+var CN_BAN = "256d";
+/* bản 256d: GitHub gửi BoCapNhatAppsScript.gs → thay tệp mã của chính dự án này (giữ nguyên dòng CN_THEM thầy đã điền),
+   tạo phiên bản mới, chuyển bản triển khai Web app sang phiên bản đó (link giữ nguyên). */
+function cnTuCapNhat_(ma, ghi) {
+  var id = ScriptApp.getScriptId(), c = cnGoi_(CN_API + id + "/content");
+  var tep = (c.files || []).filter(function (f) { return f.type === "SERVER_JS" && /function\s+cnCapNhat_\s*\(/.test(f.source); })[0];
+  if (!tep) return { ok: false, error: "Không thấy tệp mã của bộ cập nhật." };
+  var dong = /var CN_THEM = \[[^\]]*\];/.exec(tep.source);                   // giữ ID dự án gắn Sheet thầy đã dán
+  if (dong) ma = ma.replace(/var CN_THEM = \[[^\]]*\];/, dong[0]);
+  if (tep.source !== ma) { tep.source = ma; cnGoi_(CN_API + id + "/content", "put", { files: c.files.map(function (f) { return { name: f.name, type: f.type, source: f.source }; }) }); }
+  var v = cnGoi_(CN_API + id + "/versions", "post", { description: (ghi || "Tự cập nhật bộ cập nhật").slice(0, 90) }), doi = [];
+  (cnGoi_(CN_API + id + "/deployments").deployments || []).forEach(function (d) {
+    var cf = d.deploymentConfig || {}; if (!cf.versionNumber) return;
+    if (!(d.entryPoints || []).some(function (e) { return e.entryPointType === "WEB_APP"; })) return;
+    cnGoi_(CN_API + id + "/deployments/" + d.deploymentId, "put", { deploymentConfig: { scriptId: id, versionNumber: v.versionNumber, manifestFileName: "appsscript", description: (ghi || "Bộ cập nhật").slice(0, 90) } });
+    doi.push(d.deploymentId.slice(0, 12) + "…");
+  });
+  return { ok: true, ten: "BoCapNhatAppsScript.gs", kq: [{ duAn: "Bo cap nhat may chu", phienBan: v.versionNumber, trienKhai: doi }] };
+}
 function cnOut_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 
 /* ▶ CHẠY 1 LẦN: cấp quyền, tạo mã bí mật, liệt kê tệp máy chủ tìm thấy */
