@@ -1,3 +1,11 @@
+BẢN 262 (09/12/2026): BÀI THẦY GỬI VIDEO (drone A, B + đoạn cáp MN trên mặt đất) LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "GÕ LẠI, GIẢI, NHÂN 5"
+  1) App Giáo viên: thêm 6 câu lớp 12 – Chương II, Bài 8, dạng 12.8.8.6 (Bài toán thực tế › đường gấp khúc ngắn nhất qua đoạn có độ dài cho trước):
+     L12-003866 (A(10;15;20), B(50;115;60), MN = 20 m → GTNN AM + MN + NB ≈ 139 m) + 5 bản nhân B1–B5 (115; 150; 145; 117; 147),
+     mỗi câu có hình hệ trục Oxyz theo số liệu (hinh12_4). Đã mã hoá lại kho (app/d/*.bin); dem.json: tổng 26 367 câu. app/index.html: app.js?v=262.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu lớp 12 Chương II, cảnh giới 10, bốc 1 trong 6 bản đã kiểm, có hình SVG, lời giải 2 tầng (nút Xem chi tiết).
+     assets/vgtt/12.js; tro-choi.js VER = "35"; index.html, tro-choi.html, giao-vien.html gọi tro-choi.js?v=262.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 261 (09/12/2026): MA TRẬN BTVN 5 PHIẾU THEO THANG NĂNG LỰC "VỪA SỨC + 1" (thầy duyệt 09/12/2026, thay bảng bản 260)
   • Chọn phiếu theo điểm x = 0,6 × bài tuần này + 0,4 × bài tuần trước (btDiemTruoc_ đọc phiếu BTVN gần nhất của em); chưa có bài trước thì x = bài này.
   • ⭐ = câu thử thách vượt cấp (+2 nấc); mọi phần xếp dễ → khó; mỗi mẫu tối đa 1 câu.
