@@ -1,3 +1,18 @@
+BẢN 259 (08/12/2026): CHỮA CÂU SAI ĐỀ VIP BẰNG TRẢ LỜI NGẮN – HẾT CẢNH BẤM BỪA VẪN QUA ẢI (thầy chốt 08/12/2026)
+  Vấn đề: trắc nghiệm bấm bừa trúng 1/4, đúng sai 1/2, lại có 10 bản tương tự để bấm thử liên tục → em qua ải mà không biết làm.
+  1) Tab "VIP – Câu nhân bản" thêm 3 cột (chỉ ĐỀ VIP MỚI từ nay điền, đề cũ giữ nguyên cách cũ):
+     P "TLN – đề"     Phần I: lời dẫn viết lại thành câu hỏi ra số ("=" = giữ nguyên lời dẫn cột E; "KHÔNG" = câu không ra số được).
+                      Phần II: 4 câu hỏi ra số cho ý a, b, c, d ngăn bởi "||" (ý nào "KHÔNG" → ý đó vẫn chọn Đúng/Sai).
+     Q "TLN – đáp án" Phần I: đáp số ≤ 4 kí tự (nhiều cách viết ngăn bởi ";"); Phần II: 4 đáp số ngăn bởi "||".
+     R "TLN – lời giải" (tuỳ chọn; trống thì dùng lời giải cột K).
+  2) Khắc phục lỗi sai (AppsScript_BTVN.gs kpCauTln_ / kpChamTln_, AppsScript_DeVIP.gs đọc cột P–R, khoá đệm vnb259_):
+     • Câu có bản trả lời ngắn → em TỰ GÕ ĐÁP SỐ (ô nhập theo chuẩn TN THPT, nhận 0,5 = 0.5 = 1/2), gõ đúng 1 bản là qua ải.
+     • Câu "KHÔNG" ra số được → giữ trắc nghiệm nhưng phải đúng 3 bản LIÊN TIẾP (bấm bừa chỉ còn ~1/64); sai 1 bản là đếm lại.
+     • Phần II: chỉ hỏi lại các ý em làm sai; còn ý Đúng/Sai thì cũng cần 3 bản liên tiếp.
+     • Nhật kí "VIP – Khắc phục": bản đúng giữa chuỗi ghi "Chuỗi đúng n/3", chỉ khi qua ải mới ghi "Đúng" (tính là đã khắc phục).
+  3) assets/hoc-sinh.js (?v=259 trên 68 trang): giao diện ô gõ đáp số, dòng luật chơi, nút "▶ Làm bản tiếp theo (n/3)"; chấm ngay trên máy (< 0,1 s).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự lên Cloudflare và máy chủ Apps Script tự cập nhật – thầy không cần làm gì.
+
 BẢN 255 (08/12/2026): 4 BÀI THẦY GỬI ẢNH (LIVESTREAM "NGÀY 09") LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "GIẢI, NHÂN 2"
   1) App Giáo viên: thêm 21 câu.
      - Lớp 10 – Chương VIII, Bài 23: tiểu dạng mới 10.23.5.7 "Con kiến đi trên cạnh hình lập phương: phân lớp đỉnh theo khoảng cách,

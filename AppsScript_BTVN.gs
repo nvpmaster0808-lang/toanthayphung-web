@@ -833,7 +833,10 @@ function kpDs_(p, ma) {
     var v = vipVer_(ans) || {}, e = vipDeBan_(e0, v), kq = vipCham_(e, ans);
     luu["kpv_" + ma + "_" + b.made] = JSON.stringify(v);                  // phiên bản em đã thi → không ra lại đúng câu đó
     var cau = e.qs.filter(function (q) { return kq.per[q.id] && kq.per[q.id].st !== "ok"; })
-      .map(function (q) { return { id: q.id, phan: q.phan, cau: q.cau, dang: q.dang, md: q.md, st: kq.per[q.id].st, xong: !!xong[b.made + "|" + q.id] }; });
+      .map(function (q) {
+        var o = { id: q.id, phan: q.phan, cau: q.cau, dang: q.dang, md: q.md, st: kq.per[q.id].st, xong: !!xong[b.made + "|" + q.id] };
+        if (q.phan === "II") { var key = vipTF_(q.da), my = Array.isArray(ans[q.id]) ? ans[q.id] : []; o.y = [0, 1, 2, 3].filter(function (i) { return String(my[i] || "").toUpperCase().replace("Đ", "D") !== key[i]; }); }   // bản 259: các ý em làm sai
+        return o; });
     // bản 210: làm khắc phục được NGAY sau khi nộp; chưa mở đáp án thì khoá lời giải (chỉ báo Đúng / Sai)
     return { id: b.id, made: b.made, ten: e.ten, t: b.t, diem: b.diem, mo: true, khoa: !vipDaMo_(e0), cau: cau };
   }).filter(Boolean);
@@ -876,7 +879,10 @@ function kpCau_(p, ma) {
   // (đọc nhật kí "VIP – Khắc phục") → mở lại cửa sổ / tải lại trang / đổi máy cũng KHÔNG ra lại câu vừa làm.
   var goc = vipKy_(q0.nd, q0.opts), gap = {}, k = 0, c;
   var ds = kpNb_(made, id).filter(function (x) { var ky = vipKy_(x.nd, x.o); if (x.lan === daThi || ky === goc || gap[ky]) return false; gap[ky] = 1; return true; });   // bỏ bản trùng câu gốc + bản em đã thi + bản trùng nhau
-  if (daThi && !deKhoa) ds.push({ lan: 0, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img });       // em thi bản nhân → câu gốc cũng là bài tương tự (chỉ khi đã mở đáp án)
+  // bản 259: đề VIP mới có cột "Trả lời ngắn" (P, Q) → chữa câu sai Phần I, II bằng TỰ GÕ ĐÁP SỐ (không bấm bừa được)
+  var tln = (q0.phan === "I" || q0.phan === "II") && ds.some(function (x) { return x.tp; });
+  if (tln) ds = ds.filter(function (x) { return x.tp; });
+  if (daThi && !deKhoa && !tln) ds.push({ lan: 0, nd: q0.nd, o: q0.opts, da: q0.da, lg: q0.lg, gy: "", img: q0.img });       // em thi bản nhân → câu gốc cũng là bài tương tự (chỉ khi đã mở đáp án)
   var thu = kpDaThu_(ma, made, id), daLam = {}; thu.forEach(function (l) { daLam[l] = 1; });
   var con = ds.filter(function (x) { return !daLam[x.lan]; });
   if (!con.length && ds.length > 1) { var cuoi = thu[thu.length - 1]; con = ds.filter(function (x) { return x.lan !== cuoi; }); }   // đã làm hết các bản → quay vòng nhưng tránh bản vừa làm
@@ -888,6 +894,7 @@ function kpCau_(p, ma) {
     var perm = vipShuffle_(4); opts = perm.map(function (i) { return c.o[i]; }); da = "ABCD".charAt(perm.indexOf(di));
   }
   var tk = Utilities.getUuid().replace(/-/g, "").slice(0, 24);
+  if (tln && c.tp) return kpCauTln_(p, ma, made, id, q0, c, ds, lan, tk);
   vipC_().put("kptk_" + tk, JSON.stringify({ ma: ma, made: made, id: id, lan: c.lan, phan: phan, da: da, lg: lg, khoa: khoa, o: phan === "I" ? opts : [] }), 21600);
   // bản 200: gửi kèm khoá chấm (mã hoá XOR theo tk) để máy em chấm NGAY. Bản 210: chưa mở đáp án → KHÔNG gửi khoá, máy chủ chấm, chỉ báo Đúng/Sai
   var keyDS = phan === "II" ? vipTF_(da) : [], keys3 = String(da).split(/[;|]/).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -906,7 +913,8 @@ function kpTra_(p, ma) {
   if (!x) return { ok: false, error: "Câu này đã quá lâu – em bấm ☰ Danh sách lỗi sai rồi làm lại ải này nhé." };
   if (x.ma !== ma) return { ok: false, error: "Câu này không thuộc mã số của em." };
   var a = p.ans, dung = false, hien = x.da, tl = "";
-  if (x.phan === "I") { tl = String(a || "").toUpperCase().charAt(0); dung = tl === x.da; }
+  if (x.kieu) { var r9 = kpChamTln_(x, a); dung = r9.dung; hien = r9.hien; tl = r9.tl; }
+  else if (x.phan === "I") { tl = String(a || "").toUpperCase().charAt(0); dung = tl === x.da; }
   else if (x.phan === "II") {
     var key = vipTF_(x.da), my = (Array.isArray(a) ? a : []).map(function (s) { return String(s || "").toUpperCase().replace("Đ", "D"); });
     dung = key.length === 4 && [0, 1, 2, 3].every(function (i) { return my[i] === key[i]; });
@@ -917,14 +925,91 @@ function kpTra_(p, ma) {
     dung = keys.some(function (kk) { var kn = vipNum_(kk); return kn !== null && n !== null ? Math.abs(kn - n) < 1e-9 : vipNorm_(kk) === vipNorm_(tl); });
     hien = keys[0] || x.da;
   }
+  // bản 259: câu không ra số được (giữ trắc nghiệm / còn ý Đúng-Sai) phải đúng "can" bản LIÊN TIẾP mới qua ải; máy chủ tự đếm chuỗi
+  var can = Math.max(1, +x.can || 1), chuoi = dung ? 1 : 0, qua = dung;
+  if (can > 1) {
+    var kc = "kpch259_" + ma + "_" + x.made + "_" + x.id;
+    try { chuoi = dung ? (parseInt(vipC_().get(kc), 10) || 0) + 1 : 0; vipC_().put(kc, String(chuoi), 21600); } catch (err) { }
+    qua = dung && chuoi >= can;
+  }
   try {
     var ss = vipSS_(), sh = ss.getSheetByName(KP_TAB_LOG);
     if (!sh) { sh = ss.insertSheet(KP_TAB_LOG); sh.getRange(1, 1, 1, 7).setValues([["Thời gian", "Mã số", "Mã đề", "Câu", "Lần", "Kết quả", "Trả lời"]]).setFontWeight("bold"); sh.getRange("B:B").setNumberFormat("@"); }
     try { vipC_().remove("kpthu253_" + ma); } catch (err) { }   // bản 253: câu vừa làm tính ngay là "đã làm"
-    sh.appendRow([vipNow_(), vipMaGhi_(ma), x.made, x.id, (x.lan ? "Nhân bản " + x.lan : "Câu gốc") + " · thử " + (parseInt(p.thu, 10) || 1) + (x.khoa ? " · chưa mở đáp án" : ""), dung ? "Đúng" : "Sai", vipSafe_(tl, 30)]);
+    sh.appendRow([vipNow_(), vipMaGhi_(ma), x.made, x.id, (x.lan ? "Nhân bản " + x.lan : "Câu gốc") + " · thử " + (parseInt(p.thu, 10) || 1) + (x.khoa ? " · chưa mở đáp án" : "") + (x.kieu ? " · " + KP_TLN_TEN[x.kieu] : ""), !dung ? "Sai" : qua ? "Đúng" : "Chuỗi đúng " + chuoi + "/" + can, vipSafe_(tl, 30)]);
   } catch (err) { console.error(err); }
-  if (x.khoa) return { ok: true, dung: dung, khoa: true, da: "", lg: "", het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };   // bản 210: chưa mở đáp án → chỉ báo Đúng / Sai
-  return { ok: true, dung: dung, da: hien, lg: x.lg, het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };
+  if (x.khoa) return { ok: true, dung: dung, qua: qua, chuoi: chuoi, can: can, khoa: true, da: "", lg: "", het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };   // bản 210: chưa mở đáp án → chỉ báo Đúng / Sai
+  return { ok: true, dung: dung, qua: qua, chuoi: chuoi, can: can, da: hien, lg: x.lg, het: !dung && (parseInt(p.thu, 10) || 0) >= 10 };
+}
+/* =====================================================================
+   BẢN 259 (08/12/2026) – CHỮA CÂU SAI BẰNG TRẢ LỜI NGẮN (thầy chốt 08/12/2026)
+   Trắc nghiệm / đúng sai bấm bừa vẫn trúng (1/4, 1/2; lại có 10 bản để bấm thử) → em qua ải mà không biết làm.
+   Đề VIP MỚI (từ 08/12/2026) có thêm 3 cột ở tab "VIP – Câu nhân bản":
+     P "TLN – đề"      Phần I : lời dẫn viết lại thành câu hỏi ra số ("=" = giữ nguyên lời dẫn cột E; "KHÔNG" = câu không ra số được)
+                       Phần II: 4 câu hỏi ra số cho ý a, b, c, d, ngăn bởi "||" (ý nào "KHÔNG"/để trống → ý đó giữ Đúng/Sai)
+     Q "TLN – đáp án"  Phần I : đáp số (nhiều cách viết ngăn bởi ";", ≤ 4 kí tự theo chuẩn TN THPT)
+                       Phần II: 4 đáp số ngăn bởi "||" (ý "KHÔNG" để trống)
+     R "TLN – lời giải" (tuỳ chọn) – không có thì dùng lời giải cột K.
+   Luật qua ải: câu tự gõ đáp số → gõ ĐÚNG 1 bản là qua. Câu "KHÔNG" (giữ trắc nghiệm) hoặc Phần II còn ý Đúng/Sai
+   → phải đúng 3 bản LIÊN TIẾP (bấm bừa chỉ còn ~1/64). Phần II chỉ hỏi lại những ý em làm sai.
+   Đề VIP cũ (chưa có cột P) giữ nguyên cách cũ.
+   ===================================================================== */
+var KP_TLN_CAN = 3, KP_TLN_TEN = { tln: "trả lời ngắn", tn3: "trắc nghiệm 3 bản liên tiếp", ds: "đúng sai → trả lời ngắn" };
+function kpKhong_(s) { var t = String(s || "").trim(); return !t || vipNorm_(t).replace(/[^a-z]/g, "") === "khong"; }
+function kpKeys_(s) { return String(s || "").split(";").map(function (x) { return x.trim(); }).filter(Boolean); }
+function kpNum_(s) {   // số thập phân (dấu phẩy / chấm) hoặc phân số a/b
+  s = String(s == null ? "" : s).trim().replace(/\s/g, "").replace(/[−–]/g, "-");
+  var m = /^([-+]?\d+)\/(\d+)$/.exec(s); if (m && +m[2]) return +m[1] / +m[2];
+  return vipNum_(s);
+}
+function kpKhop_(keys, a) {
+  var n = kpNum_(a);
+  return keys.some(function (k) { var kn = kpNum_(k); return kn !== null && n !== null ? Math.abs(kn - n) < 1e-9 : vipNorm_(k).replace(/\s/g, "") === vipNorm_(a).replace(/\s/g, ""); });
+}
+function kpCauTln_(p, ma, made, id, q0, c, ds, lan, tk) {
+  var phan = q0.phan, lg = c.tl || c.lg || "", so = (ds.indexOf(c) + 1) || 1, x, q, kk, ml = 4;
+  if (phan === "I" && kpKhong_(c.tp)) {                                      // không ra số được → giữ trắc nghiệm, đúng 3 bản liên tiếp
+    var di = "ABCD".indexOf(String(c.da || "").toUpperCase().charAt(0)); if (di < 0) di = 0;
+    var perm = vipShuffle_(4), opts = perm.map(function (i) { return c.o[i]; }), da = "ABCD".charAt(perm.indexOf(di));
+    x = { kieu: "tn3", da: da, can: KP_TLN_CAN };
+    q = { phan: "I", kieu: "tn3", nd: c.nd, opts: opts };
+    kk = { phan: "I", kieu: "tn3", da: da, hien: da, can: KP_TLN_CAN };
+  } else if (phan === "I") {                                                 // tự gõ đáp số
+    var keys = kpKeys_(c.tq); keys.forEach(function (k) { ml = Math.max(ml, k.length); });
+    x = { kieu: "tln", keys: keys, can: 1 };
+    q = { phan: "I", kieu: "tln", nd: c.tp === "=" ? c.nd : c.tp, opts: [] };
+    kk = { phan: "I", kieu: "tln", keys: keys, hien: keys[0] || "", can: 1 };
+  } else {                                                                   // Phần II: chỉ hỏi lại các ý em làm sai
+    var tp = c.tp.split("||"), tq = String(c.tq || "").split("||"), tf = vipTF_(c.da);
+    var y = String(p.y || "").split(",").map(function (v) { return parseInt(v, 10); }).filter(function (v) { return v >= 0 && v <= 3; });
+    if (!y.length) y = [0, 1, 2, 3];
+    var ys = y.map(function (i) {
+      var t = String(tp[i] || "").trim();
+      if (kpKhong_(t) || !kpKeys_(tq[i]).length) return { i: i, loai: "ds", nd: c.o[i] || "", da: tf[i] || "" };
+      var k2 = kpKeys_(tq[i]); k2.forEach(function (k) { ml = Math.max(ml, k.length); });
+      return { i: i, loai: "so", nd: t === "=" ? (c.o[i] || "") : t, keys: k2 };
+    });
+    var can = ys.some(function (v) { return v.loai === "ds"; }) ? KP_TLN_CAN : 1;
+    var hien = ys.map(function (v) { return "abcd".charAt(v.i) + ") " + (v.loai === "so" ? v.keys[0] : v.da === "D" ? "Đúng" : "Sai"); }).join(" · ");
+    x = { kieu: "ds", ys: ys, can: can };
+    q = { phan: "II", kieu: "ds", nd: c.nd, opts: [], ys: ys.map(function (v) { return { i: v.i, loai: v.loai, nd: v.nd }; }) };
+    kk = { phan: "II", kieu: "ds", ys: ys.map(function (v) { return { i: v.i, loai: v.loai, keys: v.keys || [], da: v.da || "" }; }), hien: hien, can: can };
+  }
+  x.ma = ma; x.made = made; x.id = id; x.lan = c.lan; x.phan = phan; x.lg = lg; x.khoa = false; x.hien = kk.hien;
+  vipC_().put("kptk_" + tk, JSON.stringify(x), 21600);
+  kk.lg = lg;
+  q.img = c.img || ""; q.dang = q0.dang; q.gy = c.gy || ""; q.can = x.can; q.ml = ml;
+  return { ok: true, q: q, tk: tk, tong: ds.length || 1, lan: lan, so: so, kk: kpMa_(JSON.stringify(kk), tk), khoa: false };
+}
+function kpChamTln_(x, a) {
+  if (x.kieu === "tn3") { var t = String(a || "").toUpperCase().charAt(0); return { dung: t === x.da, hien: x.da, tl: t }; }
+  if (x.kieu === "tln") { var s = String(a || "").replace(/[|\n\r]/g, " ").trim().slice(0, 24); return { dung: kpKhop_(x.keys || [], s), hien: x.hien, tl: s }; }
+  var m = a && typeof a === "object" ? a : {}, tl = [];
+  var dung = (x.ys || []).every(function (v) {
+    var g = String(m[v.i] == null ? "" : m[v.i]).trim().slice(0, 24); tl.push("abcd".charAt(v.i) + ":" + g);
+    return v.loai === "so" ? kpKhop_(v.keys || [], g) : g.toUpperCase().replace("Đ", "D").charAt(0) === v.da;
+  });
+  return { dung: dung, hien: x.hien, tl: tl.join(" ") };
 }
 
 /* =====================================================================

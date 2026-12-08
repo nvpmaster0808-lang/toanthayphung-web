@@ -164,7 +164,7 @@ function vipMaGhi_(ma) { return "'" + String(ma || "").replace(/^'+/, ""); }
 var VIP_TAB_NB = "VIP – Câu nhân bản", VIP_NB_MEM = {};
 function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, … ], … } – lưu đệm 6 giờ theo đề
   if (VIP_NB_MEM[made]) return VIP_NB_MEM[made];
-  var C = vipC_(), k0 = "vnb253_" + made, n = C.get(k0), out = null;
+  var C = vipC_(), k0 = "vnb259_" + made, n = C.get(k0), out = null;
   if (n === "0") out = {};
   else if (n) {
     var ks = []; for (var i = 0; i < +n; i++) ks.push(k0 + "_" + i);
@@ -180,9 +180,10 @@ function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, …
       if (f.length) {
         var r0 = f[0].getRow(), r1 = f[f.length - 1].getRow();
         f.forEach(function (x) { r0 = Math.min(r0, x.getRow()); r1 = Math.max(r1, x.getRow()); });
-        sh.getRange(r0, 1, r1 - r0 + 1, Math.min(15, sh.getMaxColumns ? sh.getMaxColumns() : 15)).getDisplayValues().forEach(function (r) {
+        sh.getRange(r0, 1, r1 - r0 + 1, Math.min(18, sh.getMaxColumns ? sh.getMaxColumns() : 15)).getDisplayValues().forEach(function (r) {
           if (vipMade_(r[0]) !== made) return; var c = String(r[1] || "").trim(); if (!c || !r[4]) return;
-          (out[c] = out[c] || []).push({ lan: parseInt(r[2], 10) || 0, nd: r[4], o: [r[5], r[6], r[7], r[8]], da: r[9], lg: r[10], gy: r[11], img: r[13], dang: r[14] || "" });
+          (out[c] = out[c] || []).push({ lan: parseInt(r[2], 10) || 0, nd: r[4], o: [r[5], r[6], r[7], r[8]], da: r[9], lg: r[10], gy: r[11], img: r[13], dang: r[14] || "",
+            tp: String(r[15] || "").trim(), tq: String(r[16] || "").trim(), tl: String(r[17] || "").trim() });   // bản 259: P = Trả lời ngắn – đề · Q = TLN – đáp án · R = TLN – lời giải (tuỳ chọn)
         });
         Object.keys(out).forEach(function (c) { out[c].sort(function (x, y) { return x.lan - y.lan; }); });
       }
