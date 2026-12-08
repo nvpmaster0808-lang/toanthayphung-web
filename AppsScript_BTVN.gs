@@ -141,6 +141,14 @@ function btDocChot_(x) {
   try { var o = JSON.parse(x.chot); return o && o.chon && o.tk ? o : null; } catch (err) { return null; }
 }
 /* bản 154: CHỐT bộ câu của em – chỉ khi em đã nộp ĐỦ mọi phần; đã chốt thì luôn trả đúng bản đã chốt */
+/* bản 261: điểm bài VIP gần nhất TRƯỚC bộ này của em (đọc ô "chốt" các phiếu BTVN đã có) – để chọn phiếu theo trung bình có trọng số */
+function btDiemTruoc_(ma, boGoc) {
+  try {
+    var ds = btPhieuAll_().filter(function (x) { return x.ma === ma && x.bo !== boGoc && x.chot; }), d = null;
+    ds.forEach(function (x) { var c = btDocChot_(x); if (c && c.diem != null && c.diem !== "" && !isNaN(+((c.chon && c.chon.diem0 != null) ? c.chon.diem0 : c.diem))) d = +((c.chon && c.chon.diem0 != null) ? c.chon.diem0 : c.diem); });
+    return d;
+  } catch (err) { return null; }
+}
 function btChot_(all, bo, ma, n) {
   var x = btHang_(bo.goc, ma), c = btDocChot_(x);
   if (c) return { c: c };
@@ -148,7 +156,7 @@ function btChot_(all, bo, ma, n) {
   if (!k.du) return { chua: true, k: k };
   var it = btItems_(n.token), gioi = k.diem >= 10, muc9 = !gioi && k.diem >= 8;   // bản 236: 3 mức Phần 1 (thầy chốt 06/12/2026)
   var o = { tk: n.token, tkDa: n.tokenDa || "", ngay: Utilities.formatDate(new Date(), VIP_TZ, "dd/MM/yyyy"), diem: k.diem, gioi: gioi,
-    muc9: muc9, chon: btChon(it, k.kq, ma + "|" + bo.goc, { gioi: gioi, muc9: muc9, diem: k.diem }), t: vipNow_() };   // bản 258: Phần 2 / 3 theo ngưỡng 7 / 8
+    muc9: muc9, chon: btChon(it, k.kq, ma + "|" + bo.goc, { gioi: gioi, muc9: muc9, diem: k.diem, diemTruoc: btDiemTruoc_(ma, bo.goc) }), t: vipNow_() };   // bản 261: phiếu theo 0,6 × bài này + 0,4 × bài tuần trước   // bản 258: Phần 2 / 3 theo ngưỡng 7 / 8
   var L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { busy: true };
   try {
     x = btHang_(bo.goc, ma); c = btDocChot_(x);
@@ -156,7 +164,7 @@ function btChot_(all, bo, ma, n) {
     var sh = btPhieuSheet_(), s = JSON.stringify(o);
     if (x) sh.getRange(x.row, BT_COT_CHOT).setValue(s);   // phiếu cũ (trước bản 154) chưa có cột chốt
     else { var hs = vipHs_(ma); sh.appendRow([vipNow_(), bo.goc, vipMaGhi_(ma), vipSafe_(hs ? hs.ten : "", 60), "", "", "", "", "",
-      "Điểm " + String(k.diem).replace(".", ",") + (" · phiếu " + ({ A: "A (0 – 5 điểm, 55 câu)", B: "B (5 – 7 điểm, 55 câu)", C: "C (7 – dưới 8, 55 câu)", D: "D (8 – dưới 10, 65 câu)", E: "E (10 điểm, 70 câu)" }[o.chon.k5] || "cũ")) + " · đã chốt câu, đang lưu file", "", s]); }
+      "Điểm " + String(k.diem).replace(".", ",") + (o.chon.diemTruoc != null ? " (tuần trước " + String(o.chon.diemTruoc).replace(".", ",") + " → điểm phiếu " + String(o.chon.diem).replace(".", ",") + ")" : "") + (" · phiếu " + ({ A: "A (0 – 5 điểm, 50 câu)", B: "B (5 – 7 điểm, 55 câu)", C: "C (7 – dưới 8, 55 câu)", D: "D (8 – dưới 10, 65 câu)", E: "E (10 điểm, 70 câu)" }[o.chon.k5] || "cũ")) + " · đã chốt câu, đang lưu file", "", s]); }
     return { c: o, moi: true };
   } finally { L.releaseLock(); }
 }
@@ -369,16 +377,17 @@ function btKiemTra() {
      + câu VD kho chung thuộc các mảng được kiểm tra (ưu tiên dạng chưa có trong phiếu). Phần 2, 3 giữ nguyên.
    ===================================================================== */
 /* =====================================================================
-   BẢN 260 (09/12/2026) – BTVN 5 PHIẾU THEO ĐIỂM BÀI KIỂM TRA (bảng thầy chốt 09/12/2026)
-   Điểm x        Phần 1 (vá lỗi + bài vừa học)                          Phần 2 (cả chương đang học,      Phần 3 (các chương từ đầu năm; HSG ưu tiên      Tổng
-                                                                       không vượt bài sau)              chương đang học rồi chương trước / lớp dưới)
-   A: 0 – 5      20: vá lỗi + NB, TH các dạng ca lý thuyết                M6: 10 · M7: 10                  M8: 10 · M9: 5                                    55
-   B: 5 < x ≤ 7  20: vá lỗi + TH, ~3 câu mức 8                            M7: 10 · M8: 10                  M9: 10 · M10: 5                                   55
-   C: 7 < x < 8  20: vá lỗi + TH, ~3 câu mức 8, 2 câu mức 9               M8: 10 · M8,5: 10                M9: 10 · M9,5: 5                                  55
-   D: 8 ≤ x < 10 20: vá lỗi, còn lại mức vận dụng, 2 câu VDC bài vừa học   M8,5: 10 · M9: 5 · M10: 5        M9: 5 · M10: 5 · HSG8: 5 · HSG9: 5 · HSG10: 5     65
-   E: 10         20: vận dụng, vận dụng cao của bài đang học              M9,5: 10 · M10: 10               M10: 10 · HSG8: 5 · HSG9: 10 · HSG10: 5          70
-   Mức của câu: cột 13 của items (số 6 … 10); thiếu thì suy từ NB 6 · TH 7 · VD 8,5 (VD trích đề GHK/HK 8) · VDC 9,5 (VDC đề HSG 10).
-   Chọn câu: đúng mức trước, thiếu thì mức gần nhất; mỗi MẪU (cột goc) tối đa 1 câu → không có 2 câu chỉ khác số liệu.
+   BẢN 261 (09/12/2026) – MA TRẬN BTVN 5 PHIẾU THEO THANG NĂNG LỰC "VỪA SỨC + 1" (thầy duyệt 09/12/2026)
+   Điểm chọn phiếu x = 0,6 × bài tuần này + 0,4 × bài tuần trước (chưa có bài trước thì x = bài tuần này) → không nhảy phiếu vì 1 bài làm ẩu.
+   ⭐ = câu thử thách vượt cấp (+2 nấc). Mọi phần xếp dễ → khó. Mỗi mẫu tối đa 1 câu (không 2 câu chỉ khác số).
+   Phiếu  Điểm x        Mục tiêu      Phần 1 – bắt buộc (20)                          Phần 2 – cả chương đang học             Phần 3                                                     Tổng
+   A      0 – 5         lên 6–7       vá lỗi + NB, TH đủ dạng + 3 câu M7               M6: 8 · M7: 10 · ⭐M8: 2               ôn chương trước M6: 5 · M7: 5                               50
+   B      5 < x ≤ 7     lên 8         vá lỗi + TH + 5 câu M8                           M7: 6 · M8: 10 · ⭐M8,5: 4             ôn chương trước M7: 5 · M8: 7 · ⭐M9: 3                     55
+   C      7 < x < 8     lên 8,5       vá lỗi + VD M8 + 3 câu M8,5 + 2 câu M9           M8: 6 · M8,5: 10 · ⭐M9: 4             chương trước M8: 5 · M9: 7 · ⭐M9,5: 3                      55
+   D      8 ≤ x < 10    lên 9,5       vá lỗi + VD M8,5–9 + 3 câu VDC M9,5              M8,5: 6 · M9: 8 · M9,5: 4 · ⭐M10: 2   3A M9: 5 · M9,5: 5 · M10: 3 · 3B HSG8: 5 · HSG9: 5 · ⭐HSG10: 2   65
+   E      10            giữ 10, HSG   VD–VDC M9–10 bài đang học                        M9,5: 8 · M10: 12                      3A M10: 10 · 3B HSG8: 4 · HSG9: 10 · ⭐HSG10: 6               70
+   Nguồn: p1d (bài vừa học) · pool (cả chương đang học) · p3r (ôn xoắn ốc chương trước, mức 6–9) · p3a (câu điểm cao các chương, "hk") · p3b (HSG).
+   Mức câu = cột 13 của it.json (6…10); thiếu thì suy NB 6 · TH 7 · VD 8,5 (VD "hk" 8) · VDC 9,5 (VDC HSG 10). Thiếu đúng mức thì lấy mức gần nhất.
    ===================================================================== */
 function btChon5(items, kq, seedStr, opt) {
   opt = opt || {};
@@ -387,17 +396,22 @@ function btChon5(items, kq, seedStr, opt) {
   function rnd() { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }
   function tron(a) { a = a.slice(); for (var j = a.length - 1; j > 0; j--) { var k = Math.floor(rnd() * (j + 1)), t = a[j]; a[j] = a[k]; a[k] = t; } return a; }
   var LVn = { NB: 0, TH: 1, VD: 2, VDC: 3 };
-  var D = (opt.diem == null || opt.diem === "" || isNaN(+opt.diem)) ? 0 : +opt.diem;
+  var D0 = (opt.diem == null || opt.diem === "" || isNaN(+opt.diem)) ? 0 : +opt.diem;
+  var DT = (opt.diemTruoc == null || opt.diemTruoc === "" || isNaN(+opt.diemTruoc)) ? null : +opt.diemTruoc;
+  var D = DT === null ? D0 : Math.round((0.6 * D0 + 0.4 * DT) * 100) / 100;   // điểm chọn phiếu (trung bình có trọng số)
   var band = D >= 10 ? "E" : D >= 8 ? "D" : D > 7 ? "C" : D > 5 ? "B" : "A";
-  var KH = {
-    A: { n1: 20, p2: [[6, 10], [7, 10]], p3: [[8, 10], [9, 5]], h3: [] },
-    B: { n1: 20, p2: [[7, 10], [8, 10]], p3: [[9, 10], [10, 5]], h3: [] },
-    C: { n1: 20, p2: [[8, 10], [8.5, 10]], p3: [[9, 10], [9.5, 5]], h3: [] },
-    D: { n1: 20, p2: [[8.5, 10], [9, 5], [10, 5]], p3: [[9, 5], [10, 5]], h3: [[8, 5], [9, 5], [10, 5]] },
-    E: { n1: 20, p2: [[9.5, 10], [10, 10]], p3: [[10, 10]], h3: [[8, 5], [9, 10], [10, 5]] }
+  var KH = {   // [mức, số câu, ⭐]
+    A: { n1: 20, them: [[7, 3]], p2: [[6, 8], [7, 10], [8, 2, 1]], on: [[6, 5], [7, 5]], p3: [], h3: [] },
+    B: { n1: 20, them: [[8, 5]], p2: [[7, 6], [8, 10], [8.5, 4, 1]], on: [[7, 5], [8, 7], [9, 3, 1]], p3: [], h3: [] },
+    C: { n1: 20, them: [[8.5, 3], [9, 2]], p2: [[8, 6], [8.5, 10], [9, 4, 1]], on: [[8, 5], [9, 7], [9.5, 3, 1]], p3: [], h3: [] },
+    D: { n1: 20, them: [[9.5, 3]], p2: [[8.5, 6], [9, 8], [9.5, 4], [10, 2, 1]], on: [], p3: [[9, 5], [9.5, 5], [10, 3]], h3: [[8, 5], [9, 5], [10, 2, 1]] },
+    E: { n1: 20, them: [], p2: [[9.5, 8], [10, 12]], on: [], p3: [[10, 10]], h3: [[8, 4], [9, 10], [10, 6, 1]] }
   }[band];
+  // nguồn đời cũ (bản 147–152: kho · p1x · p3 · p3t) → quy về cùng khung: bài vừa học = p1d, cùng chương = pool, chương khác = p3r (ôn xoắn ốc)
+  var ch0 = {}, bai0 = {}; items.forEach(function (x) { if (x[10] === "vip") { ch0[x[8]] = 1; bai0[x[8] + "|" + x[9]] = 1; } });
   var all = items.map(function (x) {
     var lv = x[6], nh = x[11] || "", src = x[10], m = +x[12];
+    if (src === "p1x") src = "p1d"; else if (src === "p3t") { src = "p3a"; nh = nh || "hk"; } else if (src === "kho") src = bai0[x[8] + "|" + x[9]] ? "p1d" : ch0[x[8]] ? "pool" : "p3r";
     if (!(m >= 1)) m = lv === "NB" ? 6 : lv === "TH" ? 7 : lv === "VD" ? (nh === "hk" ? 8 : 8.5) : lv === "VDC" ? ((nh === "hsg" || src === "p3b") ? 10 : 9.5) : 7;
     return { id: x[0], goc: x[1] || x[0], ban: x[2], vip: x[3], cau: x[4], code: x[5], lv: lv, ch: x[8], bai: x[9], src: src, nh: nh, m: m,
       hsg: nh === "hsg" || src === "p3b" || src === "p3" };
@@ -420,7 +434,7 @@ function btChon5(items, kq, seedStr, opt) {
   var bai = p1d.concat(pool);                 // bài đang học (phiếu lý thuyết cơ bản + mở rộng)
   /* ---------- PHẦN 1 ---------- */
   var P1 = [], dangSai = {}, N1 = KH.n1;
-  var them = band === "B" ? [[8, 3]] : band === "C" ? [[8, 3], [9, 2]] : band === "D" ? [[9.5, 2]] : [];
+  var them = KH.them;
   var giu = them.reduce(function (a, t) { return a + t[1]; }, 0);
   if (band !== "E") sai.forEach(function (e) {
     if (P1.length >= N1 - giu) return; dangSai[e.it0.code] = 1;
@@ -431,9 +445,9 @@ function btChon5(items, kq, seedStr, opt) {
   });
   them.forEach(function (t) { for (var q = 0; q < t[1]; q++) { var c = layMuc(bai, t[0], function (x) { return t[0] >= 9.5 ? LVn[x.lv] >= 3 : true; }); if (c) P1.push(c); } });
   var codes = []; p1d.forEach(function (x) { if (codes.indexOf(x.code) < 0) codes.push(x.code); });
-  var hop = band === "A" ? function (x) { return LVn[x.lv] <= 1; } : band === "B" || band === "C" ? function (x) { return x.lv === "TH"; }
-    : band === "D" ? function (x) { return x.lv === "VD"; } : function (x) { return LVn[x.lv] >= 2; };
-  var nguon1 = band === "D" || band === "E" ? bai : p1d;
+  var hop = band === "A" ? function (x) { return LVn[x.lv] <= 1; } : band === "B" ? function (x) { return x.lv === "TH"; }
+    : band === "C" ? function (x) { return x.lv === "VD" && x.m <= 8.5; } : band === "D" ? function (x) { return x.lv === "VD"; } : function (x) { return x.m >= 9; };
+  var nguon1 = band === "C" || band === "D" || band === "E" ? bai : p1d;
   for (var v = 0; v < 80 && P1.length < N1; v++) {   // trải đều các dạng của ca lý thuyết, dạng em sai trước
     var dem = function (c) { return P1.filter(function (x) { return x.code === c; }).length; };
     var cand = codes.filter(function (c) { return nguon1.some(function (x) { return x.code === c && hop(x) && !dung[x.id] && !mau[x.goc]; }); })
@@ -441,35 +455,42 @@ function btChon5(items, kq, seedStr, opt) {
     var it = cand.length ? lay(nguon1, function (x) { return x.code === cand[0] && hop(x); }) : (lay(nguon1, hop) || lay(Object.keys(nhan).reduce(function (a, k) { return a.concat(nhan[k]); }, []), hop));
     if (!it) break; P1.push(it);
   }
+  var hop2 = band === "D" || band === "E" ? function (x) { return LVn[x.lv] >= 2; } : band === "C" ? function (x) { return LVn[x.lv] >= 1; } : function (x) { return LVn[x.lv] <= 2; };
+  while (P1.length < N1) { var it9 = lay(bai, hop2); if (!it9) break; P1.push(it9); }   // nguồn thiếu câu đúng mức → bù câu gần mức nhất của bài đang học
   /* ---------- PHẦN 2: cả chương đang học (không lấy câu Phần 3, không lấy câu chương khác) ---------- */
   var nguon2 = pool.concat(p1d).filter(function (x) { return !Object.keys(chHoc).length || chHoc[x.ch]; });
   var P2 = [];
-  KH.p2.forEach(function (t) { var g = { m: t[0], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(nguon2, t[0], function (x) { return !x.hsg; }) || layMuc(nguon2, t[0]); if (c) g.ds.push(c); } if (g.ds.length) P2.push(g); });
-  /* ---------- PHẦN 3: các chương từ đầu năm (3A) + HSG ưu tiên chương đang học (3B) ---------- */
-  var p3a = [], p3b = [], uuTien = function (a) { return a.slice().sort(function (x, y) { return (chHoc[y.ch] ? 1 : 0) - (chHoc[x.ch] ? 1 : 0) || (+y.ch || 0) - (+x.ch || 0); }); };
-  var nguon3 = p3s.concat(pool.filter(function (x) { return !dung[x.id]; })), thuong = uuTien(nguon3.filter(function (x) { return !x.hsg; })).reverse(), hsg = uuTien(nguon3.filter(function (x) { return x.hsg; }));
-  thuong = tron(thuong);   // 3A: trải các chương từ đầu năm
-  KH.p3.forEach(function (t) { var g = { m: t[0], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(thuong, t[0]) || layMuc(nguon3, t[0], function (x) { return !x.hsg; }); if (c) g.ds.push(c); } if (g.ds.length) p3a.push(g); });
-  KH.h3.forEach(function (t) { var g = { m: t[0], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(hsg, t[0]); if (c) g.ds.push(c); } if (g.ds.length) p3b.push(g); });
+  KH.p2.forEach(function (t) { var g = { m: t[0], sao: !!t[2], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(nguon2, t[0], function (x) { return !x.hsg; }) || layMuc(nguon2, t[0]); if (c) g.ds.push(c); } if (g.ds.length) P2.push(g); });
+  /* ---------- PHẦN 3: A, B, C = ôn xoắn ốc chương trước (vừa sức + thử thách) · D, E = 3A câu điểm cao các chương + 3B HSG ---------- */
+  var p3o = [], p3a = [], p3b = [], khac = function (x) { return !chHoc[x.ch]; };
+  var nguon3 = tron(p3s.concat(pool, p1d).filter(function (x) { return !dung[x.id]; }));   // thiếu câu chương khác thì bù bằng câu cùng chương còn lại
+  var onTap = nguon3.filter(function (x) { return !x.hsg && khac(x); }).sort(function (a, b) { return (b.src === "p3r" ? 1 : 0) - (a.src === "p3r" ? 1 : 0); });
+  KH.on.forEach(function (t) { var g = { m: t[0], sao: !!t[2], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(onTap, t[0]) || layMuc(nguon3, t[0], function (x) { return !x.hsg; }); if (c) g.ds.push(c); } if (g.ds.length) p3o.push(g); });
+  var thuong = nguon3.filter(function (x) { return !x.hsg && x.src !== "p3r"; });
+  var hsg = nguon3.filter(function (x) { return x.hsg; }).sort(function (x, y) { return (chHoc[y.ch] ? 1 : 0) - (chHoc[x.ch] ? 1 : 0) || (+y.ch || 0) - (+x.ch || 0); });
+  KH.p3.forEach(function (t) { var g = { m: t[0], sao: !!t[2], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(thuong, t[0]) || layMuc(nguon3, t[0], function (x) { return !x.hsg; }); if (c) g.ds.push(c); } if (g.ds.length) p3a.push(g); });
+  KH.h3.forEach(function (t) { var g = { m: t[0], sao: !!t[2], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(hsg, t[0]); if (c) g.ds.push(c); } if (g.ds.length) p3b.push(g); });
   /* ---------- xếp: Phần 1 theo dạng (dễ → khó), Phần 2 / 3 theo mức tăng dần ---------- */
   var gp = {}; P1.forEach(function (x) { (gp[x.code] = gp[x.code] || []).push(x); });
   var cmp = function (a, b) { var A = a.split("."), B = b.split("."); for (var i = 0; i < 4; i++) { var d = (+A[i] || 0) - (+B[i] || 0); if (d) return d; } return 0; };
   var ids = function (a) { return a.slice().sort(function (x, y) { return x.m - y.m || LVn[x.lv] - LVn[y.lv]; }).map(function (x) { return x.id; }); };
-  var mucG = function (gs) { return gs.map(function (g) { return { m: g.m, ids: ids(g.ds) }; }); };
+  var mucG = function (gs) { return gs.map(function (g) { return { m: g.m, sao: g.sao ? 1 : 0, ids: ids(g.ds) }; }); };
   var tm = function (a) { return a.map(function (t) { return String(t[0]).replace(".", ","); }).join(", "); };
+  var MT = { A: "LÊN MỨC 6 – 7", B: "LÊN MỨC 8", C: "LÊN MỨC 8,5", D: "LÊN MỨC 9,5", E: "GIỮ 10 – VƯƠN TỚI HSG" }[band];
   var TEN = {
     p1: "PHẦN 1. " + N1 + " BÀI BẮT BUỘC – " + (band === "E" ? "VẬN DỤNG, VẬN DỤNG CAO BÀI ĐANG HỌC" : "VÁ LỖI SAI VÀ CỦNG CỐ BÀI VỪA HỌC"),
     p2: "PHẦN 2. MỞ RỘNG CẢ CHƯƠNG ĐANG HỌC – MỨC " + tm(KH.p2),
-    p3: "PHẦN 3. CHINH PHỤC ĐIỂM CAO" + (KH.h3.length ? " VÀ HỌC SINH GIỎI" : "") + " – CÁC CHƯƠNG TỪ ĐẦU NĂM",
+    p3: KH.on.length ? "PHẦN 3. ÔN XOẮN ỐC CÁC CHƯƠNG ĐÃ HỌC – MỨC " + tm(KH.on) : "PHẦN 3. CHINH PHỤC ĐIỂM CAO VÀ HỌC SINH GIỎI – CÁC CHƯƠNG TỪ ĐẦU NĂM",
     p3a: "3A. Câu điểm cao các chương đã học – mức " + tm(KH.p3),
-    p3b: "3B. Câu học sinh giỏi – mức " + tm(KH.h3)
+    p3b: "3B. Câu học sinh giỏi – mức " + tm(KH.h3),
+    mt: "Mục tiêu tuần này: " + MT
   };
   return {
     k5: band, ten5: TEN, diem: D, loi: sai.length, gioi: band === "E", muc9: band === "D",
     p1: Object.keys(gp).sort(cmp).map(function (c) { return { code: c, ids: ids(gp[c]) }; }),
-    p2: [], p2m: mucG(P2), p3a: mucG(p3a), p3b: mucG(p3b),
-    p3: [].concat.apply([], mucG(p3a).concat(mucG(p3b)).map(function (g) { return g.ids; })),
-    tong: P1.length + P2.reduce(function (a, g) { return a + g.ds.length; }, 0) + p3a.concat(p3b).reduce(function (a, g) { return a + g.ds.length; }, 0)
+    p2: [], p2m: mucG(P2), p3o: mucG(p3o), p3a: mucG(p3a), p3b: mucG(p3b), diem0: D0, diemTruoc: DT,
+    p3: [].concat.apply([], mucG(p3o).concat(mucG(p3a), mucG(p3b)).map(function (g) { return g.ids; })),
+    tong: P1.length + P2.reduce(function (a, g) { return a + g.ds.length; }, 0) + p3o.concat(p3a, p3b).reduce(function (a, g) { return a + g.ds.length; }, 0)
   };
 }
 

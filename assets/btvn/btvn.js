@@ -26,6 +26,7 @@
     push(hp(da ? "tieude_da" : "tieude"), 0);
     push({ t: "txt", h: 18, text: `Họ và tên: ${o.hs.ten || ""}   ·   Mã số: ${o.hs.ma || ""}   ·   Ngày giao: ${o.ngay || ""}`, font: "i", size: 12.5, center: true, color: XANH }, 4);
     if (VUI) push(VUI.hop("mo"), 8);
+    if (VUI && o.chon.k5 && o.chon.ten5 && o.chon.ten5.mt) push(VUI.coVu("mt", o.chon.ten5.mt + " – cố lên nha!"), 4);   // bản 261: mục tiêu năng lực của phiếu
     if (!da) { push(hp("yeucau"), 6); push(hp("mucluc"), GAP.dau, true); push({ t: "muc", h: 0 }, 2); }
     let so = 0, dang = 0; const MUC = [];
     // bản 258: tiêu đề Phần 2 theo điểm (em < 7 · 7 – dưới 8); nguồn cũ chưa có mảnh LaTeX thì vẽ chữ đậm 14 pt màu navy (cùng phông Termes)
@@ -41,11 +42,12 @@
     const K5 = o.chon.k5 ? o.chon : null;   // bản 260: BTVN 5 phiếu theo điểm (A ≤ 5 · B ≤ 7 · C < 8 · D < 10 · E = 10)
     const L10 = !K5 && !!o.chon.l10;   // bản 212: cấu trúc lớp 10 – đánh số dạng lại từ 1 ở mỗi phần, Phần 3 chia 3A / 3B
     const phan5 = (k, ghi, lv) => { const b = txtPhan(ghi); if (!b) return; if (lv) { b.font = "bi"; b.size = 13; b.h = 19; } b.muc = { lv: lv || 0, text: ghi }; push(b, lv ? GAP.dau - 4 : GAP.dau, true); if (VUI && !lv) push(VUI.coVu(k), 3, true); };
-    const nhomMuc = (gs, lv) => gs.forEach(g => { if (!g.ids.length) return; phan5("m", `Mức ${String(g.m).replace(".", ",")} – ${g.ids.length} bài`, lv); g.ids.forEach(cau); });
+    const nhomMuc = (gs, lv) => gs.forEach(g => { if (!g.ids.length) return; const mm = String(g.m).replace(".", ","); phan5("m", g.sao ? `Thử thách vượt cấp · Mức ${mm} – ${g.ids.length} bài` : `Mức ${mm} – ${g.ids.length} bài`, lv); if (g.sao && VUI) push(VUI.coVu("sao"), 2, true); g.ids.forEach(cau); });
     if (K5) {
       phan5("p1", K5.ten5.p1); K5.p1.forEach(g => { tieuDang("d:" + g.code, M.dang[g.code] || g.code); g.ids.forEach(cau); });
       if ((K5.p2m || []).length) { phan5("p2", K5.ten5.p2); nhomMuc(K5.p2m, 1); }
-      if ((K5.p3a || []).length || (K5.p3b || []).length) {
+      if ((K5.p3o || []).length) { phan5("on", K5.ten5.p3); nhomMuc(K5.p3o, 1); }
+      else if ((K5.p3a || []).length || (K5.p3b || []).length) {
         phan5("p3", K5.ten5.p3);
         if ((K5.p3a || []).length) { phan5("s", K5.ten5.p3a, 1); nhomMuc(K5.p3a, 2); }
         if ((K5.p3b || []).length) { phan5("s", K5.ten5.p3b, 1); nhomMuc(K5.p3b, 2); }
@@ -160,7 +162,10 @@
   const CO_VU = {
     p1: ["chick", "Khởi động nào! Làm chắc từng bài – sai ở đâu sửa ngay ở đó nha."],
     p2: ["rocket", "Tăng tốc thôi! Bí quá thì mở lại phiếu lý thuyết rồi chiến tiếp nhé."],
-    p3: ["crown", "Khu vực \"boss cuối\" – mỗi bài phá được là thêm Bcoin cho em đó!"]
+    p3: ["crown", "Khu vực \"boss cuối\" – mỗi bài phá được là thêm Bcoin cho em đó!"],
+    on: ["clover", "Ôn lại chương cũ – nhớ lâu, chắc gốc, đi thi không sợ quên!"],
+    sao: ["star", "Câu thử thách vượt cấp – làm được là siêu đỉnh, thưởng thêm Bcoin nha!"],
+    mt: ["target", ""]
   };
   async function vuiNap(o, out, da) {
     if (da || !o.vui || !o.vui.f || !o.vui.img) return null;
@@ -181,10 +186,10 @@
       };
       const rr = (pg, x, yTop, w, hh, r, fill, border) => pg.drawSvgPath(`M ${r} 0 H ${w - r} Q ${w} 0 ${w} ${r} V ${hh - r} Q ${w} ${hh} ${w - r} ${hh} H ${r} Q 0 ${hh} 0 ${hh - r} V ${r} Q 0 0 ${r} 0 Z`, { x, y: yTop, color: o2(fill), borderColor: o2(border), borderWidth: 1.4 });
       const o2 = a => (o.PDFLib || root.PDFLib).rgb(a[0], a[1], a[2]);
-      for (const k of [stk, "trophy", "party", "chick", "rocket", "crown"]) await anh(k);   // nhúng sẵn sticker cần vẽ (mỗi ảnh 1 lần)
+      for (const k of [stk, "trophy", "party", "chick", "rocket", "crown", "star", "target", "clover"]) await anh(k);   // nhúng sẵn sticker cần vẽ (mỗi ảnh 1 lần)
       return {
         hop(k) { const d = HOP[k], L = cat(d.loi, VF.m, SZ, d.stk2 ? TW - 40 : TW); return { t: "vui", k: "hop", d, L, h: Math.max(IMG + 2 * PAD, 2 * PAD + 17 + L.length * LH2) }; },
-        coVu(k) { const v = CO_VU[String(k).replace(/^(p\d).*$/, "$1")]; return v ? { t: "vui", k: "cv", stk: v[0], text: v[1], h: 19 } : null; },
+        coVu(k, chu) { const v = CO_VU[String(k).replace(/^(p\d).*$/, "$1")]; return v ? { t: "vui", k: "cv", stk: v[0], text: chu || v[1], h: 19 } : null; },
         ve(pg, b) {
           const rgbm = o2;
           if (b.k === "hop") {

@@ -1,3 +1,14 @@
+BẢN 261 (09/12/2026): MA TRẬN BTVN 5 PHIẾU THEO THANG NĂNG LỰC "VỪA SỨC + 1" (thầy duyệt 09/12/2026, thay bảng bản 260)
+  • Chọn phiếu theo điểm x = 0,6 × bài tuần này + 0,4 × bài tuần trước (btDiemTruoc_ đọc phiếu BTVN gần nhất của em); chưa có bài trước thì x = bài này.
+  • ⭐ = câu thử thách vượt cấp (+2 nấc); mọi phần xếp dễ → khó; mỗi mẫu tối đa 1 câu.
+    A 0–5     → lên 6–7  : P1 vá lỗi + NB, TH + 3 câu M7 · P2 M6 8, M7 10, ⭐M8 2 · P3 ôn chương trước M6 5, M7 5                      = 50
+    B 5<x≤7   → lên 8    : P1 vá lỗi + TH + 5 câu M8 · P2 M7 6, M8 10, ⭐M8,5 4 · P3 ôn chương trước M7 5, M8 7, ⭐M9 3                 = 55
+    C 7<x<8   → lên 8,5  : P1 vá lỗi + VD M8 + 3 câu M8,5 + 2 câu M9 · P2 M8 6, M8,5 10, ⭐M9 4 · P3 chương trước M8 5, M9 7, ⭐M9,5 3 = 55
+    D 8≤x<10  → lên 9,5  : P1 vá lỗi + VD M8,5–9 + 3 VDC M9,5 · P2 M8,5 6, M9 8, M9,5 4, ⭐M10 2 · 3A M9 5, M9,5 5, M10 3 · 3B HSG8 5, HSG9 5, ⭐HSG10 2 = 65
+    E 10      → giữ 10   : P1 VD–VDC M9–10 · P2 M9,5 8, M10 12 · 3A M10 10 · 3B HSG8 4, HSG9 10, ⭐HSG10 6                             = 70
+  • Nguồn đời cũ (kho / p1x / p3 / p3t) cũng chạy được: kho cùng bài = bài vừa học, cùng chương = Phần 2, chương khác = ôn xoắn ốc (src p3r mới).
+  • Phiếu in thêm dòng "Mục tiêu tuần này", nhóm "Thử thách vượt cấp" có sticker ngôi sao, Phần 3 ôn xoắn ốc có cổ vũ riêng.
+
 BẢN 260 (09/12/2026): BTVN 5 PHIẾU THEO ĐIỂM BÀI KIỂM TRA (bảng thầy chốt 09/12/2026) + GỌI CẢ TÊN ĐỆM
   Điểm x          Phần 1                                         Phần 2 (cả chương đang học)   Phần 3 (các chương từ đầu năm; HSG ưu tiên chương đang học)   Tổng
   A: 0 – 5        20: vá lỗi + NB, TH các dạng ca lý thuyết        M6: 10 · M7: 10               M8: 10 · M9: 5                                                55
