@@ -39,6 +39,12 @@ jobs:
           else T=$(ls AppsScript_*.gs); fi
           T=$(echo $T | tr ' ' '\n' | sort -u | tr '\n' ' ')
           echo "Tep: $T"; echo "tep=$T" >> $GITHUB_OUTPUT
+      - name: Kiem tra bo cap nhat (khi .capnhat co dong THU)
+        if: env.URL != '' && hashFiles('.capnhat') != ''
+        run: |
+          grep -qx 'THU' .capnhat || exit 0
+          python3 -c "import json,os;print(json.dumps({'key':os.environ['KEY'].strip(),'thu':True}))" > /tmp/thu.json
+          curl -sSL --max-time 120 -H "Content-Type: text/plain;charset=utf-8" --data-binary @/tmp/thu.json "$(echo $URL | tr -d "[:space:]")"; echo; rm -f /tmp/thu.json
       - name: Kiem tra cu phap va gui len may chu
         if: steps.chon.outputs.tep != ''
         run: |
