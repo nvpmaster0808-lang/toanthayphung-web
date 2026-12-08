@@ -94,7 +94,7 @@ function btXuLy_(p) {
     case "gv_vip_bt_moda": return btMoDa_(p);
     case "vip_bt_dacu": return btDaCu_(p);
     case "vip_bt_app": return btHsApp_(p);      // bản 193: APP HỌC SINH VIP – BTVN + đáp án của em theo từng bộ đề
-    case "vip_bt_ver": return { ok: true, btvn: 210, kpKhoa: true, kp: true, tdluu: true, tonghop: typeof thSauTaiPhieu_ === "function" };   // kiểm tra máy chủ đã chạy bản 196 chưa
+    case "vip_bt_ver": return { ok: true, btvn: 256, kpKhoa: true, kp: true, tdluu: true, tonghop: typeof thSauTaiPhieu_ === "function" };   // kiểm tra máy chủ đã chạy bản 196 chưa
     case "gv_vip_bt_tdluu": return btTdLuu_(p);   // bản 196: lưu file PDF phiếu đánh giá toàn diện của 1 em lên Drive
     case "gv_vip_bt_thnay": return typeof thSauTaiPhieu_ === "function" ? thSauTaiPhieu_(vipMade_(p.made)) : { ok: false, chuaCai: true, error: "Chưa cài tệp TongHopDGTD trong Apps Script." };   // bản 196: cập nhật Sheet tổng hợp + gửi link
   }
@@ -562,20 +562,36 @@ function btDaCu_(p) {                                     // học sinh bấm "�
 /* danh sách học sinh của một bộ: mọi em đã nộp ít nhất 1 phần, kèm phiếu (nếu có) */
 function btHsBo_(bo) {
   var hs = {}, ph = {};
-  vipBaiAll_("").forEach(function (b) { if (bo.ds.indexOf(b.made) < 0) return; var o = hs[b.ma] || (hs[b.ma] = { ma: b.ma, ten: b.ten, phan: {} }); o.phan[b.made] = 1; if (b.ten) o.ten = b.ten; });
-  btPhieuAll_().forEach(function (x) { if (x.bo === bo.goc && x.link) { ph[x.ma] = x; if (!hs[x.ma]) hs[x.ma] = { ma: x.ma, ten: x.ten, phan: {} }; } });
+  vipBaiAll_("").forEach(function (b) {
+    if (bo.ds.indexOf(b.made) < 0) return; var o = hs[b.ma] || (hs[b.ma] = { ma: b.ma, ten: b.ten, phan: {}, diem: {}, luc: {} });
+    // bản 256: nhớ điểm lần nộp MỚI NHẤT của từng phần (cho Sheet báo cáo cả lớp)
+    var lc = btLuc_(b.t); if (!o.phan[b.made] || lc >= (o.luc[b.made] || 0)) { o.diem[b.made] = b.diem; o.luc[b.made] = lc; }
+    o.phan[b.made] = 1; if (b.ten) o.ten = b.ten;
+  });
+  btPhieuAll_().forEach(function (x) { if (x.bo === bo.goc && x.link) { ph[x.ma] = x; if (!hs[x.ma]) hs[x.ma] = { ma: x.ma, ten: x.ten, phan: {}, diem: {}, luc: {} }; } });
   return Object.keys(hs).sort().map(function (m) { var o = hs[m], x = ph[m] || null; o.ph = x; o.du = bo.ds.every(function (d) { return o.phan[d]; }); return o; });
 }
-function btSheet_(p) {                                    // 📥 TẢI BTVN CẢ LỚP
+function btLuc_(t) { var m = /(\d+)\/(\d+)\/(\d+)\s+(\d+):(\d+)(?::(\d+))?/.exec(String(t || "")); return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] || 0)).getTime() : 0; }
+function btSo_(x) { var v = parseFloat(String(x == null ? "" : x).replace(",", ".")); return isFinite(v) ? v : null; }
+/* =====================================================================
+   BẢN 256 (08/12/2026) – 1 SHEET DUY NHẤT: ĐỀ + ĐÁP ÁN BTVN + BÁO CÁO CẢ LỚP (thầy chốt 08/12/2026)
+   App Giáo viên → Trợ giảng → bấm đề VIP → nút "MỞ SHEET: ĐỀ + ĐÁP ÁN BTVN + BÁO CÁO CẢ LỚP" (bỏ PHẦN 2 trong App).
+   • Dòng 2: báo cáo cả lớp – số em đã làm, làm đủ các phần, điểm TB lớp, cao nhất, thấp nhất, số em dưới 5 / từ 8 trở lên.
+   • Mỗi em: điểm từng phần (bài nhiều phần) + điểm TB (tô màu), cột LINK BÁO CÁO CHI TIẾT (mở trang báo cáo giống bản
+     gửi phụ huynh, có nút Tải PDF / Chia sẻ Zalo), cột FILE PDF đánh giá toàn diện (nếu đã tạo), link đề + đáp án BTVN.
+   • Trợ giảng tải cả Sheet về (Excel) bằng nút 📥 trong App là xong.
+   ===================================================================== */
+function btSheet_(p) {                                    // 📥 SHEET ĐỀ + ĐÁP ÁN BTVN + BÁO CÁO CẢ LỚP
   var made = vipMade_(p.made), all = vipAll_(), bo = btBo_(all, made); if (!bo) return { ok: false, error: "Không có đề " + made };
   var ng = btNguonAll_(), n = ng[bo.goc]; if (!n) return { ok: false, error: "Bộ đề " + bo.goc + " chưa có nguồn BTVN." };
   var ds = btHsBo_(bo); if (!ds.length) return { ok: false, error: "Chưa có học sinh nào nộp bài bộ " + bo.goc + "." };
   var L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { ok: false, busy: true, error: "Máy chủ đang bận, thầy bấm lại sau vài giây." };
   try {
+    var tenFile = "Đề + đáp án BTVN + báo cáo cả lớp – " + bo.goc + " – " + (n.ten || "").slice(0, 80);
     var ss = null, url = n.sheet;
     if (url) { try { ss = SpreadsheetApp.openByUrl(url); } catch (err) { ss = null; } }
     if (!ss) {
-      ss = SpreadsheetApp.create("BTVN cả lớp – " + bo.goc + " – " + (n.ten || "").slice(0, 80));
+      ss = SpreadsheetApp.create(tenFile);
       var f = DriveApp.getFileById(ss.getId());
       try { DriveApp.getFolderById(BT_FOLDER).addFile(f); DriveApp.getRootFolder().removeFile(f); } catch (err) { }
       f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
@@ -583,24 +599,59 @@ function btSheet_(p) {                                    // 📥 TẢI BTVN C�
       var sn = vipSS_().getSheetByName(BT_TAB_NGUON);
       if (sn.getRange(1, 8).getDisplayValue() === "") sn.getRange(1, 8, 1, 2).setValues([["Mở đáp án BTVN", "Sheet BTVN cả lớp"]]).setFontWeight("bold");
       sn.getRange(n.row, 9).setValue(url);
-    }
-    var sh = ss.getSheets()[0]; sh.setName("BTVN " + bo.goc);
-    var head = ["STT", "Mã số HS", "Họ và tên", "Điểm bộ đề", "Link ĐỀ BÀI BTVN", "Link ĐÁP ÁN BTVN", "Đã làm đủ các phần", "Đáp án đã mở cho HS", "Đã gửi Gmail", "Ghi chú"];
+    } else { try { if (ss.getName() !== tenFile) ss.rename(tenFile); } catch (err) { } }
+    var sh = ss.getSheets()[0]; sh.setName("Báo cáo + BTVN " + bo.goc);
+    var nhieu = bo.ds.length > 1, td = {};
+    try { btTdAll_().forEach(function (x) { if (x.bo === bo.goc && x.link) td[x.ma] = x.link; }); } catch (err) { }
+    var link = function (u, nhan) { return u && /^https?:\/\//.test(u) ? { u: String(u), t: nhan } : (u || ""); };   // ô link: chữ gọn + gắn link (RichText – không phụ thuộc dấu , ; của công thức)
+    var head = ["STT", "Mã số HS", "Họ và tên"]
+      .concat(nhieu ? bo.ds.map(function (m, i) { return "Điểm P" + (i + 1) + " (" + m + ")"; }) : [])
+      .concat([nhieu ? "Điểm TB" : "Điểm", "📊 BÁO CÁO CHI TIẾT từng em (mở → Tải PDF)"])
+      .concat(nhieu ? ["File PDF đánh giá toàn diện"] : [])
+      .concat(["Link ĐỀ BÀI BTVN", "Link ĐÁP ÁN BTVN", "Đã làm đủ các phần", "Đáp án đã mở cho HS", "Đã gửi Gmail", "Ghi chú"]);
+    var cTB = 3 + (nhieu ? bo.ds.length : 0), tbs = [], tbDu = [];
     var rows = ds.map(function (o, i) {
-      var x = o.ph, d = x && /Điểm\s*([\d,\.]+)/.exec(x.ghi || "");
-      return [i + 1, o.ma, o.ten, d ? d[1] : "", x ? x.link : "(chưa có phiếu)", x && x.linkDa ? x.linkDa : (x ? "(chưa ghép đáp án)" : ""),
-        o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.moDa ? "✔ " + n.moDa : "Chưa mở", x ? x.mail : "", x ? x.ghi : ""];
+      var x = o.ph, sc = bo.ds.map(function (m) { return o.phan[m] ? btSo_(o.diem[m]) : null; });
+      var co = sc.filter(function (v) { return v != null; }), tb = co.length ? Math.round(co.reduce(function (a, b) { return a + b; }, 0) / co.length * 100) / 100 : null;
+      if (tb == null) { var d = x && /Điểm\s*([\d,\.]+)/.exec(x.ghi || ""); tb = d ? btSo_(d[1]) : null; }
+      tbs.push(tb); if (o.du && tb != null) tbDu.push(tb);
+      var bc = VIP_WEB + "/?tgbc=" + encodeURIComponent(bo.goc) + "&hs=" + encodeURIComponent(o.ma);
+      return [i + 1, o.ma, o.ten]
+        .concat(nhieu ? sc.map(function (v) { return v == null ? "chưa làm" : v; }) : [])
+        .concat([tb == null ? "" : tb, link(bc, "📊 Báo cáo của " + (String(o.ten || o.ma).trim().split(/\s+/).pop() || o.ma))])
+        .concat(nhieu ? [td[o.ma] ? link(td[o.ma], "📄 PDF đánh giá toàn diện") : (o.du ? "(chưa tạo PDF)" : "(làm đủ các phần mới có)")] : [])
+        .concat([x ? link(x.link, "📗 Đề BTVN") : "(chưa có phiếu)", x && x.linkDa ? link(x.linkDa, "📕 Đáp án BTVN") : (x ? "(chưa ghép đáp án)" : ""),
+          o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.moDa ? "✔ " + n.moDa : "Chưa mở", x ? x.mail : "", x ? x.ghi : ""]);
     });
-    sh.clear();
-    sh.getRange(1, 1).setValue("BTVN CẢ LỚP – " + bo.goc + (bo.ds.length > 1 ? " (" + bo.ds.join(", ") + ")" : "") + " – " + (n.ten || "") + " · cập nhật " + vipNow_().slice(0, 16));
+    var lop = tbs.filter(function (v) { return v != null; });   // mọi em đã làm (em thiếu phần: điểm TB các phần đã làm)
+    var vn = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
+    var soDu = ds.filter(function (o) { return o.du; }).length;
+    var tomTat = "📈 BÁO CÁO CẢ LỚP: " + ds.length + " em đã làm" + (nhieu ? " · " + soDu + " em làm đủ " + bo.ds.length + " phần" : "") +
+      (lop.length ? " · Điểm TB lớp " + vn(lop.reduce(function (a, b) { return a + b; }, 0) / lop.length) + " · Cao nhất " + vn(Math.max.apply(null, lop)) + " · Thấp nhất " + vn(Math.min.apply(null, lop)) +
+        " · Dưới 5: " + lop.filter(function (v) { return v < 5; }).length + " em · Từ 8 trở lên: " + lop.filter(function (v) { return v >= 8; }).length + " em" : "") +
+      "  —  Bấm 📊 Báo cáo của em nào → mở báo cáo chi tiết (giống bản gửi Gmail phụ huynh) → 📥 Tải PDF / 📤 Chia sẻ Zalo (nhập mật khẩu trợ giảng lần đầu).";
+    sh.clear(); try { sh.getRange(1, 1, sh.getMaxRows(), sh.getMaxColumns()).breakApart(); } catch (err) { }
+    sh.getRange(1, 1).setValue("ĐỀ + ĐÁP ÁN BTVN + BÁO CÁO CẢ LỚP – " + bo.goc + (nhieu ? " (" + bo.ds.join(", ") + ")" : "") + " – " + (n.ten || "") + " · cập nhật " + vipNow_().slice(0, 16));
     sh.getRange(1, 1).setFontWeight("bold").setFontSize(13).setFontColor("#0b1f3a");
-    sh.getRange(2, 1, 1, head.length).setValues([head]).setFontWeight("bold").setBackground("#0b1f3a").setFontColor("#f1d27a").setWrap(true);
-    sh.getRange(3, 2, rows.length, 1).setNumberFormat("@");
-    sh.getRange(3, 1, rows.length, head.length).setValues(rows).setVerticalAlignment("middle");
-    sh.setFrozenRows(2);
-    [45, 90, 190, 80, 330, 330, 120, 150, 140, 220].forEach(function (w, i) { sh.setColumnWidth(i + 1, w); });
+    sh.getRange(2, 1, 1, Math.min(head.length, 10)).merge().setValue(tomTat).setFontWeight("bold").setFontColor("#7a5a00").setBackground("#fff3d6").setWrap(true);
+    sh.setRowHeight(2, 46);
+    sh.getRange(3, 1, 1, head.length).setValues([head]).setFontWeight("bold").setBackground("#0b1f3a").setFontColor("#f1d27a").setWrap(true).setVerticalAlignment("middle");
+    sh.getRange(4, 2, rows.length, 1).setNumberFormat("@");
+    sh.getRange(4, 1, rows.length, head.length).setValues(rows.map(function (r) { return r.map(function (c) { return c && typeof c === "object" ? c.t : c; }); })).setVerticalAlignment("middle");
+    for (var c = 0; c < head.length; c++) {
+      if (!rows.some(function (r) { return r[c] && typeof r[c] === "object"; })) continue;
+      sh.getRange(4, c + 1, rows.length, 1).setRichTextValues(rows.map(function (r) {
+        var x = r[c], b = SpreadsheetApp.newRichTextValue();
+        return [x && typeof x === "object" ? b.setText(x.t).setLinkUrl(x.u).build() : b.setText(String(x == null ? "" : x)).build()];
+      }));
+    }
+    var mauTB = tbs.map(function (v) { return [v == null ? "#ffffff" : v < 5 ? "#fdecea" : v < 6.5 ? "#fff4d6" : v < 8 ? "#e3f2fd" : "#e8f5e9"]; });
+    sh.getRange(4, cTB + 1, rows.length, 1).setBackgrounds(mauTB).setFontWeight("bold").setHorizontalAlignment("center");
+    if (nhieu) sh.getRange(4, 4, rows.length, bo.ds.length).setHorizontalAlignment("center");
+    sh.setFrozenRows(3);
+    head.forEach(function (h, i) { sh.setColumnWidth(i + 1, i === 0 ? 45 : i === 1 ? 90 : i === 2 ? 190 : /^Điểm/.test(h) ? 80 : /BÁO CÁO/.test(h) ? 210 : /PDF|Link/.test(h) ? 170 : 130); });
     var co = ds.filter(function (o) { return o.ph; }).length, coDa = ds.filter(function (o) { return o.ph && o.ph.linkDa; }).length;
-    return { ok: true, url: url, so: ds.length, coPhieu: co, coDa: coDa, thieu: ds.filter(function (o) { return !o.ph || !o.ph.linkDa; }).map(function (o) { return o.ma; }) };
+    return { ok: true, bc: 256, url: url, id: ss.getId(), so: ds.length, coPhieu: co, coDa: coDa, du: soDu, thieu: ds.filter(function (o) { return !o.ph || !o.ph.linkDa; }).map(function (o) { return o.ma; }) };
   } finally { L.releaseLock(); }
 }
 function btMoDa_(p) {                                     // 🔓 MỞ / 🔒 KHOÁ ĐÁP ÁN BTVN của một bộ (+ Gmail tuỳ chọn)
