@@ -8,7 +8,7 @@ name: Trien khai web
 on:
   push:
     branches: [main]
-    paths-ignore: ['.github/workflows/kiem-tra-cloudflare.yml', 'README.md', '**.gs', 'HUONG-DAN.txt']
+    paths-ignore: ['.github/workflows/kiem-tra-cloudflare.yml', '.github/workflows/cap-nhat-apps-script.yml', 'README.md', '**.gs', 'HUONG-DAN.txt', '.capnhat']
   workflow_dispatch:
     inputs:
       worker:
@@ -36,7 +36,7 @@ jobs:
               --exclude='./_seo' --exclude='./_cong_cu' --exclude='*.gs' \
               --exclude='./HUONG-DAN.txt' --exclude='./README.md' \
               --exclude='./Mau_danh_sach_tai_lieu.xlsx' --exclude='./Mau_tab_Luyen_de.csv' \
-              --exclude='./TEN-GON-CHUONG-BAI.txt' -cf - . | tar -xf - -C dist
+              --exclude='./TEN-GON-CHUONG-BAI.txt' --exclude='./.capnhat' -cf - . | tar -xf - -C dist
           echo "So file: $(find dist -type f | wc -l)  Dung luong: $(du -sh dist | cut -f1)"
       - name: Dua web len Cloudflare Pages
         run: npx -y wrangler@4 pages deploy dist --project-name=toanthayphung --branch=main --commit-dirty=true --commit-message="${GITHUB_SHA::7}"
