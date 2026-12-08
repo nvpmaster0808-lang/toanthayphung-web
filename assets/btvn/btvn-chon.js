@@ -23,7 +23,7 @@ function btChon(items, kq, seedStr, opt) {
      PHẦN 3: 3A = toàn bộ câu src "p3a", 3B = toàn bộ câu src "p3b" (giữ thứ tự nguồn), nhóm theo dạng (cột code). */
   if (items.some(function (x) { return x[10] === "pool" || x[10] === "p3a"; })) {
     var LVa = { NB: 0, TH: 1, VD: 2, VDC: 3 }, dung = {}, dungMau = {}, T = {};
-    items.forEach(function (x) { T[x[0]] = { id: x[0], goc: x[1], ban: x[2], vip: x[3], cau: x[4], code: x[5], lv: x[6], src: x[10] }; });
+    items.forEach(function (x) { T[x[0]] = { id: x[0], goc: x[1], ban: x[2], vip: x[3], cau: x[4], code: x[5], lv: x[6], src: x[10], nh: x[11] || "", ch: x[8] }; });   // bản 258: cột 12 = nhãn nguồn ("hk": trích đề GHK/HK/KSCL/thi thử · "hsg": trích đề HSG)
     var all = items.map(function (x) { return T[x[0]]; });
     var nhan = {}; all.forEach(function (it) { if (it.src === "vip" && it.ban > 0) { var k = it.vip + ":" + it.cau; (nhan[k] = nhan[k] || []).push(it); } });
     Object.keys(nhan).forEach(function (k) { nhan[k] = tron(nhan[k]); });
@@ -66,18 +66,48 @@ function btChon(items, kq, seedStr, opt) {
     var gp = {}, ma1 = GIOI1 ? function (x) { return x.cau; } : function (x) { return x.code; };
     P1.forEach(function (x) { (gp[ma1(x)] = gp[ma1(x)] || []).push(x); });
     var k1 = Object.keys(gp).sort(function (a, b) { var A = a.replace(/^g/, "").split("."), B2 = b.replace(/^g/, "").split("."); for (var i = 0; i < 4; i++) { var d = (+A[i] || 0) - (+B2[i] || 0); if (d) return d; } return 0; });
-    var P2 = [], NN2 = opt.n2 || 20, nhom2 = ["g1", "g2", "g3", "g4"], z3 = 0, chon2 = {};
-    while (P2.length < NN2 && z3 < 400) { var g = nhom2[z3 % 4]; if ((chon2[g] || 0) < Math.ceil(NN2 / 4)) { var it5 = lay1(pool, function (x) { return x.cau === g; }); if (it5) { P2.push(it5); chon2[g] = (chon2[g] || 0) + 1; } } z3++; }
-    while (P2.length < NN2) { var it6 = lay1(pool); if (!it6) break; P2.push(it6); }
-    var g2 = {}; P2.forEach(function (x) { (g2[x.cau] = g2[x.cau] || []).push(x); });
-    var nhomP3 = function (src) { var o = [], m = {}; items.forEach(function (x) { if (x[10] === src) { if (!m[x[5]]) { m[x[5]] = { code: x[5], ids: [] }; o.push(m[x[5]]); } m[x[5]].ids.push(x[0]); } }); return o; };
-    var sx = function (a, b) { return LVa[a.lv] - LVa[b.lv]; }, ids = function (a) { return a.sort(sx).map(function (x) { return x.id; }); };
+    /* bản 258 (thầy chốt 08/12/2026 – quy định chung BTVN BGO): Phần 2 / Phần 3 theo điểm bài kiểm tra (opt.diem)
+       < 7 điểm: Phần 2 = câu mức 7, 8, 8+ (câu bổ sung TH – VD theo dạng phiếu cơ bản, dạng em sai trước) + khoảng 5 câu lên mức 9 (VD, không trích HSG); KHÔNG Phần 3.
+       7 – dưới 8: Phần 2 = CHỈ câu trích đề GHK / HK / KSCL / thi thử (nhãn "hk") mức 8, 9, 10 – không câu HSG; KHÔNG Phần 3.
+       từ 8 trở lên: Phần 2, Phần 3 như cũ. */
+    var DIEM = (opt.diem == null || opt.diem === "" || isNaN(+opt.diem)) ? null : +opt.diem, T7 = DIEM !== null && DIEM < 7, T78 = DIEM !== null && DIEM >= 7 && DIEM < 8, KO3 = T7 || T78;
+    var P2 = [], NN2 = opt.n2 || 20, nhom2 = ["g1", "g2", "g3", "g4"], z3 = 0, chon2 = {}, p2k = T7 ? "p2y" : T78 ? "p2k" : "p2", p2nhom = null;
+    var cmpC = function (a, b) { var A = String(a).replace(/^(g|p3a\.|p3b\.)/, "").split("."), B2 = String(b).replace(/^(g|p3a\.|p3b\.)/, "").split("."); var pa = /^p3/.test(a) ? 1 : 0, pb = /^p3/.test(b) ? 1 : 0; if (pa !== pb) return pa - pb; for (var i = 0; i < 4; i++) { var d = (+A[i] || 0) - (+B2[i] || 0); if (d) return d; } return 0; };
+    var sx = function (a, b) { return (a.m9 ? 1 : 0) - (b.m9 ? 1 : 0) || LVa[a.lv] - LVa[b.lv]; }, ids = function (a) { return a.sort(sx).map(function (x) { return x.id; }); };
+    if (T7) {
+      var N9 = Math.min(5, NN2), N78 = NN2 - N9, cds = [];
+      p1d.forEach(function (x) { if (cds.indexOf(x.code) < 0) cds.push(x.code); });
+      cds.sort(cmpC); var cdsS = cds.slice().sort(function (a, b) { return (dangSai[b] ? 1 : 0) - (dangSai[a] ? 1 : 0) || cmpC(a, b); });
+      for (var v7 = 0; v7 < 40 && P2.length < N78; v7++) {
+        var them7 = 0;
+        cdsS.forEach(function (c) { if (P2.length < N78) { var t = lay1(p1d, function (x) { return x.code === c && x.lv === "TH"; }) || lay1(p1d, function (x) { return x.code === c && x.lv === "VD"; }); if (t) { P2.push(t); them7++; } } });
+        if (!them7) break;
+      }
+      tron(Object.keys(nhan)).forEach(function (k) { if (P2.length < N78) { var t = lay1(nhan[k], function (x) { return x.lv === "TH" || x.lv === "VD"; }); if (t) P2.push(t); } });
+      while (P2.length < NN2) { var t9 = lay1(pool, function (x) { return x.lv === "VD" && x.nh !== "hsg" && dangSai[x.code]; }) || lay1(pool, function (x) { return x.lv === "VD" && x.nh !== "hsg"; }); if (!t9) break; t9.m9 = 1; P2.push(t9); }
+      p2nhom = function (x) { return x.code; };
+    } else if (T78) {
+      var hk = function (lv) { return function (x) { return x.nh === "hk" && x.lv === lv; }; }, NVD = Math.round(NN2 * 0.65);
+      for (z3 = 0; P2.length < NVD && z3 < 400; z3++) { var gg = nhom2[z3 % 4], t8 = lay1(pool, (function (g) { return function (x) { return x.cau === g && x.nh === "hk" && x.lv === "VD"; }; })(gg)); if (t8) P2.push(t8); }
+      while (P2.length < NVD) { var t8b = lay1(pool, hk("VD")); if (!t8b) break; P2.push(t8b); }
+      var chBai = {}; all.forEach(function (x) { if (x.src === "vip") chBai[x.ch] = 1; });   // ưu tiên câu thuộc các chương của bài kiểm tra
+      var p3aBai = all.filter(function (x) { return x.src === "p3a" && chBai[x.ch]; }), p3aKhac = all.filter(function (x) { return x.src === "p3a" && !chBai[x.ch]; });
+      var hk2 = function (x) { return x.nh === "hk"; };
+      while (P2.length < NN2) { var t10 = lay1(pool, hk("VDC")) || lay1(p3aBai, hk2) || lay1(pool, hk("VD")) || lay1(p3aKhac, hk("VD")) || lay1(p3aKhac, hk2); if (!t10) break; P2.push(t10); }
+      p2nhom = function (x) { return x.src === "pool" ? x.cau : x.code; };
+    } else {
+      while (P2.length < NN2 && z3 < 400) { var g = nhom2[z3 % 4]; if ((chon2[g] || 0) < Math.ceil(NN2 / 4)) { var it5 = lay1(pool, function (x) { return x.cau === g; }); if (it5) { P2.push(it5); chon2[g] = (chon2[g] || 0) + 1; } } z3++; }
+      while (P2.length < NN2) { var it6 = lay1(pool); if (!it6) break; P2.push(it6); }
+      p2nhom = function (x) { return x.cau; };
+    }
+    var g2 = {}; P2.forEach(function (x) { var k = p2nhom(x); (g2[k] = g2[k] || []).push(x); });
+    var nhomP3 = function (src) { var o = [], m = {}; if (KO3) return o; items.forEach(function (x) { if (x[10] === src) { if (!m[x[5]]) { m[x[5]] = { code: x[5], ids: [] }; o.push(m[x[5]]); } m[x[5]].ids.push(x[0]); } }); return o; };
     var p3a = nhomP3("p3a"), p3b = nhomP3("p3b");
     return {
       p1: k1.map(function (c) { return { code: c, ids: ids(gp[c]) }; }),
-      p2: nhom2.filter(function (g) { return g2[g]; }).map(function (g) { return { code: g, ids: ids(g2[g]) }; }),
+      p2: Object.keys(g2).sort(cmpC).map(function (g) { return { code: g, ids: ids(g2[g]) }; }), p2k: p2k,
       p3: [].concat.apply([], p3a.concat(p3b).map(function (g) { return g.ids; })), p3a: p3a, p3b: p3b,
-      loi: sai.length, gioi: GIOI1, muc9: MUC9, l10: true
+      loi: sai.length, gioi: GIOI1, muc9: MUC9, l10: true, diem: DIEM, ko3: KO3
     };
   }
   var used = {}, byKey = {}, byCode = {}, byCh = {}, byId = {}, keyLv = {}, keyCode = {}, keyCh = {};

@@ -9,7 +9,7 @@
      ngay trên máy em. Em bấm nút lúc đang ghép ngầm thì dùng chung đúng lần ghép đó (không ghép / lưu hai lần).
    ===================================================================== */
 (function () {
-  const V = "241", A = "/assets/btvn/", VEND = "/assets/vendor/";
+  const V = "258", A = "/assets/btvn/", VEND = "/assets/vendor/";
   const nap = src => new Promise((ok, no) => { if (document.querySelector(`script[data-bt="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src + "?v=" + V; s.dataset.bt = src; s.onload = ok; s.onerror = () => no(new Error("Không tải được " + src)); document.head.appendChild(s); });
   const lay = async (u, kieu) => { const r = await fetch(u + (u.includes("?") ? "&" : "?") + "v=" + V, { cache: "force-cache", credentials: "same-origin" }); if (!r.ok) throw new Error("HTTP " + r.status + " " + u); return kieu === "json" ? r.json() : r.arrayBuffer(); };
   const C = {}; const nho = (k, f) => C[k] || (C[k] = f().catch(e => { delete C[k]; throw e; }));

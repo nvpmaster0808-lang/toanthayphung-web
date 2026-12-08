@@ -1,5 +1,5 @@
 /* =====================================================================
-   GHÉP PHIẾU BTVN CÁ NHÂN HOÁ – toanthayphung.vn (bản 212: thêm cấu trúc lớp 10 – Phần 3A/3B)
+   GHÉP PHIẾU BTVN CÁ NHÂN HOÁ – toanthayphung.vn (bản 258: Phần 2 / Phần 3 theo ngưỡng điểm 7 / 8; bản 212: cấu trúc lớp 10 – Phần 3A/3B)
    Ghép các "mảnh" PDF dựng sẵn bằng LaTeX (chuẩn Hoàng Gia) thành phiếu riêng cho từng học sinh:
    trang mẫu (banner + chân trang) → tiêu đề, thông tin em, YÊU CẦU LÀM BTVN, mục lục, Phần 1–3,
    đánh số "Bài n.", "Dạng k.", "Trang X / Y". Chữ và công thức giữ nguyên dạng vector (sắc nét như LaTeX).
@@ -26,7 +26,10 @@
     push({ t: "txt", h: 18, text: `Họ và tên: ${o.hs.ten || ""}   ·   Mã số: ${o.hs.ma || ""}   ·   Ngày giao: ${o.ngay || ""}`, font: "i", size: 12.5, center: true, color: XANH }, 4);
     if (!da) { push(hp("yeucau"), 6); push(hp("mucluc"), GAP.dau, true); push({ t: "muc", h: 0 }, 2); }
     let so = 0, dang = 0; const MUC = [];
-    const phan = (k, ghi, lv) => { const b = hp(k); if (!b) return; b.muc = { lv: lv || 0, text: ghi }; push(b, GAP.dau, true); if (o.chon && o.chon.l10) dang = 0; };
+    // bản 258: tiêu đề Phần 2 theo điểm (em < 7 · 7 – dưới 8); nguồn cũ chưa có mảnh LaTeX thì vẽ chữ đậm 14 pt màu navy (cùng phông Termes)
+    const TEN2 = { p2y: "PHẦN 2. LUYỆN TẬP NÂNG DẦN – MỨC 7, 8 LÊN 9", p2k: "PHẦN 2. LUYỆN ĐỀ GIỮA KỲ, CUỐI KỲ, THI THỬ – MỨC 8, 9, 10" };
+    const txtPhan = ghi => { if (!ghi) return null; let sz = 14; const s0 = sach(ghi, F.b); while (sz > 10 && F.b.widthOfTextAtSize(s0, sz) > 453) sz -= 0.5; return { t: "txt", h: sz + 6, text: ghi, font: "b", size: sz, color: NAVY }; };
+    const phan = (k, ghi, lv) => { const b = hp(k) || txtPhan(ghi); if (!b) return; b.muc = { lv: lv || 0, text: ghi }; push(b, GAP.dau, true); if (o.chon && o.chon.l10) dang = 0; };
     const cau = id => {
       so++; const v = P[id]; if (!v) return;
       if (da) { v.forEach((c, j) => push({ t: "pdf", doc: "src", pg: c[0], h: c[1], ny: j ? null : c[2], nx: c[3] || 0, so: j ? 0 : so, lienSau: j < v.length - 1 && j === 0 }, j ? GAP.tiep : GAP.cau)); }
@@ -35,8 +38,8 @@
     const tieuDang = (key, ten, lv) => { const b = hp(key); if (!b) return; dang++; b.dang = dang; b.muc = { lv: lv || 1, text: `Dạng ${dang}. ${ten}` }; push(b, GAP.dau - 4, true); };
     const L10 = !!o.chon.l10;   // bản 212: cấu trúc lớp 10 – đánh số dạng lại từ 1 ở mỗi phần, Phần 3 chia 3A / 3B
     const g1 = !!(o.chon.gioi && M.head.p1g), g9 = !g1 && !!(o.chon.muc9 && M.head.p19); phan(g1 ? "p1g" : g9 ? "p19" : "p1", g1 ? (o.ten.p1g || o.ten.p1) : g9 ? (o.ten.p19 || o.ten.p1) : o.ten.p1); o.chon.p1.forEach(g => { tieuDang("d:" + g.code, M.dang[g.code] || g.code); g.ids.forEach(cau); });
-    if (o.chon.p2.length) { phan("p2", o.ten.p2); o.chon.p2.forEach(g => { if (g.code) tieuDang("d:" + g.code, M.dang[g.code] || g.code); else { const ch = M.chuong[g.ch - 1] || ""; tieuDang("c:" + ch, "Vận dụng – vận dụng cao: " + ch.replace(/^Chương [IVX]+\.\s*/, "")); } g.ids.forEach(cau); }); }
-    if (L10 && o.chon.p3a) {
+    if (o.chon.p2.length) { const k2 = o.chon.p2k || "p2"; phan(k2, o.ten[k2] || TEN2[k2] || o.ten.p2); o.chon.p2.forEach(g => { if (g.code) tieuDang("d:" + g.code, M.dang[g.code] || g.code); else { const ch = M.chuong[g.ch - 1] || ""; tieuDang("c:" + ch, "Vận dụng – vận dụng cao: " + ch.replace(/^Chương [IVX]+\.\s*/, "")); } g.ids.forEach(cau); }); }
+    if (L10 && o.chon.p3a && (o.chon.p3a.length || (o.chon.p3b || []).length)) {
       phan("p3", o.ten.p3); push(hp("p3note"), 2, true);
       [["p3a", o.chon.p3a], ["p3b", o.chon.p3b]].forEach(([k, ds]) => { if (!ds || !ds.length) return; phan(k, (o.ten[k] || k), 1); ds.forEach(g => { tieuDang("d:" + g.code, M.dang[g.code] || g.code, 2); g.ids.forEach(cau); }); });
     } else if (o.chon.p3.length) { phan("p3", o.ten.p3); push(hp("p3note"), 2, true); o.chon.p3.forEach(cau); }
