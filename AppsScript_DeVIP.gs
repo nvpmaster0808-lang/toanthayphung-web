@@ -476,6 +476,7 @@ function vipNop_(p) {
     C.remove(kBd);
     var res = { ok: true, id: id, diem: vipVn_(kq.score), maTron: cu ? cu.ma : "" };
     C.put(kXong, JSON.stringify(res), 21600);
+    try { if (typeof btDanhDau_ === "function") btDanhDau_(made); } catch (err) { }   // bản 257: báo máy chủ tự ghép phiếu + đáp án BTVN, cập nhật Sheet báo cáo
     return res;
   } finally { L.releaseLock(); }
 }
