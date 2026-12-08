@@ -1,3 +1,12 @@
+BẢN 259b (08/12/2026): TRẺ HOÁ PHIẾU BTVN CÁ NHÂN HOÁ – LỜI NHẮN ĐỘNG VIÊN + STICKER 3D (thầy góp ý: phiếu quá già dặn, nghiêm túc)
+  assets/btvn/btvn.js: phiếu của học sinh (không phải đáp án) có thêm
+   • hộp hồng "Lời nhắn của thầy gửi <tên em>" ngay dưới dòng họ tên: sticker 3D + lời động viên theo mức điểm bài kiểm tra
+     (dưới 7 · 7–dưới 8 · 8–dưới 10 · 10 điểm; mỗi mức 6 lời, đổi theo tuần, gọi tên em);
+   • mỗi PHẦN có 1 dòng cổ vũ màu tím kèm sticker (🐣 Phần 1 · 🚀 Phần 2 · 👑 Phần 3);
+   • cuối phiếu hộp xanh "Về đích rồi! Giỏi quá <tên> ơi!" với cúp + pháo giấy.
+  Sticker: Microsoft Fluent Emoji 3D (giấy phép MIT), phông tròn Baloo 2 (OFL) – gói trong assets/btvn/vui.json (≈ 630 KB, tải 1 lần).
+  Máy học sinh (btvn-web.js ?v=259) và máy chủ tự ghép (AppsScript_BTVN.gs, BT_TD.V = 259) đều dùng. Phiếu đã ghép trước đây giữ nguyên (phiếu cố định).
+
 BẢN 259 (08/12/2026): CHỮA CÂU SAI ĐỀ VIP BẰNG TRẢ LỜI NGẮN – HẾT CẢNH BẤM BỪA VẪN QUA ẢI (thầy chốt 08/12/2026)
   Vấn đề: trắc nghiệm bấm bừa trúng 1/4, đúng sai 1/2, lại có 10 bản tương tự để bấm thử liên tục → em qua ải mà không biết làm.
   1) Tab "VIP – Câu nhân bản" thêm 3 cột (chỉ ĐỀ VIP MỚI từ nay điền, đề cũ giữ nguyên cách cũ):

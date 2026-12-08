@@ -192,7 +192,7 @@
       const P = {}; ((lj && lj.phieu) || []).forEach(x => { if (x.link) P[x.ma] = P[x.ma] || x; if (x.linkDa) P[x.ma] = x; });
       const can = Object.values(P).filter(x => !x.linkDa).map(x => x.ma);
       if (can.length) {
-        await new Promise((ok, no) => { if (window.BTVNWEB) return ok(); const s = document.createElement('script'); s.src = '/assets/btvn/btvn-web.js?v=220'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }).catch(() => { });
+        await new Promise((ok, no) => { if (window.BTVNWEB) return ok(); const s = document.createElement('script'); s.src = '/assets/btvn/btvn-web.js?v=259'; s.onload = ok; s.onerror = no; document.head.appendChild(s); }).catch(() => { });
         if (window.BTVNWEB) {
           let ok = 0; const t0 = Date.now();
           for (let i = 0; i < can.length; i++) {

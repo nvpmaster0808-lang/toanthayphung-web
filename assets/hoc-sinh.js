@@ -1579,7 +1579,7 @@ document.addEventListener("click",ev=>{ if(ev.target.closest("#kpBar")){ ev.prev
 .bt-if{width:100%;height:min(80vh,1100px);border:0;background:#fff}
 @media (max-width:520px){.bt-bar .btn{min-width:0;flex:1 1 100%}}
 @media (prefers-reduced-motion:reduce){.bt-bar .btn.sang,.bt-wait .sp{animation:none}}`; document.head.appendChild(s); })();
-  const napLib=()=>window.BTVNWEB?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/assets/btvn/btvn-web.js?v=220"; s.onload=ok; s.onerror=()=>no(new Error("Không tải được phần BTVN – em kiểm tra mạng rồi bấm lại nhé.")); document.head.appendChild(s); });
+  const napLib=()=>window.BTVNWEB?Promise.resolve():new Promise((ok,no)=>{ const s=document.createElement("script"); s.src="/assets/btvn/btvn-web.js?v=259"; s.onload=ok; s.onerror=()=>no(new Error("Không tải được phần BTVN – em kiểm tra mạng rồi bấm lại nhé.")); document.head.appendChild(s); });
   const post=b=>vipPost(b);
   const barHtml=e=>`<div class="bt-bar" data-btm="${esc(e.ma)}"><button type="button" class="btn btn-navy" data-bt="cu">📘 BTVN TUẦN TRƯỚC</button><button type="button" class="btn btn-gold dim" data-bt="nay">📗 BTVN TUẦN NÀY</button><button type="button" class="btn btn-line dim" data-bt="da" title="Mở khi thầy / trợ giảng mở đáp án BTVN tuần trước">📕 ĐÁP ÁN BTVN TUẦN TRƯỚC</button><div class="bt-note">⏳ Đang kiểm tra phiếu BTVN của em…</div></div>`;
   async function capNhat(e){

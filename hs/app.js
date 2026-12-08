@@ -418,7 +418,7 @@
     hop(tieuDe, `<div class="wait ovw"><span class="sp"></span>Đang mở phiếu…</div><iframe src="${esc(xemLink(link))}" title="${esc(tieuDe)}" allow="autoplay; fullscreen" allowfullscreen onload="this.previousElementSibling&&this.previousElementSibling.remove()"></iframe>`,
       `<button class="btn" type="button" id="ovFull" title="Xem toàn màn hình">⛶ Toàn màn hình</button>` + (m ? `<a class="btn gold" href="https://drive.google.com/uc?export=download&id=${m[1]}" target="_blank" rel="noopener">📥 Tải về</a>` : "") + `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener">↗ Mở tab mới</a>`);
   }
-  const napBtvn = () => window.BTVNWEB ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/assets/btvn/btvn-web.js?v=220"; s.onload = ok; s.onerror = () => no(new Error("Không tải được phần BTVN – em kiểm tra mạng rồi bấm lại nhé.")); document.head.appendChild(s); });
+  const napBtvn = () => window.BTVNWEB ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = "/assets/btvn/btvn-web.js?v=259"; s.onload = ok; s.onerror = () => no(new Error("Không tải được phần BTVN – em kiểm tra mạng rồi bấm lại nhé.")); document.head.appendChild(s); });
   let dangNhan = false;
   async function nhanPhieu(bo, nut) {
     if (dangNhan) return; dangNhan = true;

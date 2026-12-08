@@ -9,15 +9,16 @@
      ngay trên máy em. Em bấm nút lúc đang ghép ngầm thì dùng chung đúng lần ghép đó (không ghép / lưu hai lần).
    ===================================================================== */
 (function () {
-  const V = "258", A = "/assets/btvn/", VEND = "/assets/vendor/";
+  const V = "259", A = "/assets/btvn/", VEND = "/assets/vendor/";
   const nap = src => new Promise((ok, no) => { if (document.querySelector(`script[data-bt="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src + "?v=" + V; s.dataset.bt = src; s.onload = ok; s.onerror = () => no(new Error("Không tải được " + src)); document.head.appendChild(s); });
   const lay = async (u, kieu) => { const r = await fetch(u + (u.includes("?") ? "&" : "?") + "v=" + V, { cache: "force-cache", credentials: "same-origin" }); if (!r.ok) throw new Error("HTTP " + r.status + " " + u); return kieu === "json" ? r.json() : r.arrayBuffer(); };
   const C = {}; const nho = (k, f) => C[k] || (C[k] = f().catch(e => { delete C[k]; throw e; }));
   async function thuVien() {
-    await nho("lib", async () => { if (!window.PDFLib) await nap(VEND + "pdf-lib.min.js"); if (!window.fontkit) await nap(VEND + "fontkit.umd.min.js"); if (!window.BTVN) await nap(A + "btvn.js?v=220"); return 1; });
+    await nho("lib", async () => { if (!window.PDFLib) await nap(VEND + "pdf-lib.min.js"); if (!window.fontkit) await nap(VEND + "fontkit.umd.min.js"); if (!window.BTVN) await nap(A + "btvn.js"); return 1; });
     return nho("chung", async () => {
       const [b, bi, i, r, tpl] = await Promise.all(["termes-bold.ttf", "termes-bolditalic.ttf", "termes-italic.ttf", "termes-regular.ttf", "mau-trang.pdf?v=220"].map(f => lay(A + f)));
-      return { fonts: { b, bi, i, r }, tpl };
+      const vui = await lay(A + "vui.json", "json").catch(() => null);   // bản 259: sticker 3D + phông tròn (thiếu thì phiếu vẫn ghép như cũ)
+      return { fonts: { b, bi, i, r }, tpl, vui };
     });
   }
   const nguon = token => nho("n" + token, async () => {
@@ -33,7 +34,7 @@
     const ch = await thuVien(), n = await nguon(j.token);
     let map = n.map, manh = n.de;
     if (kieu === "da") { map = Object.assign({}, n.map, { lg: nd.lg }); manh = nd.da; }
-    return window.BTVN.tao({ fonts: ch.fonts, tpl: ch.tpl, manh, head: n.head, map, chon: j.chon, kieu, hs: j.hs, ngay: j.ngay, ten: map.ten || {}, boTen: j.tenBo });
+    return window.BTVN.tao({ fonts: ch.fonts, tpl: ch.tpl, manh, head: n.head, map, chon: j.chon, kieu, hs: j.hs, ngay: j.ngay, ten: map.ten || {}, boTen: j.tenBo, vui: ch.vui });
   }
   async function goi(o, body) {
     for (let k = 0; k < 3; k++) {

@@ -837,7 +837,7 @@ window.CAU_HINH_GV = Object.assign({
     ds = ds.filter(m => ps.every(p => vipList(p.ma).some(r => r.hsMa === m)));      // bản 190: chỉ em đã nộp ĐỦ mọi phần (em thiếu phần thì chưa có phiếu – bỏ qua, không mất thời gian)
     const can = ds.filter(m => !P[m] || !P[m].linkDa);
     if (!can.length) return { ok: 0, loi: 0, n: 0 };
-    await loadScript("/assets/btvn/btvn-web.js?v=220").catch(() => { });
+    await loadScript("/assets/btvn/btvn-web.js?v=259").catch(() => { });
     if (!window.BTVNWEB) { st("⚠ Không tải được phần ghép phiếu BTVN – thầy kiểm tra mạng rồi bấm lại."); return { ok: 0, loi: can.length, n: can.length }; }
     let ok = 0, loi = 0; const t0 = Date.now();
     for (let i = 0; i < can.length; i++) {
@@ -912,7 +912,7 @@ window.CAU_HINH_GV = Object.assign({
       st("🔓 Đang mở đáp án…");
       for (const p of ps) if (!p.daMo) { const j = await vipPost({ a: "gv_vip_set", key: G.pass, made: p.ma, da: true }).catch(() => null); if (j && j.ok) vipApply(j); }
       if (!window.html2pdf) await loadScript("https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js").catch(() => { });
-      await loadScript("/assets/btvn/btvn-web.js?v=220").catch(() => { });
+      await loadScript("/assets/btvn/btvn-web.js?v=259").catch(() => { });
       if (!window.PDFLib) await loadScript("/assets/vendor/pdf-lib.min.js?v=147").catch(() => { });
       for (let i = 0; i < L.length && !het; i++) {
         const m = L[i], rs = ps.map(p => hs[m][p.ma]).filter(Boolean), ten = rs[0].name;

@@ -1026,7 +1026,7 @@ function kpChamTln_(x, a) {
    Cài: chạy hàm  btCaiTuDong  1 lần (máy chủ cũng tự cài lại nếu thiếu, kiểm tra 6 giờ / lần khi có em nộp bài).
    Thử: chạy hàm  btThuTuDong  → nhật ký ghi từng em đã ghép + thời gian.
    ===================================================================== */
-var BT_TD = { HAM: "btTuDong", MAX_MS: 4.5 * 60 * 1000, QUET_PHUT: 30, NGAY: 10, V: "258" };
+var BT_TD = { HAM: "btTuDong", MAX_MS: 4.5 * 60 * 1000, QUET_PHUT: 30, NGAY: 10, V: "259" };
 var BT_LIB_ = null;
 function btDanhDau_(made) {                               // DeVIP gọi ngay sau khi lưu 1 bài nộp (nhanh, không lỗi ra ngoài)
   try {
@@ -1067,7 +1067,8 @@ function btLib_() {
   var B = new Function("var window, module;\n" + btTai_("/assets/btvn/btvn.js", 1) + "\n;return globalThis.BTVN;").call(g);
   if (!L.PDFLib || !L.fontkit || !B) throw new Error("Thư viện ghép phiếu chưa nạp được.");
   BT_LIB_ = { PDFLib: L.PDFLib, fontkit: L.fontkit, BTVN: B, fonts: { b: btTai_("/assets/btvn/termes-bold.ttf"), bi: btTai_("/assets/btvn/termes-bolditalic.ttf"), i: btTai_("/assets/btvn/termes-italic.ttf"), r: btTai_("/assets/btvn/termes-regular.ttf") },
-    tpl: btTai_("/assets/btvn/mau-trang.pdf?v=220"), nguon: {}, da: {} };
+    tpl: btTai_("/assets/btvn/mau-trang.pdf?v=220"), nguon: {}, da: {}, vui: null };
+  try { BT_LIB_.vui = JSON.parse(btTai_("/assets/btvn/vui.json", 1)); } catch (err) { console.error("vui.json: " + err); }   // bản 259: trẻ hoá phiếu
   return BT_LIB_;
 }
 function btNguonPdf_(tk) {
@@ -1082,7 +1083,7 @@ async function btGhepPdf_(c, hs, tenBo, kieu) {           // c = bộ câu đã 
   var X = btLib_(), n = btNguonPdf_(c.tk), map = n.map, manh = n.de;
   if (kieu === "da") { var d = btNguonDa_(c.tkDa); map = Object.assign({}, n.map, { lg: d.lg }); manh = d.da; }
   var r = await X.BTVN.tao({ PDFLib: X.PDFLib, fontkit: X.fontkit, fonts: X.fonts, tpl: X.tpl, manh: manh, head: n.head, map: map, chon: c.chon, kieu: kieu,
-    hs: { ten: hs.ten, ma: hs.ma }, ngay: c.ngay, ten: map.ten || {}, boTen: tenBo });
+    hs: { ten: hs.ten, ma: hs.ma }, ngay: c.ngay, ten: map.ten || {}, boTen: tenBo, vui: X.vui });
   var a = new Array(r.pdf.length); for (var i = 0; i < r.pdf.length; i++) a[i] = r.pdf[i] > 127 ? r.pdf[i] - 256 : r.pdf[i];
   return { b64: Utilities.base64Encode(a), trang: r.trang, so: r.so };
 }
