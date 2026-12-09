@@ -1,3 +1,10 @@
+BẢN 278 (09/12/2026): CHỐT CHẶN "NỘP BÀI MÀ CHƯA CÓ BTVN" – THẦY CHỐT: MỌI ĐỀ VIP PHẢI DỰNG SẴN KHUNG BTVN TRƯỚC KHI CHO LÀM
+  • Quy trình (skill up-de-vip, soan-bai-tuan-toi-bgo, tao-btvn-sau-thi-thu): dựng nguồn BTVN 5 phiếu NGAY khi soạn đề VIP, đẩy web, ghi tab
+    "VIP – Nguồn BTVN" rồi mới đặt "VIP – Làm bài" = Mở → em nào nộp bài là có phiếu ngay. Bộ công cụ cong_cu_btvn.zip có mẫu lop12_vip21/ (~15 phút/bộ).
+  • Máy chủ AppsScript_BTVN.gs: em nộp đủ các phần mà bộ đề (≥ VIP11) chưa có nguồn → gửi ngay thư cảnh báo tới nvpmaster0808@gmail.com
+    (mỗi bộ tối đa 1 thư / 3 giờ, kèm danh sách mã số đang chờ phiếu). Dựng nguồn xong, các em bấm lại "BTVN TUẦN NÀY" là có phiếu.
+  CÁCH CẬP NHẬT: tự động (GitHub Actions "Cap nhat Apps Script") – thầy không cần dán mã.
+
 BẢN 277 (09/12/2026): NGUỒN BTVN CHO ĐỀ VIP21 (LỚP 12 – ÔN TẬP HK1 B2: VD–VDC CHƯƠNG I, II VÀ THỐNG KÊ) – SỬA LỖI "NỘP BÀI KHÔNG THẤY BTVN"
   Nguyên nhân: VIP21 đăng 06/12 nhưng chưa dựng nguồn BTVN (tab "VIP – Nguồn BTVN" thiếu dòng VIP21, web thiếu thư mục btvn/v12-…) → máy chủ trả "chưa có nguồn".
   Nguồn mới theo ma trận 5 phiếu "vừa sức + 1" (bản 261): btvn/v12-OAFR2NkOUdqXRTRs5VMg/ (de.pdf, head.pdf, map.json, it.json) + btvn/d12-Txb5M1gNIBsolCRbnFaM/ (dapan.pdf, map_lg.json).

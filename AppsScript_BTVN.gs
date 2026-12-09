@@ -221,6 +221,23 @@ function btDiemPhan_(all, bo, ma) {
 }
 
 /* ---------- trạng thái 2 nút của học sinh ---------- */
+/* bản 278 (09/12/2026 – sau lỗi VIP21: đề đăng 06/12 nhưng chưa dựng nguồn, học sinh nộp bài không thấy BTVN):
+   em nộp đủ các phần mà bộ đề CHƯA có dòng ở tab "VIP – Nguồn BTVN" → gửi ngay thư cảnh báo cho thầy (mỗi bộ tối đa 1 thư / 3 giờ),
+   kèm danh sách mã số đã nộp đang chờ phiếu. Dựng nguồn xong (ghi dòng tab Nguồn), các em chỉ cần bấm lại "BTVN TUẦN NÀY". */
+var BT_THU_THAY = "nvpmaster0808@gmail.com";
+function btBaoThieuNguon_(bo, ma) {
+  if ((+String(bo).replace(/\D/g, "") || 0) < 11) return;      // VIP1–VIP10 có từ trước khi có hệ BTVN tự động – không báo
+  var C = CacheService.getScriptCache(), kCho = "btcho_" + bo, ds = (C.get(kCho) || "").split(",").filter(String);
+  if (ds.indexOf(ma) < 0) ds.push(ma); C.put(kCho, ds.join(","), 21600);
+  if (C.get("btthu_" + bo)) return;
+  if (MailApp.getRemainingDailyQuota() < 5) return;
+  C.put("btthu_" + bo, "1", 10800);
+  MailApp.sendEmail(BT_THU_THAY, "⚠ Đề " + bo + " CHƯA có nguồn BTVN – học sinh nộp bài chưa nhận được phiếu",
+    "Thầy ơi, đề " + bo + " đang có học sinh nộp bài nhưng tab \"VIP – Nguồn BTVN\" chưa có dòng của bộ này, nên máy chủ chưa tạo được phiếu BTVN.\n\n" +
+    "Mã số đã nộp đang chờ phiếu (trong 6 giờ gần nhất): " + ds.join(", ") + "\n\n" +
+    "Thầy nhắn Claude: \"Dựng nguồn BTVN cho " + bo + "\". Dựng xong, các em chỉ cần bấm lại nút \"BTVN TUẦN NÀY\" là có phiếu, không phải làm lại bài.\n\n" +
+    "(Thư tự động từ máy chủ BTVN toanthayphung.vn – mỗi bộ đề tối đa 1 thư / 3 giờ.)");
+}
 function btTt_(p) {
   var ma = vipMa_(p.ma), made = vipMade_(p.made);
   if (!ma || !made) return { ok: false, error: "Thiếu mã số hoặc mã đề." };
@@ -231,6 +248,7 @@ function btTt_(p) {
   var con = bo.ds.filter(function (m) { return !daLam[m]; }).length, ph = n ? btPhieu_(bo.goc, ma) : null, chot = !!ph;
   // bản 154: em vừa nộp phần cuối → chốt ngay bộ câu cố định (trình duyệt ngầm ghép + lưu file sau đó)
   if (n && !con && !ph) { try { var rc = btChot_(all, bo, ma, n); chot = !!rc.c; } catch (err) { } }
+  if (!n && !con) { try { btBaoThieuNguon_(bo.goc, ma); } catch (err) { } }      // bản 278: em nộp xong mà bộ chưa có nguồn BTVN → báo ngay cho thầy
   var dp = bo.ds.length > 1 ? btDiemPhan_(all, bo, ma) : null;      // bản 152: điểm từng phần + điểm trung bình
   return { ok: true, bo: bo.goc, ds: bo.ds, con: con, du: !con, co: !!n, tenBo: n ? n.ten : "", phieu: ph ? { link: ph.link, t: ph.t } : null, chot: chot, daCu: btDaCuOf_(ma, bo.goc, ng),
     phan: dp ? dp.phan : null, tb: dp ? dp.tb : null, gp: gp,
