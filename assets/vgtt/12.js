@@ -4923,3 +4923,98 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 270 (09/12/2026): ẢNH THẦY GỬI – Câu 22 [HSA EDU] chân đế chóp cụt khoét mặt bên, thiết diện “tứ giác cong” 4 cung parabol (L12-003909 + 5 bản nhân) – HÀM SINH: mỗi lượt số liệu mới, hình chóp cụt + mặt cắt theo số liệu, lời giải 2 tầng ==== */
+(function(){"use strict";
+  const L = String.raw;
+  const dec = (x, n) => x.toFixed(n).replace(".", "{,}");
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const frac = (p, q) => { const g = gcd(p, q); p /= g; q /= g; return q === 1 ? "" + p : (p < 0 ? "-" : "") + L`\dfrac{${Math.abs(p)}}{${q}}`; };
+  const VAT = [["chân đế trang trí", "Để làm một chân đế trang trí"], ["chân đèn ngủ bằng gỗ", "Để làm một chân đèn ngủ bằng gỗ"], ["bục trưng bày sản phẩm", "Để làm một bục trưng bày sản phẩm"]];
+
+  function build(P) {
+    const { b, B, h, o } = P;
+    const V = h * (B * B + B * b + b * b) / 9, ans = Math.round(V);
+    const opts = P.opts || mkOpts(P, V);
+    const kp = b - B; // a(x) = B + (b-B)x/h
+    const kTxt = frac(kp, h);
+    const aTxt = L`${B}${kp < 0 ? "-" : "+"}${frac(Math.abs(kp), h)}x`;
+    const Vc = h * (B * B + B * b + b * b) / 3;
+    const ctx = VAT[o % VAT.length];
+    const q = `${ctx[1]}, người ta lấy một khối gỗ dạng hình chóp cụt tứ giác đều với độ dài cạnh đáy nhỏ là $${b}$ cm, cạnh đáy lớn là $${B}$ cm, chiều cao $${h}$ cm. Sau đó khoét các mặt bên sao cho hình thu được là vật thể $H$ có dạng như hình vẽ. Lấy một mặt cắt bất kì song song với đáy ta được mặt cắt là một “tứ giác cong” $MNPQ$, trong đó các đỉnh $M,N,P,Q$ là các giao điểm của mặt cắt lần lượt với các cạnh bên của hình chóp cụt ban đầu, các cung $MN$, $NP$, $PQ$, $QM$ là các đường có dạng parabol tiếp xúc với các đường chéo của hình vuông $MNPQ$ tại các đỉnh của hình vuông đó (xem hình). Thể tích của vật thể $H$ là bao nhiêu cm$^3$? (Làm tròn đến hàng đơn vị).`;
+    const st = [
+      L`Phân tích: Thể tích tính theo diện tích thiết diện $V=\displaystyle\int_0^{${h}}S(x)\,dx$; cạnh hình vuông $MNPQ$ thay đổi bậc nhất theo độ cao $x$, còn diện tích “tứ giác cong” luôn bằng $\dfrac13$ diện tích hình vuông.`,
+      L`Bước 1: Chọn trục $Ox$ thẳng đứng, $x=0$ ở đáy lớn, $x=${h}$ ở đáy nhỏ; cạnh thiết diện $a(x)=${aTxt}$. ⟦Công thức dùng: cạnh thiết diện của chóp cụt là hàm bậc nhất $a(x)=a(0)+kx$ với $k=\dfrac{a(h)-a(0)}{h}$.\nDùng thế nào: tại $x=0$ cạnh bằng cạnh đáy lớn, tại $x=${h}$ cạnh bằng cạnh đáy nhỏ.\nLàm chi tiết:\n• $k=\dfrac{${b}-${B}}{${h}}=${kTxt}$.\n• $a(x)=${B}+\left(${kTxt}\right)x=${aTxt}$.\nKiểm tra lại: $a(0)=${B}$, $a(${h})=${b}$.⟧`,
+      L`Bước 2: Đặt tâm hình vuông cạnh $a$ ở gốc toạ độ: cung $MN$ là $y=\dfrac{x^2}{a}+\dfrac a4$, phần bị khoét dưới cạnh $MN$ có diện tích $\dfrac{a^2}{6}$, nên $S=a^2-4\cdot\dfrac{a^2}{6}=\dfrac{a^2}{3}$. ⟦Công thức dùng: parabol $y=\alpha x^2+\beta$ đối xứng qua $Oy$; hệ số góc tiếp tuyến $y'=2\alpha x$; diện tích giữa hai đường $\displaystyle\int_m^n|f-g|\,dx$.\nDùng thế nào: $N\left(\frac a2;\frac a2\right)$ nằm trên đường chéo $y=x$, cung tiếp xúc đường chéo tại $N$ nên hệ số góc tại $N$ bằng $1$.\nLàm chi tiết:\n• $2\alpha\cdot\frac a2=1\Rightarrow\alpha=\frac1a$; $\frac a2=\frac1a\cdot\frac{a^2}{4}+\beta\Rightarrow\beta=\frac a4$.\n• Phần giữa cạnh $y=\frac a2$ và cung: $\displaystyle\int_{-a/2}^{a/2}\left(\frac a4-\frac{x^2}{a}\right)dx=\frac{a^2}{4}-\frac{a^2}{12}=\frac{a^2}{6}$.\n• Bốn phần bằng nhau: $S=a^2-\frac{2a^2}{3}=\frac{a^2}{3}$.\nMẹo nhớ: “tứ giác cong” kiểu này luôn chiếm đúng $\frac13$ hình vuông.⟧`,
+      L`Bước 3: $V=\displaystyle\int_0^{${h}}\frac13\left(${aTxt}\right)^2dx=\frac13\cdot${frac(h * (B * B + B * b + b * b), 3)}\approx${dec(V, 2)}$ cm$^3$. ⟦Công thức dùng: $V=\displaystyle\int_a^bS(x)\,dx$; $\displaystyle\int(mx+n)^2dx=\frac{(mx+n)^3}{3m}+C$.\nDùng thế nào: $\displaystyle\int_0^{${h}}a(x)^2dx$ chính là thể tích khối chóp cụt $\frac h3\left(B^2+Bb+b^2\right)$.\nLàm chi tiết:\n• $\displaystyle\int_0^{${h}}\left(${aTxt}\right)^2dx=\frac{${h}}{3}\left(${B * B}+${B * b}+${b * b}\right)=${frac(h * (B * B + B * b + b * b), 3)}$.\n• $V=\frac13\cdot${frac(h * (B * B + B * b + b * b), 3)}=${frac(h * (B * B + B * b + b * b), 9)}\approx${dec(V, 2)}$.\n• Làm tròn đến hàng đơn vị: $${ans}$.\nLỗi hay gặp: lấy nhầm diện tích phần bị khoét $\frac{2a^2}{3}$ thay cho phần còn lại $\frac{a^2}{3}$.⟧`,
+      L`Kết luận: Thể tích vật thể $H$ khoảng $${ans}$ cm$^3$. Chọn $${ans}$.`
+    ];
+    const lg = st.map(x => x.split("\\n").join("\n")).join("\n");
+    return { t: "mc", q, a: "" + opts[0], d: opts.slice(1).map(String), lg, gy: L`Diện tích “tứ giác cong” bằng $\dfrac13$ diện tích hình vuông $MNPQ$; cạnh hình vuông là hàm bậc nhất theo độ cao.`, fig: fig(P), P, V, opts };
+  }
+
+  function mkOpts(P, V) {
+    const { b, B, h } = P, r = Math.round(V);
+    const e1 = Math.round(h * (B * B + b * b) / 6);          // dùng trung bình hai đáy thay tích phân
+    const e2 = Math.round(V) === Math.floor(V) ? Math.ceil(V) : Math.floor(V); // làm tròn sai
+    const e3 = Math.round(V * 2);                             // lấy phần bị khoét 2a²/3
+    return [r, e2, e1, e3];
+  }
+
+  function fig(P) {
+    const { b, B, h } = P;
+    const W = 520, Hh = 274, f = v => v.toFixed(1), navy = "#0b1f5c";
+    let o = `<svg viewBox="0 0 ${W} ${Hh}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="15" style="max-width:${W}px;width:100%;background:#fff">`;
+    // --- chóp cụt (chiếu xiên) ---
+    const s = 150 / B, k = 0.42, ca = Math.cos(Math.PI / 5), sa = Math.sin(Math.PI / 5);
+    const Hpx = Math.min(150, Math.max(80, h * s * 0.9));
+    const ox = 40, oy = 225;
+    const pr = (x, y, z) => [ox + x + k * y * ca, oy - z - k * y * sa];
+    const sq = (side, z) => { const d = (B - side) / 2 * s, L0 = side * s; return [pr(d, d, z), pr(d + L0, d, z), pr(d + L0, d + L0, z), pr(d, d + L0, z)]; };
+    const bot = sq(B, 0), top = sq(b, Hpx), midSide = (B + b) / 2, mid = sq(midSide, Hpx / 2);
+    const ln = (p, q, w, dash) => `<line x1="${f(p[0])}" y1="${f(p[1])}" x2="${f(q[0])}" y2="${f(q[1])}" stroke="${navy}" stroke-width="${w}"${dash ? ' stroke-dasharray="4 2.7"' : ""}/>`;
+    o += `<polygon points="${mid.map(p => f(p[0]) + "," + f(p[1])).join(" ")}" fill="#22D1FD" fill-opacity="0.3" stroke="none"/>`;
+    // đáy dưới: cạnh sau (3-0? ) khuất
+    o += ln(bot[0], bot[1], 1.1) + ln(bot[1], bot[2], 1.1) + ln(bot[2], bot[3], 0.8, true) + ln(bot[3], bot[0], 0.8, true);
+    o += ln(top[0], top[1], 1.1) + ln(top[1], top[2], 1.1) + ln(top[2], top[3], 1.1) + ln(top[3], top[0], 1.1);
+    o += ln(bot[0], top[0], 1.1) + ln(bot[1], top[1], 1.1) + ln(bot[2], top[2], 1.1) + ln(bot[3], top[3], 0.8, true);
+    o += ln(mid[0], mid[1], 0.9, true) + ln(mid[1], mid[2], 0.9, true) + ln(mid[2], mid[3], 0.9, true) + ln(mid[3], mid[0], 0.9, true);
+    const tx = (t, p, anc, it) => `<text x="${f(p[0])}" y="${f(p[1])}" text-anchor="${anc || "middle"}" fill="${navy}"${it ? ' font-style="italic"' : ""} font-size="15">${t}</text>`;
+    o += tx(b + " cm", [(top[2][0] + top[3][0]) / 2, Math.min(top[2][1], top[3][1]) - 8]);
+    o += tx(B + " cm", [(bot[0][0] + bot[1][0]) / 2, bot[0][1] + 19]);
+    const hx = Math.max(bot[1][0], bot[2][0]) + 18;
+    o += ln([hx, oy], [hx, oy - Hpx], 0.8) + ln([hx - 4, oy], [hx + 4, oy], 0.8) + ln([hx - 4, oy - Hpx], [hx + 4, oy - Hpx], 0.8);
+    o += tx(h + " cm", [hx + 8, oy - Hpx / 2 + 5], "start");
+    o += tx("Hình chóp cụt", [ox + 110, 266], "middle");
+    // --- mặt cắt MNPQ ---
+    const cx = 410, cy = 122, A = 150, a2 = A / 2;
+    const S2 = (x, y) => [cx + x, cy - y];
+    o += `<rect x="${f(cx - a2)}" y="${f(cy - a2)}" width="${A}" height="${A}" fill="none" stroke="${navy}" stroke-width="1.1"/>`;
+    // vùng tứ giác cong
+    const arc = (sx, sy, rot) => { const pts = []; for (let i = 0; i <= 40; i++) { const x = -a2 + A * i / 40, y = x * x / A + A / 4; let X = x, Y = y; if (rot === 1) { X = y; Y = -x; } if (rot === 2) { X = -x; Y = -y; } if (rot === 3) { X = -y; Y = x; } pts.push(S2(X, Y)); } return pts; };
+    const all = [].concat(arc(0, 0, 0).reverse(), arc(0, 0, 3).reverse(), arc(0, 0, 2).reverse(), arc(0, 0, 1).reverse());
+    o += `<polygon points="${all.map(p => f(p[0]) + "," + f(p[1])).join(" ")}" fill="#22D1FD" fill-opacity="0.35" stroke="${navy}" stroke-width="1.1"/>`;
+    o += ln(S2(-a2, a2), S2(a2, -a2), 0.7, true) + ln(S2(a2, a2), S2(-a2, -a2), 0.7, true);
+    o += tx("M", [cx - a2 - 9, cy - a2 - 6], "middle", true) + tx("N", [cx + a2 + 9, cy - a2 - 6], "middle", true) + tx("P", [cx + a2 + 9, cy + a2 + 16], "middle", true) + tx("Q", [cx - a2 - 9, cy + a2 + 16], "middle", true);
+    o += tx("Mặt cắt MNPQ", [cx, 266], "middle");
+    return o + "</svg>";
+  }
+
+  function rand(r) {
+    const ri = (a, c) => a + Math.floor(r() * (c - a + 1));
+    for (let t = 0; t < 5000; t++) {
+      const b = ri(3, 7) * 2, B = b + ri(2, 7) * 2, h = ri(6, 15), o = ri(0, 2);
+      const V = h * (B * B + B * b + b * b) / 9, fr = V - Math.floor(V);
+      if (fr > 0.4 && fr < 0.6) continue;
+      const op = mkOpts({ b, B, h }, V);
+      if (new Set(op).size < 4) continue;
+      return { b, B, h, o };
+    }
+    return { b: 8, B: 16, h: 10, o: 0 };
+  }
+  const TAG = "12|Chương IV. Nguyên hàm và tích phân|Bài 13. Ứng dụng hình học của tích phân|12.13.3.4 Thể tích vật thể theo thiết diện › Chóp cụt khoét mặt bên, thiết diện “tứ giác cong” parabol (S = a²/3)|VD|cảnh giới 8|Tương tự đề thi thử ĐGNL HSA (HSA EDU)";
+  const g = r => { const x = build(rand(r)); return { t: x.t, q: x.q, a: x.a, d: x.d, lg: x.lg, gy: x.gy, fig: x.fig, tag: TAG }; };
+  g.tag = TAG;
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="12", c=3, lv=7;
+  if(G[K]&&G[K][c])G[K][c].lv[lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv,g});
+})();

@@ -1,3 +1,10 @@
+BẢN 270 (09/12/2026): ẢNH THẦY GỬI – CÂU 22 [HSA EDU] CHÂN ĐẾ CHÓP CỤT KHOÉT MẶT BÊN (giải theo hướng nháp của thầy) LÊN KHO + APP + GAME
+  1) App Giáo viên: thêm L12-003909 (đáp án 498 cm³) + 5 bản nhân B1–B5, có hình chóp cụt + mặt cắt "tứ giác cong" theo số liệu từng bản;
+     tiểu dạng mới 12.13.3.4 (Chóp cụt khoét mặt bên: thiết diện "tứ giác cong" 4 cung parabol, S = a²/3) trong dang.json.
+     Đã mã hoá lại kho (app/d/*.bin); dem.json: tổng 26 466 câu. app/index.html: app.js?v=270.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu HÀM SINH lớp 12 Chương IV, cảnh giới 8 (trắc nghiệm, mỗi lượt số liệu mới, hình SVG theo số liệu,
+     lời giải 2 tầng). assets/vgtt/12.js; tro-choi.js VER = "42"; index.html, tro-choi.html, giao-vien.html gọi tro-choi.js?v=270.
+
 BẢN 269 (09/12/2026): BÀI THẦY GỬI ẢNH – GIỚI HẠN "CÂU CHẶN 10 CUỐI KỲ 1": lim (√(ax+b) − ∛(6x−5))/(x−1)² = c, TÍNH a+b+c (ĐÁP SỐ 3) – NHÂN BẢN 10, LÊN KHO + APP + GAME
   1) Kho chung + App Giáo viên: L11-002766 (gốc) + L11-002766-B1 → B10, VDC, trả lời ngắn, dạng có sẵn 11.16.2.6 (Hai căn khác bậc: thêm bớt
      đa thức xấp xỉ, tìm tham số). Bản nhân đổi điểm x₀, giá trị căn (1 hoặc 2), hệ số, thứ tự hai căn; đã kiểm độc lập bằng sympy, KaTeX 0 lỗi.
