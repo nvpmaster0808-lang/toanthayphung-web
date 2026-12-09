@@ -1,3 +1,13 @@
+BẢN 263 (09/12/2026): BÀI THẦY GỬI PDF (UAV bay qua vùng quét ra đa – đề Sở GD&ĐT Phú Thọ, đề 2 năm 2026) LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "NHÂN BẢN 5 RỒI UP LÊN KHO, APP, GAME"
+  1) App Giáo viên: thêm 6 câu lớp 12 – Chương V, Bài 17, dạng 12.17.5.2 (Bài toán thực tế › đường bay thẳng xuyên qua vùng phủ sóng hình cầu):
+     L12-003867 (A(12;8;3), R = 30 km, M(72;28;3) → N(−32;−30;3), 240 km/h → 14 phút) + 5 bản nhân B1–B5 (34; 14; 7; 8; 17 phút),
+     mỗi câu có hình mặt cắt z = h theo số liệu (hinh12_4); dạng 12.17.5.2 thêm từ khoá ra da, uav, man hinh ra da, vung quet (dang.json).
+     Đã mã hoá lại kho (app/d/*.bin); dem.json: tổng 26 373 câu. app/index.html: app.js?v=263.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu HÀM SINH lớp 12 Chương V, cảnh giới 9 (mỗi lượt số liệu mới, đã kiểm 300 bản + 206 hình 0 lỗi nhãn),
+     hình SVG theo số liệu, nhãn tự đặt, lời giải 2 tầng (nút Xem chi tiết). assets/vgtt/12.js; tro-choi.js VER = "36";
+     index.html, tro-choi.html, giao-vien.html gọi tro-choi.js?v=263.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 262 (09/12/2026): BÀI THẦY GỬI VIDEO (drone A, B + đoạn cáp MN trên mặt đất) LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "GÕ LẠI, GIẢI, NHÂN 5"
   1) App Giáo viên: thêm 6 câu lớp 12 – Chương II, Bài 8, dạng 12.8.8.6 (Bài toán thực tế › đường gấp khúc ngắn nhất qua đoạn có độ dài cho trước):
      L12-003866 (A(10;15;20), B(50;115;60), MN = 20 m → GTNN AM + MN + NB ≈ 139 m) + 5 bản nhân B1–B5 (115; 150; 145; 117; 147),

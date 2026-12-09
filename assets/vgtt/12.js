@@ -4738,3 +4738,158 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 263 (09/12/2026): BÀI THẦY GỬI PDF – UAV bay thẳng qua vùng quét ra đa (khối cầu), thời gian hình ảnh hiện trên màn hình (L12-003867 + 5 bản nhân) – HÀM SINH: mỗi lượt sinh số liệu mới (≥ 300 bản đã kiểm), hình mặt cắt theo số liệu, nhãn tự đặt, lời giải 2 tầng ==== */
+(function(){"use strict";
+  const L = String.raw;
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; };
+  const dec = (x, n) => x.toFixed(n).replace(".", "{,}");
+  const sq = n => Math.round(Math.sqrt(n)) ** 2 === n;
+  const par = n => (n < 0 ? "(" + n + ")" : "" + n);
+  const pt = (a, b, c) => "(" + a + ";\\," + b + ";\\," + c + ")";
+  function lin(a, b, c) { // a x + b y + c = 0
+    let s = "";
+    const term = (k, v) => { if (!k) return; const sg = k < 0 ? "-" : (s ? "+" : ""); const m = Math.abs(k); s += sg + (m === 1 && v ? "" : m) + v; };
+    term(a, "x"); term(b, "y"); term(c, ""); return s + "=0";
+  }
+  const VAT = ["chiếc UAV (thiết bị bay không người lái)", "chiếc máy bay không người lái (UAV)", "chiếc UAV trinh sát"];
+
+  function build(P) {
+    const { a1, a2, h, R, m1, m2, n1, n2, v, o } = P;
+    const k = v / 60, ten = VAT[o % VAT.length];
+    let p = m1 - n1, q = m2 - n2; const g0 = gcd(p, q); p /= g0; q /= g0;           // vectơ chỉ phương (p; q) cùng phương NM
+    if (q < 0) { p = -p; q = -q; }                                                  // đường MN: q(x - m1) - p(y - m2) = 0
+    const A0 = q, B0 = -p, C0 = -q * m1 + p * m2;
+    const nu = A0 * a1 + B0 * a2 + C0, num = Math.abs(nu), S = p * p + q * q;
+    const d1 = (m1 + n1) / 2, d2 = (m2 + n2) / 2;
+    const AM2 = (m1 - a1) ** 2 + (m2 - a2) ** 2, AN2 = (n1 - a1) ** 2 + (n2 - a2) ** 2, AD2 = (d1 - a1) ** 2 + (d2 - a2) ** 2;
+    const AH = num / Math.sqrt(S), EF = 2 * Math.sqrt(R * R - AH * AH), T = EF / k, ans = String(Math.round(T));
+    const AHt = sq(S) ? (() => { const s = Math.sqrt(S), gg = gcd(num, s); return s / gg === 1 ? "" + num / gg : L`\dfrac{${num / gg}}{${s / gg}}`; })() : L`\dfrac{${num}}{\sqrt{${S}}}`;
+    const AHp = sq(S) ? L`\left(${AHt}\right)` : L`\left(\dfrac{${num}}{\sqrt{${S}}}\right)`;
+    const Dt = pt(String(d1).replace(".", "{,}"), String(d2).replace(".", "{,}"), h);
+    const q1 = `Trong không gian $Oxyz$, có hai trục $Ox,\\ Oy$ đặt trên mặt đất (coi mặt đất là một mặt phẳng); tia $Oz$ hướng lên trên; đơn vị trên các trục tính bằng km. Một Ra đa đặt tại điểm $A${pt(a1, a2, h)}$ có khả năng phát hiện các thiết bị bay trong vòng bán kính $${R}$ km (các thiết bị bay cách Ra đa một khoảng không quá $${R}$ km sẽ hiển thị hình ảnh trên màn hình của Ra đa). Một ${ten} đang bay từ điểm $M${pt(m1, m2, h)}$ đến điểm $N${pt(n1, n2, h)}$ với vận tốc không đổi là $${v}$ km/h. Hình ảnh của UAV xuất hiện trên màn hình của Ra đa bao nhiêu phút? (Không làm tròn kết quả các phép tính trung gian, chỉ làm tròn kết quả cuối cùng đến hàng đơn vị).`;
+    const ln = lin(A0, B0, C0);
+    const st = [
+      L`Phân tích: $A,\ M,\ N$ cùng cao độ $${h}$ nên chỉ cần làm trong mặt phẳng $z=${h}$: vùng quét là hình tròn tâm $A$ bán kính $${R}$, phần đường bay được phát hiện là dây cung $EF$; thời gian $=EF:$ vận tốc.`,
+      L`Bước 1: $${v}$ km/h $=${k}$ km/phút; $AM^2=${AM2}>${R * R}$, $AN^2=${AN2}>${R * R}$, trung điểm $D${Dt}$ của $MN$ có $AD^2=${AD2.toString().replace(".", "{,}")}<${R * R}$, nên UAV vào vùng quét tại $E$ và ra tại $F$ (thứ tự $M,\ E,\ F,\ N$). ⟦Công thức dùng: $PQ^2=(x_Q-x_P)^2+(y_Q-y_P)^2+(z_Q-z_P)^2$; điểm $P$ nằm trong khối cầu tâm $A$ bán kính $R$ khi $AP\le R$.\nDùng thế nào: so bình phương khoảng cách với $R^2=${R * R}$ (đỡ phải khai căn); hai đầu mút ở ngoài, trung điểm ở trong thì đoạn $MN$ cắt mặt cầu tại đúng hai điểm.\nLàm chi tiết:\n• $1$ giờ $=60$ phút nên $${v}$ km/h $=\dfrac{${v}}{60}=${k}$ km/phút.\n• $AM^2=${par(m1 - a1)}^2+${par(m2 - a2)}^2+0^2=${AM2}$.\n• $AN^2=${par(n1 - a1)}^2+${par(n2 - a2)}^2+0^2=${AN2}$.\n• $D\left(\dfrac{${m1}+${par(n1)}}{2};\dfrac{${m2}+${par(n2)}}{2};${h}\right)=D${Dt}$, $AD^2=${AD2.toString().replace(".", "{,}")}$.\nLỗi hay gặp: quên kiểm tra $M,\ N$ ở ngoài vùng quét, khi đó quãng đường bị phát hiện không phải cả dây cung.⟧`,
+      L`Bước 2: Trong mặt phẳng $z=${h}$, đường $MN$ có vectơ chỉ phương $(${p};${q})$ nên có phương trình $${ln}$; gọi $H$ là hình chiếu của $A$ trên $MN$, $AH=${AHt}$ km. ⟦Công thức dùng: đường thẳng qua $M(x_0;y_0)$, vectơ chỉ phương $(u_1;u_2)$: $u_2(x-x_0)-u_1(y-y_0)=0$; khoảng cách từ $A(x_A;y_A)$ đến $ax+by+c=0$ là $\dfrac{|ax_A+by_A+c|}{\sqrt{a^2+b^2}}$.\nDùng thế nào: $\overrightarrow{NM}=(${m1 - n1};${m2 - n2})$ cùng phương với $(${p};${q})$; thay toạ độ $A$ vào công thức khoảng cách.\nLàm chi tiết:\n• $${q === 1 ? "" : q}(x${m1 > 0 ? "-" + m1 : m1 < 0 ? "+" + (-m1) : ""})${p > 0 ? "-" + (p === 1 ? "" : p) : "+" + (p === -1 ? "" : -p)}(y${m2 > 0 ? "-" + m2 : m2 < 0 ? "+" + (-m2) : ""})=0$, tức là $${ln}$.\n• $AH=\dfrac{|${A0}\cdot ${par(a1)}${B0 < 0 ? "" : "+"}${B0}\cdot ${par(a2)}${C0 < 0 ? "" : "+"}${C0}|}{\sqrt{${A0}^2+${par(B0)}^2}}=\dfrac{|${nu}|}{\sqrt{${S}}}=${AHt}\approx ${dec(AH, 2)}$ km $<${R}$ (khớp với Bước 1).⟧`,
+      L`Bước 3: $H$ là trung điểm của $EF$ nên $EF=2HE=2\sqrt{${R}^2-${AHp}^2}\approx ${dec(EF, 2)}$ km. ⟦Công thức dùng: đường kính vuông góc với dây cung thì đi qua trung điểm của dây; định lí Pythagore trong tam giác vuông $AHE$: $HE^2=AE^2-AH^2$.\nDùng thế nào: $E$ nằm trên mặt cầu nên $AE=R=${R}$.\nLàm chi tiết:\n• $HE=\sqrt{${R * R}-AH^2}\approx\sqrt{${R * R}-${dec(AH * AH, 2)}}\approx ${dec(EF / 2, 2)}$.\n• $EF=2HE\approx ${dec(EF, 2)}$ km.\nMẹo nhớ: dây cung dài $2\sqrt{R^2-d^2}$, $d$ là khoảng cách từ tâm đến đường thẳng.⟧`,
+      L`Bước 4: Thời gian hiển thị $t=\dfrac{EF}{${k}}\approx ${dec(T, 2)}$ phút. ⟦Công thức dùng: thời gian $=$ quãng đường $:$ vận tốc.\nDùng thế nào: chỉ trong lúc bay trên đoạn $EF$ thì UAV cách ra đa không quá $${R}$ km.\nLàm chi tiết:\n• $t=\dfrac{1}{${k}}\cdot 2\sqrt{${R}^2-${AHp}^2}\approx\dfrac{${dec(EF, 4)}}{${k}}\approx ${dec(T, 4)}$.\n• Làm tròn đến hàng đơn vị: $${ans}$.\nKiểm tra lại: cách tham số hoá $MN$ rồi giải phương trình bậc hai $AP^2=${R * R}$ cũng cho cùng kết quả.⟧`,
+      L`Kết luận: Hình ảnh UAV xuất hiện trên màn hình ra đa khoảng $${ans}$ phút.`
+    ];
+    const lg = st.map(x => x.split("\\n").join("\n")).join("\n");
+    return {
+      t: "num", q: q1, a: ans, lg,
+      gy: L`Xét trong mặt phẳng $z=${h}$: tính khoảng cách $d$ từ ra đa đến đường bay, quãng đường bị phát hiện là dây cung $2\sqrt{R^2-d^2}$.`,
+      fig: fig(P, { p, q }), P, T, AH, EF
+    };
+  }
+
+  /* ---------- HÌNH: mặt cắt z = h, nhãn đặt tự động ---------- */
+  function fig(P) {
+    const { a1, a2, R, m1, m2, n1, n2 } = P;
+    const ux = n1 - m1, uy = n2 - m2, uu = ux * ux + uy * uy;
+    const s0 = ((a1 - m1) * ux + (a2 - m2) * uy) / uu, Hx = m1 + s0 * ux, Hy = m2 + s0 * uy;
+    const dH = Math.hypot(a1 - Hx, a2 - Hy), hl = Math.sqrt(R * R - dH * dH) / Math.sqrt(uu);
+    const E = [Hx - hl * ux, Hy - hl * uy], F = [Hx + hl * ux, Hy + hl * uy];
+    const W = 360, mg = 26;
+    const xs = [m1, n1, a1 - R, a1 + R], ys = [m2, n2, a2 - R, a2 + R];
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const sc = Math.min((W - 2 * mg) / (x1 - x0), (300 - 2 * mg) / (y1 - y0));
+    const Hh = Math.round((y1 - y0) * sc + 2 * mg), ox = (W - (x1 - x0) * sc) / 2;
+    const X = (x, y) => [ox + (x - x0) * sc, mg + (y1 - y) * sc];
+    const A = X(a1, a2), M = X(m1, m2), N = X(n1, n2), H = X(Hx, Hy), Ee = X(...E), Ff = X(...F), r = R * sc;
+    const f = v => v.toFixed(1);
+    const navy = "#0b1f5c";
+    let o = `<svg viewBox="0 0 ${W} ${Hh}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="15" style="max-width:${W}px;width:100%;background:#fff">`;
+    o += `<circle cx="${f(A[0])}" cy="${f(A[1])}" r="${f(r)}" fill="#22D1FD" fill-opacity="0.3" stroke="${navy}" stroke-width="1.1"/>`;
+    const seg = [];
+    const line = (P1, P2, w, extra) => { o += `<line x1="${f(P1[0])}" y1="${f(P1[1])}" x2="${f(P2[0])}" y2="${f(P2[1])}" stroke="${navy}" stroke-width="${w}"${extra || ""}/>`; seg.push([P1, P2, w]); };
+    line(M, N, 1.1, ' stroke-linecap="round"');
+    line(Ee, Ff, 3.2, ' stroke-linecap="round"');
+    line(A, H, 0.8, ' stroke-dasharray="4 2.7"');
+    line(A, Ee, 0.8);
+    // dấu góc vuông tại H
+    const nrm = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
+    const e1 = nrm([M[0] - H[0], M[1] - H[1]]), e2 = nrm([A[0] - H[0], A[1] - H[1]]), z = 7;
+    const q1 = [H[0] + z * e1[0], H[1] + z * e1[1]], q2 = [q1[0] + z * e2[0], q1[1] + z * e2[1]], q3 = [H[0] + z * e2[0], H[1] + z * e2[1]];
+    if (dH * sc > 12) { o += `<polyline points="${f(q1[0])},${f(q1[1])} ${f(q2[0])},${f(q2[1])} ${f(q3[0])},${f(q3[1])}" fill="none" stroke="${navy}" stroke-width="0.7"/>`; seg.push([q1, q2, .7], [q2, q3, .7]); }
+    const dots = [A, M, N, H, Ee, Ff];
+    dots.forEach(d => { o += `<circle cx="${f(d[0])}" cy="${f(d[1])}" r="2.1" fill="${navy}"/>`; });
+    // ----- đặt nhãn: chọn chỗ xa mọi nét / đường tròn / nhãn khác nhất -----
+    const boxes = [];
+    const dPS = (p, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], l2 = vx * vx + vy * vy || 1; let t = ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / l2; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * vx, p[1] - a[1] - t * vy); };
+    function clear(c, hw, hh) {
+      const pts = []; for (let i = 0; i <= 8; i++) { pts.push([c[0] - hw + i * hw / 4, c[1] - hh], [c[0] - hw + i * hw / 4, c[1] + hh]); }
+      pts.push([c[0] - hw, c[1]], [c[0] + hw, c[1]], c);
+      let m = 1e9;
+      const inside = (p, a, b) => false;
+      for (const p of pts) {
+        for (const [a, b, w] of seg) m = Math.min(m, dPS(p, a, b) - w / 2);
+        m = Math.min(m, Math.abs(Math.hypot(p[0] - A[0], p[1] - A[1]) - r) - 0.6);
+        for (const d of dots) m = Math.min(m, Math.hypot(p[0] - d[0], p[1] - d[1]) - 2.1);
+        if (p[0] < 2 || p[0] > W - 2 || p[1] < 2 || p[1] > Hh - 2) m = Math.min(m, -20);
+      }
+      // giao nhau với nét: kiểm tra đoạn cắt hộp
+      for (const [a, b] of seg) for (let i = 0; i <= 60; i++) { const t = i / 60, x = a[0] + t * (b[0] - a[0]), y = a[1] + t * (b[1] - a[1]); if (Math.abs(x - c[0]) <= hw + 0.8 && Math.abs(y - c[1]) <= hh + 0.8) m = Math.min(m, -10); }
+      for (let i = 0; i < 120; i++) { const t = i * Math.PI / 60, x = A[0] + r * Math.cos(t), y = A[1] + r * Math.sin(t); if (Math.abs(x - c[0]) <= hw + 0.8 && Math.abs(y - c[1]) <= hh + 0.8) m = Math.min(m, -10); }
+      for (const B of boxes) { const dx = Math.max(0, Math.abs(c[0] - B[0]) - hw - B[2]), dy = Math.max(0, Math.abs(c[1] - B[1]) - hh - B[3]); m = Math.min(m, Math.hypot(dx, dy) - 1); }
+      return m;
+    }
+    function put(txt, P0, it, cands, sizes, wd) {
+      let best = null, bs = -1e9, fs = 15, hw = 0, hh = 0;
+      for (const z of (sizes || [15])) {
+        const w_ = (4.2 * txt.length + 1.5) * z / 15, h_ = 6.2 * z / 15;
+        for (const c of cands) { const sc_ = clear(c, w_, h_) - (wd || 0.06) * Math.hypot(c[0] - P0[0], c[1] - P0[1]); if (sc_ > bs + 0.5 || (best === null)) { if (sc_ > bs) { bs = sc_; best = c; fs = z; hw = w_; hh = h_; } } }
+        if (bs >= 2) break;
+      }
+      boxes.push([best[0], best[1], hw, hh]);
+      o += `<text x="${f(best[0])}" y="${f(best[1] + 5.2 * fs / 15)}" text-anchor="middle" fill="${navy}"${it ? ' font-style="italic"' : ""} font-size="${fs}">${txt}</text>`;
+    }
+    const around = P0 => { const c = []; for (const d of [11, 14, 18, 23, 29]) for (let k = 0; k < 24; k++) { const t = k * Math.PI / 12; c.push([P0[0] + d * Math.cos(t), P0[1] + d * Math.sin(t)]); } return c; };
+    [["A", A], ["H", H], ["E", Ee], ["F", Ff], ["M", M], ["N", N]].forEach(([t, P0]) => put(t, P0, true, around(P0), [15, 13]));
+    const mid = [(A[0] + Ee[0]) / 2, (A[1] + Ee[1]) / 2], nv = nrm([-(Ee[1] - A[1]), Ee[0] - A[0]]), tv = nrm([Ee[0] - A[0], Ee[1] - A[1]]);
+    const cR = []; for (const s of [-1, 1]) for (const d of [11, 14, 17, 21, 25, 30, 36]) for (const u of [-0.3, -0.2, -0.1, 0, 0.1, 0.2, 0.3]) { const L0 = Math.hypot(Ee[0] - A[0], Ee[1] - A[1]); cR.push([mid[0] + s * d * nv[0] + u * L0 * tv[0], mid[1] + s * d * nv[1] + u * L0 * tv[1]]); }
+    put(R + " km", mid, false, cR, [15, 13, 11.5], 0.14);
+    return o + "</svg>";
+  }
+
+  /* ---------- sinh số liệu ngẫu nhiên ---------- */
+  function rand(r) {
+    const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
+    for (let tries = 0; tries < 4000; tries++) {
+      const R = [20, 25, 30, 35, 40, 45, 50][ri(0, 6)], h = ri(1, 5), v = 60 * ri(2, 6);
+      const a1 = ri(-15, 25), a2 = ri(-15, 25);
+      const p = ri(2, 9) * (r() < .5 ? -1 : 1), q = ri(1, 9) * (r() < .5 ? -1 : 1);
+      if (gcd(p, q) !== 1) continue;
+      const L0 = Math.hypot(p, q);
+      const u = ri(-R + 2, R - 2), w = ri(-R + 2, R - 2);
+      const d1 = a1 + u, d2 = a2 + w;
+      const dist = Math.abs(q * u - p * w) / L0;
+      if (dist < 0.2 * R || dist > 0.82 * R) continue;
+      const tmin = Math.ceil((R + 4) / L0) + 1;
+      const t1 = tmin + ri(0, 4), t2 = t1 + 2 * ri(-1, 2);
+      if (t2 < tmin - 1) continue;
+      const P = { a1, a2, h, R, m1: d1 + t1 * p, m2: d2 + t1 * q, n1: d1 - t2 * p, n2: d2 - t2 * q, v, o: ri(0, 2) };
+      if (!ok(P)) continue;
+      return P;
+    }
+    return { a1: 12, a2: 8, h: 3, R: 30, m1: 72, m2: 28, n1: -32, n2: -30, v: 240, o: 0 };
+  }
+  function ok(P) {
+    const { a1, a2, R, m1, m2, n1, n2, v } = P;
+    if ([m1, m2, n1, n2].some(x => Math.abs(x) > 99)) return false;
+    if ((m1 - n1) % 2 || (m2 - n2) % 2) return false; // trung điểm nguyên
+    const R2 = R * R, d = (x, y) => (x - a1) ** 2 + (y - a2) ** 2;
+    if (d(m1, m2) <= R2 + 20 || d(n1, n2) <= R2 + 20 || d((m1 + n1) / 2, (m2 + n2) / 2) >= R2 - 20) return false;
+    const ux = n1 - m1, uy = n2 - m2, AH = Math.abs(uy * (a1 - m1) - ux * (a2 - m2)) / Math.hypot(ux, uy);
+    const T = 2 * Math.sqrt(R2 - AH * AH) / (v / 60), fr = T - Math.floor(T);
+    if (T < 4 || T > 60 || (fr > 0.35 && fr < 0.65)) return false;
+    return true;
+  }
+  const TAG = "12|Chương V. Phương pháp tọa độ trong không gian|Bài 17. Phương trình mặt cầu|12.17.5.2 Bài toán thực tế › Đường bay thẳng xuyên qua vùng phủ sóng hình cầu (UAV qua vùng quét ra đa: thời gian hiển thị)|VD|cảnh giới 9|Tương tự đề Sở GD&ĐT Phú Thọ (đề 2) năm 2026";
+  const g = r => { const x = build(rand(r)); return { t: x.t, q: x.q, a: x.a, lg: x.lg, gy: x.gy, fig: x.fig, tag: TAG }; };
+  g.tag = TAG;
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="12", c=4, lv=8;
+  if(G[K]&&G[K][c])G[K][c].lv[lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv,g});
+})();
