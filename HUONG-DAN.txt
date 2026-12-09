@@ -1,3 +1,15 @@
+BẢN 281 (09/12/2026): ĐỀ KS HSG TOÁN 12 LẦN 2 – CỤM CHUYÊN MÔN SỐ 1 BẮC NINH 2026-2027 (34 CÂU, 120 PHÚT) – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 99 câu = 31 câu gốc (L12-004011 → 004030, L11-002785 → 002795, L10-002328 → 002330; 3 câu đề in sai I.2, I.6, I.18 để Ẩn)
+     + 68 bản nhân (nhân bản 2 mọi câu, hàm sinh, kiểm độc lập; bản nhân của 3 câu sai đề đã sửa thành bài đúng).
+     10 tiểu dạng mới (12.13.1.11, 12.8.7.21, 12.12.2.1, 12.5.1.19, 12.3.2.3, 12.5.2.10, 12.13.4.18, 12.11.4.6, 12.13.3.5, 12.11.4.7)
+     + bổ sung 12.12.6.4, 12.13.1.8 (đã có ở kho) vào dang.json của app. bank12_4, bank11_3, bank10, hinh12_4, hinh11_2, dang
+     đã mã hoá lại (app/d/*.bin); dem.json: tổng 26 784 câu; app.js?v=281.
+  2) Game Vạn Giới Toán Tiên: 34 mẫu (lớp 12: 20 – Ch.I 9, Ch.II 2, Ch.IV 9; lớp 11: 11; lớp 10: 3), TH → cảnh giới 5, VD → 8, VDC → 10;
+     27 mẫu phần giải tích – đại số – tổ hợp xác suất thêm vào Thí Luyện Giới › bí cảnh HSG THPT – Đại số & Tổ hợp.
+     Mỗi mẫu bốc 1 trong các bản đã kiểm (gốc + 2 bản nhân), câu đúng/sai bốc ngẫu nhiên 1 ý, lời giải 2 tầng (nút Xem chi tiết);
+     hình ở assets/vgtt/img/hsgbn12/. VER 49, tro-choi.js?v=281.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 280 (09/12/2026): ĐỀ KHẢO SÁT THÁNG 12 TOÁN 9 THCS TRƯNG VƯƠNG (HÀ NỘI) 2026-2027 – KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: L9-000716 → L9-000726 (11 câu gốc) + 20 bản nhân (I.2b, II.3, III, V × 5, hàm sinh, kiểm độc lập);
      DẠNG MỚI 9.3.10 "Bài toán sắp xếp dãy, hàng (tích không đổi)" – đã thêm ở sheet dạng toán (LỚP 9 Dạng 13 + LUYỆN THI VÀO 10 Phần 3 Dạng 7),
