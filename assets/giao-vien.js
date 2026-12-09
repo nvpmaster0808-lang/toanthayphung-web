@@ -1125,7 +1125,14 @@ window.CAU_HINH_GV = Object.assign({
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label><input type="checkbox" id="gv2First" ${G.first ? "checked" : ""}> Chỉ tính lần làm đầu tiên của mỗi học sinh</label><button class="btn btn-gold" type="button" id="gv2XlsAll" style="padding:7px 12px;font-size:13.5px">📗 Excel tổng hợp</button>${G.demo ? "" : `<button class="btn btn-line" type="button" id="gv2Reload" style="padding:7px 12px;font-size:13.5px">↻ Tải lại</button><button class="btn btn-line" type="button" id="gv2Out" style="padding:7px 12px;font-size:13.5px" title="Thoát và xoá dữ liệu đã lưu trên máy này">⎋ Đăng xuất</button>`}</div></div>
       ${vipBlock()}
       ${LOPS.map(l => { const c = lopCount(l), open = !!G.open[l]; return `<div class="gv2-lop ${open ? "open" : ""}"><button type="button" data-g2t="${l}"><b>TOÁN ${l}</b><span>${c.de} đề có bài làm · ${c.bai} bài</span><i>▾</i></button>
-        <div class="bd">${open ? freeCat(l) + privCat(l) : ""}</div></div>`; }).join("")}`);
+        <div class="bd">${open ? freeCat(l) + privCat(l) : ""}</div></div>`; }).join("")}
+      ${dauTuBlock()}`);
+  }
+  // bản 279 (10/12/2026): mục ĐẦU TƯ của thầy – chỉ hiện với tài khoản quản trị (không hiện cho trợ giảng, không hiện ở dữ liệu mẫu).
+  // App nằm trên claude.ai (riêng tư, cần đăng nhập Claude của thầy) và có mật khẩu riêng khi mở.
+  function dauTuBlock() {
+    if (G.demo || isTG()) return "";
+    return `<div class="gv2-lop" style="margin-top:18px"><a href="https://claude.ai/artifact/7ym26d5NbJqmhp6vRo2kHd" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;color:inherit"><span style="font-size:24px">💹</span><span style="flex:1"><b>ĐẦU TƯ</b><br><small>Phiếu lệnh kỷ luật BTC · biểu đồ nhiều khung · cập nhật nhận định thị trường (cần mật khẩu)</small></span><i>↗</i></a></div>`;
   }
   // ngữ cảnh 1 đề: đề online (ctx.e là đề thật) hoặc 1 nhóm đề cá nhân hoá (mỗi em 1 bộ câu riêng: r.e)
   const ctxFree = e => ({ e, list: resOf(e), ten: e.ten, lop: e.lop, kind: "Đề luyện online miễn phí", priv: false });

@@ -48,6 +48,10 @@ BẢN 279 (09/12/2026): ĐỀ THAM KHẢO CUỐI KỲ 1 TOÁN 12 SỞ GD&ĐT PH�
   3) Web: bài "ĐỀ ÔN HK1 SỐ 55 – TOÁN 12 ĐỀ THAM KHẢO CUỐI KỲ 1 SỞ GD&ĐT PHÚ THỌ 2026-2027" (offline + online HK1-12-PHUTHO-TK-2627) – dữ liệu ở Sheet.
   CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
 
+BẢN 279 (10/12/2026): MỤC "ĐẦU TƯ" TRONG KHU VỰC GIÁO VIÊN (CHỈ TÀI KHOẢN QUẢN TRỊ)
+  • assets/giao-vien.js: cuối trang chủ khu vực giáo viên có thẻ "💹 ĐẦU TƯ" mở app Đầu tư của thầy trên claude.ai (riêng tư, cần đăng nhập Claude + mật khẩu riêng).
+    Không hiện với tài khoản trợ giảng và dữ liệu mẫu. index.html, giao-vien.html, tro-choi.html gọi giao-vien.js?v=256.
+
 BẢN 278 (09/12/2026): CHỐT CHẶN "NỘP BÀI MÀ CHƯA CÓ BTVN" – THẦY CHỐT: MỌI ĐỀ VIP PHẢI DỰNG SẴN KHUNG BTVN TRƯỚC KHI CHO LÀM
   • Quy trình (skill up-de-vip, soan-bai-tuan-toi-bgo, tao-btvn-sau-thi-thu): dựng nguồn BTVN 5 phiếu NGAY khi soạn đề VIP, đẩy web, ghi tab
     "VIP – Nguồn BTVN" rồi mới đặt "VIP – Làm bài" = Mở → em nào nộp bài là có phiếu ngay. Bộ công cụ cong_cu_btvn.zip có mẫu lop12_vip21/ (~15 phút/bộ).
