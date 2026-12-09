@@ -1,3 +1,12 @@
+BẢN 287 (10/12/2026): ĐỀ KHẢO SÁT LẦN 1 TOÁN 9 THCS HOÀI ĐỨC (HÀ NỘI) 2026-2027 – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 28 câu = 13 câu gốc L9-000727 → L9-000739 + 15 bản nhân (III bán vé, IV.1 độ cao có hình, V trung bình có trọng số – mỗi câu 5 bản,
+     hàm sinh + kiểm độc lập; IV.2b, IV.2c chứng minh thuần tuý → Nhân bản = Không). 2 dạng mới: 9.23.2 (tính tỉ số, tỉ số phần trăm từ bảng số liệu),
+     9.13.4 (chứng minh bốn điểm cùng thuộc một đường tròn) – đã thêm ở sheet dạng toán (LỚP 9 + LUYỆN THI VÀO 10), tab Dạng toán của kho, dang.json.
+     bank9 (1 518 câu), hinh9, dang mã hoá lại (app/d/*.bin); dem.json cập nhật; app.js?v=287.
+  2) Game Vạn Giới Toán Tiên: 13 mẫu HD1–HD13 (lớp 9: Ch.I 1, Ch.III 4, Ch.IV 1, Ch.V 3, Ch.VII 3, Ch.VIII 1), lời giải 2 tầng ⟦…⟧, hình SVG theo số liệu
+     (kiểm nhãn 0 lỗi). Mẫu thuộc chương chưa mở bí cảnh chờ trong VGTT_CHO. VER 54, tro-choi.js?v=287.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 286 (10/12/2026): THÊM "💹 Đầu tư" Ở CHÂN TRANG MỌI TRANG WEB (CỘT LIÊN HỆ, NGAY DƯỚI "KHU VỰC GIÁO VIÊN (THỐNG KÊ)")
   Link mở app Đầu tư riêng tư trên claude.ai của thầy (cần đăng nhập Claude của thầy + mật khẩu app). Sửa 68 tệp html + _seo/index_goc.html (mẫu trang mới).
   CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare.

@@ -3145,3 +3145,178 @@ module.exports = { M, NG, DE: 'D' };
   DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
     if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 287 (10/12/2026): ĐỀ KHẢO SÁT LẦN 1 TOÁN 9 THCS HOÀI ĐỨC (HÀ NỘI) 2026-2027 – 13 mẫu hàm sinh (lời giải 2 tầng ⟦…⟧, không ⇔ ⇒), hình SVG theo số liệu ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const NAVY="#1F3864";
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  const vn=x=>String(x).replace('.','{,}');
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+  function frac(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):R`\dfrac{${p}}{${q}}`}
+  function fa(p,q){const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):p+'/'+q}
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  const T=(x,y,s,it,anc)=>`<text x="${x}" y="${y}" dy=".35em" text-anchor="${anc||'middle'}" fill="${NAVY}"${it?' font-style="italic"':''}>${s}</text>`;
+  const SVG=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="13">${body}</svg>`;
+  const Ln=(p,q,w,da)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${NAVY}" stroke-width="${w||1}"${da?' stroke-dasharray="4 3"':''}/>`;
+  const Dot=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="${NAVY}"/>`;
+  /* hình đo độ cao: góc a, số liệu d, h */
+  function figCao(a,d,h){const x0=40,y0=150,L=190,t=Math.min(115,L*Math.tan(a*Math.PI/180));const C=[x0,y0],A=[x0+L,y0],B=[x0+L,y0-t],D=[x0,y0+22],E=[x0+L,y0+22],X=[x0+20,y0-t];
+    let b=Ln(D,E,0.8,1)+Ln(X,B,0.8,1)+Ln(C,D,1)+Ln(A,E,1)+`<polygon points="${C} ${A} ${B}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`;
+    b+=`<path d="M${A[0]-8},${A[1]} L${A[0]-8},${A[1]-8} L${A[0]},${A[1]-8}" fill="none" stroke="${NAVY}" stroke-width="0.8"/>`;
+    const r1=30,ang=a*Math.PI/180;b+=`<path d="M${C[0]+r1},${C[1]} A${r1} ${r1} 0 0 0 ${(C[0]+r1*Math.cos(ang)).toFixed(1)},${(C[1]-r1*Math.sin(ang)).toFixed(1)}" fill="none" stroke="${NAVY}" stroke-width="0.8"/>`;
+    b+=T(C[0]+r1+20,C[1]-12,a+'°')+T(x0+L*0.62,y0-10,d+' m')+T(x0-6,y0+11,vn(h).replace('{,}',',')+' m',0,'end');
+    b+=T(C[0]-8,C[1]-9,'C',1)+T(A[0]+10,A[1],'A',1)+T(B[0]+9,B[1]-6,'B',1)+T(D[0]-6,D[1]+11,'D',1)+T(E[0]+8,E[1]+11,'E',1)+T(X[0]-9,X[1],'x',1);
+    return SVG(270,y0+42,b)}
+  /* tam giác nhọn ABC (AB>AC) với ba đường cao, H; tuỳ chọn đường tròn (O) đường kính AH, hoặc M, I */
+  function figBaCao(kieu){const A=[180,30],B=[20,200],C=[260,200];
+    const ft=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);return[a[0]+t*dx,a[1]+t*dy]};
+    const D=ft(A,B,C),E=ft(B,A,C),F=ft(C,A,B);const H=[D[0],B[1]-(B[1]-E[1])*(D[0]-B[0])/(E[0]-B[0])];
+    const lab=(P,deg,r,s)=>{const t=deg*Math.PI/180;return T((P[0]+r*Math.cos(t)).toFixed(1),(P[1]-r*Math.sin(t)).toFixed(1),s,1)};
+    let b=`<polygon points="${A} ${B} ${C}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`+Ln(A,D)+Ln(B,E)+Ln(C,F)+Ln(F,E)+Ln(E,D);
+    for(const p of [D,E,F,H])b+=Dot(p);
+    let W=290,Hh=222,hd=170;
+    if(kieu==='tron'){const O=[(A[0]+H[0])/2,(A[1]+H[1])/2],rr=Math.hypot(A[0]-O[0],A[1]-O[1]);b+=`<circle cx="${O[0].toFixed(1)}" cy="${O[1].toFixed(1)}" r="${rr.toFixed(1)}" fill="none" stroke="${NAVY}" stroke-width="0.8" stroke-dasharray="4 3"/>`+Ln(O,E,0.8,1)+Ln(O,F,0.8,1)+Dot(O)+lab(O,135,15,'O');hd=245}
+    if(kieu==='tdm'){const u=[E[0]-F[0],E[1]-F[1]],v=[C[0]-A[0],C[1]-A[1]];const den=u[0]*v[1]-u[1]*v[0];const s=((A[0]-B[0])*v[1]-(A[1]-B[1])*v[0])/den;const M=[B[0]+s*u[0],B[1]+s*u[1]];const I=[(B[0]+M[0])/2,(B[1]+M[1])/2];
+      b+=Ln(B,M)+Ln(C,M)+Ln(D,I)+Dot(M)+Dot(I)+lab(M,318,14,'M')+lab(I,252,14,'I');Hh=Math.ceil(M[1]+24);W=Math.ceil(M[0]+26)}
+    b+=lab(A,90,12,'A')+lab(B,194,13,'B')+lab(C,25,13,'C')+lab(D,305,14,'D')+lab(E,20,13,'E')+lab(F,136,13,'F')+lab(H,hd,hd===245?20:17,'H');
+    return SVG(W,Hh,b)}
+  function ba(v,ds,more){const o=[];for(const x of ds.concat(more))if(x!==v&&!o.includes(x))o.push(x);return o.slice(0,3)}
+  const LOP=['9A1','9A2','9A3','9A4','9A5'];
+  const MAU={};
+  /* HD1 – Bài I.1a: tỉ số từ bảng số liệu (NB) */
+  MAU.HD1=r=>{let s,i,j,k,ok=false;for(let t=0;t<200&&!ok;t++){s=LOP.map(()=>5*ri(r,5,12));i=ri(r,0,4);do{j=ri(r,0,4);k=ri(r,0,4)}while(j===i||k===i||j>=k);ok=gcd(s[i],s[j]+s[k])>1&&s[i]!==s[j]+s[k]}
+    const p=s[i],q=s[j]+s[k],v=frac(p,q);const ds=[frac(q,p),frac(p,q+p),frac(s[j],s[k])].filter(x=>x!==v);
+    return{t:'mc',md:'NB',q:`Số sách khối 9 thu được: `+LOP.map((l,n)=>`lớp ${l}: $${s[n]}$ quyển`).join('; ')+`. Số sách lớp ${LOP[i]} bằng bao nhiêu phần tổng số sách của lớp ${LOP[j]} và ${LOP[k]}?`,
+      a:'$'+v+'$',d:ba(v,ds,[frac(p+5,q),frac(p,q+5),frac(2*p,q)]).map(x=>'$'+x+'$'),gy:'Lấy số sách lớp cần so sánh chia cho tổng số sách hai lớp kia.',
+      lg:lg2('Tỉ số của $a$ và $b$ là $\\dfrac ab$.',[
+        [R`Tổng số sách của ${LOP[j]} và ${LOP[k]}: $${s[j]}+${s[k]}=${q}$ (quyển).`,R`Công thức dùng: cộng hai số liệu trong bảng.\nDùng thế nào: lấy đúng hai cột ${LOP[j]}, ${LOP[k]}.\nLàm chi tiết:\n• $${s[j]}+${s[k]}=${q}$`],
+        [R`Tỉ số: $\dfrac{${p}}{${q}}=${v}$.`,R`Công thức dùng: tỉ số $\dfrac{a}{b}$, rút gọn phân số.\nDùng thế nào: tử là số sách lớp ${LOP[i]}, mẫu là tổng vừa tính.\nLàm chi tiết:\n• ƯCLN$(${p},${q})=${gcd(p,q)}$\n• $\dfrac{${p}}{${q}}=${v}$`]],
+        R`Số sách lớp ${LOP[i]} bằng $${v}$ tổng số sách của lớp ${LOP[j]} và ${LOP[k]}.`)}};
+  /* HD2 – Bài I.1b: tỉ số phần trăm (NB) */
+  MAU.HD2=r=>{let s,i,tong;do{s=LOP.map(()=>5*ri(r,4,14));tong=s.reduce((x,y)=>x+y,0);i=ri(r,0,4)}while((100*s[i])%tong);const P=100*s[i]/tong;
+    return{t:'num',md:'NB',q:`Số sách khối 9 thu được: `+LOP.map((l,n)=>`lớp ${l}: $${s[n]}$ quyển`).join('; ')+`. Số sách lớp ${LOP[i]} chiếm bao nhiêu phần trăm tổng số sách cả khối?`+'\n✍ Điền số phần trăm, không ghi dấu %.',a:String(P),
+      gy:'Tính tổng cả khối, rồi lấy số sách lớp đó chia tổng, nhân $100\\%$.',
+      lg:lg2('Tần số tương đối (tỉ số phần trăm) $=\\dfrac{n}{N}\\cdot100\\%$.',[
+        [R`Tổng cả khối: $N=${s.join('+')}=${tong}$.`,R`Công thức dùng: cộng tất cả các số liệu.\nDùng thế nào: cộng đủ 5 lớp.\nLàm chi tiết:\n• $${s.join('+')}=${tong}$`],
+        [R`Tỉ số phần trăm: $\dfrac{${s[i]}}{${tong}}\cdot100\%=${P}\%$.`,R`Công thức dùng: $\dfrac{n}{N}\cdot 100\%$.\nDùng thế nào: $n=${s[i]}$, $N=${tong}$.\nLàm chi tiết:\n• $\dfrac{${s[i]}\cdot100}{${tong}}=${P}$`]],
+        R`Lớp ${LOP[i]} chiếm $${P}\%$.`)}};
+  /* HD3 – Bài I.2: xác suất bi đánh số chia cho k dư m (TH) */
+  MAU.HD3=r=>{const n=ri(r,12,40),k=pick(r,[3,4,5,6]),m=ri(r,0,k-1);const L=[];for(let x=1;x<=n;x++)if(x%k===m)L.push(x);const v=frac(L.length,n);
+    const ds=[frac(L.length+1,n),frac(Math.floor(n/k),n),frac(1,k)].filter(x=>x!==v);
+    return{t:'mc',md:'TH',q:R`Một hộp có $${n}$ viên bi giống nhau, được ghi các số $1;\ 2;\ \ldots;\ ${n}$ (mỗi viên một số khác nhau). Lấy ngẫu nhiên một viên bi. Xác suất của biến cố "Số trên viên bi chia cho $${k}$ ${m===0?'hết':'dư $'+m+'$'}" là`,
+      a:'$'+v+'$',d:ba(v,ds,[frac(L.length,n+1),frac(L.length-1,n),frac(2,k+1)]).map(x=>'$'+x+'$'),gy:'Đếm số kết quả thuận lợi rồi chia cho số kết quả có thể.',
+      lg:lg2('Xác suất cổ điển: $P=\\dfrac{\\text{số kết quả thuận lợi}}{\\text{số kết quả có thể}}$.',[
+        [R`Không gian mẫu có $${n}$ kết quả đồng khả năng.`,R`Công thức dùng: mỗi viên bi là một kết quả.\nDùng thế nào: các viên bi giống nhau nên đồng khả năng.\nLàm chi tiết:\n• $n(\Omega)=${n}$`],
+        [R`Kết quả thuận lợi: $${L.join(';\\ ')}$, gồm $${L.length}$ kết quả.`,R`Công thức dùng: số chia cho $${k}$ dư $${m}$ có dạng $${k}t+${m}$.\nDùng thế nào: liệt kê từ $1$ đến $${n}$.\nLàm chi tiết:\n• Các số: $${L.join(';\\ ')}$\n• Đếm được $${L.length}$ số`],
+        [R`$P=\dfrac{${L.length}}{${n}}=${v}$.`,R`Công thức dùng: định nghĩa cổ điển.\nDùng thế nào: chia số thuận lợi cho $${n}$.\nLàm chi tiết:\n• $\dfrac{${L.length}}{${n}}=${v}$`]],
+        R`Xác suất cần tìm là $${v}$.`)}};
+  /* HD4 – Bài II.1a: đưa thừa số ra ngoài dấu căn (TH) */
+  MAU.HD4=r=>{const k=pick(r,[2,3,5,6,7]);const p=ri(r,2,4),q=pick(r,[2,3,4]),t=ri(r,2,4),c=pick(r,[[3,4],[1,2],[5,4],[2,3]]);const [cn,cd]=c;const s=ri(r,1,3)*cd;
+    const m=p+t-cn*s/cd;
+    return{t:'num',md:'TH',q:R`Rút gọn $A=\sqrt{${p*p*k}}+\dfrac{1}{${q}}\sqrt{${q*q*t*t*k}}-\dfrac{${cn}}{${cd}}\sqrt{${s*s*k}}$ về dạng $A=m\sqrt{${k}}$.`+'\n✍ Điền giá trị của $m$.',a:String(m),
+      gy:R`Tách mỗi số dưới dấu căn thành (số chính phương)$\cdot ${k}$.`,
+      lg:lg2('Đưa thừa số ra ngoài dấu căn để được các căn đồng dạng.',[
+        [R`$\sqrt{${p*p*k}}=${p}\sqrt{${k}}$; $\sqrt{${q*q*t*t*k}}=${q*t}\sqrt{${k}}$; $\sqrt{${s*s*k}}=${s}\sqrt{${k}}$.`,R`Công thức dùng: $\sqrt{a^2b}=a\sqrt b$ ($a\ge0$, $b\ge0$).\nDùng thế nào: $${p*p*k}=${p*p}\cdot${k}$, $${q*q*t*t*k}=${q*q*t*t}\cdot${k}$, $${s*s*k}=${s*s}\cdot${k}$.\nLàm chi tiết:\n• khai căn các số chính phương $${p*p}$, $${q*q*t*t}$, $${s*s}$`],
+        [R`$A=${p}\sqrt{${k}}+${t}\sqrt{${k}}-${cn*s/cd}\sqrt{${k}}=${m}\sqrt{${k}}$.`,R`Công thức dùng: $a\sqrt k+b\sqrt k=(a+b)\sqrt k$.\nDùng thế nào: nhân hệ số $\dfrac1{${q}}\cdot${q*t}=${t}$; $\dfrac{${cn}}{${cd}}\cdot${s}=${cn*s/cd}$.\nLàm chi tiết:\n• $${p}+${t}-${cn*s/cd}=${m}$`]],
+        R`$m=${m}$.`)}};
+  /* HD5 – Bài II.1b: trục căn thức ở mẫu (TH) */
+  MAU.HD5=r=>{let k,a,u;do{k=pick(r,[2,3]);a=pick(r,[3,5,7]);u=ri(r,k+1,30)}while(a===k||Math.sqrt(u)%1===0||u===4*k||Math.sqrt(a*k)%1===0);const n=u-k,ans=u-4*k;
+    return{t:'num',md:'TH',q:R`Rút gọn $B=\left(\dfrac{\sqrt{${a*k}}+\sqrt{${k}}}{1+\sqrt{${a}}}+\dfrac{${n}}{\sqrt{${u}}-\sqrt{${k}}}\right)\cdot\left(\sqrt{${u}}-\sqrt{${4*k}}\right)$.`+'\n✍ Điền giá trị của $B$.',a:String(ans),
+      gy:'Đặt nhân tử chung ở phân thức thứ nhất, trục căn thức ở mẫu phân thức thứ hai.',
+      lg:lg2('Rút gọn từng phân thức rồi dùng hằng đẳng thức hiệu hai bình phương.',[
+        [R`$\dfrac{\sqrt{${a*k}}+\sqrt{${k}}}{1+\sqrt{${a}}}=\sqrt{${k}}$.`,R`Công thức dùng: $\sqrt{ab}=\sqrt a\cdot\sqrt b$.\nDùng thế nào: tử $=\sqrt{${k}}\left(\sqrt{${a}}+1\right)$.\nLàm chi tiết:\n• rút gọn $\sqrt{${a}}+1$ ở tử và mẫu`],
+        [R`$\dfrac{${n}}{\sqrt{${u}}-\sqrt{${k}}}=\sqrt{${u}}+\sqrt{${k}}$.`,R`Công thức dùng: $\dfrac{c}{\sqrt a-\sqrt b}=\dfrac{c\left(\sqrt a+\sqrt b\right)}{a-b}$.\nDùng thế nào: $a=${u}$, $b=${k}$, $a-b=${n}$.\nLàm chi tiết:\n• $\dfrac{${n}\left(\sqrt{${u}}+\sqrt{${k}}\right)}{${n}}=\sqrt{${u}}+\sqrt{${k}}$`],
+        [R`$B=\left(\sqrt{${u}}+2\sqrt{${k}}\right)\left(\sqrt{${u}}-2\sqrt{${k}}\right)=${u}-${4*k}=${ans}$.`,R`Công thức dùng: $(a+b)(a-b)=a^2-b^2$; $\sqrt{${4*k}}=2\sqrt{${k}}$.\nDùng thế nào: $a=\sqrt{${u}}$, $b=2\sqrt{${k}}$.\nLàm chi tiết:\n• $a^2=${u}$, $b^2=${4*k}$`]],
+        R`$B=${ans}$.`)}};
+  /* HD6 – Bài II.2a: phương trình chứa căn đưa về √(x−c)=w (TH) */
+  MAU.HD6=r=>{const c=ri(r,1,6),m=pick(r,[4,5,6]),g=ri(r,1,2),s=m-1-g,w=ri(r,1,4),t=g*w,x=c+w*w;
+    return{t:'num',md:'TH',q:R`Tìm $x$, biết: $\sqrt{${m*m}x-${m*m*c}}-\dfrac12\sqrt{4x-${4*c}}=${s===1?'':s}\sqrt{x-${c}}+${t}$.`+'\n✍ Điền giá trị của $x$.',a:String(x),
+      gy:R`Đưa mọi căn về $\sqrt{x-${c}}$.`,
+      lg:lg2(R`Điều kiện $x\ge ${c}$; đưa thừa số ra ngoài dấu căn.`,[
+        [R`$\sqrt{${m*m}x-${m*m*c}}=${m}\sqrt{x-${c}}$; $\sqrt{4x-${4*c}}=2\sqrt{x-${c}}$.`,R`Công thức dùng: $\sqrt{a^2B}=a\sqrt B$.\nDùng thế nào: đặt nhân tử chung $${m*m}$ và $4$.\nLàm chi tiết:\n• $${m*m}x-${m*m*c}=${m*m}(x-${c})$\n• $4x-${4*c}=4(x-${c})$`],
+        [R`$${m}\sqrt{x-${c}}-\sqrt{x-${c}}-${s===1?'':s}\sqrt{x-${c}}=${t}$, hay $${g===1?'':g}\sqrt{x-${c}}=${t}$, $\sqrt{x-${c}}=${w}$.`,R`Công thức dùng: chuyển vế, cộng các căn đồng dạng.\nDùng thế nào: hệ số $${m}-1-${s}=${g}$.\nLàm chi tiết:\n• $\sqrt{x-${c}}=\dfrac{${t}}{${g}}=${w}$`],
+        [R`$x-${c}=${w*w}$, suy ra $x=${x}$ (thỏa mãn).`,R`Công thức dùng: $\sqrt A=w$ ($w\ge0$) khi $A=w^2$.\nDùng thế nào: bình phương hai vế.\nLàm chi tiết:\n• $x=${c}+${w*w}=${x}\ge${c}$`]],
+        R`$x=${x}$.`)}};
+  /* HD7 – Bài II.2b: √(x²−2hx+h²) = d (TH) */
+  MAU.HD7=r=>{const h=ri(r,1,7),d=ri(r,2,9),hoi=pick(r,['lon','nho','tong']);const ans=hoi==='lon'?h+d:hoi==='nho'?h-d:2*h;
+    return{t:'num',md:'TH',q:R`Tìm $x$, biết: $\sqrt{x^2-${2*h}x+${h*h}}-${d}=0$.`+'\n✍ Điền '+(hoi==='lon'?'nghiệm lớn hơn.':hoi==='nho'?'nghiệm nhỏ hơn.':'tổng các nghiệm.'),a:String(ans),
+      gy:R`$x^2-${2*h}x+${h*h}=(x-${h})^2$ và $\sqrt{A^2}=|A|$.`,
+      lg:lg2('Nhận ra bình phương của một hiệu dưới dấu căn.',[
+        [R`$\sqrt{x^2-${2*h}x+${h*h}}=|x-${h}|$.`,R`Công thức dùng: $(a-b)^2=a^2-2ab+b^2$; $\sqrt{A^2}=|A|$.\nDùng thế nào: $a=x$, $b=${h}$.\nLàm chi tiết:\n• $x^2-${2*h}x+${h*h}=(x-${h})^2$`],
+        [R`$|x-${h}|=${d}$, suy ra $x=${h+d}$ hoặc $x=${h-d}$.`,R`Công thức dùng: $|A|=m$ ($m>0$) khi $A=m$ hoặc $A=-m$.\nDùng thế nào: $m=${d}$.\nLàm chi tiết:\n• $x-${h}=${d}$ cho $x=${h+d}$\n• $x-${h}=-${d}$ cho $x=${h-d}$`]],
+        R`Đáp số: $${ans}$.`)}};
+  /* HD8 – Bài III: lập hệ – bán vé (VD) */
+  MAU.HD8=r=>{let p1,p2,x,y,N,Rv;do{p1=pick(r,[200,220,250,300,350]);p2=pick(r,[100,120,150,180]);x=50*ri(r,6,30);y=50*ri(r,6,30);N=x+y;Rv=p1*x+p2*y}while(Rv%1000||p2>=p1);
+    const hoi=pick(r,['I','II']);
+    return{t:'num',md:'VD',q:R`Một chương trình ca nhạc bán được tổng cộng $${N}$ vé gồm vé loại I giá $${p1}$ nghìn đồng và vé loại II giá $${p2}$ nghìn đồng. Tổng doanh thu là $${Rv/1000}$ triệu đồng. Hỏi bán được bao nhiêu vé loại ${hoi}?`+'\n✍ Điền số vé.',a:String(hoi==='I'?x:y),
+      gy:'Gọi số vé hai loại là $x$, $y$; lập hệ từ tổng số vé và tổng doanh thu.',
+      lg:lg2('Giải bài toán bằng cách lập hệ phương trình.',[
+        [R`Gọi số vé loại I, II là $x$, $y$: $x+y=${N}$ và $${p1}x+${p2}y=${Rv}$.`,R`Công thức dùng: doanh thu $=$ giá $\times$ số vé.\nDùng thế nào: đổi $${Rv/1000}$ triệu đồng $=${Rv}$ nghìn đồng.\nLàm chi tiết:\n• $x,\ y$ là số tự nhiên\n• hai phương trình như trên`],
+        [R`Thế $y=${N}-x$: $${p1-p2}x=${Rv-p2*N}$, suy ra $x=${x}$, $y=${y}$.`,R`Công thức dùng: phương pháp thế.\nDùng thế nào: $${p1}x+${p2}(${N}-x)=${Rv}$.\nLàm chi tiết:\n• $${p1-p2}x=${Rv}-${p2*N}=${Rv-p2*N}$\n• $x=${x}$, $y=${N}-${x}=${y}$`]],
+        R`Bán được $${hoi==='I'?x:y}$ vé loại ${hoi}.`)}};
+  /* HD9 – Bài IV.1: độ cao vật bay (VD) */
+  MAU.HD9=r=>{let d,a,h,H;do{d=50*ri(r,8,20);a=ri(r,30,50);h=pick(r,[1.5,1.6,1.7]);H=d*Math.tan(a*Math.PI/180)+h}while(Math.abs((H*10)%1-0.5)<0.06);
+    const v=(Math.round(H*10)/10).toFixed(1),AB=(d*Math.tan(a*Math.PI/180)).toFixed(2);
+    const ds=[(Math.round((d*Math.sin(a*Math.PI/180)+h)*10)/10).toFixed(1),(Math.round((d*Math.tan(a*Math.PI/180))*10)/10).toFixed(1),(Math.round((d/Math.tan(a*Math.PI/180)+h)*10)/10).toFixed(1)].filter(x=>x!==v);
+    return{t:'mc',md:'VD',q:R`Một người đứng cách nơi thả khinh khí cầu $${d}$ m nhìn thấy nó ở góc nghiêng $${a}^\circ$. Khoảng cách từ mặt đất đến mắt người đó là $${vn(h)}$ m. Độ cao của khinh khí cầu so với mặt đất (làm tròn đến hàng phần mười) là`,
+      a:'$'+vn(v)+'$ m',d:ba(v,ds,[(+v+1.5).toFixed(1),(+v-h).toFixed(1),(+v+10).toFixed(1)]).map(x=>'$'+vn(x)+'$ m'),gy:'Cạnh đối $=$ cạnh kề $\\cdot\\tan$ góc, nhớ cộng chiều cao mắt.',
+      lg:lg2('Tam giác $ABC$ vuông tại $A$ ($C$ là mắt người, $B$ là khinh khí cầu).',[
+        [R`$AB=AC\cdot\tan\widehat{ACB}=${d}\cdot\tan${a}^\circ\approx${vn(AB)}$ (m).`,R`Công thức dùng: trong tam giác vuông, cạnh góc vuông đối $=$ cạnh góc vuông kề $\cdot\tan$ góc.\nDùng thế nào: góc $${a}^\circ$ tại $C$, cạnh kề $AC=${d}$ m.\nLàm chi tiết:\n• $\tan${a}^\circ\approx${vn(Math.tan(a*Math.PI/180).toFixed(4))}$\n• $AB\approx${vn(AB)}$`],
+        [R`$BE=AB+AE\approx${vn(AB)}+${vn(h)}\approx${vn(v)}$ (m).`,R`Công thức dùng: $ACDE$ là hình chữ nhật nên $AE=CD$.\nDùng thế nào: $CD=${vn(h)}$ m là chiều cao mắt.\nLàm chi tiết:\n• cộng rồi làm tròn đến hàng phần mười`]],
+        R`Chọn $${vn(v)}$ m.`),fig:figCao(a,d,h)}};
+  /* HD10–HD12 – Bài IV.2: khẳng định đúng/sai về tam giác có ba đường cao */
+  const KA=[['Bốn điểm $A, E, H, F$ cùng thuộc đường tròn tâm $O$ là trung điểm của $AH$.',true,R`$\widehat{AEH}=\widehat{AFH}=90^\circ$ nên $OE=OF=\dfrac{AH}2=OA=OH$.`],
+    ['Bán kính đường tròn đi qua $A, E, H, F$ bằng $AH$.',false,R`Bán kính bằng $\dfrac{AH}{2}$ (trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền), không phải $AH$.`],
+    ['Bốn điểm $B, F, E, C$ cùng thuộc đường tròn có đường kính $BC$.',true,R`$\widehat{BFC}=\widehat{BEC}=90^\circ$ nên $F$, $E$ cách trung điểm $BC$ một khoảng $\dfrac{BC}2$.`],
+    ['Tâm đường tròn đi qua $A, E, H, F$ là trung điểm của $EF$.',false,R`Tâm là trung điểm $AH$ vì $AH$ là cạnh huyền chung của hai tam giác vuông $AEH$, $AFH$.`]];
+  const KB=[['$AF\\cdot AB=AE\\cdot AC$.',true,R`$\triangle AFC\backsim\triangle AEB$ (g.g) nên $\dfrac{AF}{AE}=\dfrac{AC}{AB}$.`],
+    ['$AF\\cdot AC=AE\\cdot AB$.',false,R`Từ $\triangle AFC\backsim\triangle AEB$ ta có $AF\cdot AB=AE\cdot AC$; đẳng thức đã cho đổi sai cặp cạnh.`],
+    ['$\\widehat{AEF}=\\widehat{ABC}$.',true,R`$\dfrac{AE}{AB}=\dfrac{AF}{AC}$, góc $A$ chung nên $\triangle AEF\backsim\triangle ABC$ (c.g.c).`],
+    ['Tia $EH$ là tia phân giác của $\\widehat{FED}$.',true,R`$\widehat{AEF}=\widehat{ABC}=\widehat{CED}$ nên $\widehat{FEH}=90^\circ-\widehat{AEF}=90^\circ-\widehat{CED}=\widehat{DEH}$.`],
+    ['$\\widehat{AEF}=\\widehat{ACB}$.',false,R`$\triangle AEF\backsim\triangle ABC$ với $E\leftrightarrow B$ nên $\widehat{AEF}=\widehat{ABC}$, không bằng $\widehat{ACB}$ (vì $AB\ne AC$).`]];
+  const KC=[['$ED$ đi qua trung điểm của đoạn thẳng $BM$.',true,R`Gọi $I=ED\cap BM$: $\widehat{IBE}=\widehat{FEB}=\widehat{IEB}$ nên $IB=IE$; tam giác $BEM$ vuông tại $E$ nên $IE=IM$.`],
+    ['Tam giác $IBE$ cân tại $I$ ($I$ là giao điểm của $ED$ và $BM$).',true,R`$\widehat{IBE}=\widehat{FEB}$ (so le trong, $BM\parallel EF$) và $\widehat{FEB}=\widehat{IEB}$ ($EB$ là phân giác $\widehat{FED}$).`],
+    ['$IB=2IE$ ($I$ là giao điểm của $ED$ và $BM$).',false,R`Thực ra $IB=IE=IM$ nên $IB=IE$.`],
+    ['Tam giác $BEM$ vuông tại $E$.',true,R`$M$ thuộc đường thẳng $AC$ và $BE\perp AC$ nên $\widehat{BEM}=90^\circ$.`]];
+  const DE='Cho tam giác $ABC$ nhọn ($AB>AC$), các đường cao $AD$, $BE$, $CF$ cắt nhau tại $H$.';
+  function tfMau(K,md,them,kieu){return r=>{const k=pick(r,K);return{t:'tf',md,q:DE+them+'\nKhẳng định: '+k[0],a:k[1],gy:'Dùng các góc vuông và các cặp tam giác đồng dạng có chung góc nhọn.',
+    lg:lg2('Xét các tam giác vuông tạo bởi ba đường cao.',[[k[2],R`Công thức dùng: trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền; hai tam giác vuông có chung góc nhọn thì đồng dạng.\nDùng thế nào: chú ý $\widehat{AEB}=\widehat{AFC}=\widehat{ADC}=90^\circ$.\nLàm chi tiết:\n• xác định đúng cặp góc, cặp cạnh tương ứng\n• suy ra kết luận về khẳng định`]],
+      'Khẳng định trên '+(k[1]?'ĐÚNG':'SAI')+'.'),fig:figBaCao(kieu)}}}
+  MAU.HD10=tfMau(KA,'TH','','tron');
+  MAU.HD11=tfMau(KB,'VD','','');
+  MAU.HD12=tfMau(KC,'VDC',' Đường thẳng qua $B$ song song với $EF$ cắt đường thẳng $AC$ tại $M$.','tdm');
+  /* HD13 – Bài V: trung bình có trọng số (VDC) */
+  const NG=[['bác sĩ','bệnh nhân','nhiệt độ'],['học sinh nam','học sinh nữ','chiều cao'],['công nhân tổ A','công nhân tổ B','năng suất'],['vận động viên nam','vận động viên nữ','cân nặng']];
+  MAU.HD13=r=>{const [A,B,dl]=pick(r,NG);const [p,q]=pick(r,[[1,1],[2,1],[1,2],[3,1],[3,2],[2,3]]);const C=k=>k===1?'':String(k);
+    const tb=p===q?R`\dfrac{x+y}{2}`:R`\dfrac{${C(p)}x+${C(q)}y}{${p+q}}`;const v=frac(p,q);const ds=[frac(q,p),frac(p,p+q),frac(p+q,q)].filter(x=>x!==v);
+    return{t:'mc',md:'VDC',q:R`Một nhóm chỉ gồm ${A} và ${B}. Gọi $x$, $y$ lần lượt là ${dl} trung bình của các ${A} và của các ${B} ($x\ne y$). Biết ${dl} trung bình của cả nhóm bằng $${tb}$. Tỉ số giữa số ${A} và số ${B} là`,
+      a:'$'+v+'$',d:ba(v,ds,[frac(p+1,q),frac(p,q+1),frac(2*p+1,q)]).map(x=>'$'+x+'$'),gy:'Đặt số người mỗi nhóm là $a$, $b$; lập đẳng thức trung bình chung rồi đưa về tích bằng $0$.',
+      lg:lg2('Trung bình chung $=\\dfrac{ax+by}{a+b}$.',[
+        [R`$\dfrac{ax+by}{a+b}=${tb}$, suy ra $${p+q}(ax+by)=(${C(p)}x+${C(q)}y)(a+b)$.`,R`Công thức dùng: trung bình $=\dfrac{\text{tổng}}{\text{số phần tử}}$.\nDùng thế nào: tổng của nhóm ${A} là $ax$, của nhóm ${B} là $by$.\nLàm chi tiết:\n• nhân chéo hai vế`],
+        [R`Biến đổi được $(${C(q)}a-${C(p)}b)(x-y)=0$.`,R`Công thức dùng: chuyển vế, đặt nhân tử chung.\nDùng thế nào: gom các số hạng chứa $x$ và chứa $y$.\nLàm chi tiết:\n• $${C(q)}ax-${C(p)}bx-${C(q)}ay+${C(p)}by=0$\n• $=(${C(q)}a-${C(p)}b)(x-y)$`],
+        [R`Vì $x\ne y$ nên $${C(q)}a=${C(p)}b$, $\dfrac ab=${v}$.`,R`Công thức dùng: tích bằng $0$ khi một thừa số bằng $0$.\nDùng thế nào: $x-y\ne0$.\nLàm chi tiết:\n• $\dfrac ab=\dfrac{${p}}{${q}}=${v}$`]],
+        R`Chọn $${v}$.`)}};
+
+  const SRC='Đề KS lần 1 Toán 9 THCS Hoài Đức (Hà Nội) 2026-2027';
+  const DS=[
+    {id:'HD1',c:6,lv:1,tag:'9|Chương VII. Tần số và tần số tương đối|Bài 23. Bảng tần số tương đối và biểu đồ tần số tương đối|9.23.2 Tính tỉ số, tỉ số phần trăm từ bảng số liệu|NB|cảnh giới 2|'+SRC},
+    {id:'HD2',c:6,lv:1,tag:'9|Chương VII. Tần số và tần số tương đối|Bài 23. Bảng tần số tương đối và biểu đồ tần số tương đối|9.23.2 Tính tỉ số, tỉ số phần trăm từ bảng số liệu|NB|cảnh giới 2|'+SRC},
+    {id:'HD3',c:7,lv:3,tag:'9|Chương VIII. Xác suất của biến cố trong một số mô hình xác suất đơn giản|Bài 26. Xác suất của biến cố liên quan tới phép thử|9.26.1 Tính xác suất bằng định nghĩa cổ điển|TH|cảnh giới 4|'+SRC},
+    {id:'HD4',c:2,lv:3,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai|9.9.1 Đưa thừa số ra ngoài, vào trong dấu căn|TH|cảnh giới 4|'+SRC},
+    {id:'HD5',c:2,lv:4,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai|9.9.2 Trục căn thức ở mẫu|TH|cảnh giới 5|'+SRC},
+    {id:'HD6',c:2,lv:4,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 7. Căn bậc hai và căn thức bậc hai|9.7.3 Giải phương trình chứa căn thức đơn giản|TH|cảnh giới 5|'+SRC},
+    {id:'HD7',c:2,lv:3,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 7. Căn bậc hai và căn thức bậc hai|9.7.5 Giải phương trình dạng √(A) = B, √(A²) = B|TH|cảnh giới 4|'+SRC},
+    {id:'HD8',c:0,lv:7,tag:'9|Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn|Bài 3. Giải bài toán bằng cách lập hệ phương trình|9.3.2 Bài toán thực tế: tổng số lượng, giá tiền|VD|cảnh giới 8|'+SRC},
+    {id:'HD9',c:3,lv:7,tag:'9|Chương IV. Hệ thức lượng trong tam giác vuông|Bài 12. Một số hệ thức giữa cạnh, góc trong tam giác vuông và ứng dụng|9.12.21 Bài toán thực tế (chiều cao, khoảng cách, góc nâng)|VD|cảnh giới 8|'+SRC},
+    {id:'HD10',c:4,lv:4,tag:'9|Chương V. Đường tròn|Bài 13. Mở đầu về đường tròn|9.13.4 Chứng minh bốn điểm cùng thuộc một đường tròn (hai tam giác vuông chung cạnh huyền)|TH|cảnh giới 5|'+SRC},
+    {id:'HD11',c:4,lv:7,tag:'9|Chương V. Đường tròn|Bài 16. Vị trí tương đối của đường thẳng và đường tròn|9.16.16 Phân giác|VD|cảnh giới 8|'+SRC},
+    {id:'HD12',c:4,lv:9,tag:'9|Chương V. Đường tròn|Bài 17. Vị trí tương đối của hai đường tròn|9.17.2 Trung điểm (tổng hợp)|VDC|cảnh giới 10|'+SRC},
+    {id:'HD13',c:6,lv:9,tag:'9|Chương VII. Tần số và tần số tương đối|Bài 108. Chuyên đề 8. Toán thực tế|9.108.2 Xác suất, thống kê thực tế|VDC|cảnh giới 10|'+SRC}];
+  if(typeof window==='undefined'){module.exports.HD={MAU,DS};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
+    if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
+})();
