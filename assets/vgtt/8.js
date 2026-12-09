@@ -7333,3 +7333,34 @@
   REG(MAU4, 3, "Chương IV. Định lí Thalès", "Định lí Thalès", typeof BAO4 !== "undefined" ? BAO4 : []);
   REG(MAU9, 8, "Chương IX. Tam giác đồng dạng", "Tam giác đồng dạng", typeof BAO9 !== "undefined" ? BAO9 : []);
 })();
+
+/* ==== Bản 289 (10/12/2026): ĐỀ CHỌN HSG TỈNH TOÁN THCS SỞ GD&ĐT HƯNG YÊN 2026-2027 – mẫu HY5 (Câu 3.1: đường thẳng qua một điểm cắt hai trục, điều kiện diện tích) – kiến thức lớp 8 Chương VII, Bài 28; lời giải 2 tầng ⟦…⟧, không ⇔ ⇒; chương chưa mở thì nằm ở hàng chờ VGTT_CHO["8|6"] ==== */
+(function(){"use strict";
+  const R=String.raw;const NAVY="#1F3864";
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  function tm(c,v,first){if(c===0)return '';const s=c<0?'-':(first?'':'+');const a=Math.abs(c);return s+(v?(a===1?'':a)+v:String(a))}
+  const ln=(a,b)=>(tm(a,'x',true)+tm(b,''))||'0';
+  const CORE={};
+  CORE.dt=(r)=>{let xM,yM,k;do{xM=ri(r,1,3);yM=ri(r,1,4);k=ri(r,2,4)}while((k*yM)%xM!==0||(xM===1&&yM===2&&k===2));
+    const a=k*yM/xM;return{xM,yM,k,s:xM+yM,a,b1:yM-a*xM,b2:yM+a*xM}};
+  CORE.dtDe=o=>R`Trên mặt phẳng tọa độ $Oxy$, cho đường thẳng $(d): x+y=${o.s}$ và điểm $M$ thuộc $(d)$ có tung độ bằng $${o.yM}$. Đường thẳng $(d_1)$ đi qua $M$ cắt trục $Ox$, $Oy$ lần lượt tại $A$ và $B$ ($A$, $B$ khác $O$) sao cho $S_{OMB}=${o.k}S_{OMA}$. Viết phương trình đường thẳng $(d_1)$.`;
+  CORE.dtSteps=o=>[
+    [R`$M\in(d)$ có tung độ $${o.yM}$ nên $x_M=${o.s}-${o.yM}=${o.xM}$, $M(${o.xM};${o.yM})$. $(d_1): y=ax+b$ với $a\ne 0$, $b\ne 0$ và $${o.xM===1?'':o.xM}a+b=${o.yM}$.`,R`Công thức dùng: điểm thuộc đường thẳng thì toạ độ thoả mãn phương trình.\nDùng thế nào: $(d_1)$ cắt cả hai trục tại điểm khác $O$ nên $a\ne 0$, $b\ne 0$.\nLàm chi tiết:\n• thay $x=${o.xM}$, $y=${o.yM}$`],
+    [R`$A\left(-\dfrac{b}{a};0\right)$, $B(0;b)$; $S_{OMB}=\dfrac12\lvert b\rvert\cdot ${o.xM}$, $S_{OMA}=\dfrac12\cdot\dfrac{\lvert b\rvert}{\lvert a\rvert}\cdot ${o.yM}$.`,R`Công thức dùng: diện tích tam giác $=\dfrac12\cdot$ đáy $\cdot$ chiều cao.\nDùng thế nào: đáy $OB$ nằm trên $Oy$, chiều cao là $\lvert x_M\rvert$; đáy $OA$ nằm trên $Ox$, chiều cao là $\lvert y_M\rvert$.\nLàm chi tiết:\n• $OA=\dfrac{\lvert b\rvert}{\lvert a\rvert}$, $OB=\lvert b\rvert$`],
+    [R`$S_{OMB}=${o.k}S_{OMA}$ cho $${o.xM===1?'':o.xM}\lvert b\rvert=\dfrac{${o.k*o.yM}\lvert b\rvert}{\lvert a\rvert}$, mà $b\ne 0$ nên $\lvert a\rvert=${o.a}$.`,R`Công thức dùng: chia hai vế cho $\dfrac{\lvert b\rvert}{2}\ne 0$.\nDùng thế nào: $\lvert a\rvert=\dfrac{${o.k*o.yM}}{${o.xM}}$.\nLàm chi tiết:\n• $\lvert a\rvert=${o.a}$`],
+    [R`$a=${o.a}$ thì $b=${o.b1}$; $a=-${o.a}$ thì $b=${o.b2}$ (đều khác $0$).`,R`Công thức dùng: $b=${o.yM}-${o.xM===1?'':o.xM}a$.\nDùng thế nào: thay từng giá trị của $a$.\nLàm chi tiết:\n• $(d_1): y=${ln(o.a,o.b1)}$ hoặc $y=${ln(-o.a,o.b2)}$`]];
+  CORE.dtDa=o=>R`$(d_1): y=${ln(o.a,o.b1)}$ hoặc $(d_1): y=${ln(-o.a,o.b2)}$`;
+  const MAU={};
+  MAU.HY5=r=>{const o=CORE.dt(r);const duong=pick(r,[true,false]);const b=duong?o.b1:o.b2;
+    return{t:'num',md:'VD',q:CORE.dtDe(o)+'\n✍ Đường thẳng $(d_1)$ thỏa mãn có hệ số góc '+(duong?'DƯƠNG':'ÂM')+', dạng $y=ax+b$. Điền $b$.',a:String(b),gy:'Tính diện tích hai tam giác theo $a$, $b$ với đáy nằm trên trục toạ độ.',
+      lg:lg2('Đặt $(d_1): y=ax+b$, biểu diễn diện tích theo $a$, $b$.',CORE.dtSteps(o),R`$(d_1): y=${duong?ln(o.a,o.b1):ln(-o.a,o.b2)}$, điền $${b}$.`)}};
+  const SRC='Đề chọn HSG tỉnh Toán THCS Sở GD&ĐT Hưng Yên 2026-2027';
+  const DS=[{id:'HY5',c:6,lv:7,tag:'8|Chương VII. Phương trình bậc nhất và hàm số bậc nhất|Bài 28. Hàm số bậc nhất và đồ thị của hàm số bậc nhất|8.28.4 Đường thẳng qua một điểm cắt hai trục toạ độ thoả mãn điều kiện diện tích|VD|cảnh giới 8|'+SRC}];
+  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports.HY8={MAU,DS,CORE};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
+    if(G["8"]&&G["8"][x.c])G["8"][x.c].lv[x.lv].push(g);else(CHO["8|"+x.c]=CHO["8|"+x.c]||[]).push({lv:x.lv,g});});
+})();

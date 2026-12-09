@@ -3467,3 +3467,167 @@ module.exports = { M, NG, DE: 'D' };
   DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
     if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 289 (10/12/2026): ĐỀ CHỌN HSG TỈNH TOÁN THCS SỞ GD&ĐT HƯNG YÊN 2026-2027 – 9 mẫu hàm sinh HY1–HY3, HY6–HY11 (lời giải 2 tầng ⟦…⟧, không ⇔ ⇒), hình SVG theo số liệu; HY4, HY12 ở assets/vgtt/hsg.js, HY5 ở assets/vgtt/8.js ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const NAVY="#1F3864";
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+  function frac(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):(p<0?'-':'')+R`\dfrac{${Math.abs(p)}}{${q}}`}
+  function fs(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):p+'/'+q}
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  function ba(v,ds,more){const o=[];for(const x of ds.concat(more))if(x!==v&&!o.includes(x))o.push(x);return o.slice(0,3)}
+  /* hạng tử có dấu: c·v (first: không ghi dấu + ở đầu) */
+  function tm(c,v,first){if(c===0)return '';const s=c<0?'-':(first?'':'+');const a=Math.abs(c);return s+(v?(a===1?'':a)+v:String(a))}
+  function lin(a,b,v){const s=tm(a,v,true)+tm(b,'',a===0);return s||'0'}
+  const rt=(c,n)=>c===1?R`\sqrt{${n}}`:c+R`\sqrt{${n}}`;
+  /* ---------- SVG ---------- */
+  const T=(x,y,s,it)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy=".35em" text-anchor="middle" fill="${NAVY}"${it===false?'':' font-style="italic"'}>${s}</text>`;
+  const SVG=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="13">${body}</svg>`;
+  const Ln=(p,q,w,da)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${NAVY}" stroke-width="${w||1}"${da?' stroke-dasharray="4 3"':''}/>`;
+  const Dot=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="${NAVY}"/>`;
+  const lab=(Q,deg,r,s)=>T(Q[0]+r*Math.cos(deg*Math.PI/180),Q[1]-r*Math.sin(deg*Math.PI/180),s);
+  const sq=(V,p1,p2,s)=>{s=s||7;const u=[p1[0]-V[0],p1[1]-V[1]],w=[p2[0]-V[0],p2[1]-V[1]],lu=Math.hypot(...u),lw=Math.hypot(...w);const a=[V[0]+u[0]/lu*s,V[1]+u[1]/lu*s],c=[V[0]+w[0]/lw*s,V[1]+w[1]/lw*s],b=[a[0]+w[0]/lw*s,a[1]+w[1]/lw*s];
+    return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} L${b[0].toFixed(1)},${b[1].toFixed(1)} L${c[0].toFixed(1)},${c[1].toFixed(1)}" fill="none" stroke="${NAVY}" stroke-width="0.7"/>`};
+  /* hình tàu: A gốc, AB nằm ngang, góc 60°, chân đường cao K */
+  function figTau(d1,d2,coK){const L=190,sc=L/Math.max(d1,d2*0.9),A=[22,150],B=[A[0]+d1*sc,150],C=[A[0]+d2*sc*0.5,150-d2*sc*Math.sqrt(3)/2],K=[C[0],150];
+    let b=`<polygon points="${A} ${B} ${C}" fill="none" stroke="${NAVY}" stroke-width="1.5"/>`;
+    b+=`<path d="M${(A[0]+16).toFixed(1)},${A[1]} A16,16 0 0,0 ${(A[0]+8).toFixed(1)},${(A[1]-13.86).toFixed(1)}" fill="none" stroke="${NAVY}" stroke-width="0.8"/>`;
+    b+=T(A[0]+30,A[1]-11,'60°',false);
+    if(coK){b+=Ln(C,K,0.9)+sq(K,B,C)+lab(K,270,12,'K')}
+    b+=lab(A,200,12,'A')+lab(B,340,12,'B')+lab(C,90,11,'C')+T((A[0]+C[0])/2-14,(A[1]+C[1])/2-6,String(d2),false)+T((A[0]+B[0])/2+(coK?30:0),A[1]+13,String(d1),false);
+    return SVG(L+50,175,b)}
+  /* hình câu 4.2: tam giác nhọn, đường cao AH, D, E hình chiếu của H */
+  function figADE(){const A=[95,18],B=[20,150],C=[205,150],H=[95,150];
+    const ft=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);return[a[0]+t*dx,a[1]+t*dy]};const D=ft(H,A,B),E=ft(H,A,C);
+    let b=`<polygon points="${A} ${D} ${E}" fill="#22D1FD" fill-opacity="0.3" stroke="none"/>`+`<polygon points="${A} ${B} ${C}" fill="none" stroke="${NAVY}" stroke-width="1.5"/>`;
+    b+=Ln(A,H)+Ln(H,D)+Ln(H,E)+Ln(D,E)+sq(H,C,A)+sq(D,A,H,6)+sq(E,H,A,6);
+    b+=lab(A,90,11,'A')+lab(B,210,12,'B')+lab(C,330,12,'C')+lab(H,270,12,'H')+lab(D,160,13,'D')+lab(E,20,13,'E');
+    return SVG(225,175,b)}
+  /* ---------- lõi tính (dùng chung cho game và bản nhân kho) ---------- */
+  const CORE={};
+  /* 1.1: rút gọn rồi tính giá trị */
+  CORE.rg=(r)=>{let m,n,rr,e,k,f,s,t,p,q,al,be,c;
+    do{m=ri(r,1,5);n=ri(r,1,4);rr=ri(r,1,6);e=ri(r,1,7);k=ri(r,2,4);f=ri(r,1,9);s=k-1;t=k*m-f;p=e+n-1+rr+m;q=-n*e+n+rr*m;
+      al=ri(r,1,5);be=ri(r,1,4);c=pick(r,[1,4,9,16]);}
+    while(t<=0||f===e||e===m||f===m||q===0||c===n*n||(m===3&&n===2&&rr===5&&e===4&&k===3&&f===5&&c===1));
+    return{m,n,rr,e,k,f,s,t,p,q,al,be,c,g:Math.round(Math.sqrt(c))}};
+  CORE.rgX=o=>{const P=2*o.al*o.al+6*o.be*o.be,Q=4*o.al*o.be;let num;
+    if((o.al-o.be)%2===0){const ab=o.al*o.be;num=(2*o.c)+R`\sqrt{${P/4}+${ab===1?'':ab}\sqrt{3}}`}else num=(o.c===1?'':o.c)+R`\sqrt{${P}+${Q}\sqrt{3}}`;
+    return{P,Q,num,den:rt(o.be,6)+'+'+rt(o.al,2)}};
+  CORE.rgDe=o=>{const X=CORE.rgX(o),sx=R`\sqrt{x}`,den1='x'+tm(o.m-o.n,sx)+tm(-o.m*o.n,'');
+    return R`Cho biểu thức $A=\left(\dfrac{${lin(o.p,o.q,sx)}}{${den1}}+\dfrac{2\sqrt{x}+1}{\sqrt{x}+${o.m}}-\dfrac{\sqrt{x}+${o.rr}}{\sqrt{x}-${o.n}}\right):\left(${o.k}-\dfrac{${lin(o.s,o.t,sx)}}{\sqrt{x}+${o.m}}\right)$ với $x\ge 0,\ x\ne ${o.n*o.n}$. Rút gọn $A$, sau đó tính giá trị của $A$ với $x=\dfrac{${X.num}}{${X.den}}$.`};
+  CORE.rgSteps=o=>{const X=CORE.rgX(o),sx=R`\sqrt{x}`,den1='x'+tm(o.m-o.n,sx)+tm(-o.m*o.n,''),ex='x'+tm(o.e-o.n,sx)+tm(-o.n*o.e,''),v=frac(o.g+o.e,o.g+o.f);
+    const a2=rt(o.al,2),b6=rt(o.be,6);
+    return[
+    [R`Với $x\ge 0,\ x\ne ${o.n*o.n}$ ta có $${den1}=(\sqrt{x}+${o.m})(\sqrt{x}-${o.n})$.`,R`Công thức dùng: phân tích tam thức theo $\sqrt{x}$.\nDùng thế nào: tìm hai số có tích $${-o.m*o.n}$ và tổng $${o.m-o.n}$.\nLàm chi tiết:\n• hai số đó là $${o.m}$ và $${-o.n}$`],
+    [R`Quy đồng ngoặc thứ nhất, tử số bằng $${lin(o.p,o.q,sx)}+(2\sqrt{x}+1)(\sqrt{x}-${o.n})-(\sqrt{x}+${o.rr})(\sqrt{x}+${o.m})=${ex}=(\sqrt{x}-${o.n})(\sqrt{x}+${o.e})$, nên ngoặc thứ nhất bằng $\dfrac{\sqrt{x}+${o.e}}{\sqrt{x}+${o.m}}$.`,R`Công thức dùng: quy đồng mẫu chung $(\sqrt{x}+${o.m})(\sqrt{x}-${o.n})$, khai triển rồi thu gọn.\nDùng thế nào: $(2\sqrt{x}+1)(\sqrt{x}-${o.n})=2x${tm(1-2*o.n,sx)}${tm(-o.n,'')}$; $(\sqrt{x}+${o.rr})(\sqrt{x}+${o.m})=x+${o.rr+o.m}\sqrt{x}+${o.rr*o.m}$.\nLàm chi tiết:\n• rút gọn nhân tử chung $\sqrt{x}-${o.n}$`],
+    [R`$${o.k}-\dfrac{${lin(o.s,o.t,sx)}}{\sqrt{x}+${o.m}}=\dfrac{${o.k}\sqrt{x}+${o.k*o.m}-${o.s===1?'':o.s}\sqrt{x}-${o.t}}{\sqrt{x}+${o.m}}=\dfrac{\sqrt{x}+${o.f}}{\sqrt{x}+${o.m}}$.`,R`Công thức dùng: quy đồng $${o.k}=\dfrac{${o.k}(\sqrt{x}+${o.m})}{\sqrt{x}+${o.m}}$.\nDùng thế nào: trừ tử số.\nLàm chi tiết:\n• $${o.k*o.m}-${o.t}=${o.f}$`],
+    [R`Do đó $A=\dfrac{\sqrt{x}+${o.e}}{\sqrt{x}+${o.m}}:\dfrac{\sqrt{x}+${o.f}}{\sqrt{x}+${o.m}}=\dfrac{\sqrt{x}+${o.e}}{\sqrt{x}+${o.f}}$.`,R`Công thức dùng: chia hai phân thức là nhân với phân thức nghịch đảo.\nDùng thế nào: rút gọn $\sqrt{x}+${o.m}$.\nLàm chi tiết:\n• $A=\dfrac{\sqrt{x}+${o.e}}{\sqrt{x}+${o.f}}$`],
+    [R`$\sqrt{${X.P}+${X.Q}\sqrt{3}}=\sqrt{\left(${a2}+${b6}\right)^2}=${a2}+${b6}$, nên $x=\dfrac{${o.c===1?'':o.c}\left(${a2}+${b6}\right)}{${X.den}}=${o.c}$ (thỏa mãn điều kiện).`,R`Công thức dùng: $\left(${a2}+${b6}\right)^2=${2*o.al*o.al}+${X.Q}\sqrt{3}+${6*o.be*o.be}$.\nDùng thế nào: ${(o.al-o.be)%2===0?R`$2\sqrt{u}=\sqrt{4u}$ nên tử số là $${o.c===1?'':o.c}\sqrt{${X.P}+${X.Q}\sqrt{3}}$`:'nhận ra bình phương của một tổng'}.\nLàm chi tiết:\n• $\sqrt{a^2}=a$ với $a\ge 0$`],
+    [R`Với $x=${o.c}$ thì $\sqrt{x}=${o.g}$, $A=\dfrac{${o.g}+${o.e}}{${o.g}+${o.f}}=${v}$.`,R`Công thức dùng: thay $\sqrt{x}=${o.g}$ vào biểu thức rút gọn.\nDùng thế nào: tính tử, mẫu rồi rút gọn.\nLàm chi tiết:\n• $\dfrac{${o.g+o.e}}{${o.g+o.f}}=${v}$`]]};
+  CORE.rgDa=o=>R`$A=\dfrac{\sqrt{x}+${o.e}}{\sqrt{x}+${o.f}}$; $A=${frac(o.g+o.e,o.g+o.f)}$`;
+  /* 1.2: phương trình vô tỉ – tổng bình phương */
+  CORE.vt=(r)=>{let a,x0;do{a=ri(r,2,5);x0=ri(r,1,5)}while(a===2&&x0===2);const b=a*x0-1;return{a,x0,b,A2:a+1,B:b-1+2*x0,C:x0*x0}};
+  CORE.vtDe=o=>R`Giải phương trình $${o.A2}x^2-${o.B}x+${o.C}=2x\sqrt{${o.a}x-${o.b}}$.`;
+  CORE.vtSteps=o=>[
+    [R`Điều kiện: $${o.a}x-${o.b}\ge 0$, tức là $x\ge ${frac(o.b,o.a)}$.`,R`Công thức dùng: $\sqrt{A}$ xác định khi $A\ge 0$.\nDùng thế nào: giải bất phương trình bậc nhất.\nLàm chi tiết:\n• $x\ge ${frac(o.b,o.a)}$`],
+    [R`Tách $${o.A2}x^2-${o.B}x+${o.C}=\left[x(${o.a}x-${o.b})+x\right]+\left(x^2-${2*o.x0}x+${o.C}\right)$, phương trình trở thành $x\left(\sqrt{${o.a}x-${o.b}}-1\right)^2+(x-${o.x0})^2=0$.`,R`Công thức dùng: $(u-1)^2=u^2-2u+1$ với $u=\sqrt{${o.a}x-${o.b}}$.\nDùng thế nào: $x\left[(${o.a}x-${o.b})-2\sqrt{${o.a}x-${o.b}}+1\right]=x(${o.a}x-${o.b})-2x\sqrt{${o.a}x-${o.b}}+x$.\nLàm chi tiết:\n• kiểm tra: $x(${o.a}x-${o.b})+x+x^2-${2*o.x0}x+${o.C}=${o.A2}x^2-${o.B}x+${o.C}$`],
+    [R`Vì $x\ge ${frac(o.b,o.a)}>0$ nên hai số hạng đều không âm; tổng bằng $0$ nên $\sqrt{${o.a}x-${o.b}}=1$ và $x-${o.x0}=0$.`,R`Công thức dùng: $A\ge 0$, $B\ge 0$ và $A+B=0$ thì $A=B=0$.\nDùng thế nào: $x>0$ và bình phương luôn không âm.\nLàm chi tiết:\n• $x=${o.x0}$`],
+    [R`Thử lại: $\sqrt{${o.a}\cdot ${o.x0}-${o.b}}=1$ (đúng), $x=${o.x0}$ thỏa mãn điều kiện.`,R`Công thức dùng: thay nghiệm vào điều kiện.\nDùng thế nào: $${o.a*o.x0}-${o.b}=1$.\nLàm chi tiết:\n• $x=${o.x0}\ge ${frac(o.b,o.a)}$`]];
+  /* 3.2: hệ phương trình */
+  const PQ=[[-1,3],[1,5],[3,5],[2,4],[-2,4],[-1,5],[-3,5],[1,7],[2,6],[-1,7]];
+  CORE.he=(r)=>{const [p,q]=pick(r,PQ);const mu=(p+q)/2;const yv=v=>[-1,v*v*v-2*v];const S=[[1,1,1],[-1,-1,1]];
+    for(const v of [p,q]){if(v===1||v===-1)continue;const [a,b]=yv(v);S.push([v,a,b])}
+    return{p,q,mu,S}};
+  CORE.heDe=o=>{const {p,q,mu}=o;return R`Giải hệ phương trình $\begin{cases} x^3y-xy+1=\sqrt[3]{2xy^3-y^2}\\ x^3${tm(mu,'x^3y')}-x^2y=${tm(p+q,'x^2',true)}${tm(-p*q,'x')}${tm(p*q,'y')}${tm(-mu,'')}\end{cases}$.`};
+  CORE.heNg=o=>o.S.map(s=>R`(${s[0]};${frac(s[1],s[2])})`);
+  CORE.heSteps=o=>{const {p,q,mu}=o;const ng=CORE.heNg(o);const cs=[p,q].map(v=>v===1?R`Với $x=1$: $y=2y-1$, nên $y=1$.`:v===-1?R`Với $x=-1$: $-y=-2y-1$, nên $y=-1$.`:R`Với $x=${v}$: $${v*v*v}y=${2*v}y-1$, nên $y=${frac(-1,v*v*v-2*v)}$.`).join(' ');
+    return[
+    [R`Đặt $a=x^3y-xy+1$, $b=xy$. Phương trình thứ nhất cho $a^3=2xy^3-y^2$; lại có $a-b=x^3y-2xy+1$ nên $y^2(a-b)=b^3-a^3$, suy ra $(a-b)\left(a^2+ab+b^2+y^2\right)=0$.`,R`Công thức dùng: $b^3-a^3=-(a-b)(a^2+ab+b^2)$.\nDùng thế nào: $y^2(a-b)=x^3y^3-2xy^3+y^2=b^3-(2xy^3-y^2)$.\nLàm chi tiết:\n• chuyển vế, đặt nhân tử chung $a-b$`],
+    [R`Nếu $y=0$ thì phương trình thứ nhất thành $1=0$, vô lí; do đó $a^2+ab+b^2+y^2=\left(a+\dfrac{b}{2}\right)^2+\dfrac{3b^2}{4}+y^2>0$, nên $a=b$, tức là $x^3y=2xy-1$ $(3)$.`,R`Công thức dùng: tổng các bình phương, có một số dương thì dương.\nDùng thế nào: $y^2>0$.\nLàm chi tiết:\n• $x^3y-xy+1=xy$`],
+    [R`Thế $(3)$ vào phương trình thứ hai: $x^3${tm(mu,'(2xy-1)')}-x^2y=${tm(p+q,'x^2',true)}${tm(-p*q,'x')}${tm(p*q,'y')}${tm(-mu,'')}$, hay $x\left(x^2${tm(-(p+q),'x')}${tm(p*q,'')}\right)-y\left(x^2${tm(-(p+q),'x')}${tm(p*q,'')}\right)=0$, tức là $(x${tm(-p,'')})(x${tm(-q,'')})(x-y)=0$.`,R`Công thức dùng: nhóm hạng tử, đặt nhân tử chung.\nDùng thế nào: $${2*mu}xy=${p+q}xy$ và $${-mu}$ ở hai vế triệt tiêu.\nLàm chi tiết:\n• $x^2${tm(-(p+q),'x')}${tm(p*q,'')}=(x${tm(-p,'')})(x${tm(-q,'')})$`],
+    [cs+R` Với $y=x$: $x^4=2x^2-1$, hay $\left(x^2-1\right)^2=0$, nên $x=\pm 1$. Thử lại đều thỏa mãn.`,R`Công thức dùng: thay từng trường hợp vào $(3)$.\nDùng thế nào: $(3)$ là phương trình bậc nhất ẩn $y$ khi biết $x$.\nLàm chi tiết:\n• các nghiệm: ${ng.map(s=>'$'+s+'$').join(', ')}`]]};
+  /* 4.1: hai tàu */
+  const TRI=[[8,3,7],[8,5,7],[15,7,13],[15,8,13],[21,5,19],[21,16,19],[35,11,31],[35,24,31],[40,7,37],[40,33,37],[48,13,43],[48,35,43]];
+  CORE.tau=(r)=>{let A,B,C,f,t,v1,v2,k=0;do{[A,B,C]=pick(r,TRI);f=pick(r,[2,4,6]);t=pick(r,[2,3,4,5]);v1=A*f/t;v2=B*f/t;k++}while(!Number.isInteger(v1)||!Number.isInteger(v2)||(A===8&&B===5&&f===6&&t===3)||v1>60||v2>60);
+    const d1=A*f,d2=B*f;return{d1,d2,d:C*f,t,v1,v2}};
+  const dc=x=>Number.isInteger(x)?String(x):String(x).replace('.','{,}');
+  CORE.tauDe=o=>R`Từ vị trí $A$, hai chiếc tàu biển $B$ và $C$ xuất phát cùng thời điểm, đi thẳng theo hai hướng tạo với nhau một góc $60^\circ$. Tàu $B$ chạy với tốc độ $${o.v1}$ hải lý một giờ. Tàu $C$ chạy với tốc độ $${o.v2}$ hải lý một giờ. Sau đúng $${o.t}$ giờ, hai tàu cách nhau bao nhiêu hải lý? (biết tốc độ dòng chảy không đáng kể).`;
+  CORE.tauSteps=o=>{const h=o.d2/2,kb=o.d1-h,ck2=3*o.d2*o.d2/4;return[
+    [R`Sau $${o.t}$ giờ: $AB=${o.v1}\cdot ${o.t}=${o.d1}$ (hải lý), $AC=${o.v2}\cdot ${o.t}=${o.d2}$ (hải lý), $\widehat{BAC}=60^\circ$.`,R`Công thức dùng: quãng đường $=$ vận tốc $\times$ thời gian.\nDùng thế nào: nhân tốc độ với $${o.t}$.\nLàm chi tiết:\n• $${o.d1}$ và $${o.d2}$`],
+    [R`Kẻ $CK\perp AB$: $AK=AC\cdot\cos 60^\circ=${dc(h)}$, $CK=AC\cdot\sin 60^\circ=${dc(h)}\sqrt{3}$ (hải lý).`,R`Công thức dùng: tam giác $ACK$ vuông tại $K$: cạnh kề $=$ cạnh huyền $\times\cos$, cạnh đối $=$ cạnh huyền $\times\sin$.\nDùng thế nào: $\cos 60^\circ=\dfrac12$, $\sin 60^\circ=\dfrac{\sqrt3}{2}$.\nLàm chi tiết:\n• $CK^2=${dc(ck2)}$`],
+    [R`$K$ nằm giữa $A$ và $B$ nên $KB=${o.d1}-${dc(h)}=${dc(kb)}$; $BC=\sqrt{CK^2+KB^2}=\sqrt{${dc(ck2)}+${dc(kb*kb)}}=${o.d}$ (hải lý).`,R`Công thức dùng: định lí Pythagore trong tam giác $BCK$ vuông tại $K$.\nDùng thế nào: $AK<AB$.\nLàm chi tiết:\n• $${dc(ck2)}+${dc(kb*kb)}=${o.d*o.d}$`]]};
+  /* 4.2b: AH = BC = a, max S_ADE */
+  CORE.ade=(r)=>{const a=pick(r,[5,10,15,20,25,30]);return{a,S:8*a*a/25}};
+  CORE.adeDe=o=>R`Cho $\Delta ABC$ nhọn có đường cao $AH$ ($H\in BC$). Gọi $D$, $E$ lần lượt là hình chiếu vuông góc của $H$ trên các cạnh $AB$ và $AC$. Giả sử $AH=BC=${o.a}$ cm. Tìm giá trị lớn nhất của diện tích tam giác $ADE$.`;
+  CORE.adeSteps=o=>{const a=o.a;return[
+    [R`$\Delta ADH\backsim\Delta AHB$ nên $AD\cdot AB=AH^2=${a*a}$; tương tự $AE\cdot AC=${a*a}$, nên $\Delta ADE\backsim\Delta ACB$ với tỉ số $k=\dfrac{${a*a}}{AB\cdot AC}$.`,R`Công thức dùng: hệ thức $AH^2=AD\cdot AB$ trong tam giác vuông $AHB$ có đường cao $HD$.\nDùng thế nào: $\dfrac{AD}{AC}=\dfrac{AE}{AB}$, góc $A$ chung (c.g.c).\nLàm chi tiết:\n• $k=\dfrac{AD}{AC}$`],
+    [R`$S_{ABC}=\dfrac12\cdot ${a}\cdot ${a}=${dc(a*a/2)}$ nên $S_{ADE}=k^2\cdot S_{ABC}=\dfrac{${a**6}}{2AB^2\cdot AC^2}$.`,R`Công thức dùng: tỉ số diện tích bằng bình phương tỉ số đồng dạng.\nDùng thế nào: $k^2=\dfrac{${a**4}}{AB^2\cdot AC^2}$.\nLàm chi tiết:\n• nhân với $\dfrac{${a*a}}{2}$`],
+    [R`Đặt $t=BH\cdot CH\le\dfrac{(BH+CH)^2}{4}=${dc(a*a/4)}$: $AB^2\cdot AC^2=(${a*a}+BH^2)(${a*a}+CH^2)=${a**4}+(${a*a}-t)^2\ge ${a**4}+${dc((3*a*a/4)**2)}=${dc(25*a**4/16)}$.`,R`Công thức dùng: $BH^2+CH^2=(BH+CH)^2-2t=${a*a}-2t$.\nDùng thế nào: $${a*a}-t\ge ${dc(3*a*a/4)}>0$.\nLàm chi tiết:\n• $(${dc(3*a*a/4)})^2=${dc((3*a*a/4)**2)}$`],
+    [R`$S_{ADE}\le\dfrac{${a**6}}{2\cdot ${dc(25*a**4/16)}}=${dc(o.S)}$ (cm²), dấu "=" khi $BH=CH$, tức là $\Delta ABC$ cân tại $A$.`,R`Công thức dùng: mẫu nhỏ nhất thì phân số lớn nhất.\nDùng thế nào: $\dfrac{8a^2}{25}$ với $a=${a}$.\nLàm chi tiết:\n• $\dfrac{8\cdot ${a*a}}{25}=${dc(o.S)}$`]]};
+  /* 6.1: GTNN – kĩ thuật tiếp tuyến */
+  CORE.bdt=(r)=>{let t,x0,y0,z0;do{t=pick(r,[2,3,4]);x0=ri(r,0,t-1);y0=ri(r,0,t-1);z0=ri(r,1,2*t-1)}while(t===3&&x0===2&&y0===1&&z0===3);
+    const u=t-x0,v=t-y0,w=2*t-z0,s=x0+y0+z0,S0=x0*x0+y0*y0+z0*z0,C=2*s-S0;return{t,x0,y0,z0,u,v,w,s,S0,C}};
+  CORE.bdtDe=o=>{const rhs=(tm(2*(o.x0-1),'x',true)+tm(2*(o.y0-1),'y',o.x0===1)+tm(2*(o.z0-1),'z',o.x0===1&&o.y0===1)+tm(o.C,'',o.x0===1&&o.y0===1&&o.z0===1))||'0';
+    return R`Cho các số thực không âm $x$, $y$, $z$ thỏa mãn $x^2+y^2+z^2\le ${rhs}$. Tìm giá trị nhỏ nhất của biểu thức $P=\dfrac{1}{(x+${o.u})^3}+\dfrac{1}{(y+${o.v})^3}+\dfrac{16}{(z+${o.w})^3}$.`};
+  CORE.bdtSteps=o=>{const t=o.t,m=frac(4,t**3),n=frac(3,t**4);return[
+    [R`$(x-${o.x0})^2+(y-${o.y0})^2+(z-${o.z0})^2\ge 0$ cho $x^2+y^2+z^2\ge ${tm(2*o.x0,'x',true)}${tm(2*o.y0,'y',o.x0===0)}${tm(2*o.z0,'z',false)}-${o.S0}$; kết hợp giả thiết suy ra $x+y+z\le ${o.s}$.`,R`Công thức dùng: bình phương không âm, điểm rơi $(${o.x0};${o.y0};${o.z0})$.\nDùng thế nào: so sánh với vế phải của giả thiết.\nLàm chi tiết:\n• hai vế còn lại $2(x+y+z)\le ${2*o.s}$`],
+    [R`Đặt $a=x+${o.u}$, $b=y+${o.v}$, $c=\dfrac{z+${o.w}}{2}$: $a+b+2c\le ${o.s+o.u+o.v+o.w}$ và $P=\dfrac1{a^3}+\dfrac1{b^3}+\dfrac2{c^3}$.`,R`Công thức dùng: $\dfrac{16}{(z+${o.w})^3}=\dfrac{16}{8c^3}=\dfrac{2}{c^3}$.\nDùng thế nào: tại điểm rơi $a=b=c=${t}$.\nLàm chi tiết:\n• $${o.s}+${o.u}+${o.v}+${o.w}=${4*t}$`],
+    [R`Với $k>0$: $\dfrac1{k^3}-${m}+${n}k=\dfrac{(k-${t})^2\left(3k^2+${2*t}k+${t*t}\right)}{${t**4}k^3}\ge 0$, nên $P\ge 4\cdot ${m}-${n}(a+b+2c)\ge ${frac(16,t**3)}-${frac(12,t**3)}=${frac(4,t**3)}$.`,R`Công thức dùng: đánh giá tiếp tuyến $\dfrac1{k^3}\ge ${m}-${n}k$.\nDùng thế nào: áp dụng cho $a$, $b$ và hai lần cho $c$.\nLàm chi tiết:\n• $${n}\cdot ${4*t}=${frac(12,t**3)}$`],
+    [R`Dấu "=" khi $a=b=c=${t}$, tức $x=${o.x0}$, $y=${o.y0}$, $z=${o.z0}$ (thỏa mãn giả thiết).`,R`Công thức dùng: kiểm tra điểm rơi.\nDùng thế nào: thay vào giả thiết, xảy ra dấu bằng.\nLàm chi tiết:\n• $\min P=${frac(4,t**3)}$`]]};
+
+  const MAU={};
+  const SRC='Đề chọn HSG tỉnh Toán THCS Sở GD&ĐT Hưng Yên 2026-2027';
+  MAU.HY1=r=>{const o=CORE.rg(r);const v=frac(o.g+o.e,o.g+o.f);const d=ba(v,[frac(o.g+o.e,o.g+o.m),frac(o.g+o.f,o.g+o.e),frac(1+o.e+o.g,1+o.f+o.g)],[frac(o.e,o.f),frac(o.g+o.e+1,o.g+o.f),frac(o.g+o.e,o.g+o.f+1)]);
+    return{t:'mc',md:'VD',q:CORE.rgDe(o)+' Giá trị của $A$ là',a:'$'+v+'$',d:d.map(x=>'$'+x+'$'),gy:'Phân tích mẫu thành nhân tử, quy đồng; nhận ra căn lồng là bình phương của một tổng.',
+      lg:lg2('Rút gọn trước, tính $x$ sau.',CORE.rgSteps(o),R`$A=${v}$.`)}};
+  MAU.HY2=r=>{const o=CORE.vt(r);return{t:'num',md:'VD',q:CORE.vtDe(o)+'\n✍ Điền nghiệm của phương trình.',a:String(o.x0),gy:'Tách vế trái thành $x(\\dots)^2+(\\dots)^2$.',
+    lg:lg2('Đưa về tổng hai số không âm bằng $0$.',CORE.vtSteps(o),R`Phương trình có nghiệm $x=${o.x0}$.`)}};
+  MAU.HY3=r=>{let n1,s1,n2,s2,d,fav,tot;do{n1=ri(r,3,5);s1=ri(r,0,3);n2=ri(r,3,4);s2=ri(r,4,7);d=pick(r,[3,4,5]);tot=n1*n2;fav=0;for(let i=0;i<n1;i++)for(let j=0;j<n2;j++)if((s1+i+s2+j)%d===0)fav++}while(fav===0||(n1===4&&s1===0&&n2===3&&s2===4&&d===3));
+    const L1=[...Array(n1)].map((_,i)=>s1+i).join(';'),L2=[...Array(n2)].map((_,i)=>s2+i).join(';'),v=frac(fav,tot);const d3=ba(v,[frac(fav+1,tot),frac(fav,tot+n1),frac(1,d)],[frac(fav-1,tot),frac(fav,n1+n2),frac(2,d)]);
+    return{t:'mc',md:'TH',q:R`Bạn Bình có một hộp chứa $${n1}$ tấm thẻ ghi các số $${L1}$; bạn An có một hộp chứa $${n2}$ tấm thẻ ghi các số $${L2}$. Mỗi bạn rút ngẫu nhiên một thẻ trong hộp của mình. Xác suất để tổng hai số ghi trên thẻ chia hết cho $${d}$ là`,a:'$'+v+'$',d:d3.map(x=>'$'+x+'$'),gy:'Mỗi kết quả là một cặp (thẻ của Bình; thẻ của An).',
+      lg:lg2('Liệt kê theo cặp, đếm kết quả thuận lợi.',[[R`Có $${n1}\cdot ${n2}=${tot}$ kết quả đồng khả năng.`,R`Công thức dùng: quy tắc nhân.\nDùng thế nào: Bình có $${n1}$ cách, An có $${n2}$ cách.\nLàm chi tiết:\n• $${tot}$ cặp`],[R`Có $${fav}$ cặp có tổng chia hết cho $${d}$, nên $P=\dfrac{${fav}}{${tot}}=${v}$.`,R`Công thức dùng: $P=\dfrac{\text{số kết quả thuận lợi}}{\text{số kết quả có thể}}$.\nDùng thế nào: với mỗi thẻ của Bình, đếm thẻ của An làm tổng chia hết cho $${d}$.\nLàm chi tiết:\n• tổng các số đếm được là $${fav}$`]],R`$P=${v}$.`)}};
+  MAU.HY6=r=>{const o=CORE.he(r);const sx=o.S.reduce((a,s)=>a+s[0],0);return{t:'num',md:'VDC',q:CORE.heDe(o)+'\n✍ Điền tổng các giá trị $x$ của tất cả các nghiệm $(x;y)$.',a:String(sx),gy:'Đặt $a=x^3y-xy+1$, $b=xy$ rồi dùng hằng đẳng thức $a^3-b^3$.',
+    lg:lg2('Biến đổi phương trình thứ nhất về $a=b$.',CORE.heSteps(o),R`Hệ có các nghiệm ${CORE.heNg(o).map(s=>'$'+s+'$').join(', ')}; tổng các giá trị $x$ bằng $${sx}$.`)}};
+  MAU.HY7=r=>{const o=CORE.tau(r);return{t:'num',md:'VD',q:CORE.tauDe(o)+'\n✍ Điền số hải lý.',a:String(o.d),gy:'Kẻ đường cao $CK$ để có hai tam giác vuông.',
+    lg:lg2('Kẻ đường cao tạo tam giác vuông có góc $60^\\circ$.',CORE.tauSteps(o),R`Hai tàu cách nhau $${o.d}$ hải lý.`),fig:figTau(o.d1,o.d2,false)}};
+  const TB=[[2,1],[3,1],[4,1],[5,1],[3,2],[4,3],[5,3],[5,4],[6,5],[7,4]];
+  MAU.HY8=r=>{const [u,w]=pick(r,TB);const tc=frac(u,u-w),v=tc;const d=ba(v,[frac(u-w,u),frac(u,w),frac(u+w,w)],[frac(2*u,u-w),frac(u,u+w),frac(u-w,w)]);
+    return{t:'mc',md:'VD',q:R`Cho $\Delta ABC$ nhọn có đường cao $AH$ và $AH=BC$. Biết $\tan B=${frac(u,w)}$. Giá trị của $\tan C$ là`,a:'$'+v+'$',d:d.map(x=>'$'+x+'$'),gy:'Chứng minh $\\tan B+\\tan C=\\tan B\\cdot\\tan C$.',
+      lg:lg2('Dùng $\\tan B=\\dfrac{AH}{BH}$, $\\tan C=\\dfrac{AH}{CH}$ và $BH+CH=BC=AH$.',[
+        [R`$\tan B+\tan C=\dfrac{AH(BH+CH)}{BH\cdot CH}=\dfrac{AH^2}{BH\cdot CH}=\tan B\cdot\tan C$.`,R`Công thức dùng: tỉ số lượng giác trong tam giác vuông $ABH$, $ACH$.\nDùng thế nào: $BH+CH=BC=AH$.\nLàm chi tiết:\n• quy đồng hai phân số`],
+        [R`Với $\tan B=${frac(u,w)}$: $\tan C=\dfrac{\tan B}{\tan B-1}=${tc}$.`,R`Công thức dùng: từ $\tan B+\tan C=\tan B\cdot\tan C$ suy ra $\tan C(\tan B-1)=\tan B$.\nDùng thế nào: chia cho $\tan B-1\ne 0$.\nLàm chi tiết:\n• $\dfrac{${frac(u,w)}}{${frac(u-w,w)}}=${tc}$`]],R`$\tan C=${tc}$.`),fig:figADE()}};
+  MAU.HY9=r=>{const o=CORE.ade(r);return{t:'num',md:'VDC',q:CORE.adeDe(o)+' (đơn vị cm²)\n✍ Điền giá trị lớn nhất.',a:String(o.S),gy:'$S_{ADE}=\\dfrac{a^6}{2AB^2\\cdot AC^2}$, đánh giá $AB^2\\cdot AC^2$ theo $BH\\cdot CH$.',
+    lg:lg2('Tính $S_{ADE}$ qua tỉ số đồng dạng rồi dùng $BH\\cdot CH\\le\\dfrac{BC^2}{4}$.',CORE.adeSteps(o),R`Giá trị lớn nhất là $${o.S}$ cm².`),fig:figADE()}};
+  const K5=[[R`$BM\cdot CH=CN\cdot BH$.`,true,R`$\Delta BMH\backsim\Delta CNH$ (g.g) vì $\widehat{MBH}=\widehat{NCH}$ (cùng phụ góc $A$) và $\widehat{BHM}=\widehat{CHN}$ (phân giác góc ngoài, đối đỉnh).`],
+    [R`$\Delta AMN$ cân tại $A$.`,true,R`$\widehat{BMH}=\widehat{CNH}$ nên hai góc kề bù với chúng là $\widehat{AMN}=\widehat{ANM}$.`],
+    [R`$PM\perp AB$ và $PN\perp AC$.`,true,R`$AP$ là phân giác đồng thời trung trực của $MN$ nên là đường kính; góc nội tiếp chắn nửa đường tròn bằng $90^\circ$.`],
+    [R`$PM\parallel BH$.`,false,R`$PM\perp AB$ và $CH\perp AB$ nên $PM\parallel CH$, không song song với $BH$.`],
+    [R`Ba điểm $H$, $P$, $F$ thẳng hàng ($F$ là trung điểm $BC$).`,true,R`Gọi $Q=PM\cap BH$, $R=PN\cap CH$: $HQPR$ là hình bình hành và $QR\parallel BC$ nên $HP$ và trung tuyến $HF$ cùng đi qua trung điểm của $QR$.`],
+    [R`$\Delta BMH\backsim\Delta CHN$.`,false,R`Thứ tự đúng là $\Delta BMH\backsim\Delta CNH$ ($M$ ứng với $N$, $H$ ứng với $H$).`]];
+  MAU.HY10=r=>{const k=pick(r,K5);return{t:'tf',md:'VD',q:R`Cho $\Delta ABC$ nhọn, trực tâm $H$. Đường phân giác góc ngoài tại đỉnh $H$ của $\Delta BHC$ cắt các cạnh $AB$, $AC$ lần lượt tại $M$ và $N$. Đường phân giác của $\widehat{BAC}$ cắt đường tròn qua $A$, $M$, $N$ ở $P$ (khác $A$); $F$ là trung điểm $BC$.`+'\nKhẳng định: '+k[0],a:k[1],gy:'Tìm cặp tam giác đồng dạng $BMH$ và $CNH$.',
+    lg:lg2('Dùng góc cùng phụ, phân giác góc ngoài, góc nội tiếp chắn nửa đường tròn.',[[k[2],R`Công thức dùng: tam giác đồng dạng (g.g), góc nội tiếp chắn nửa đường tròn, định lí Thales đảo.\nDùng thế nào: $BH\perp AC$, $CH\perp AB$.\nLàm chi tiết:\n• xét đúng cặp đỉnh tương ứng`]],'Khẳng định trên '+(k[1]?'ĐÚNG':'SAI')+'.')}};
+  MAU.HY11=r=>{const o=CORE.bdt(r);const v=frac(4,o.t**3);const d=ba(v,[frac(16,o.t**3),frac(4,o.t**4),frac(3,o.t**3)],[frac(1,o.t**3),frac(4,(o.t+1)**3),frac(2,o.t**3)]);
+    return{t:'mc',md:'VDC',q:CORE.bdtDe(o)+' Giá trị nhỏ nhất của $P$ là',a:'$'+v+'$',d:d.map(x=>'$'+x+'$'),gy:'Tìm điểm rơi rồi dùng đánh giá tiếp tuyến $\\dfrac1{k^3}\\ge\\alpha-\\beta k$.',
+      lg:lg2('Đưa điều kiện về $x+y+z\\le$ hằng số, rồi đánh giá từng phân thức.',CORE.bdtSteps(o),R`$\min P=${v}$.`)}};
+
+  const CH="Chương XI. Chuyên đề: Luyện thi học sinh giỏi";
+  const DS=[
+    {id:'HY1',c:2,lv:7,tag:'9|'+CH+'|Bài 101. Chuyên đề 1. Biểu thức chứa căn|9.101.3 Tính giá trị biểu thức tại x đặc biệt|VD|cảnh giới 8|'+SRC},
+    {id:'HY2',c:2,lv:7,tag:'9|'+CH+'|Bài 102. Chuyên đề 2. Phương trình và hệ phương trình|9.102.1 Phương trình vô tỉ|VD|cảnh giới 8|'+SRC},
+    {id:'HY3',c:7,lv:4,tag:'9|Chương VIII. Xác suất của biến cố trong một số mô hình xác suất đơn giản|Bài 26. Xác suất của biến cố liên quan tới phép thử|9.26.1 Tính xác suất bằng định nghĩa cổ điển|TH|cảnh giới 5|'+SRC},
+    {id:'HY6',c:0,lv:9,tag:'9|'+CH+'|Bài 102. Chuyên đề 2. Phương trình và hệ phương trình|9.102.4 Hệ phương trình không mẫu mực|VDC|cảnh giới 10|'+SRC},
+    {id:'HY7',c:3,lv:7,tag:'9|Chương IV. Hệ thức lượng trong tam giác vuông|Bài 12. Một số hệ thức giữa cạnh, góc trong tam giác vuông và ứng dụng|9.12.21 Bài toán thực tế (chiều cao, khoảng cách, góc nâng)|VD|cảnh giới 8|'+SRC},
+    {id:'HY8',c:3,lv:7,tag:'9|Chương IV. Hệ thức lượng trong tam giác vuông|Bài 11. Tỉ số lượng giác của góc nhọn|9.11.9 Chứng minh hệ thức|VD|cảnh giới 8|'+SRC},
+    {id:'HY9',c:3,lv:9,tag:'9|'+CH+'|Bài 106. Chuyên đề 6. Hình học phẳng|9.106.4 Cực trị hình học|VDC|cảnh giới 10|'+SRC},
+    {id:'HY10',c:8,lv:7,tag:'9|'+CH+'|Bài 106. Chuyên đề 6. Hình học phẳng|9.106.5 Thẳng hàng, đồng quy|VD|cảnh giới 8|'+SRC},
+    {id:'HY11',c:1,lv:9,tag:'9|'+CH+'|Bài 104. Chuyên đề 4. Bất đẳng thức và cực trị|9.104.3 Cực trị có điều kiện|VDC|cảnh giới 10|'+SRC}];
+  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports.HY={MAU,DS,CORE,frac,fs,figTau,figADE};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
+    if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
+})();

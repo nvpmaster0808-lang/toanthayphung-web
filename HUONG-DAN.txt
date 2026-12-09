@@ -1,3 +1,15 @@
+BẢN 289 (10/12/2026): ĐỀ CHỌN HSG TỈNH TOÁN THCS SỞ GD&ĐT HƯNG YÊN 2026-2027 – WEB + KHO + APP GIÁO VIÊN + GAME
+  1) Web: Đề HSG cấp tỉnh số 10 – Toán 9 (PDF đề, đáp án có biểu điểm, dãn dòng công khai) + bản làm online 14 câu
+     (Phần III điền số: 1.1, 1.2, 2.1, 2.2, 3.1a, 3.1b, 4.1, 4.2b, 6.1; Phần IV tự chấm từng bước: 3.2, 4.2a, 5.1, 5.2, 6.2; hình hiện thành ảnh).
+  2) Kho chung + App Giáo viên: 57 câu = 12 câu gốc L9-000750 → L9-000760, L8-000669 + 45 bản nhân (9 câu VD–VDC × 5, hàm sinh dùng chung
+     với game, kiểm độc lập bằng Python). 2.1 (TH), 4.2a, 5 (chứng minh) → Nhân bản = Không. 1 dạng mới 8.28.4 (đường thẳng qua một điểm
+     cắt hai trục toạ độ thoả mãn điều kiện diện tích) – đã thêm ở sheet dạng toán (LỚP 8 Dạng 16 + LUYỆN THI CHUYÊN Vòng 1 Dạng 10),
+     tab Dạng toán của kho, dang.json. bank9 (1 599 câu), bank8 (2 313 câu), hinh9, dang mã hoá lại (app/d/*.bin); dem.json; app.js?v=289.
+  3) Game Vạn Giới Toán Tiên: 12 mẫu – HY1–HY3, HY6–HY11 ở assets/vgtt/9.js (Ch.II 1, Ch.III 2, Ch.IV 3, Ch.VIII 1, Ch.IX 1, Ch.I 1;
+     hình SVG tàu biển – tam giác ADE, kiểm nhãn 0 lỗi), HY4, HY12 ở assets/vgtt/hsg.js (HSG THCS – số học, tổ hợp), HY5 ở assets/vgtt/8.js
+     (Ch.VII lớp 8, hàng chờ). Lời giải 2 tầng ⟦…⟧, không ⇔ ⇒. VER 56, tro-choi.js?v=289.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 288 (10/12/2026): ĐỀ KHẢO SÁT HSG TOÁN 9 LẦN 2 THCS NGUYỄN ĐẠI NĂNG (HẢI PHÒNG) 2026-2027 – WEB + KHO + APP GIÁO VIÊN + GAME
   1) Web: đề HSG cấp trường số 2 Toán 9 (PDF đề, đáp án biểu điểm, dãn dòng công khai) + bản làm online 11 câu (Phần III điền số, Phần IV tự chấm từng bước, hình câu 3).
   2) Kho chung + App Giáo viên: 30 câu = 10 câu gốc L9-000740 → L9-000749 + 20 bản nhân (1a xác suất bi, 2a biểu thức có điều kiện xy+yz+zx=k,

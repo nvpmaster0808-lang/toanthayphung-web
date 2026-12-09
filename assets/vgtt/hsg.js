@@ -613,3 +613,52 @@ module.exports = { M, NG, DE: 'B' };
   DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;const c=0;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 289 (10/12/2026): ĐỀ CHỌN HSG TỈNH TOÁN THCS SỞ GD&ĐT HƯNG YÊN 2026-2027 – 2 mẫu HY4 (nghiệm nguyên kẹp giữa hai bình phương), HY12 (Dirichlet – đường thẳng chia hình vuông) vào bí cảnh HSG THCS; lời giải 2 tầng ⟦…⟧, không ⇔ ⇒ ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  function tm(c,v,first){if(c===0)return '';const s=c<0?'-':(first?'':'+');const a=Math.abs(c);return s+(v?(a===1?'':a)+v:String(a))}
+  const CORE={};
+  /* 2.2: x^4 + 6c·x + 3c²+1 = y(2x+y) */
+  CORE.nn=(r)=>{const c=pick(r,[1,-1,2,-2,3,-3,4,-4]);const f=pick(r,[0,1]);let K=2;while(!(36*c*c-4*(2*K-1)*(K*K-1-3*c*c)<0&&K*K-1-3*c*c>0))K++;
+    const cs=[],sol=[];for(let j=-1;j<K;j++){const A=2*j-1,B=-6*c,C0=j*j-1-3*c*c;const xs=[];
+      for(let x=-60;x<=60;x++)if(A*x*x+B*x+C0===0)xs.push(x);
+      const ys=[];for(const x of xs){for(const sg of [1,-1]){const y=(f?x:-x)+sg*(x*x+j);if(!ys.some(p=>p[0]===x&&p[1]===y))ys.push([x,y])}}
+      cs.push({j,A,B,C0,xs,ys});for(const p of ys)if(!sol.some(q=>q[0]===p[0]&&q[1]===p[1]))sol.push(p)}
+    sol.sort((a,b)=>a[0]-b[0]||b[1]-a[1]);return{c,f,K,cs,sol,b:3*c*c+1,S:f?'(y-x)':'(x+y)',V:f?'y(y-2x)':'y(2x+y)'}};
+  CORE.nnDe=o=>R`Tìm tất cả các cặp số nguyên $(x;y)$ thỏa mãn phương trình $x^4${tm(6*o.c,'x')}+${o.b}=${o.V}$.`;
+  const sq=j=>j===0?'x^4':R`\left(x^2${tm(j,'')}\right)^2`;
+  CORE.nnSteps=o=>{const {c,K}=o;const up=(2*K-1),C1=K*K-1-3*c*c;
+    const li=o.cs.map(s=>{let t=R`$${o.S}^2=${sq(s.j)}$: $${tm(s.A,'x^2',true)}${tm(s.B,'x')}${tm(s.C0,'')}=0$`;
+      t+=s.xs.length?R`, được $x=${s.xs.join('$ hoặc $x=')}$`+', '+s.ys.map(p=>R`$(${p[0]};${p[1]})$`).join(', '):', không có $x$ nguyên';return t}).join('; ');
+    return[
+    [R`Cộng $x^2$ vào hai vế: $${o.S}^2=x^4+x^2${tm(6*c,'x')}+${o.b}$.`,R`Công thức dùng: $${o.V}+x^2=${o.S}^2$.\nDùng thế nào: cộng cùng một số vào hai vế.\nLàm chi tiết:\n• vế phải là $x^4+x^2${tm(6*c,'x')}+${o.b}$`],
+    [R`$x^4+x^2${tm(6*c,'x')}+${o.b}-\left(x^2-1\right)^2=3(x${tm(c,'')})^2\ge 0$ và $\left(x^2+${K}\right)^2-\left(x^4+x^2${tm(6*c,'x')}+${o.b}\right)=${up}x^2${tm(-6*c,'x')}${tm(C1,'')}>0$, nên $\left(x^2-1\right)^2\le${o.S}^2<\left(x^2+${K}\right)^2$.`,R`Công thức dùng: kẹp $${o.S}^2$ giữa hai bình phương.\nDùng thế nào: tam thức $${up}x^2${tm(-6*c,'x')}${tm(C1,'')}$ có biệt thức âm, hệ số $x^2$ dương.\nLàm chi tiết:\n• $\Delta=${36*c*c-4*up*C1}<0$`],
+    [R`$${o.f?'y-x':'x+y'}$ nguyên nên $${o.S}^2$ là một trong các số ${o.cs.map(s=>'$'+sq(s.j)+'$').join(', ')}. Xét từng trường hợp: `+li+'.',R`Công thức dùng: giữa hai bình phương $n^2<m^2<(n+k)^2$ chỉ có các bình phương $(n+1)^2,\dots,(n+k-1)^2$.\nDùng thế nào: mỗi trường hợp là phương trình bậc hai (hoặc bậc nhất) ẩn $x$, chỉ nhận nghiệm nguyên.\nLàm chi tiết:\n• từ $${o.f?'y-x':'x+y'}=\pm(x^2+j)$ tìm $y$`]]};
+  CORE.nnDa=o=>o.sol.map(p=>R`$(${p[0]};${p[1]})$`).join(', ');
+  /* 6.2: N đường thẳng chia hình vuông thành hai hình thang tỉ số p/q */
+  CORE.dl=(r)=>{let k,p,q;do{k=ri(r,100,999);q=ri(r,2,9);p=ri(r,1,q-1)}while(gcd(p,q)!==1||(k===164&&p===2&&q===5));return{N:4*k+1,k,p,q}};
+  CORE.dlDe=o=>R`Cho hình vuông $ABCD$, kẻ $${o.N}$ đường thẳng sao cho mỗi đường thẳng đều chia hình vuông $ABCD$ thành hai hình thang có tỉ số diện tích bằng $\dfrac{${o.p}}{${o.q}}$. Chứng minh rằng trong $${o.N}$ đường thẳng đó có ít nhất $${o.k+1}$ đường thẳng cùng đi qua một điểm.`;
+  CORE.dlSteps=o=>[
+    [R`Gọi $E$, $F$, $G$, $K$ là trung điểm $AB$, $BC$, $CD$, $DA$, cạnh hình vuông là $m$. Mỗi đường thẳng tạo hai hình thang nên cắt hai cạnh đối diện.`,R`Công thức dùng: cắt hai cạnh kề nhau (hoặc qua đỉnh) thì tạo ra tam giác.\nDùng thế nào: loại trường hợp cắt hai cạnh kề.\nLàm chi tiết:\n• chỉ còn cắt $AB$, $CD$ hoặc cắt $AD$, $BC$`],
+    [R`Đường thẳng cắt $AB$ tại $M$, $CD$ tại $N$: trung điểm $I$ của $MN$ thuộc $KF$ và $S_{AMND}=m\cdot KI$, $S_{MBCN}=m\cdot IF$.`,R`Công thức dùng: diện tích hình thang $=$ chiều cao $\times$ đường trung bình.\nDùng thế nào: đường trung bình của hình thang $AMND$ là $KI=\dfrac{AM+DN}{2}$.\nLàm chi tiết:\n• $\dfrac{S_{AMND}}{S_{MBCN}}=\dfrac{KI}{IF}$`],
+    [R`$\dfrac{KI}{IF}=\dfrac{${o.p}}{${o.q}}$ hoặc $\dfrac{${o.q}}{${o.p}}$: đường thẳng đi qua một trong 2 điểm cố định trên $KF$; tương tự 2 điểm cố định trên $EG$. Có $4$ điểm cố định.`,R`Công thức dùng: điểm chia đoạn thẳng theo tỉ số cho trước là duy nhất.\nDùng thế nào: hai tỉ số $${o.p}:${o.q}$ và $${o.q}:${o.p}$ khác nhau.\nLàm chi tiết:\n• tổng cộng $2+2=4$ điểm`],
+    [R`$${o.N}=4\cdot ${o.k}+1$, theo nguyên lí Dirichlet có một điểm có ít nhất $${o.k+1}$ đường thẳng đi qua.`,R`Công thức dùng: nguyên lí Dirichlet: $4k+1$ vật xếp vào $4$ lồng thì có lồng chứa ít nhất $k+1$ vật.\nDùng thế nào: "vật" là đường thẳng, "lồng" là điểm cố định.\nLàm chi tiết:\n• $k=${o.k}$`]];
+  const MAU={};
+  MAU.HY4=r=>{const o=CORE.nn(r);const sy=o.sol.reduce((a,p)=>a+p[1],0);return{t:'num',md:'VDC',q:CORE.nnDe(o)+'\n✍ Điền tổng các giá trị $y$ của tất cả các cặp tìm được.',a:String(sy),gy:'Cộng $x^2$ vào hai vế rồi kẹp $(x+y)^2$ giữa hai bình phương.',
+    lg:lg2('Kẹp giữa hai bình phương.',CORE.nnSteps(o),R`Các cặp: ${CORE.nnDa(o)}; tổng các giá trị $y$ là $${sy}$.`)}};
+  MAU.HY12=r=>{const o=CORE.dl(r);return{t:'num',md:'VDC',q:R`Cho hình vuông $ABCD$, kẻ $${o.N}$ đường thẳng sao cho mỗi đường thẳng chia hình vuông thành hai hình thang có tỉ số diện tích bằng $\dfrac{${o.p}}{${o.q}}$. Số đường thẳng nhiều nhất mà ta CHẮC CHẮN tìm được cùng đi qua một điểm (với mọi cách kẻ) là bao nhiêu?`+'\n✍ Điền số đường thẳng.',a:String(o.k+1),gy:'Mỗi đường thẳng đi qua một trong 4 điểm cố định.',
+    lg:lg2('Tìm các điểm cố định rồi dùng Dirichlet.',CORE.dlSteps(o),R`Có ít nhất $${o.k+1}$ đường thẳng cùng đi qua một điểm.`)}};
+  const SRC='Đề chọn HSG tỉnh Toán THCS Sở GD&ĐT Hưng Yên 2026-2027';
+  const DS=[{id:'HY4',lv:9,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 105. Chuyên đề 5. Số học|9.105.3 Phương trình nghiệm nguyên|VDC|cảnh giới 10|'+SRC},
+    {id:'HY12',lv:9,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 107. Chuyên đề 7. Tổ hợp|9.107.1 Nguyên lí Dirichlet|VDC|cảnh giới 10|'+SRC}];
+  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports.HYH={MAU,DS,CORE};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="hsg";
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;const c=0;
+    if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
+})();
