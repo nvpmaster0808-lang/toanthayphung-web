@@ -1,3 +1,9 @@
+BẢN 267 (09/12/2026): CHỈNH CÂU CÂY CẦU QUA SÔNG (L12-003899, Toán 12 Đề số 01 – Phần 3 Câu 6) CHO LỜI GIẢI CHẶT CHẼ – THẦY NHẮN "XỬ LÝ CHO CHUẨN, CÓ THỂ THAY DỮ KIỆN"
+  • Đổi bờ đối diện thành y = 12 − (x − 12)²/4 (parabol quay bề lõm xuống): hai tiếp tuyến song song y = 2x − 3 và y = 2x − 8 kẹp cả con sông,
+    nên mọi cây cầu dài ít nhất √5 (khoảng cách hai đường thẳng song song); dấu bằng tại C(6; 9), B(8; 8) thẳng hàng với A(4; 10). Đáp số giữ 224 m.
+  • Cập nhật kho chung (đề, lời giải, hình mới, nguồn "Tương tự đề…"), App Giáo viên (bank12_4, hinh12_4, đã mã hoá lại) và mẫu game lớp 12.
+    app.js?v=267; tro-choi.js VER = "40", ?v=267.
+
 BẢN 266 (09/12/2026): THẦY GỬI 6 ĐỀ "ĐẤU TRƯỜNG THI THỬ HK1" TENSCHOOL 2026-2027 (TOÁN 10, 11, 12 – ĐỀ SỐ 01, 02) – GIẢI PHẦN 2 + PHẦN 3, KHÔNG NHÂN BẢN, LÊN KHO + APP + GAME
   1) App Giáo viên: thêm 60 câu (24 câu đúng/sai, 36 câu trả lời ngắn), lời giải từng Bước + Kết luận, 28 câu có hình chuẩn:
      L10-002287 → L10-002307 (21 câu, gồm câu đếm 9 ô vuông của đề Toán 12 số 02 xếp vào 10.23.5), L11-002746 → L11-002765 (20 câu),
