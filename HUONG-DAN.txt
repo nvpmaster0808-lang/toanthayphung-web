@@ -1,3 +1,13 @@
+BẢN 275 (09/12/2026): ẢNH THẦY GỬI – 19 CÂU VD–VDC HK1 TOÁN 12 (KHÔNG NHÂN BẢN), MỖI CÂU ĐỀU CÓ HÌNH VẼ CHUẨN
+  Bộ [HXN] (robot – hành lang, gấp tứ diện từ tam giác đều, con bọ đổi hướng 8 lần, cây cầu EF, bờ sông – quốc lộ, lưới 24 ô 0/1)
+  + 10 đề ôn tập HK1 Toán 12 (tàu trôi y = (x² + 3)/(x − 1), mái che bậc ba, tô màu ngôi sao 5 cánh, zipline, tàu – xy = 12,
+    lưới tam giác – hình chữ nhật, lát cắt đồi – thung lũng, tàu vũ trụ, chậu bán cầu, máng nước, dây LED xoắn ốc, trực tâm, con ếch).
+  1) Kho chung + App Giáo viên: L10-002319 → 002322, L11-002770, L12-003917 → 003930 (19 câu gốc, Nhân bản = Không).
+     17 tiểu dạng mới (10.23.5.8, 10.23.5.9, 10.27.1.13, 10.27.1.14, 11.15.4.3, 12.1.6.1, 12.3.7.2, 12.5.1.18, 12.5.4.3, 12.5.10.1,
+     12.5.11.1, 12.5.11.2, 12.5.12.2, 12.8.2.3, 12.8.2.4, 12.8.3.1, 12.19.1.4) + bổ sung 12.5.1.12 vào dang.json của app.
+     Đã mã hoá lại (app/d/*.bin); dem.json: tổng 26 511 câu; app.js?v=275.
+  2) Game Vạn Giới Toán Tiên: 19 mẫu (lớp 10: 4, lớp 11: 1, lớp 12: 14), lời giải 2 tầng + Xem chi tiết, hình SVG. VER 45, ?v=275.
+
 BẢN 274 (09/12/2026): SIÊU BÍ KÍP TỔ HỢP – XÁC SUẤT LỚP 10, LỚP 11: TÔ MÀU THẲNG HÀNG / VÒNG TRÒN (THẦY GỬI ẢNH BÀI NGÔI SAO 5 CÁNH)
   • Lớp 10 – Chương VIII (Bài 23): ⚡ "Tô màu thẳng hàng và tô màu vòng tròn": S_thẳng = k(k−1)^(n−1), S_vòng = (k−1)^n + (−1)^n(k−1),
     chứng minh ngắn + ví dụ ngôi sao năm cánh 6 miền, 6 màu → 6·1020 = 6120 cách, có hình ngôi sao.
