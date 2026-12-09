@@ -1,3 +1,13 @@
+BẢN 266 (09/12/2026): THẦY GỬI 6 ĐỀ "ĐẤU TRƯỜNG THI THỬ HK1" TENSCHOOL 2026-2027 (TOÁN 10, 11, 12 – ĐỀ SỐ 01, 02) – GIẢI PHẦN 2 + PHẦN 3, KHÔNG NHÂN BẢN, LÊN KHO + APP + GAME
+  1) App Giáo viên: thêm 60 câu (24 câu đúng/sai, 36 câu trả lời ngắn), lời giải từng Bước + Kết luận, 28 câu có hình chuẩn:
+     L10-002287 → L10-002307 (21 câu, gồm câu đếm 9 ô vuông của đề Toán 12 số 02 xếp vào 10.23.5), L11-002746 → L11-002765 (20 câu),
+     L12-003890 → L12-003908 (19 câu). Không tạo dạng mới (đều xếp vào dạng / tiểu dạng có sẵn). Đã mã hoá lại kho (app/d/*.bin);
+     dem.json: tổng 26 449 câu. app/index.html: app.js?v=266.
+  2) Game Vạn Giới Toán Tiên: 60 mẫu (lớp 10: 21, lớp 11: 20, lớp 12: 19) vào đúng chương SGK KNTT; câu đúng/sai bốc ngẫu nhiên 1 trong 4 ý
+     (dạng Đúng/Sai), câu trả lời ngắn dạng điền số; cảnh giới theo mức độ (TH 6, VD 8, VDC 10); lời giải 2 tầng, có hình SVG.
+     assets/vgtt/10.js, 11.js, 12.js; tro-choi.js VER = "39"; index.html, tro-choi.html, giao-vien.html gọi tro-choi.js?v=266.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 265 (09/12/2026): FILE THẦY GỬI "TÂM TỈ CỰ VÀ ỨNG DỤNG TỌA ĐỘ OXYZ" (10 BÀI) LÊN APP GIÁO VIÊN + GAME – THẦY DẶN KHÔNG NHÂN BẢN
   1) App Giáo viên: thêm 10 câu lớp 12 – Chương II, Bài 8 (L12-003880 → L12-003889), mỗi câu lời giải từng Bước + Kết luận:
      dạng 12.8.7.10 (4 câu), 12.8.7.13 (2 câu), 12.8.7.9 (2 câu), 12.8.7.6 (2 câu). Bổ sung vào dang.json 4 tiểu dạng kho đã có mà app còn thiếu:
