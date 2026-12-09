@@ -1,3 +1,10 @@
+BẢN 277 (09/12/2026): NGUỒN BTVN CHO ĐỀ VIP21 (LỚP 12 – ÔN TẬP HK1 B2: VD–VDC CHƯƠNG I, II VÀ THỐNG KÊ) – SỬA LỖI "NỘP BÀI KHÔNG THẤY BTVN"
+  Nguyên nhân: VIP21 đăng 06/12 nhưng chưa dựng nguồn BTVN (tab "VIP – Nguồn BTVN" thiếu dòng VIP21, web thiếu thư mục btvn/v12-…) → máy chủ trả "chưa có nguồn".
+  Nguồn mới theo ma trận 5 phiếu "vừa sức + 1" (bản 261): btvn/v12-OAFR2NkOUdqXRTRs5VMg/ (de.pdf, head.pdf, map.json, it.json) + btvn/d12-Txb5M1gNIBsolCRbnFaM/ (dapan.pdf, map_lg.json).
+  865 câu: 220 bản nhân VIP21 · 225 p1d (NB–TH–VD chương I–III, 68 dạng) · 111 pool (VD–VDC) · 174 p3r (ôn xoắn ốc chương IV–VI) · 70 p3a (câu trích đề HK/KSCL/thi thử) · 70 p3b (câu trích đề HSG).
+  Mỗi câu có cột 12 nhãn (hk/hsg) + cột 13 mức (6 … 10). Loại toàn bộ câu đã vào phiếu BTVN VIP16 (870 câu). Thử 5 phiếu A–E: đúng 50/55/55/65/70 bài, không trùng câu, không 2 câu cùng gốc.
+  16 em đã nộp VIP21 tối 09/12: bấm lại "BTVN TUẦN NÀY" là máy chủ chốt và ghép phiếu (không phải làm lại bài).
+
 BẢN 276 (09/12/2026): ĐỀ DỰ ĐOÁN TSA 2027 SỐ 14 – GIẢI, NHÂN BẢN 2, LÊN KHO + APP GIÁO VIÊN + GAME
   - App Giáo viên: thêm 118 câu (40 câu gốc đề TSA số 14 – trừ câu 4, câu 30 gốc để Ẩn – + 80 bản nhân = đề TSA số 10, 11) vào bank10, bank11_3, bank12_4;
     7 dạng mới 12.20.23–25, 12.21.6–9; 20 hình đề (hinh12_4); đã mã hoá lại kho (app/d/*.bin), app.js?v=276.
