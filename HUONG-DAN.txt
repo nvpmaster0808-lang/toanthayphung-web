@@ -1,3 +1,11 @@
+BẢN 269 (09/12/2026): BÀI THẦY GỬI ẢNH – GIỚI HẠN "CÂU CHẶN 10 CUỐI KỲ 1": lim (√(ax+b) − ∛(6x−5))/(x−1)² = c, TÍNH a+b+c (ĐÁP SỐ 3) – NHÂN BẢN 10, LÊN KHO + APP + GAME
+  1) Kho chung + App Giáo viên: L11-002766 (gốc) + L11-002766-B1 → B10, VDC, trả lời ngắn, dạng có sẵn 11.16.2.6 (Hai căn khác bậc: thêm bớt
+     đa thức xấp xỉ, tìm tham số). Bản nhân đổi điểm x₀, giá trị căn (1 hoặc 2), hệ số, thứ tự hai căn; đã kiểm độc lập bằng sympy, KaTeX 0 lỗi.
+     bank11_3 đã mã hoá lại (app/d/*.bin); dem.json: tổng 26 460 câu; app/index.html gọi app.js?v=269.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu lớp 11 – Chương V – cảnh giới 10, mỗi lần bốc 1 trong 11 bản, lời giải 2 tầng (nút Xem chi tiết).
+     assets/vgtt/11.js; tro-choi.js VER = "41"; index.html, tro-choi.html, giao-vien.html gọi tro-choi.js?v=269.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 268 (09/12/2026): APP HỌC SINH VIP – ĐƯA "TRANG CHỦ · TOÁN <LỚP>" LÊN TRÊN CÙNG THANH MENU (THẦY DẶN)
   • Thứ tự menu mới: 🏠 Trang chủ · Toán <lớp> → (vạch ngăn) → 👑 Làm đề thi VIP → 📊 Báo cáo đề VIP → 🛠 Khắc phục lỗi sai → 📗 BTVN → 📕 Đáp án BTVN
     → 🌌 Game → 📐 Công thức toán → (vạch ngăn) → Luyện HSA / TSA / SPT / V-ACT. Mở app vẫn vào thẳng mục Làm đề thi VIP như cũ.
