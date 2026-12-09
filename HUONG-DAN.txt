@@ -1,3 +1,14 @@
+BẢN 288 (10/12/2026): ĐỀ KHẢO SÁT HSG TOÁN 9 LẦN 2 THCS NGUYỄN ĐẠI NĂNG (HẢI PHÒNG) 2026-2027 – WEB + KHO + APP GIÁO VIÊN + GAME
+  1) Web: đề HSG cấp trường số 2 Toán 9 (PDF đề, đáp án biểu điểm, dãn dòng công khai) + bản làm online 11 câu (Phần III điền số, Phần IV tự chấm từng bước, hình câu 3).
+  2) Kho chung + App Giáo viên: 30 câu = 10 câu gốc L9-000740 → L9-000749 + 20 bản nhân (1a xác suất bi, 2a biểu thức có điều kiện xy+yz+zx=k,
+     2b phương trình vô tỉ nhân liên hợp, 3c bán kính – diện tích lớn nhất; hàm sinh dùng chung với game, kiểm độc lập). 1b, 3a (TH) và 3b, 4, 5a, 5b
+     (chứng minh) → Nhân bản = Không. 3 dạng mới: 9.21.5 (chia đều khi số người thay đổi), 9.101.4 (biểu thức chứa căn có điều kiện ràng buộc),
+     9.106.6 (hệ thức trực tâm – tâm ngoại tiếp AH = 2OK) – đã thêm ở sheet dạng toán (LỚP 9 + LUYỆN THI VÀO 10 + LUYỆN THI CHUYÊN), tab Dạng toán của kho,
+     dang.json. bank9 (1 548 câu), dang mã hoá lại (app/d/*.bin); dem.json; app.js?v=288.
+  3) Game Vạn Giới Toán Tiên: 10 mẫu – ND1–ND8 ở assets/vgtt/9.js (Ch.II 1, Ch.III 2, Ch.VI 1, Ch.VIII 1, Ch.IX 3; hình SVG đường tròn – ba đường cao,
+     kiểm nhãn 0 lỗi), ND9–ND10 ở assets/vgtt/hsg.js (bí cảnh HSG THCS – Số học). Lời giải 2 tầng ⟦…⟧, không ⇔ ⇒. VER 55, tro-choi.js?v=288.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 287 (10/12/2026): ĐỀ KHẢO SÁT LẦN 1 TOÁN 9 THCS HOÀI ĐỨC (HÀ NỘI) 2026-2027 – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 28 câu = 13 câu gốc L9-000727 → L9-000739 + 15 bản nhân (III bán vé, IV.1 độ cao có hình, V trung bình có trọng số – mỗi câu 5 bản,
      hàm sinh + kiểm độc lập; IV.2b, IV.2c chứng minh thuần tuý → Nhân bản = Không). 2 dạng mới: 9.23.2 (tính tỉ số, tỉ số phần trăm từ bảng số liệu),

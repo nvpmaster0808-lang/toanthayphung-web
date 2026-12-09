@@ -3320,3 +3320,150 @@ module.exports = { M, NG, DE: 'D' };
   DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
     if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 288 (10/12/2026): ĐỀ KHẢO SÁT HSG TOÁN 9 LẦN 2 THCS NGUYỄN ĐẠI NĂNG (HẢI PHÒNG) 2026-2027 – 8 mẫu hàm sinh ND1–ND8 (lời giải 2 tầng ⟦…⟧, không ⇔ ⇒), hình SVG; ND9–ND10 (số học, tổ hợp) ở assets/vgtt/hsg.js ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const NAVY="#1F3864";
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+  function frac(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):R`\dfrac{${p}}{${q}}`}
+  const Cn=(n,k)=>{if(k<0||k>n)return 0;let v=1;for(let i=1;i<=k;i++)v=v*(n-k+i)/i;return Math.round(v)};
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  function ba(v,ds,more){const o=[];for(const x of ds.concat(more))if(x!==v&&!o.includes(x))o.push(x);return o.slice(0,3)}
+  /* đa thức ax^2+bx+c, biểu thức ax+b */
+  const sg=(c,first)=>c<0?'-':(first?'':'+');
+  function lin(a,b,x){x=x||'x';const A=a===1?x:(a===-1?'-'+x:a+x);return b===0?A:A+(b<0?'-':'+')+Math.abs(b)}
+  function poly2(a,b,c){let s=(a===1?'':a===-1?'-':a)+'x^2';if(b)s+=sg(b)+(Math.abs(b)===1?'':Math.abs(b))+'x';if(c)s+=sg(c)+Math.abs(c);return s}
+  /* ---------- hình: đường tròn (O), tam giác nhọn ABC, ba đường cao, H, K (tuỳ chọn B') ---------- */
+  const T=(x,y,s)=>`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" dy=".35em" text-anchor="middle" fill="${NAVY}" font-style="italic">${s}</text>`;
+  const SVG=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="13">${body}</svg>`;
+  const Ln=(p,q,w,da)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${NAVY}" stroke-width="${w||1}"${da?' stroke-dasharray="4 3"':''}/>`;
+  const Dot=p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="${NAVY}"/>`;
+  function figTron(coBp){const Rr=95,cx=120,cy=116;const P=d=>[cx+Rr*Math.cos(d*Math.PI/180),cy-Rr*Math.sin(d*Math.PI/180)];
+    const A=P(115),B=P(205),C=P(335),O=[cx,cy],Bp=[2*cx-B[0],2*cy-B[1]];
+    const ft=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);return[a[0]+t*dx,a[1]+t*dy]};
+    const D=ft(A,B,C),E=ft(B,A,C),F=ft(C,A,B),H=[A[0]+B[0]+C[0]-2*cx,A[1]+B[1]+C[1]-2*cy],K=[(B[0]+C[0])/2,(B[1]+C[1])/2];
+    const lab=(Q,deg,r,s)=>T(Q[0]+r*Math.cos(deg*Math.PI/180),Q[1]-r*Math.sin(deg*Math.PI/180),s);
+    const sq=(V,p1,p2)=>{const u=[p1[0]-V[0],p1[1]-V[1]],w=[p2[0]-V[0],p2[1]-V[1]],lu=Math.hypot(...u),lw=Math.hypot(...w),s=7;const a=[V[0]+u[0]/lu*s,V[1]+u[1]/lu*s],c=[V[0]+w[0]/lw*s,V[1]+w[1]/lw*s],b=[a[0]+w[0]/lw*s,a[1]+w[1]/lw*s];
+      return `<path d="M${a[0].toFixed(1)},${a[1].toFixed(1)} L${b[0].toFixed(1)},${b[1].toFixed(1)} L${c[0].toFixed(1)},${c[1].toFixed(1)}" fill="none" stroke="${NAVY}" stroke-width="0.7"/>`};
+    let b=`<circle cx="${cx}" cy="${cy}" r="${Rr}" fill="none" stroke="${NAVY}" stroke-width="1.3"/>`+`<polygon points="${A} ${B} ${C}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`;
+    b+=Ln(A,D)+Ln(B,E)+Ln(C,F)+Ln(O,K)+sq(D,C,A)+sq(E,A,B)+sq(F,B,C);
+    if(coBp)b+=Ln(B,Bp,0.8,1)+Ln(Bp,C,0.8,1)+Ln(Bp,A,0.8,1)+Dot(Bp)+lab(Bp,25,13,"B'");
+    for(const p of [D,E,F,H,K,O])b+=Dot(p);
+    b+=lab(A,115,13,'A')+lab(B,205,13,'B')+lab(C,335,13,'C')+lab(O,coBp?115:60,13,'O')+lab(H,127,20,'H')+lab(F,160,13,'F')+lab(E,15,13,'E')+lab(D,270,12,'D')+lab(K,270,12,'K');
+    return SVG(240,232,b)}
+  const DEH=R`Cho đường tròn $(O;R)$ và dây cung $BC$ cố định không đi qua $O$. Điểm $A$ di động trên cung lớn $BC$ sao cho tam giác $ABC$ có ba góc nhọn. Các đường cao $AD$, $BE$, $CF$ của tam giác $ABC$ cắt nhau tại $H$; $K$ là trung điểm của $BC$.`;
+  const BA=[[5,4,3],[5,3,4],[10,8,6],[10,6,8],[13,12,5],[13,5,12],[17,15,8],[17,8,15],[25,24,7],[25,7,24],[15,12,9],[15,9,12],[20,16,12],[20,12,16]];
+
+  /* ---------- lõi tính (dùng chung cho game và bản nhân kho) ---------- */
+  const CORE={};
+  /* 1a: hộp R0 đỏ, X xanh, V vàng, lấy đồng thời 3 viên */
+  CORE.bi=(r)=>{let R0,X,V;do{R0=ri(r,3,7);X=ri(r,2,5);V=ri(r,2,4)}while(R0===4&&X===3&&V===2);
+    const N=R0+X+V,tot=Cn(N,3),A=R0*X*V,cs=[];let B=0;
+    for(let d=0;d<=3;d++)for(let x=0;x<=3-d;x++){const v=3-d-x;if(d>x&&d<=R0&&x<=X&&v<=V){const c=Cn(R0,d)*Cn(X,x)*Cn(V,v);cs.push([d,x,v,c]);B+=c}}
+    return{R0,X,V,N,tot,A,B,cs}};
+  CORE.biSteps=(o,ev)=>{const {R0,X,V,N,tot,A,B,cs}=o;const S=[[R`Số kết quả có thể: $\dfrac{${N}\cdot ${N-1}\cdot ${N-2}}{6}=${tot}$, đồng khả năng.`,R`Công thức dùng: lấy đồng thời 3 viên là chọn một bộ 3 viên không kể thứ tự.\nDùng thế nào: lấy lần lượt có $${N}\cdot ${N-1}\cdot ${N-2}=${N*(N-1)*(N-2)}$ cách, mỗi bộ 3 viên bị đếm $3\cdot 2\cdot 1=6$ lần.\nLàm chi tiết:\n• $${N*(N-1)*(N-2)}:6=${tot}$`]];
+    if(ev==='A')S.push([R`Chọn 1 đỏ, 1 xanh, 1 vàng có $${R0}\cdot ${X}\cdot ${V}=${A}$ kết quả thuận lợi.`,R`Công thức dùng: quy tắc nhân.\nDùng thế nào: mỗi màu chọn đúng một viên.\nLàm chi tiết:\n• đỏ: $${R0}$ cách; xanh: $${X}$ cách; vàng: $${V}$ cách\n• $${R0}\cdot ${X}\cdot ${V}=${A}$`],[R`$P(A)=\dfrac{${A}}{${tot}}=${frac(A,tot)}$.`,R`Công thức dùng: $P=\dfrac{\text{số kết quả thuận lợi}}{\text{số kết quả có thể}}$.\nDùng thế nào: tử là $${A}$, mẫu là $${tot}$.\nLàm chi tiết:\n• rút gọn được $${frac(A,tot)}$`]);
+    else{const li=cs.map(c=>R`$(${c[0]};${c[1]};${c[2]})$: $${c[3]}$ cách`).join('; ');
+      S.push([R`Gọi (đỏ; xanh; vàng) là số bi mỗi màu lấy ra, số đỏ lớn hơn số xanh: ${li}.`,R`Công thức dùng: chia trường hợp rồi dùng quy tắc nhân trong mỗi trường hợp.\nDùng thế nào: tổng ba số bằng $3$, số đỏ lớn hơn số xanh, không vượt số bi có trong hộp.\nLàm chi tiết:\n• chọn $k$ viên trong $n$ viên cùng màu: $1$ viên có $n$ cách, $2$ viên có $\dfrac{n(n-1)}{2}$ cách, $3$ viên có $\dfrac{n(n-1)(n-2)}{6}$ cách`],
+        [R`Số kết quả thuận lợi cho $B$: $${cs.map(c=>c[3]).join('+')}=${B}$, nên $P(B)=\dfrac{${B}}{${tot}}=${frac(B,tot)}$.`,R`Công thức dùng: quy tắc cộng cho các trường hợp rời nhau.\nDùng thế nào: cộng số cách của mọi trường hợp rồi chia cho $${tot}$.\nLàm chi tiết:\n• $\dfrac{${B}}{${tot}}=${frac(B,tot)}$`]);}
+    return S};
+  CORE.biDe=o=>`Một hộp có $${o.R0}$ viên bi đỏ, $${o.X}$ viên bi xanh và $${o.V}$ viên bi vàng, các viên bi có cùng kích thước và khối lượng. Lấy ngẫu nhiên đồng thời $3$ viên bi từ hộp.`;
+  /* 2a: xy+yz+zx=k */
+  CORE.can=(r)=>{const k=ri(r,2,9),v=pick(r,[['x','y','z'],['a','b','c'],['m','n','p']]);return{k,v}};
+  CORE.canDe=o=>{const [x,y,z]=o.v,k=o.k,s=(u,w,t)=>R`${u}\sqrt{\dfrac{(${k}+${w}^2)(${k}+${t}^2)}{${k}+${u}^2}}`;
+    return R`Cho các số thực dương $${x},\,${y},\,${z}$ thỏa mãn $${x}${y}+${y}${z}+${z}${x}=${k}$. Tính giá trị của biểu thức $P=${s(x,y,z)}+${s(y,z,x)}+${s(z,x,y)}$.`};
+  CORE.canSteps=o=>{const [x,y,z]=o.v,k=o.k;return[
+    [R`Vì $${x}${y}+${y}${z}+${z}${x}=${k}$ nên $${k}+${x}^2=${x}^2+${x}${y}+${y}${z}+${z}${x}=(${x}+${y})(${x}+${z})$; tương tự $${k}+${y}^2=(${y}+${x})(${y}+${z})$, $${k}+${z}^2=(${z}+${x})(${z}+${y})$.`,R`Công thức dùng: thay số $${k}$ bằng $${x}${y}+${y}${z}+${z}${x}$ rồi phân tích thành nhân tử.\nDùng thế nào: nhóm $${x}^2+${x}${y}$ và $${x}${z}+${y}${z}$.\nLàm chi tiết:\n• $${x}(${x}+${y})+${z}(${x}+${y})=(${x}+${y})(${x}+${z})$`],
+    [R`$\dfrac{(${k}+${y}^2)(${k}+${z}^2)}{${k}+${x}^2}=\dfrac{(${x}+${y})(${y}+${z})(${z}+${x})(${y}+${z})}{(${x}+${y})(${x}+${z})}=(${y}+${z})^2$.`,R`Công thức dùng: rút gọn phân thức.\nDùng thế nào: tử và mẫu cùng có $(${x}+${y})(${x}+${z})$.\nLàm chi tiết:\n• còn lại $(${y}+${z})^2$`],
+    [R`Vì $${y}+${z}>0$ nên $${x}\sqrt{\dfrac{(${k}+${y}^2)(${k}+${z}^2)}{${k}+${x}^2}}=${x}(${y}+${z})$; tương tự với hai số hạng còn lại.`,R`Công thức dùng: $\sqrt{A^2}=A$ khi $A\ge 0$.\nDùng thế nào: $A=${y}+${z}$ dương.\nLàm chi tiết:\n• hai số hạng sau bằng $${y}(${z}+${x})$ và $${z}(${x}+${y})$`],
+    [R`$P=${x}(${y}+${z})+${y}(${z}+${x})+${z}(${x}+${y})=2(${x}${y}+${y}${z}+${z}${x})=${2*k}$.`,R`Công thức dùng: nhân đơn thức với đa thức rồi cộng.\nDùng thế nào: mỗi tích $${x}${y}$, $${y}${z}$, $${z}${x}$ xuất hiện hai lần.\nLàm chi tiết:\n• $2\cdot ${k}=${2*k}$`]]};
+  /* 2b: √(ax+b) − √(c−x) + (x−x0)(ax+b) − s + t = 0 */
+  CORE.vt=(r)=>{let a,x0,s,b,t,c;do{a=ri(r,2,5);x0=ri(r,1,6);s=ri(r,2,7);b=s*s-a*x0;t=ri(r,1,4);c=x0+t*t}while(b<-6||b>12||b===0||t===s||(a===3&&x0===5&&s===4&&t===1));
+    const B1=b-a*x0,C0=-b*x0-s+t;return{a,x0,s,b,t,c,B1,C0}};
+  CORE.vtDe=o=>R`Giải phương trình $\sqrt{${lin(o.a,o.b)}}-\sqrt{${o.c}-x}+${poly2(o.a,o.B1,o.C0)}=0$.`;
+  CORE.vtSteps=o=>{const {a,x0,s,b,t,c}=o;const lo=frac(-b,a);return[
+    [R`Điều kiện xác định: $${lin(a,b)}\ge 0$ và $${c}-x\ge 0$, tức là $${lo}\le x\le ${c}$.`,R`Công thức dùng: $\sqrt{A}$ xác định khi $A\ge 0$.\nDùng thế nào: giải hai bất phương trình bậc nhất.\nLàm chi tiết:\n• $x\ge ${lo}$ và $x\le ${c}$`],
+    [R`Nhẩm thấy $x=${x0}$ làm $\sqrt{${lin(a,b)}}=${s}$, $\sqrt{${c}-x}=${t}$. Viết lại: $\left(\sqrt{${lin(a,b)}}-${s}\right)+\left(${t}-\sqrt{${c}-x}\right)+(x-${x0})(${lin(a,b)})=0$.`,R`Công thức dùng: tách hằng số để mỗi nhóm bằng $0$ tại $x=${x0}$.\nDùng thế nào: khai triển $(x-${x0})(${lin(a,b)})-${s}+${t}=${poly2(a,o.B1,o.C0)}$.\nLàm chi tiết:\n• kiểm tra: hai vế bằng nhau`],
+    [R`Nhân liên hợp: $\dfrac{${a===1?'':a}(x-${x0})}{\sqrt{${lin(a,b)}}+${s}}+\dfrac{x-${x0}}{${t}+\sqrt{${c}-x}}+(x-${x0})(${lin(a,b)})=0$, tức là $(x-${x0})\left(\dfrac{${a}}{\sqrt{${lin(a,b)}}+${s}}+\dfrac{1}{${t}+\sqrt{${c}-x}}+${lin(a,b)}\right)=0$.`,R`Công thức dùng: $\sqrt{A}-m=\dfrac{A-m^2}{\sqrt{A}+m}$ ($m>0$).\nDùng thế nào: $${lin(a,b)}-${s*s}=${a===1?'':a}(x-${x0})$; $${t*t}-(${c}-x)=x-${x0}$.\nLàm chi tiết:\n• đặt nhân tử chung $x-${x0}$`],
+    [R`Trên tập xác định $${lin(a,b)}\ge 0$ và hai phân thức dương nên biểu thức trong ngoặc dương. Do đó $x-${x0}=0$, $x=${x0}$ (thỏa mãn).`,R`Công thức dùng: tích bằng $0$ khi một thừa số bằng $0$.\nDùng thế nào: thừa số trong ngoặc luôn dương nên không bằng $0$.\nLàm chi tiết:\n• $${lo}\le ${x0}\le ${c}$`]]};
+  /* 3b, 3c: R, BC = 2h, OK */
+  CORE.tron=(r)=>{const [Rr,h,ok]=pick(r,BA);return{Rr,h,ok,BC:2*h}};
+
+  const MAU={};
+  /* ND1 – Câu 1a: xác suất lấy đồng thời 3 bi (VD) */
+  MAU.ND1=r=>{const o=CORE.bi(r);const ev=pick(r,['A','B']);const cnt=ev==='A'?o.A:o.B,v=frac(cnt,o.tot);
+    const dsA=[frac(o.A,o.N*(o.N-1)*(o.N-2)),frac(o.A,Cn(o.N,2)*3),frac(3*o.A,o.tot*2)],dsB=[frac(o.B-o.cs[0][3],o.tot),frac(o.B+o.cs[o.cs.length-1][3],o.tot),frac(o.tot-o.B,o.tot)];
+    const d=ba(v,ev==='A'?dsA:dsB,[frac(cnt+1,o.tot),frac(cnt,o.tot+o.N),frac(cnt+2,o.tot+1),frac(1,3),frac(1,2)]);
+    return{t:'mc',md:'VD',q:CORE.biDe(o)+(ev==='A'?' Xác suất của biến cố $A$: "Ba viên bi lấy ra có đủ ba màu" là':' Xác suất của biến cố $B$: "Số viên bi đỏ lấy ra nhiều hơn số viên bi xanh lấy ra" là'),
+      a:'$'+v+'$',d:d.map(x=>'$'+x+'$'),gy:'Đếm số bộ 3 viên có thể, rồi đếm theo từng trường hợp số bi mỗi màu.',
+      lg:lg2('Xác suất cổ điển $P=\\dfrac{\\text{số kết quả thuận lợi}}{\\text{số kết quả có thể}}$.',CORE.biSteps(o,ev),ev==='A'?R`$P(A)=${v}$.`:R`$P(B)=${v}$.`)}};
+  /* ND2 – Câu 1b: góp tiền khi bớt người (TH) */
+  MAU.ND2=r=>{let k,x,e,T;do{k=ri(r,2,5);x=ri(r,k+6,30);e=pick(r,[5,10,15,20,25,30,40,50]);T=e*x*(x-k)/k}while(T%1||T%10||(k===3&&x===18&&e===20)||T<300);
+    const Tq=(T*1000).toLocaleString('de-DE').replace(/\./g,'\\,');
+    return{t:'num',md:'TH',q:R`Một nhóm học sinh dự định góp tiền như nhau để mua một món quà giá $${Tq}$ đồng. Khi góp tiền có $${k}$ bạn không tham gia được nên mỗi bạn còn lại phải góp thêm $${e}\,000$ đồng so với dự định. Hỏi lúc đầu nhóm có bao nhiêu bạn?`+'\n✍ Điền số bạn lúc đầu.',a:String(x),
+      gy:R`Gọi số bạn lúc đầu là $x$; số tiền mỗi bạn góp lúc sau nhiều hơn dự định $${e}$ nghìn đồng.`,
+      lg:lg2('Giải bài toán bằng cách lập phương trình.',[
+        [R`Gọi số bạn lúc đầu là $x$ ($x\in\mathbb N$, $x>${k}$). Ta có $\dfrac{${T}}{x-${k}}-\dfrac{${T}}{x}=${e}$ (đơn vị nghìn đồng).`,R`Công thức dùng: số tiền mỗi bạn góp $=$ tổng tiền $:$ số bạn.\nDùng thế nào: lúc đầu $x$ bạn, lúc sau $x-${k}$ bạn.\nLàm chi tiết:\n• đổi $${Tq}$ đồng $=${T}$ nghìn đồng`],
+        [R`Nhân hai vế với $x(x-${k})$: $${T*k}=${e}x(x-${k})$, tức là $x^2-${k}x-${T*k/e}=0$.`,R`Công thức dùng: quy đồng, khử mẫu.\nDùng thế nào: $${T}x-${T}(x-${k})=${T*k}$.\nLàm chi tiết:\n• chia hai vế cho $${e}$`],
+        [R`Giải được $x=${x}$ hoặc $x=${k-x}$; đối chiếu điều kiện nhận $x=${x}$.`,R`Công thức dùng: phân tích $(x-${x})(x+${x-k})=0$.\nDùng thế nào: $${x}\cdot(${k-x})=-${T*k/e}$, $${x}+(${k-x})=${k}$.\nLàm chi tiết:\n• loại nghiệm âm`]],
+        R`Lúc đầu nhóm có $${x}$ bạn.`)}};
+  /* ND3 – Câu 2a: biểu thức chứa căn có điều kiện xy+yz+zx=k (VD) */
+  MAU.ND3=r=>{const o=CORE.can(r);return{t:'num',md:'VD',q:CORE.canDe(o)+'\n✍ Điền giá trị của $P$.',a:String(2*o.k),gy:R`Thay $${o.k}=${o.v[0]}${o.v[1]}+${o.v[1]}${o.v[2]}+${o.v[2]}${o.v[0]}$ để phân tích $${o.k}+${o.v[0]}^2$ thành nhân tử.`,
+    lg:lg2('Biến đổi mỗi biểu thức dưới căn thành một bình phương.',CORE.canSteps(o),R`$P=${2*o.k}$.`)}};
+  /* ND4 – Câu 2b: phương trình vô tỉ nhân liên hợp (VDC) */
+  MAU.ND4=r=>{const o=CORE.vt(r);return{t:'num',md:'VDC',q:CORE.vtDe(o)+'\n✍ Điền nghiệm của phương trình.',a:String(o.x0),gy:'Nhẩm nghiệm rồi tách nhóm để nhân liên hợp, chứng minh phần còn lại dương.',
+    lg:lg2('Nhân liên hợp làm xuất hiện nhân tử chung.',CORE.vtSteps(o),R`$S=\{${o.x0}\}$.`)}};
+  /* ND5 – Câu 3a: khẳng định đúng/sai về tứ giác nội tiếp, tam giác đồng dạng (TH) */
+  const K3a=[[R`Tứ giác $BCEF$ nội tiếp đường tròn đường kính $BC$.`,true,R`$\widehat{BEC}=\widehat{BFC}=90^\circ$ nên $E$, $F$ thuộc đường tròn đường kính $BC$.`],
+    [R`Tứ giác $BCEF$ nội tiếp đường tròn đường kính $EF$.`,false,R`Hai góc vuông $\widehat{BEC}$, $\widehat{BFC}$ cùng nhìn cạnh $BC$, nên đường kính là $BC$ chứ không phải $EF$.`],
+    [R`$\widehat{AEF}=\widehat{ABC}$.`,true,R`Tứ giác $BCEF$ nội tiếp nên $\widehat{FEC}+\widehat{FBC}=180^\circ$, mà $\widehat{FEC}+\widehat{AEF}=180^\circ$.`],
+    [R`$\triangle AEF\backsim\triangle ABC$.`,true,R`Hai tam giác có góc $A$ chung và $\widehat{AEF}=\widehat{ABC}$ (g.g).`],
+    [R`$\widehat{AEF}=\widehat{ACB}$.`,false,R`Đúng phải là $\widehat{AEF}=\widehat{ABC}$ (góc ngoài của tứ giác nội tiếp $BCEF$ tại $E$ bằng góc trong đối diện tại $B$).`],
+    [R`$\triangle AEF\backsim\triangle ACB$.`,false,R`Thứ tự đỉnh đúng là $\triangle AEF\backsim\triangle ABC$ ($E$ ứng với $B$, $F$ ứng với $C$).`]];
+  MAU.ND5=r=>{const k=pick(r,K3a);return{t:'tf',md:'TH',q:DEH+'\nKhẳng định: '+k[0],a:k[1],gy:'Tìm hai góc vuông cùng nhìn một cạnh.',
+    lg:lg2('Dùng hai góc vuông cùng nhìn một đoạn thẳng và tính chất tứ giác nội tiếp.',[[k[2],R`Công thức dùng: hai điểm cùng nhìn đoạn $BC$ dưới góc vuông thì thuộc đường tròn đường kính $BC$; tứ giác nội tiếp có tổng hai góc đối bằng $180^\circ$.\nDùng thế nào: $BE\perp AC$, $CF\perp AB$.\nLàm chi tiết:\n• so sánh đúng cặp góc, đúng thứ tự đỉnh`]],'Khẳng định trên '+(k[1]?'ĐÚNG':'SAI')+'.'),fig:figTron(false)}};
+  /* ND6 – Câu 3b: AH = 2OK, tính AH (VD) */
+  MAU.ND6=r=>{const o=CORE.tron(r);return{t:'num',md:'VD',q:DEH.replace('$(O;R)$',R`$(O;\,${o.Rr}\text{ cm})$`).replace('dây cung $BC$',R`dây cung $BC=${o.BC}$ cm`)+' Tính độ dài $AH$ (cm).'+'\n✍ Điền độ dài $AH$.',a:String(2*o.ok),
+    gy:R`Kẻ đường kính $BB'$: tứ giác $AHCB'$ là hình bình hành và $OK$ là đường trung bình của tam giác $BB'C$.`,
+    lg:lg2(R`Chứng minh $AH=2OK$ rồi tính $OK$.`,[
+      [R`Kẻ đường kính $BB'$: $B'C\perp BC$, $B'A\perp AB$ nên $AH\parallel B'C$, $CH\parallel B'A$; $AHCB'$ là hình bình hành, $AH=B'C$.`,R`Công thức dùng: góc nội tiếp chắn nửa đường tròn là góc vuông; hai đường thẳng cùng vuông góc với một đường thẳng thì song song.\nDùng thế nào: $AH\perp BC$, $CH\perp AB$.\nLàm chi tiết:\n• tứ giác có các cặp cạnh đối song song là hình bình hành`],
+      [R`$OK$ là đường trung bình của $\triangle BB'C$ nên $B'C=2OK$, suy ra $AH=2OK$.`,R`Công thức dùng: đường trung bình của tam giác bằng nửa cạnh đáy.\nDùng thế nào: $O$, $K$ là trung điểm của $BB'$, $BC$.\nLàm chi tiết:\n• $AH=B'C=2OK$`],
+      [R`$OK\perp BC$, $BK=${o.h}$ cm nên $OK=\sqrt{${o.Rr}^2-${o.h}^2}=${o.ok}$ cm, $AH=${2*o.ok}$ cm.`,R`Công thức dùng: đường kính đi qua trung điểm dây thì vuông góc với dây; định lí Pythagore.\nDùng thế nào: tam giác $OKB$ vuông tại $K$, $OB=${o.Rr}$ cm.\nLàm chi tiết:\n• $${o.Rr*o.Rr}-${o.h*o.h}=${o.ok*o.ok}$, $OK=${o.ok}$`]],R`$AH=${2*o.ok}$ cm.`),fig:figTron(true)}};
+  /* ND7 – Câu 3c: bán kính đường tròn ngoại tiếp AEF, AD lớn nhất (VDC) */
+  MAU.ND7=r=>{const o=CORE.tron(r);const hoi=pick(r,['r','ad']);const ans=hoi==='r'?o.ok:o.Rr+o.ok;
+    return{t:'num',md:'VDC',q:DEH.replace('$(O;R)$',R`$(O;\,${o.Rr}\text{ cm})$`).replace('dây cung $BC$',R`dây cung $BC=${o.BC}$ cm`)+(hoi==='r'?' Tính bán kính đường tròn ngoại tiếp tam giác $AEF$ (cm).\n✍ Điền bán kính.':' Khi diện tích tam giác $AEF$ lớn nhất, tính độ dài đường cao $AD$ (cm).\n✍ Điền độ dài $AD$.'),a:String(ans),
+      gy:hoi==='r'?'Đường tròn ngoại tiếp tam giác $AEF$ có đường kính $AH$, và $AH=2OK$.':'$S_{AEF}=\\cos^2\\widehat{BAC}\\cdot S_{ABC}$, góc $BAC$ không đổi; $AD\\le AK\\le AO+OK$.',
+      lg:lg2(hoi==='r'?R`Đường tròn đi qua $A$, $E$, $F$ là đường tròn đường kính $AH$.`:R`Quy về tìm $AD$ lớn nhất.`,hoi==='r'?[
+        [R`$\widehat{AEH}=\widehat{AFH}=90^\circ$ nên đường tròn ngoại tiếp $\triangle AEF$ có đường kính $AH$, bán kính $\dfrac{AH}{2}=OK$.`,R`Công thức dùng: hai điểm nhìn đoạn $AH$ dưới góc vuông; $AH=2OK$ (kẻ đường kính $BB'$, $AHCB'$ là hình bình hành).\nDùng thế nào: bán kính bằng nửa đường kính.\nLàm chi tiết:\n• $\dfrac{AH}{2}=\dfrac{2OK}{2}=OK$`],
+        [R`$OK=\sqrt{${o.Rr}^2-${o.h}^2}=${o.ok}$ (cm).`,R`Công thức dùng: định lí Pythagore trong tam giác $OKB$ vuông tại $K$.\nDùng thế nào: $OB=${o.Rr}$, $BK=${o.h}$.\nLàm chi tiết:\n• $${o.Rr*o.Rr}-${o.h*o.h}=${o.ok*o.ok}$`]]:[
+        [R`$\triangle AEF\backsim\triangle ABC$ tỉ số $\cos\widehat{BAC}$ không đổi, nên $S_{AEF}=\cos^2\widehat{BAC}\cdot S_{ABC}$ lớn nhất khi $AD$ lớn nhất.`,R`Công thức dùng: tỉ số diện tích hai tam giác đồng dạng bằng bình phương tỉ số đồng dạng.\nDùng thế nào: $\dfrac{AE}{AB}=\cos\widehat{BAC}$; góc nội tiếp chắn cung $BC$ cố định.\nLàm chi tiết:\n• $S_{ABC}=\dfrac12 BC\cdot AD$`],
+        [R`$AD\le AK\le AO+OK=${o.Rr}+${o.ok}=${o.Rr+o.ok}$ (cm), dấu bằng khi $A$ là điểm chính giữa cung lớn $BC$.`,R`Công thức dùng: đường vuông góc ngắn hơn đường xiên; bất đẳng thức tam giác.\nDùng thế nào: $OK=\sqrt{${o.Rr}^2-${o.h}^2}=${o.ok}$.\nLàm chi tiết:\n• $D$ trùng $K$, $O$ thuộc đoạn $AK$`]],
+        hoi==='r'?R`Bán kính bằng $${o.ok}$ cm.`:R`$AD=${o.Rr+o.ok}$ cm.`),fig:figTron(false)}};
+  /* ND8 – Câu 4: khẳng định đúng/sai về bất đẳng thức abc = 1 (VDC) */
+  const K4=[[R`Đặt $x=\dfrac1a$, $y=\dfrac1b$, $z=\dfrac1c$ thì $\dfrac{1}{a^3(b+c)}=\dfrac{x^2}{y+z}$.`,true,R`$\dfrac{1}{a^3(b+c)}=\dfrac{x^3}{\frac1y+\frac1z}=\dfrac{x^3yz}{y+z}=\dfrac{x^2}{y+z}$ vì $xyz=1$.`],
+    [R`Đặt $x=\dfrac1a$, $y=\dfrac1b$, $z=\dfrac1c$ thì $\dfrac{1}{a^3(b+c)}=\dfrac{x^3}{y+z}$.`,false,R`Đúng phải là $\dfrac{x^3yz}{y+z}=\dfrac{x^2}{y+z}$ (dùng $xyz=1$).`],
+    [R`Giá trị nhỏ nhất của $P$ bằng $3$.`,false,R`$P\ge\dfrac{x+y+z}{2}\ge\dfrac32$, dấu bằng khi $a=b=c=1$, nên giá trị nhỏ nhất là $\dfrac32$.`],
+    [R`$\dfrac{x^2}{y+z}+\dfrac{y+z}{4}\ge x$ với mọi $x,y,z>0$.`,true,R`Theo Cô-si: $\dfrac{x^2}{y+z}+\dfrac{y+z}{4}\ge 2\sqrt{\dfrac{x^2}{4}}=x$.`],
+    [R`Dấu bằng của bất đẳng thức $P\ge\dfrac32$ xảy ra khi $a=b=c=1$.`,true,R`Khi $a=b=c=1$: mỗi số hạng bằng $\dfrac12$, tổng bằng $\dfrac32$.`]];
+  MAU.ND8=r=>{const k=pick(r,K4);return{t:'tf',md:'VDC',q:R`Cho các số thực dương $a,b,c$ thỏa mãn $abc=1$ và $P=\dfrac{1}{a^3(b+c)}+\dfrac{1}{b^3(c+a)}+\dfrac{1}{c^3(a+b)}$.`+'\nKhẳng định: '+k[0],a:k[1],gy:'Đổi biến nghịch đảo rồi dùng Cô-si "thêm bớt".',
+    lg:lg2('Đổi biến $x=\\dfrac1a$, $y=\\dfrac1b$, $z=\\dfrac1c$ ($xyz=1$).',[[k[2],R`Công thức dùng: Cô-si $u+v\ge 2\sqrt{uv}$; $x+y+z\ge 3\sqrt[3]{xyz}$.\nDùng thế nào: cộng ba bất đẳng thức $\dfrac{x^2}{y+z}+\dfrac{y+z}{4}\ge x$.\nLàm chi tiết:\n• $P\ge\dfrac{x+y+z}{2}\ge\dfrac32$`]],'Khẳng định trên '+(k[1]?'ĐÚNG':'SAI')+'.')}};
+
+  const SRC='Đề KS HSG lần 2 Toán 9 THCS Nguyễn Đại Năng (Hải Phòng) 2026-2027';
+  const DS=[
+    {id:'ND1',c:7,lv:7,tag:'9|Chương VIII. Xác suất của biến cố trong một số mô hình xác suất đơn giản|Bài 26. Xác suất của biến cố liên quan tới phép thử|9.26.1 Tính xác suất bằng định nghĩa cổ điển|VD|cảnh giới 8|'+SRC},
+    {id:'ND2',c:5,lv:4,tag:'9|Chương VI. Hàm số y = ax² (a ≠ 0). Phương trình bậc hai một ẩn|Bài 21. Giải bài toán bằng cách lập phương trình|9.21.5 Bài toán chia đều khi số người thay đổi (góp tiền, chia hàng)|TH|cảnh giới 5|'+SRC},
+    {id:'ND3',c:2,lv:7,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 101. Chuyên đề 1. Biểu thức chứa căn|9.101.4 Tính giá trị biểu thức chứa căn có điều kiện ràng buộc|VD|cảnh giới 8|'+SRC},
+    {id:'ND4',c:2,lv:9,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 102. Chuyên đề 2. Phương trình và hệ phương trình|9.102.1 Phương trình vô tỉ|VDC|cảnh giới 10|'+SRC},
+    {id:'ND5',c:8,lv:4,tag:'9|Chương IX. Đường tròn ngoại tiếp và đường tròn nội tiếp|Bài 29. Tứ giác nội tiếp|9.29.2 Chứng minh tứ giác nội tiếp|TH|cảnh giới 5|'+SRC},
+    {id:'ND6',c:8,lv:7,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 106. Chuyên đề 6. Hình học phẳng|9.106.6 Hệ thức trực tâm – tâm đường tròn ngoại tiếp (AH = 2OK)|VD|cảnh giới 8|'+SRC},
+    {id:'ND7',c:8,lv:9,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 106. Chuyên đề 6. Hình học phẳng|9.106.4 Cực trị hình học|VDC|cảnh giới 10|'+SRC},
+    {id:'ND8',c:1,lv:9,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 104. Chuyên đề 4. Bất đẳng thức và cực trị|9.104.1 AM-GM, điểm rơi|VDC|cảnh giới 10|'+SRC}];
+  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports.ND={MAU,DS,CORE,figTron,frac,lg2};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
+    if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
+})();

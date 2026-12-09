@@ -578,3 +578,38 @@ module.exports = { M, NG, DE: 'B' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=1;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 288 (10/12/2026): ĐỀ KHẢO SÁT HSG TOÁN 9 LẦN 2 THCS NGUYỄN ĐẠI NĂNG (HẢI PHÒNG) 2026-2027 – 2 mẫu ND9 (số chính phương 2^n + 3^n), ND10 (bảng ô vuông ±1) vào bí cảnh HSG THCS – Số học; lời giải 2 tầng ⟦…⟧, không ⇔ ⇒ ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  const MAU={};
+  /* ND9 – Câu 5a: số dư của 2^n + 3^n (VD) */
+  MAU.ND9=r=>{const n=ri(r,50,2026);const le=n%2===1;const m=le?3:5;const k=le?(n-1)/2:n/2;const du=le?2:(k%2===0?2:3);
+    return{t:'num',md:'VD',q:R`Tìm số dư khi chia $2^{${n}}+3^{${n}}$ cho $${m}$.`+'\n✍ Điền số dư.',a:String(du),
+      gy:le?'Với $n$ lẻ: $2^n=2\\cdot 4^k$ và $4$ chia $3$ dư $1$.':'Với $n=2k$: $2^n+3^n=4^k+9^k$, mà $4$ và $9$ chia $5$ đều dư $4$ (tức là $-1$).',
+      lg:lg2('Số chính phương chia $3$ chỉ dư $0$; $1$, chia $5$ chỉ dư $0$; $1$; $4$ – từ đó $2^n+3^n$ không là số chính phương.',le?[
+        [R`$${n}=2\cdot ${k}+1$ nên $2^{${n}}=2\cdot 4^{${k}}$ chia $3$ dư $2$.`,R`Công thức dùng: $4$ chia $3$ dư $1$ nên $4^{${k}}$ chia $3$ dư $1$.\nDùng thế nào: nhân với $2$.\nLàm chi tiết:\n• $2\cdot 1=2$`],
+        [R`$3^{${n}}$ chia hết cho $3$, nên $2^{${n}}+3^{${n}}$ chia $3$ dư $2$.`,R`Công thức dùng: số dư của tổng bằng số dư của tổng các số dư.\nDùng thế nào: $2+0=2$.\nLàm chi tiết:\n• số dư là $2$`]]:[
+        [R`$${n}=2\cdot ${k}$ nên $2^{${n}}+3^{${n}}=4^{${k}}+9^{${k}}$.`,R`Công thức dùng: $a^{2k}=(a^2)^k$.\nDùng thế nào: $2^2=4$, $3^2=9$.\nLàm chi tiết:\n• $k=${k}$`],
+        [R`$4\equiv -1$, $9\equiv -1\pmod 5$ nên $4^{${k}}+9^{${k}}\equiv 2\cdot(-1)^{${k}}\pmod 5$, chia $5$ dư $${du}$.`,R`Công thức dùng: $a\equiv b\pmod m$ thì $a^k\equiv b^k\pmod m$.\nDùng thế nào: $k=${k}$ ${k%2===0?'chẵn nên $(-1)^k=1$':'lẻ nên $(-1)^k=-1$'}.\nLàm chi tiết:\n• ${k%2===0?'$2\\cdot 1=2$':'$2\\cdot(-1)=-2$, chia $5$ dư $3$'}`]],R`Số dư là $${du}$.`)}};
+  /* ND10 – Câu 5b: bảng ô vuông ghi ±1 (VDC) */
+  const K5=[[R`Tích $a_1a_2\cdots a_n$ bằng tích $b_1b_2\cdots b_n$.`,true,R`Cả hai tích đều bằng tích $T$ của tất cả các số trong bảng (mỗi ô được tính đúng một lần).`],
+    [R`Trong $2n$ số $a_1,\dots,a_n,b_1,\dots,b_n$ có một số chẵn số bằng $-1$.`,true,R`Tích của $2n$ số đó bằng $T^2=1$ nên số thừa số bằng $-1$ là số chẵn.`],
+    [R`Có thể ghi các số sao cho $S=0$.`,false,R`$S=2n-4m$ với $2m$ là số các số bằng $-1$; $S=0$ thì $4m=2n$, vô lí vì $n$ lẻ.`],
+    [R`$S$ chia cho $4$ dư $2$.`,true,R`$S=2n-4m$ và $2n$ chia $4$ dư $2$ (vì $n$ lẻ).`],
+    [R`$S$ luôn là số dương.`,false,R`Nếu mọi ô đều bằng $-1$ thì mọi $a_i$, $b_j$ bằng $-1$ (vì $n$ lẻ), khi đó $S=-2n<0$.`]];
+  MAU.ND10=r=>{const n=pick(r,[2021,2023,2025,2027,2029,2031,2033,99,101,999]);const k=pick(r,K5);
+    return{t:'tf',md:'VDC',q:R`Trong mỗi ô của bảng ô vuông kích thước $${n}\times ${n}$ người ta ghi một trong hai số $1$ hoặc $-1$. Gọi $a_i$ là tích các số ở hàng thứ $i$, $b_j$ là tích các số ở cột thứ $j$ và $S=a_1+\dots+a_{${n}}+b_1+\dots+b_{${n}}$ (ở đây $n=${n}$).`+'\nKhẳng định: '+k[0],a:k[1],
+      gy:'Xét tích của tất cả các $a_i$, $b_j$.',lg:lg2('Bất biến: tích các tích hàng bằng tích các tích cột.',[[k[2],R`Công thức dùng: tích các $a_i$ và tích các $b_j$ cùng bằng $T$; tổng của $k$ số $\pm1$ có $2m$ số $-1$ bằng $k-4m$.\nDùng thế nào: $k=2n=${2*n}$.\nLàm chi tiết:\n• $S=${2*n}-4m$, mà $${2*n}$ không chia hết cho $4$`]],'Khẳng định trên '+(k[1]?'ĐÚNG':'SAI')+'.')}};
+  const SRC='Đề KS HSG lần 2 Toán 9 THCS Nguyễn Đại Năng (Hải Phòng) 2026-2027';
+  const DS=[{id:'ND9',lv:7,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 33. Số học nâng cao (HSG)|9.33.5 Số chính phương|VD|cảnh giới 8|'+SRC},
+    {id:'ND10',lv:9,tag:'9|Chương XI. Chuyên đề: Luyện thi học sinh giỏi|Bài 107. Chuyên đề 7. Tổ hợp|9.107.2 Bất biến, cực hạn|VDC|cảnh giới 10|'+SRC}];
+  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports.NDH={MAU,DS};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="hsg";
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;const c=0;
+    if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
+})();
