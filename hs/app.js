@@ -173,6 +173,8 @@
 
   /* =================== KHUNG APP =================== */
   const MUC = [
+    { k: "home", i: "🏠", t: "Trang chủ" },      // bản 268: thầy dặn đưa Trang chủ lên trên cùng, trên Làm đề thi VIP
+    { sep: 1 },
     { k: "vip", i: "👑", t: "Làm đề thi VIP" },
     { k: "bc", i: "📊", t: "Báo cáo đề VIP" },
     { k: "kp", i: "🛠", t: "Khắc phục lỗi sai đề VIP" },
@@ -184,9 +186,7 @@
     { k: "hsa", i: "🧭", t: "Luyện HSA", ten: "HSA", dai: "Đánh giá năng lực ĐHQG Hà Nội (HSA)" },
     { k: "tsa", i: "🧠", t: "Luyện TSA", ten: "TSA", dai: "Đánh giá tư duy ĐH Bách khoa Hà Nội (TSA)" },
     { k: "spt", i: "🎓", t: "Luyện SPT", ten: "SPT", dai: "Đánh giá năng lực ĐH Sư phạm Hà Nội (SPT)" },
-    { k: "vact", i: "🏙", t: "Luyện V-ACT", ten: "V-ACT", dai: "Đánh giá năng lực ĐHQG TP.HCM (V-ACT)" },
-    { sep: 1 },
-    { k: "home", i: "🏠", t: "Trang chủ" }
+    { k: "vact", i: "🏙", t: "Luyện V-ACT", ten: "V-ACT", dai: "Đánh giá năng lực ĐHQG TP.HCM (V-ACT)" }
   ];
   const HOME = [
     { k: "ghk1", t: "Đề GHK1", de: 1 }, { k: "hk1", t: "Đề HK1", de: 1 }, { k: "ghk2", t: "Đề GHK2", de: 1 }, { k: "hk2", t: "Đề HK2", de: 1 },

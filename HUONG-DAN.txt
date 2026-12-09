@@ -1,3 +1,9 @@
+BẢN 268 (09/12/2026): APP HỌC SINH VIP – ĐƯA "TRANG CHỦ · TOÁN <LỚP>" LÊN TRÊN CÙNG THANH MENU (THẦY DẶN)
+  • Thứ tự menu mới: 🏠 Trang chủ · Toán <lớp> → (vạch ngăn) → 👑 Làm đề thi VIP → 📊 Báo cáo đề VIP → 🛠 Khắc phục lỗi sai → 📗 BTVN → 📕 Đáp án BTVN
+    → 🌌 Game → 📐 Công thức toán → (vạch ngăn) → Luyện HSA / TSA / SPT / V-ACT. Mở app vẫn vào thẳng mục Làm đề thi VIP như cũ.
+  • Sửa mảng MUC trong app học sinh (thư mục hs); hs/index.html gọi app.js?v=268.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 267 (09/12/2026): CHỈNH CÂU CÂY CẦU QUA SÔNG (L12-003899, Toán 12 Đề số 01 – Phần 3 Câu 6) CHO LỜI GIẢI CHẶT CHẼ – THẦY NHẮN "XỬ LÝ CHO CHUẨN, CÓ THỂ THAY DỮ KIỆN"
   • Đổi bờ đối diện thành y = 12 − (x − 12)²/4 (parabol quay bề lõm xuống): hai tiếp tuyến song song y = 2x − 3 và y = 2x − 8 kẹp cả con sông,
     nên mọi cây cầu dài ít nhất √5 (khoảng cách hai đường thẳng song song); dấu bằng tại C(6; 9), B(8; 8) thẳng hàng với A(4; 10). Đáp số giữ 224 m.
