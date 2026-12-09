@@ -1,3 +1,15 @@
+BẢN 291 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 02. PHƯƠNG TRÌNH LƯỢNG GIÁC – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 68 câu gốc L11-003500 → L11-003567 (48 TN, 10 đúng/sai, 10 trả lời ngắn; không nhân bản theo lời thầy):
+     Lớp 11 Chương I (Bài 1–4): góc lượng giác, công thức lượng giác, hàm số lượng giác, phương trình lượng giác cơ bản và mô hình thực tế.
+     Bỏ 2 câu trùng kho: Câu 19 (TXĐ y = tan x – trùng L11-000403), Câu 29 (sin x = 1, đề BGD 2025 – trùng L12-000043).
+     Nguồn: Câu 30 "Trích đề TN THPT 2026 – Bộ GD&ĐT", câu [NBV] "Phát triển từ đề TN THPT 2026 – Bộ GD&ĐT".
+     13 tiểu dạng mới: 11.1.7.1, 11.4.2.1, 11.4.5.2–11.4.5.4, 11.4.6.5–11.4.6.6, 11.4.8.4–11.4.8.7, 11.4.9.1–11.4.9.2 – đã thêm ở sheet dạng toán
+     (LỚP 11 Lượng giác Dạng 26–37, LTĐH-TNTHPT Chuyên đề 1 Dạng 10–12), tab Dạng toán của kho, dang.json.
+     bank11 (7354 câu), hinh11 (11 hình đề vẽ lại TikZ: câu 27, 53, 54, 55, 57, 59, 60, 63, 67, 68, 69), dang mã hoá lại (app/d/*.bin); dem.json; app.js?v=291.
+  2) Game Vạn Giới Toán Tiên: 68 mẫu ở assets/vgtt/11.js – Chương I; NB/TH cảnh giới 2/4, VD 8;
+     câu đúng/sai bốc 1 ý; lời giải 2 tầng ⟦…⟧; hình PNG assets/vgtt/img/nbv02/. VER 58, tro-choi.js?v=291.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 290 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 01. PHƯƠNG TRÌNH, HỆ PHƯƠNG TRÌNH, BẤT PHƯƠNG TRÌNH ĐẠI SỐ – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 54 câu gốc L10-002502 → L10-002555 (11 TN, 10 đúng/sai, 33 trả lời ngắn; không nhân bản theo lời thầy):
      hệ bất phương trình bậc nhất hai ẩn, bài toán tối ưu (cả nghiệm nguyên), hệ ba ẩn thực tế, hàm bậc hai, dấu tam thức. Nguồn: câu đề BGD
