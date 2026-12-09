@@ -1,3 +1,11 @@
+BẢN 265 (09/12/2026): FILE THẦY GỬI "TÂM TỈ CỰ VÀ ỨNG DỤNG TỌA ĐỘ OXYZ" (10 BÀI) LÊN APP GIÁO VIÊN + GAME – THẦY DẶN KHÔNG NHÂN BẢN
+  1) App Giáo viên: thêm 10 câu lớp 12 – Chương II, Bài 8 (L12-003880 → L12-003889), mỗi câu lời giải từng Bước + Kết luận:
+     dạng 12.8.7.10 (4 câu), 12.8.7.13 (2 câu), 12.8.7.9 (2 câu), 12.8.7.6 (2 câu). Bổ sung vào dang.json 4 tiểu dạng kho đã có mà app còn thiếu:
+     12.8.7.12, 12.8.7.13, 12.8.7.14, 12.8.7.15. Mã hoá lại kho; dem.json: 26 389 câu. app/index.html: app.js?v=265.
+  2) Game Vạn Giới Toán Tiên: 10 mẫu lớp 12 Chương II (6 câu VD ở cảnh giới 8, 4 câu VDC ở cảnh giới 10), trả lời ngắn, lời giải 2 tầng.
+     tro-choi.js VER = "38"; các trang gọi tro-choi.js?v=265.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 264 (09/12/2026): BÀI THẦY GỬI PDF "LỰC CĂNG BA SỢI DÂY TREO ĐÈN" LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "NHÂN 5"
   1) App Giáo viên: thêm 6 câu lớp 12 – Chương II, Bài 8, tiểu dạng MỚI 12.8.10.1 "Lực căng dây, cân bằng lực › Vật treo bởi ba sợi dây có
      điểm neo cho trước trên trần" (đã thêm vào dang.json và tab Dạng toán của kho): L12-003875 (S(0;0;2), A(1;0;4), B(0;2;4), C(−2;−1;4), P = 70 N
