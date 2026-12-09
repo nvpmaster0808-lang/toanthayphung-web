@@ -1,3 +1,10 @@
+BẢN 276 (09/12/2026): ĐỀ DỰ ĐOÁN TSA 2027 SỐ 14 – GIẢI, NHÂN BẢN 2, LÊN KHO + APP GIÁO VIÊN + GAME
+  - App Giáo viên: thêm 118 câu (40 câu gốc đề TSA số 14 – trừ câu 4, câu 30 gốc để Ẩn – + 80 bản nhân = đề TSA số 10, 11) vào bank10, bank11_3, bank12_4;
+    7 dạng mới 12.20.23–25, 12.21.6–9; 20 hình đề (hinh12_4); đã mã hoá lại kho (app/d/*.bin), app.js?v=276.
+  - Game Vạn Giới Toán Tiên: Hỗn Độn Giới › bí cảnh TSA thêm 40 mẫu (mỗi mẫu bốc 1 trong các bản đã kiểm, lời giải 2 tầng ⟦…⟧),
+    hình ở assets/vgtt/img/tsa14/; VER 46, tro-choi.js?v=276.
+  - Luyện đề online: TSA-TOAN-10 (40 câu) – dữ liệu ở Sheet, không cần sửa code.
+
 BẢN 275 (09/12/2026): ẢNH THẦY GỬI – 19 CÂU VD–VDC HK1 TOÁN 12 (KHÔNG NHÂN BẢN), MỖI CÂU ĐỀU CÓ HÌNH VẼ CHUẨN
   Bộ [HXN] (robot – hành lang, gấp tứ diện từ tam giác đều, con bọ đổi hướng 8 lần, cây cầu EF, bờ sông – quốc lộ, lưới 24 ô 0/1)
   + 10 đề ôn tập HK1 Toán 12 (tàu trôi y = (x² + 3)/(x − 1), mái che bậc ba, tô màu ngôi sao 5 cánh, zipline, tàu – xy = 12,
