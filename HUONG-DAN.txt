@@ -1,3 +1,14 @@
+BẢN 290 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 01. PHƯƠNG TRÌNH, HỆ PHƯƠNG TRÌNH, BẤT PHƯƠNG TRÌNH ĐẠI SỐ – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 54 câu gốc L10-002502 → L10-002555 (11 TN, 10 đúng/sai, 33 trả lời ngắn; không nhân bản theo lời thầy):
+     hệ bất phương trình bậc nhất hai ẩn, bài toán tối ưu (cả nghiệm nguyên), hệ ba ẩn thực tế, hàm bậc hai, dấu tam thức. Nguồn: câu đề BGD
+     ghi "Trích đề TN THPT 2026/2025 – Bộ GD&ĐT", câu phát triển ghi "Phát triển từ đề TN THPT 2026 – Bộ GD&ĐT".
+     14 tiểu dạng mới: 10.4.2.1, 10.4.4.1, 10.4.6.4–10.4.6.8 (Bài 4), 10.103.5.1–10.103.5.7 (hệ ba ẩn thực tế) – đã thêm ở sheet dạng toán
+     (LỚP 10 BPT Dạng 8–14, HSG Chuyên đề 3 Dạng 35–41, LTĐH-TNTHPT Chuyên đề 4 Dạng 5–7), tab Dạng toán của kho, dang.json.
+     bank10 (4360 câu), hinh10 (3 hình đề câu 35, 40, 42), dang mã hoá lại (app/d/*.bin); dem.json; app.js?v=290.
+  2) Game Vạn Giới Toán Tiên: 54 mẫu ở assets/vgtt/10.js – Ch.II (49, gồm cả hệ ba ẩn), Ch.IV (1), Ch.VI (4); NB/TH cảnh giới 2/4, VD 8, VDC 10;
+     câu đúng/sai bốc 1 ý; lời giải 2 tầng ⟦…⟧; hình PNG assets/vgtt/img/nbv01/. VER 57, tro-choi.js?v=290.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 289 (10/12/2026): ĐỀ CHỌN HSG TỈNH TOÁN THCS SỞ GD&ĐT HƯNG YÊN 2026-2027 – WEB + KHO + APP GIÁO VIÊN + GAME
   1) Web: Đề HSG cấp tỉnh số 10 – Toán 9 (PDF đề, đáp án có biểu điểm, dãn dòng công khai) + bản làm online 14 câu
      (Phần III điền số: 1.1, 1.2, 2.1, 2.2, 3.1a, 3.1b, 4.1, 4.2b, 6.1; Phần IV tự chấm từng bước: 3.2, 4.2a, 5.1, 5.2, 6.2; hình hiện thành ảnh).
