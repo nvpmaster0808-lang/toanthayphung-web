@@ -1,3 +1,11 @@
+BẢN 283 (10/12/2026): ẢNH THẦY GỬI ĐỢT 23H30 + 23H45 – ĐỀ ÔN HK1 TOÁN 12 (TỔ TOÁN THPT THỦ ĐỨC, ĐỀ THAM KHẢO KTĐK CUỐI HK1) + ĐỀ SƯU TẦM CHỌN LỌC THÁNG 12 (KHÔNG NHÂN BẢN)
+  1) Kho chung + App Giáo viên: 13 câu gốc L12-004231 → 004242, L11-002861 (Nhân bản = Không), 10 hình đề vẽ lại chuẩn.
+     Bổ sung 12.5.2.9, 12.5.7.2 vào dang.json của app (đã có trong tab Dạng toán của kho). bank11_3/bank12_4, hinh, dang mã hoá lại; app.js?v=283.
+     Bỏ vì trùng kho: tấm bìa 30×80 (L12-000762), đèn tròn 15√3 N (L12-002964), đa giác 39 đỉnh (L10-001272), lục giác 40 cm (L12-002962),
+     balo – chậu bi – bida (đã nạp bản 282); câu 3 đề Thủ Đức bị cắt mất đề nên chưa nạp.
+  2) Game Vạn Giới Toán Tiên: 13 mẫu (lớp 11: 1, lớp 12: 12), lời giải 2 tầng + Xem chi tiết, hình ở assets/vgtt/img/d0912b/. VER 51, ?v=283.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 282 (09/12/2026): ẢNH THẦY GỬI ĐỢT 23H – 10 ĐỀ ÔN TẬP KIỂM TRA HK1 TOÁN 12 + BỘ [HXN] (KHÔNG NHÂN BẢN) – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 26 câu gốc L12-004201 → 004216, L11-002851 → 002854, L10-002351 → 002356 (Nhân bản = Không), 19 hình đề vẽ lại chuẩn.
      4 tiểu dạng mới: 12.5.1.20 (gấp tấm bìa chữ nhật thành chóp S.MNPQ), 12.5.1.21 (cắt dây uốn tam giác vuông cân + nửa hình tròn),

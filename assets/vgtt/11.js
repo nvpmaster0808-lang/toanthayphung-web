@@ -8215,3 +8215,15 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 283 (09/12/2026): ẢNH THẦY GỬI ĐỢT 23H30 + 23H45 – ĐỀ ÔN HK1 TOÁN 12 (THỦ ĐỨC, ĐỀ THAM KHẢO KTĐK) + ĐỀ SƯU TẦM THÁNG 12 – 1 mẫu lớp 11, không nhân bản, lời giải 2 tầng (nút Xem chi tiết), hình PNG ở assets/vgtt/img/d0912b/ ==== */
+(function(){"use strict";
+  function mk(x,r){
+    if(x.t==='ds'){const i=Math.floor(r()*4)%4,ok=x.a[i]==='Đ';const st=x.steps.slice(0,i+1).map((s,j)=>'Bước '+(j+1)+': '+s);
+      return{t:'tf',q:x.q+'\nKhẳng định: '+x.y[i],a:ok,lg:'Phân tích: '+x.pt+'\n'+st.join('\n')+'\nKết luận: Khẳng định trên '+(ok?'ĐÚNG':'SAI')+'.',gy:x.gy||'',fig:x.fig||'',tag:x.tag};}
+    return{t:'num',q:x.q,a:x.a,lg:'Phân tích: '+x.pt+'\n'+x.steps.map((s,j)=>'Bước '+(j+1)+': '+s).join('\n')+'\nKết luận: '+x.kl,gy:x.gy||'',fig:x.fig||'',tag:x.tag};}
+  const DS=[{"id": "L11-002861", "c": 6, "lv": 6, "tag": "11|Chương VII. Quan hệ vuông góc trong không gian|Bài 27. Thể tích|11.27.1|VD|cảnh giới 7|", "q": "Một chiếc đèn lồng Trung thu thiết kế dưới dạng hình tứ diện đều có cạnh bằng $12\\sqrt6$. Biết rằng bóng đèn ở vị trí điểm bên trong đèn lồng có khoảng cách tới ba trong bốn mặt của đèn lồng lần lượt là $2;6;11$. Tính khoảng cách từ bóng đèn đến mặt còn lại của đèn lồng.", "pt": "Chia tứ diện thành $4$ khối chóp đỉnh $I$ (bóng đèn), đáy là $4$ mặt bằng nhau: tổng khoảng cách từ $I$ đến $4$ mặt bằng chiều cao tứ diện.", "steps": ["$V_{ABCD}=V_{IBCD}+V_{IACD}+V_{IABD}+V_{IABC}\\Rightarrow\\dfrac13Sh=\\dfrac13S(d_1+d_2+d_3+d_4)\\Rightarrow d_1+d_2+d_3+d_4=h$. ⟦Công thức dùng: $V_{\\text{chóp}}=\\frac13S_{\\text{đáy}}\\cdot h$; bốn mặt tứ diện đều có cùng diện tích $S$.\nLàm chi tiết:\n• Điểm $I$ nằm trong nên bốn khối chóp nhỏ ghép kín khối tứ diện.⟧", "Chiều cao tứ diện đều cạnh $a$: $h=\\dfrac{a\\sqrt6}3=\\dfrac{12\\sqrt6\\cdot\\sqrt6}{3}=24$. ⟦Công thức dùng: tứ diện đều cạnh $a$ có chiều cao $\\frac{a\\sqrt6}{3}$.\nLàm chi tiết:\n• $12\\cdot6:3=24$.⟧", "Khoảng cách còn lại: $24-(2+6+11)=5$. ⟦Làm chi tiết:\n• $2+6+11=19$.⟧"], "kl": "Khoảng cách từ bóng đèn đến mặt còn lại là $5$.", "gy": "Tổng khoảng cách từ điểm trong đến bốn mặt bằng chiều cao.", "t": "num", "a": "5", "fig": "<img class=\"tc-fig\" src=\"/assets/vgtt/img/d0912b/denlong.png\" alt=\"Hình\" style=\"max-width:min(100%,209px);display:block;margin:6px auto\">"}];
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="11";
+  DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
+    if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
+})();
