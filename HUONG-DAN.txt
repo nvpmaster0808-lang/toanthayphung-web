@@ -1,3 +1,12 @@
+BẢN 274 (09/12/2026): SIÊU BÍ KÍP TỔ HỢP – XÁC SUẤT LỚP 10, LỚP 11: TÔ MÀU THẲNG HÀNG / VÒNG TRÒN (THẦY GỬI ẢNH BÀI NGÔI SAO 5 CÁNH)
+  • Lớp 10 – Chương VIII (Bài 23): ⚡ "Tô màu thẳng hàng và tô màu vòng tròn": S_thẳng = k(k−1)^(n−1), S_vòng = (k−1)^n + (−1)^n(k−1),
+    chứng minh ngắn + ví dụ ngôi sao năm cánh 6 miền, 6 màu → 6·1020 = 6120 cách, có hình ngôi sao.
+  • Lớp 10 – Chương IX (Bài 27): ⚡ "Tô màu ngẫu nhiên: xác suất các ô kề nhau đều khác màu" (chia cho k^n; ví dụ ngôi sao: 85/648).
+  • Lớp 11 – Chương VIII (Bài 30): ⚡ "Tô màu ngẫu nhiên thẳng hàng, vòng tròn" theo công thức nhân: ((k−1)/k)^(n−1), vòng ((k−1)^n+(−1)^n(k−1))/k^n.
+  • Thêm 1 dòng vào sơ đồ "Bí kíp" của mỗi chương trên. Đã kiểm vét cạn bằng máy (dãy, vòng với nhiều n, k; ngôi sao = 6120).
+  • hs/cong-thuc.js: dữ liệu ?v=274; hs/index.html gọi cong-thuc.js?v=274. (File PDF công thức từng chương chưa dựng lại.)
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 273 (09/12/2026): ẢNH THẦY GỬI – 20 BÀI (KHÔNG NHÂN BẢN), MỖI BÀI ĐỀU CÓ HÌNH VẼ CHUẨN
   Nguồn: Đấu trường thi thử HK1 Toán 10 – Đề 03 (Phần 2 câu 1–4, Phần 3 câu 1–6), Toán 11 – Đề 03 (Phần 3 câu 2, 3, 6)
          + 7 bài VD–VDC chinh phục điểm 10 cuối kì I (bình nón lật ngược, phương tích – khu đất tròn, ống nước Oxyz, đường trượt nước,
