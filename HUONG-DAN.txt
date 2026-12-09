@@ -1,3 +1,12 @@
+BẢN 282 (09/12/2026): ẢNH THẦY GỬI ĐỢT 23H – 10 ĐỀ ÔN TẬP KIỂM TRA HK1 TOÁN 12 + BỘ [HXN] (KHÔNG NHÂN BẢN) – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 26 câu gốc L12-004201 → 004216, L11-002851 → 002854, L10-002351 → 002356 (Nhân bản = Không), 19 hình đề vẽ lại chuẩn.
+     4 tiểu dạng mới: 12.5.1.20 (gấp tấm bìa chữ nhật thành chóp S.MNPQ), 12.5.1.21 (cắt dây uốn tam giác vuông cân + nửa hình tròn),
+     12.5.1.22 (hình chữ nhật trong tam giác đều cuộn thành trụ), 10.27.1.15 (tô màu đỉnh đa giác đều rồi quay) + bổ sung 12.5.2.10 vào dang.json.
+     Đã thêm ở sheet dạng toán (LỚP 12 Dạng 49–51, LỚP 10 Dạng 26), tab Dạng toán của kho; bank10/bank11_3/bank12_4, hinh, dang mã hoá lại; app.js?v=282.
+     2 câu đã có sẵn trong kho (L12-000421 chậu nước nghiêng, L12-003381 tấm chắn) không nạp lại; câu 15 tàu lượn (ảnh thiếu ý a–d) chưa nạp.
+  2) Game Vạn Giới Toán Tiên: 28 mẫu (lớp 10: 6, lớp 11: 4, lớp 12: 18), lời giải 2 tầng + Xem chi tiết, hình ở assets/vgtt/img/d0912a/. VER 50, ?v=282.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 281 (09/12/2026): ĐỀ KS HSG TOÁN 12 LẦN 2 – CỤM CHUYÊN MÔN SỐ 1 BẮC NINH 2026-2027 (34 CÂU, 120 PHÚT) – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 99 câu = 31 câu gốc (L12-004011 → 004030, L11-002785 → 002795, L10-002328 → 002330; 3 câu đề in sai I.2, I.6, I.18 để Ẩn)
      + 68 bản nhân (nhân bản 2 mọi câu, hàm sinh, kiểm độc lập; bản nhân của 3 câu sai đề đã sửa thành bài đúng).
