@@ -1,3 +1,15 @@
+BẢN 284 (10/12/2026): ĐỀ KHẢO SÁT TOÁN 12 LẦN 1 – CỤM TRƯỜNG THPT HẢI PHÒNG 2026-2027 (22 CÂU, 12–4–6) – WEB + KHO + APP GIÁO VIÊN + GAME
+  1) Web: đề thi thử số 17 (PDF đáp án công khai) + bản làm online 22 câu; sửa lời giải 4 câu Phần I trong tab Luyện đề
+     (không còn nhắc "phương án A/B/C/D" vì web tự đảo phương án).
+  2) Kho chung + App Giáo viên: 62 câu = 22 câu gốc (L12-005301 → 005316, L11-003001 → 003005, L10-002501)
+     + 40 bản nhân (8 câu VD–VDC × 5, hàm sinh, kiểm độc lập). 2 tiểu dạng mới: 12.5.2.11 (lãi trung bình mỗi sản phẩm L(x)=T(x)/(x+n)),
+     10.27.6.4 (chọn ghế trong một hàng – khoảng trống giữa hai ghế liền kề); bổ sung 12.5.1.15–17 (đã có ở kho) vào dang.json của app.
+     Đã thêm ở sheet dạng toán (LỚP 12 Dạng 52, LỚP 10 Dạng 27), tab Dạng toán của kho. bank12_4, bank11_3, bank10, hinh12_4, hinh11_2,
+     hinh10, dang mã hoá lại (app/d/*.bin); dem.json: tổng 26 885 câu; app.js?v=284.
+  3) Game Vạn Giới Toán Tiên: 22 mẫu (lớp 12: 16, lớp 11: 5, lớp 10: 1), mỗi mẫu VD–VDC bốc 1 trong 6 bản (gốc + 5 bản nhân),
+     NB → cảnh giới 3, TH → 5, VD → 8, VDC → 10; lời giải 2 tầng (nút Xem chi tiết); hình ở assets/vgtt/img/hp1227/. VER 52, ?v=284.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 283 (10/12/2026): ẢNH THẦY GỬI ĐỢT 23H30 + 23H45 – ĐỀ ÔN HK1 TOÁN 12 (TỔ TOÁN THPT THỦ ĐỨC, ĐỀ THAM KHẢO KTĐK CUỐI HK1) + ĐỀ SƯU TẦM CHỌN LỌC THÁNG 12 (KHÔNG NHÂN BẢN)
   1) Kho chung + App Giáo viên: 13 câu gốc L12-004231 → 004242, L11-002861 (Nhân bản = Không), 10 hình đề vẽ lại chuẩn.
      Bổ sung 12.5.2.9, 12.5.7.2 vào dang.json của app (đã có trong tab Dạng toán của kho). bank11_3/bank12_4, hinh, dang mã hoá lại; app.js?v=283.
