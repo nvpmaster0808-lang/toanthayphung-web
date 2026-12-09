@@ -1,3 +1,11 @@
+BẢN 271 (09/12/2026): SIÊU BÍ KÍP MỚI – CÔNG THỨC TOÁN LỚP 12, CHƯƠNG IV (TÍCH PHÂN)
+  1) hs/cong-thuc/l12.json, mục 🔥 Bí kíp: thêm 2 SIÊU BÍ KÍP ngay sau "Tam giác đều bo 3 đỉnh theo parabol":
+     ⚡ 23. Parabol tiếp xúc hai cạnh tam giác cân – quy tắc 2 : 1 (Archimedes): S1 = 2/3·S = dh/3, S2 = 1/3·S = dh/6, đỉnh parabol = trung điểm đường cao;
+        hình minh hoạ chuẩn, chứng minh bằng tích phân, 2 ví dụ (biển quảng cáo; parabol y = 4 − x² và hai tiếp tuyến, có hình) lời giải từng bước + kiểm tra bằng tích phân.
+     ⚡ 24. Tam giác vuông cân & ngôi sao 4 cánh parabol trong hình vuông: S1 = d²/6 = c²/3, S2 = d²/12 = c²/6, S_sao = a²/3;
+        hình hình vuông + 4 cung parabol, chứng minh, 2 ví dụ (tam giác vuông cân cạnh 6; viên gạch hoa cạnh 40 cm).
+  2) hs/cong-thuc.js: bí kíp nhận được NHIỀU ví dụ (Ví dụ 1, Ví dụ 2…), mỗi ví dụ có thể kèm hình riêng; V = 271; hs/index.html: cong-thuc.js?v=271.
+
 BẢN 270 (09/12/2026): ẢNH THẦY GỬI – CÂU 22 [HSA EDU] CHÂN ĐẾ CHÓP CỤT KHOÉT MẶT BÊN (giải theo hướng nháp của thầy) LÊN KHO + APP + GAME
   1) App Giáo viên: thêm L12-003909 (đáp án 498 cm³) + 5 bản nhân B1–B5, có hình chóp cụt + mặt cắt "tứ giác cong" theo số liệu từng bản;
      tiểu dạng mới 12.13.3.4 (Chóp cụt khoét mặt bên: thiết diện "tứ giác cong" 4 cung parabol, S = a²/3) trong dang.json.

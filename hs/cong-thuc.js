@@ -7,7 +7,7 @@
    ===================================================================== */
 (function () {
   'use strict';
-  const GOC = '/hs/cong-thuc/', V = '249';
+  const GOC = '/hs/cong-thuc/', V = '271';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const DATA = {}; let KX = null;
   function napKatex() {
@@ -89,6 +89,7 @@
 .ct-it b.t i{font-style:normal;color:#C00000;margin-right:6px}
 .ct-f{overflow-x:auto;overflow-y:hidden;padding:4px 2px;margin:2px 0 6px;background:#F7F9FD;border-radius:10px}
 .ct-f .katex-display{margin:.4em 0}
+.vd-k+.vd-k{margin-top:12px;padding-top:10px;border-top:1px dashed #c9d3e6}
 .ct-hinh{display:flex;justify-content:center;margin:4px 0 8px;padding:6px;background:#fff;border:1px dashed #d7deec;border-radius:12px}.ct-hinh svg{max-width:min(100%,360px);height:auto}
 .ct-nut{display:flex;gap:8px;flex-wrap:wrap}
 .ct-nut button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:800;border:1.5px solid var(--g);color:var(--n);background:#fff}
@@ -167,7 +168,7 @@
   const ht = t => esc(t).replace(/&lt;(\/?)b&gt;/g, '<$1b>');
   const buoc = t => esc(t).replace(/^(Bước\s*\d+\s*:)/, '<b>$1</b>');
   function vdHtml(v, nhan) {
-    return `<div class="de"><b>${nhan || 'Ví dụ.'}</b> ${esc(v.de)}</div><div><b style="color:#0B5394">Lời giải</b></div>${(v.b || []).map(x => `<div class="bu">${buoc(x)}</div>`).join('')}<div class="kl">Kết luận: ${esc(v.kl)}</div>`;
+    return `<div class="de"><b>${nhan || 'Ví dụ.'}</b> ${esc(v.de)}</div>${v.hinh ? `<div class="ct-hinh">${v.hinh}</div>` : ''}<div><b style="color:#0B5394">Lời giải</b></div>${(v.b || []).map(x => `<div class="bu">${buoc(x)}</div>`).join('')}<div class="kl">Kết luận: ${esc(v.kl)}</div>`;
   }
   let ST = { lop: '12', ch: null, tab: 'lt', sdm: '2d', sdi: -1, bkb: '', dgb: '' };
   let ROOT = null;
@@ -236,7 +237,7 @@
         ${tl.map((v, i) => `<div class="dg-tl"><div class="de"><b>✍ Bài tự luyện${tl.length > 1 ? ' ' + (i + 1) : ''}.</b> ${ht(v.de)}</div>${v.hinh ? `<div class="ct-hinh">${v.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="da${i}" aria-expanded="false">🔑 Đáp số</button></div><div class="ct-an kq" data-k="da${i}" hidden>${ht(v.da)}</div></div>`).join('')}
         </div></div>`;
     }
-    function BKIT(x, i) { return `<div class="ct-it bk${x.sieu ? ' sieu' : ''}"><b class="t"><i>${x.sieu ? '⚡' : '🔥'} ${i + 1}.</i>${esc(x.t)}${x.sieu ? '<span class="ct-sieu">SIÊU BÍ KÍP</span>' : ''}</b><div class="ct-f" data-tex="${esc(tach(x.f))}"></div>${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="cm" aria-expanded="false">💡 Chứng minh / nguyên lí</button><button type="button" data-cta="vd" aria-expanded="false">👁 Ví dụ minh hoạ</button></div><div class="ct-an cm" data-k="cm" hidden>${esc(x.cm)}</div><div class="ct-an" data-k="vd" hidden>${vdHtml(x.vd)}</div></div>`; }
+    function BKIT(x, i) { return `<div class="ct-it bk${x.sieu ? ' sieu' : ''}"><b class="t"><i>${x.sieu ? '⚡' : '🔥'} ${i + 1}.</i>${esc(x.t)}${x.sieu ? '<span class="ct-sieu">SIÊU BÍ KÍP</span>' : ''}</b><div class="ct-f" data-tex="${esc(tach(x.f))}"></div>${x.hinh ? `<div class="ct-hinh">${x.hinh}</div>` : ''}<div class="ct-nut"><button type="button" data-cta="cm" aria-expanded="false">💡 Chứng minh / nguyên lí</button><button type="button" data-cta="vd" aria-expanded="false">👁 Ví dụ minh hoạ</button></div><div class="ct-an cm" data-k="cm" hidden>${esc(x.cm)}</div><div class="ct-an" data-k="vd" hidden>${(Array.isArray(x.vd) ? x.vd : [x.vd]).map((v, k, m) => `<div class="vd-k">${vdHtml(v, m.length > 1 ? `Ví dụ ${k + 1}.` : '')}</div>`).join('')}</div></div>`; }
     ROOT.innerHTML = `<div class="ctw"><div class="ct-top"><button type="button" class="bk" data-ctds>◀ Các chương Toán ${esc(ST.lop)}</button></div>
       <div class="ct-h">Chương ${esc(c.so)}. ${esc(c.ten)}</div>
       <div class="ct-tab" role="tablist">${Object.keys(T).map(k => `<button type="button" role="tab" data-ctt="${k}" data-ctc="${ST.ch}" aria-selected="${k === ST.tab}">${T[k]}</button>`).join('')}</div>
