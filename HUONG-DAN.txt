@@ -1,3 +1,17 @@
+BẢN 292 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 03. PHƯƠNG TRÌNH, BẤT PHƯƠNG TRÌNH MŨ VÀ LÔGARIT – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 67 câu gốc L11-003628 → L11-003694 (48 TN, 10 đúng/sai, 9 trả lời ngắn; không nhân bản theo lời thầy):
+     Lớp 11 Chương VI (Bài 18–21): luỹ thừa, lôgarit, hàm số mũ – lôgarit, phương trình – bất phương trình mũ, lôgarit, mô hình thực tế;
+     1 câu đạo hàm hàm lôgarit xếp Chương IX Bài 32.
+     Bỏ 3 câu trùng kho: Câu 2 (= L11-002057), Câu 5 (= L12-001617), Câu 69 (= L12-001421).
+     Nguồn: Câu 15 "Trích đề TN THPT 2026 – Bộ GD&ĐT", Câu 14 "Trích đề TN THPT 2025", Câu 13, 40 "Trích đề minh hoạ TN THPT 2025",
+     câu [NBV] "Phát triển từ đề TN THPT 2026 – Bộ GD&ĐT".
+     9 tiểu dạng mới: 11.19.2.2, 11.19.4.2, 11.20.3.1, 11.21.1.1, 11.21.2.1, 11.21.3.1, 11.21.6.6–11.21.6.8 – đã thêm ở sheet dạng toán
+     (LỚP 11 Mũ và lôgarit Dạng 14–22, LTĐH-TNTHPT Chuyên đề 9 Dạng 6), tab Dạng toán của kho, dang.json.
+     bank11 (7421 câu), hinh11 (3 hình đề vẽ lại TikZ: câu 12, 65, 68), dang mã hoá lại (app/d/*.bin); dem.json; app.js?v=292.
+  2) Game Vạn Giới Toán Tiên: 67 mẫu ở assets/vgtt/11.js – Chương VI (+1 mẫu Chương IX); NB/TH cảnh giới 2/4, VD 8, VDC 10;
+     câu đúng/sai bốc 1 ý; lời giải 2 tầng ⟦…⟧; hình PNG assets/vgtt/img/nbv03/. VER 59, tro-choi.js?v=292.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 291 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 02. PHƯƠNG TRÌNH LƯỢNG GIÁC – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 68 câu gốc L11-003500 → L11-003567 (48 TN, 10 đúng/sai, 10 trả lời ngắn; không nhân bản theo lời thầy):
      Lớp 11 Chương I (Bài 1–4): góc lượng giác, công thức lượng giác, hàm số lượng giác, phương trình lượng giác cơ bản và mô hình thực tế.
