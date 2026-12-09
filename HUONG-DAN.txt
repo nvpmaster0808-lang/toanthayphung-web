@@ -1,3 +1,14 @@
+BẢN 280 (09/12/2026): ĐỀ KHẢO SÁT THÁNG 12 TOÁN 9 THCS TRƯNG VƯƠNG (HÀ NỘI) 2026-2027 – KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: L9-000716 → L9-000726 (11 câu gốc) + 20 bản nhân (I.2b, II.3, III, V × 5, hàm sinh, kiểm độc lập);
+     DẠNG MỚI 9.3.10 "Bài toán sắp xếp dãy, hàng (tích không đổi)" – đã thêm ở sheet dạng toán (LỚP 9 Dạng 13 + LUYỆN THI VÀO 10 Phần 3 Dạng 7),
+     tab Dạng toán của kho và dang.json của app. Dựng lại bank9 kèm 91 câu L9 kho đã có nhưng app còn thiếu (L9-000630 → 000714;
+     5 bản L9-000715-B* hình svg game để lượt dựng sau). bank9 = 1 490 câu; bank9, hinh9, dang đã mã hoá lại (app/d/*.bin); app.js?v=280.
+  2) Game Vạn Giới Toán Tiên – lớp 9: 11 mẫu hàm sinh (Chương I: 1, Chương II: 1, Chương III: 6, Chương V: 3), lời giải 2 tầng ⟦…⟧,
+     không ⇔ ⇒, hình SVG theo số liệu (hoạ tiết vành khuyên, tam giác – đường cao, chuồng chia k ngăn; kiểm nhãn 0 lỗi).
+     NB/TH → cảnh giới 2–5, VD → 8–9, VDC → 10. tro-choi.js VER 48, ?v=280.
+  3) Web: bài offline + online (Luyện đề KS-T12-9-TRUNGVUONG-HN-2627, 13 câu: Phần III + Phần IV tự chấm) – dữ liệu ở Sheet.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 279 (09/12/2026): ĐỀ THAM KHẢO CUỐI KỲ 1 TOÁN 12 SỞ GD&ĐT PHÚ THỌ 2026-2027 (32 CÂU, 60 PHÚT) – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: L12-003979 → L12-004010 (32 câu gốc: 28 TN, 2 Đ/S, 2 trả lời ngắn) + 20 bản nhân (4 câu VD × 5 bản, hàm sinh, kiểm độc lập).
      2 tiểu dạng mới: 12.7.4.1 (căn phòng hình hộp: bóng đèn, camera, dây điện ngắn nhất – trải phẳng), 12.6.5.1 (độ dài MN qua hệ vectơ gốc SA, SB, SC)

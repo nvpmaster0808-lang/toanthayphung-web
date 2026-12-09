@@ -2961,3 +2961,187 @@ module.exports = { M, NG, DE: 'D' };
   DS.forEach(x => { const m = MAU[x.id]; if (!m) return; const g = r => adapt(m, r, x); g.tag = x.tag;
     if (G["9"] && G["9"][x.c]) G["9"][x.c].lv[x.lv].push(g); else (CHO["9|" + x.c] = CHO["9|" + x.c] || []).push({ lv: x.lv, g }); });
 })();
+
+/* ==== Bản 280 (09/12/2026): ĐỀ KHẢO SÁT THÁNG 12 TOÁN 9 THCS TRƯNG VƯƠNG (HÀ NỘI) 2026-2027 – 11 mẫu hàm sinh (lời giải 2 tầng ⟦…⟧, không ⇔ ⇒), hình SVG theo số liệu ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const NAVY="#1F3864";
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  const vn=x=>String(x).replace('.','{,}');
+  const r2=x=>Math.round(x*100)/100;
+  const fmt2=x=>vn(r2(x).toFixed(2));
+  function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a}
+  function frac(p,q){if(q<0){p=-p;q=-q}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?String(p):R`\dfrac{${p}}{${q}}`}
+  function sq(k){return R`\sqrt{${k}}`}
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  const T=(x,y,s,it,anc)=>`<text x="${x}" y="${y}" dy=".35em" text-anchor="${anc||'middle'}" fill="${NAVY}"${it?' font-style="italic"':''}>${s}</text>`;
+  const SVG=(w,h,body)=>`<svg viewBox="0 0 ${w} ${h}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="13">${body}</svg>`;
+  /* hình chuồng chia k ngăn */
+  function figChuong(k){const W=240,H=80,x0=30,y0=12;let b=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#22D1FD" fill-opacity="0.15" stroke="${NAVY}" stroke-width="1.6"/>`;
+    for(let i=1;i<k;i++){const x=x0+W*i/k;b+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y0+H}" stroke="${NAVY}" stroke-width="1.6"/>`}
+    b+=`<line x1="${x0}" y1="${y0+H+16}" x2="${x0+W}" y2="${y0+H+16}" stroke="${NAVY}" stroke-width="0.8"/>`;
+    b+=`<line x1="${x0}" y1="${y0+H+10}" x2="${x0}" y2="${y0+H+22}" stroke="${NAVY}" stroke-width="0.8"/><line x1="${x0+W}" y1="${y0+H+10}" x2="${x0+W}" y2="${y0+H+22}" stroke="${NAVY}" stroke-width="0.8"/>`;
+    b+=T(x0+W/2,y0+H+31,'y',1)+T(x0-13,y0+H/2,'x',1);return SVG(W+50,H+50,b)}
+  /* hoạ tiết 2n hình quạt đen trắng, có thể cắt tâm */
+  function figQuat(n,cut){const cx=80,cy=80,Rr=66,rr=cut?Math.round(66*cut):0;let b='';const N=2*n;
+    for(let i=0;i<N;i+=2){const a1=2*Math.PI*(i+1)/N,a2=2*Math.PI*(i+2)/N;
+      const p=(a,rad)=>[ (cx+rad*Math.cos(a)).toFixed(1),(cy-rad*Math.sin(a)).toFixed(1)];
+      const A=p(a1,Rr),B=p(a2,Rr);
+      if(rr){const C=p(a2,rr),D=p(a1,rr);b+=`<path d="M${D} L${A} A${Rr} ${Rr} 0 0 0 ${B} L${C} A${rr} ${rr} 0 0 1 ${D} Z" fill="#222"/>`}
+      else b+=`<path d="M${cx},${cy} L${A} A${Rr} ${Rr} 0 0 0 ${B} Z" fill="#222"/>`;}
+    b+=`<circle cx="${cx}" cy="${cy}" r="${Rr}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`;
+    if(rr)b+=`<circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`;
+    b+=`<circle cx="${cx}" cy="${cy}" r="2" fill="${NAVY}"/>`+((rr&&rr<26)?'':T(cx-9,cy-10,'O',1));return SVG(160,160,b)}
+  /* hình tam giác ABC, đường cao BE, CF, trực tâm H, I trung điểm AH, O trung điểm BC */
+  function figTG(){const P={A:[103,14],B:[20,214],C:[270,214]};
+    const ft=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],t=((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy);return[a[0]+t*dx,a[1]+t*dy]};
+    const E=ft(P.B,P.A,P.C),F=ft(P.C,P.A,P.B),D=ft(P.A,P.B,P.C);
+    const H=[D[0],P.B[1]-(P.B[1]-E[1])*(D[0]-P.B[0])/(E[0]-P.B[0])];const I=[(P.A[0]+H[0])/2,(P.A[1]+H[1])/2],O=[(P.B[0]+P.C[0])/2,P.B[1]];
+    const f=p=>p[0].toFixed(1)+','+p[1].toFixed(1);const L=(p,q,w)=>`<line x1="${p[0].toFixed(1)}" y1="${p[1].toFixed(1)}" x2="${q[0].toFixed(1)}" y2="${q[1].toFixed(1)}" stroke="${NAVY}" stroke-width="${w||1}"/>`;
+    const rI=Math.hypot(P.A[0]-I[0],P.A[1]-I[1]);
+    let b=`<polygon points="${f(P.A)} ${f(P.B)} ${f(P.C)}" fill="none" stroke="${NAVY}" stroke-width="1.6"/>`+L(P.B,E)+L(P.C,F)+L(P.A,D)+L(I,E)+L(O,E)+`<circle cx="${I[0].toFixed(1)}" cy="${I[1].toFixed(1)}" r="${rI.toFixed(1)}" fill="none" stroke="${NAVY}" stroke-width="1"/>`;
+    b+=`<path d="M${P.B[0]},${P.B[1]} A125 125 0 0 1 ${P.C[0]},${P.C[1]}" fill="none" stroke="${NAVY}" stroke-width="0.8" stroke-dasharray="4 3"/>`;
+    for(const p of [H,I,O,E,F])b+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2" fill="${NAVY}"/>`;
+    b+=T(P.A[0],P.A[1]-9,'A',1)+T(P.B[0]-9,P.B[1]+8,'B',1)+T(P.C[0]+9,P.C[1]+8,'C',1)+T(E[0]+11,E[1]-6,'E',1)+T(F[0]-11,F[1],'F',1)+T(H[0]+12,H[1]+19,'H',1)+T(I[0]-11,I[1]+2,'I',1)+T(O[0],O[1]+12,'O',1);
+    return SVG(290,232,b)}
+
+  const MAU={};
+  /* M1 – Bài I.1: rút gọn biểu thức số chứa căn (NB) */
+  MAU.TV1=r=>{const k=pick(r,[2,3,5,6,7]);let m,n;do{m=ri(r,1,6);n=ri(r,1,6)}while(m===n||(m+n)%2);const p=(m+n)/2,A=p*(k+1);
+    return{t:'num',md:'NB',q:R`Rút gọn biểu thức $A=\sqrt{${m*m*k}}+\sqrt{${n*n*k}}+${p===1?'':p}\left(\sqrt{${k}}-1\right)^2$.`+'\n✍ Điền giá trị của $A$.',
+      a:String(A),gy:R`Đưa thừa số ra ngoài dấu căn rồi khai triển bình phương.`,
+      lg:lg2('Đưa thừa số ra ngoài dấu căn, khai triển hằng đẳng thức, các số hạng chứa căn triệt tiêu.',[
+        [R`$\sqrt{${m*m*k}}=${m}\sqrt{${k}}$; $\sqrt{${n*n*k}}=${n}\sqrt{${k}}$.`,R`Công thức dùng: $\sqrt{a^2b}=a\sqrt{b}$ với $a\ge 0$, $b\ge 0$.\nDùng thế nào: tách số dưới dấu căn thành (số chính phương) nhân $${k}$.\nLàm chi tiết:\n• $${m*m*k}=${m*m}\cdot ${k}$ nên $\sqrt{${m*m*k}}=${m}\sqrt{${k}}$\n• $${n*n*k}=${n*n}\cdot ${k}$ nên $\sqrt{${n*n*k}}=${n}\sqrt{${k}}$`],
+        [R`$\left(\sqrt{${k}}-1\right)^2=${k+1}-2\sqrt{${k}}$.`,R`Công thức dùng: $(a-b)^2=a^2-2ab+b^2$.\nDùng thế nào: $a=\sqrt{${k}}$, $b=1$.\nLàm chi tiết:\n• $\left(\sqrt{${k}}\right)^2=${k}$; $2\cdot\sqrt{${k}}\cdot 1=2\sqrt{${k}}$\n• Kết quả $${k}-2\sqrt{${k}}+1=${k+1}-2\sqrt{${k}}$`],
+        [R`$A=${m+n}\sqrt{${k}}+${p}\left(${k+1}-2\sqrt{${k}}\right)=${A}$.`,R`Công thức dùng: cộng các căn đồng dạng $a\sqrt{k}+b\sqrt{k}=(a+b)\sqrt{k}$.\nDùng thế nào: nhân phân phối rồi gom các số hạng chứa $\sqrt{${k}}$.\nLàm chi tiết:\n• $${p}\left(${k+1}-2\sqrt{${k}}\right)=${p*(k+1)}-${2*p}\sqrt{${k}}$\n• $${m+n}\sqrt{${k}}-${2*p}\sqrt{${k}}=0$\n• Còn lại $A=${A}$`]],
+        R`$A=${A}$.`),_p:{m,n,p,k,A}}};
+  /* M2 – Bài I.2a: c − k√(x²−2hx+h²) = e (TH) */
+  MAU.TV2=r=>{const h=ri(r,2,7),d=ri(r,1,5),k=pick(r,[2,3]),e=ri(r,1,9),c=e+k*d,hoi=pick(r,['lon','tich']);
+    const ans=hoi==='lon'?h+d:h*h-d*d;
+    return{t:'num',md:'TH',q:R`Tìm $x$, biết $${c}-${k}\sqrt{x^2-${2*h}x+${h*h}}=${e}$.`+'\n✍ Điền '+(hoi==='lon'?'nghiệm lớn hơn.':'tích các nghiệm.'),a:String(ans),
+      gy:R`$x^2-${2*h}x+${h*h}=(x-${h})^2$ và $\sqrt{A^2}=|A|$.`,
+      lg:lg2('Nhận ra hằng đẳng thức dưới dấu căn, đưa về phương trình chứa giá trị tuyệt đối.',[
+        [R`$\sqrt{x^2-${2*h}x+${h*h}}=|x-${h}|$.`,R`Công thức dùng: $a^2-2ab+b^2=(a-b)^2$ và $\sqrt{A^2}=|A|$.\nDùng thế nào: $a=x$, $b=${h}$.\nLàm chi tiết:\n• $x^2-${2*h}x+${h*h}=(x-${h})^2$\n• $\sqrt{(x-${h})^2}=|x-${h}|$`],
+        [R`$${c}-${k}|x-${h}|=${e}$, suy ra $|x-${h}|=${d}$.`,R`Công thức dùng: chuyển vế, chia hai vế cho số khác $0$.\nDùng thế nào: chuyển $${e}$ sang trái, chia cho $${k}$.\nLàm chi tiết:\n• $${k}|x-${h}|=${c}-${e}=${c-e}$\n• $|x-${h}|=${c-e}:${k}=${d}$`],
+        [R`$x-${h}=${d}$ hoặc $x-${h}=-${d}$, nên $x=${h+d}$ hoặc $x=${h-d}$.`,R`Công thức dùng: $|X|=a$ (với $a>0$) khi $X=a$ hoặc $X=-a$.\nDùng thế nào: $X=x-${h}$, $a=${d}$.\nLàm chi tiết:\n• $x=${h}+${d}=${h+d}$\n• $x=${h}-${d}=${h-d}$`+(hoi==='tich'?R`\n• Tích: $${h+d}\cdot ${h-d<0?'('+(h-d)+')':h-d}=${ans}$`:'')]],
+        hoi==='lon'?R`Nghiệm lớn hơn là $x=${h+d}$.`:R`Hai nghiệm $${h+d}$ và $${h-d}$, tích bằng $${ans}$.`),_p:{h,d,k,e,c,hoi,ans}}};
+  /* M3 – Bài I.2b: √(ax+b) = x − c (VD) */
+  MAU.TV3=r=>{let a,b,c,x0,x1;do{c=ri(r,1,4);x0=c+ri(r,1,8);x1=ri(r,-3,c-1);a=x0+x1-2*c;b=c*c-x0*x1}while(a<1||a>9||Math.abs(b)>30||b===0);
+    const bb=b>0?'+'+b:String(b);
+    return{t:'num',md:'VD',q:R`Giải phương trình $\sqrt{${a===1?'':a}x${bb}}=x-${c}$.`+'\n✍ Điền nghiệm của phương trình.',a:String(x0),
+      gy:R`Đặt điều kiện vế phải không âm, bình phương hai vế rồi thử lại.`,
+      lg:lg2('Phương trình dạng $\\sqrt{f(x)}=g(x)$: cần $g(x)\\ge 0$, bình phương hai vế đưa về phương trình bậc hai, đối chiếu điều kiện.',[
+        [R`Điều kiện $x-${c}\ge 0$, tức là $x\ge ${c}$. Bình phương: $${a===1?'':a}x${bb}=(x-${c})^2$.`,R`Công thức dùng: với $g(x)\ge 0$ thì $\sqrt{f(x)}=g(x)$ khi và chỉ khi $f(x)=g(x)^2$.\nDùng thế nào: $f(x)=${a===1?'':a}x${bb}$, $g(x)=x-${c}$.\nLàm chi tiết:\n• Vế trái là căn bậc hai nên không âm, vế phải cũng phải không âm: $x\ge ${c}$\n• Khi đó $f(x)=g(x)^2\ge 0$ nên căn luôn có nghĩa`],
+        [R`$x^2-${2*c+a}x+${c*c-b}=0$ có nghiệm $x=${x0}$, $x=${x1}$.`.replace('+-','-'),R`Công thức dùng: $(x-c)^2=x^2-2cx+c^2$; phương trình bậc hai giải bằng phân tích hoặc công thức nghiệm.\nDùng thế nào: khai triển rồi chuyển vế.\nLàm chi tiết:\n• $(x-${c})^2=x^2-${2*c}x+${c*c}$\n• $x^2-${2*c}x+${c*c}-${a===1?'':a}x-(${b})=0$\n• $x^2-${2*c+a}x+${c*c-b}=0$\n• $(x-${x0})(x-(${x1}))=0$`.replace(/\+-/g,'-')],
+        [R`Đối chiếu $x\ge ${c}$: loại $x=${x1}$, nhận $x=${x0}$.`,R`Công thức dùng: nghiệm phải thoả điều kiện đã đặt.\nDùng thế nào: so từng nghiệm với $${c}$.\nLàm chi tiết:\n• $${x1}<${c}$ nên loại\n• $${x0}\ge ${c}$ nên nhận\nKiểm tra lại: $\sqrt{${a*x0+b}}=${x0-c}=${x0}-${c}$`]],
+        R`Phương trình có nghiệm $x=${x0}$.`),_p:{a,b,c,x0,x1}}};
+  /* M4 – Bài II.1: tính A tại x = s² (NB) */
+  MAU.TV4=r=>{let p,q,s;do{p=ri(r,1,5);q=ri(r,1,5);s=ri(r,2,9)}while(s===p);const v=frac(s-p,s+q);
+    const d=[frac(s*s-p,s*s+q),frac(s+p,s-q===0?s+q+1:s-q),frac(s-p,s-q===0?s+q+2:s-q)];
+    const ds=[...new Set(d.filter(x=>x!==v))];while(ds.length<3)ds.push(frac(s-p+ds.length+1,s+q));
+    return{t:'mc',md:'NB',q:R`Cho $A=\dfrac{\sqrt{x}-${p}}{\sqrt{x}+${q}}$ với $x\ge 0$. Tính giá trị của $A$ khi $x=${s*s}$.`,a:'$'+v+'$',d:ds.slice(0,3).map(x=>'$'+x+'$'),
+      gy:R`$\sqrt{${s*s}}=${s}$ rồi thay vào.`,
+      lg:lg2('Kiểm tra điều kiện, tính căn rồi thay vào biểu thức.',[
+        [R`$x=${s*s}$ thoả mãn, $\sqrt{${s*s}}=${s}$.`,R`Công thức dùng: $\sqrt{a^2}=a$ với $a\ge 0$.\nDùng thế nào: $${s*s}=${s}^2$.\nLàm chi tiết:\n• $${s*s}\ge 0$ nên thoả điều kiện\n• $\sqrt{${s*s}}=${s}$`],
+        [R`$A=\dfrac{${s}-${p}}{${s}+${q}}=${v}$.`,R`Công thức dùng: thay giá trị vào biểu thức, rút gọn phân số.\nDùng thế nào: thay $\sqrt{x}=${s}$.\nLàm chi tiết:\n• Tử: $${s}-${p}=${s-p}$\n• Mẫu: $${s}+${q}=${s+q}$\n• $A=${v}$\nLỗi hay gặp: thay $x=${s*s}$ trực tiếp thay cho $\sqrt{x}$.`]],
+        R`Chọn $${v}$.`),_p:{p,q,s}}};
+  /* M5 – Bài II.2: rút gọn B (TH) */
+  MAU.TV5=r=>{let m,k,n,Tt,u,v;do{m=ri(r,1,4);k=ri(r,1,4);n=ri(r,2,5);Tt=ri(r,3,9);u=Tt-m-k;v=Tt*n-m*n+k*n}while(u<1||v<1);
+    const kq=R`\dfrac{${Tt}}{\sqrt{x}-${n}}`;
+    return{t:'mc',md:'TH',q:R`Rút gọn $B=\dfrac{${m}}{\sqrt{x}-${n}}+\dfrac{${k}}{\sqrt{x}+${n}}-\dfrac{${u===1?'':u}\sqrt{x}+${v}}{${n*n}-x}$ với $x\ge 0$, $x\ne ${n*n}$.`,
+      a:'$'+kq+'$',d:[R`$\dfrac{${Tt}}{\sqrt{x}+${n}}$`,R`$\dfrac{${m+k}}{\sqrt{x}-${n}}$`,R`$\dfrac{${Tt}\sqrt{x}}{x-${n*n}}$`],
+      gy:R`Đổi dấu $${n*n}-x=-(x-${n*n})$, mẫu chung $x-${n*n}$.`,
+      lg:lg2('Đổi dấu phân thức cuối, quy đồng với mẫu chung $(\\sqrt{x}-'+n+')(\\sqrt{x}+'+n+')$, rút gọn.',[
+        [R`$-\dfrac{${u===1?'':u}\sqrt{x}+${v}}{${n*n}-x}=\dfrac{${u===1?'':u}\sqrt{x}+${v}}{x-${n*n}}$.`,R`Công thức dùng: $-\dfrac{A}{B}=\dfrac{A}{-B}$.\nDùng thế nào: $-(${n*n}-x)=x-${n*n}$.\nLàm chi tiết:\n• $x-${n*n}=\left(\sqrt{x}-${n}\right)\left(\sqrt{x}+${n}\right)$ với $x\ge 0$`],
+        [R`Tử chung: $${m}(\sqrt{x}+${n})+${k}(\sqrt{x}-${n})+${u===1?'':u}\sqrt{x}+${v}=${Tt}\sqrt{x}+${Tt*n}$.`,R`Công thức dùng: quy đồng mẫu số rồi cộng tử.\nDùng thế nào: nhân tử và mẫu phân thức thứ nhất với $\sqrt{x}+${n}$, phân thức thứ hai với $\sqrt{x}-${n}$.\nLàm chi tiết:\n• $${m}(\sqrt{x}+${n})=${m}\sqrt{x}+${m*n}$\n• $${k}(\sqrt{x}-${n})=${k}\sqrt{x}-${k*n}$\n• Cộng: $(${m}+${k}+${u})\sqrt{x}+(${m*n}-${k*n}+${v})=${Tt}\sqrt{x}+${Tt*n}$`],
+        [R`$B=\dfrac{${Tt}\left(\sqrt{x}+${n}\right)}{\left(\sqrt{x}-${n}\right)\left(\sqrt{x}+${n}\right)}=${kq}$.`,R`Công thức dùng: rút gọn nhân tử chung khác $0$.\nDùng thế nào: $\sqrt{x}+${n}>0$.\nLàm chi tiết:\n• Đặt $${Tt}$ làm nhân tử chung ở tử\n• Chia cả tử và mẫu cho $\sqrt{x}+${n}$`]],
+        R`Chọn $${kq}$.`),_p:{m,k,n,Tt,u,v}}};
+  /* M6 – Bài II.3: tìm x để P ≤ q − √x (VDC) */
+  MAU.TV6=r=>{let n,p,s,q,Tt;do{n=ri(r,2,6);p=ri(r,1,4);s=ri(r,1,5);q=p+2*s;Tt=s*s+q*p}while(s===n||Tt>60);
+    return{t:'num',md:'VDC',q:R`Cho $A=\dfrac{\sqrt{x}-${n}}{\sqrt{x}+${p}}$ và $B=\dfrac{${Tt}}{\sqrt{x}-${n}}$ với $x\ge 0$, $x\ne ${n*n}$. Xét $P=AB$. Tìm $x$ để $P\le ${q}-\sqrt{x}$.`+'\n✍ Điền giá trị $x$.',a:String(s*s),
+      gy:R`Xét hiệu $P-(${q}-\sqrt{x})$, tử số là một bình phương.`,
+      lg:lg2('Rút gọn $P$, xét hiệu đưa về dạng $\\dfrac{(\\sqrt{x}-'+s+')^2}{\\sqrt{x}+'+p+'}\\le 0$.',[
+        [R`$P=\dfrac{${Tt}}{\sqrt{x}+${p}}$.`,R`Công thức dùng: nhân hai phân thức, rút gọn nhân tử chung.\nDùng thế nào: $\sqrt{x}-${n}\ne 0$ vì $x\ne ${n*n}$.\nLàm chi tiết:\n• $P=\dfrac{\sqrt{x}-${n}}{\sqrt{x}+${p}}\cdot\dfrac{${Tt}}{\sqrt{x}-${n}}=\dfrac{${Tt}}{\sqrt{x}+${p}}$`],
+        [R`$P-\left(${q}-\sqrt{x}\right)=\dfrac{\left(\sqrt{x}-${s}\right)^2}{\sqrt{x}+${p}}$.`,R`Công thức dùng: quy đồng; $(a-b)^2=a^2-2ab+b^2$.\nDùng thế nào: mẫu chung $\sqrt{x}+${p}$.\nLàm chi tiết:\n• Tử: $${Tt}-\left(${q}-\sqrt{x}\right)\left(\sqrt{x}+${p}\right)$\n• $=${Tt}-\left(${q}\sqrt{x}+${q*p}-x-${p===1?'':p}\sqrt{x}\right)$\n• $=x-${2*s}\sqrt{x}+${s*s}=\left(\sqrt{x}-${s}\right)^2$`],
+        [R`Hiệu $\le 0$ chỉ khi $\sqrt{x}=${s}$, tức là $x=${s*s}$.`,R`Công thức dùng: $\left(\sqrt{x}-${s}\right)^2\ge 0$, $\sqrt{x}+${p}>0$.\nDùng thế nào: phân thức không âm, muốn $\le 0$ thì phải bằng $0$.\nLàm chi tiết:\n• $\left(\sqrt{x}-${s}\right)^2=0$\n• $\sqrt{x}=${s}$, $x=${s*s}$ (thoả $x\ne ${n*n}$)`]],
+        R`$x=${s*s}$.`),_p:{n,p,s,q,Tt}}};
+  /* M7 – Bài III: lập hệ (tích không đổi) (VD) */
+  const BC=[['Một hội trường có số ghế cố định được xếp thành các dãy, mỗi dãy có số ghế như nhau','dãy','ghế','dãy ghế','Hỏi hội trường có tất cả bao nhiêu ghế?'],
+            ['Một vườn cây được trồng thành các hàng, mỗi hàng có số cây như nhau','hàng','cây','hàng cây','Hỏi vườn có tất cả bao nhiêu cây?'],
+            ['Một đội đồng diễn xếp thành các hàng, mỗi hàng có số người như nhau','hàng','người','hàng','Hỏi đội đồng diễn có bao nhiêu người?']];
+  MAU.TV7=r=>{let a,b,c,d,x0,y0,ok=false;for(let t=0;t<500&&!ok;t++){x0=ri(r,8,30);y0=ri(r,8,40);a=ri(r,2,6);c=ri(r,2,6);
+      if(x0<=a||(a*y0)%(x0-a)||(c*y0)%(x0+c))continue;b=a*y0/(x0-a);d=c*y0/(x0+c);ok=b>0&&d>0&&d<y0&&b<=30&&x0*y0<=9999&&!(a===5&&b===12&&c===5&&d===4)}
+    if(!ok){a=5;b=12;c=5;d=4;x0=10;y0=12}
+    const s=pick(r,BC),N=x0*y0;
+    return{t:'num',md:'VD',q:`${s[0]}. Nếu bớt ${a} ${s[1]} thì mỗi ${s[1]} phải thêm ${b} ${s[2]}; nếu thêm ${c} ${s[1]} thì mỗi ${s[1]} bớt đi ${d} ${s[2]} (tổng số ${s[2]} không đổi). ${s[4]}\n✍ Điền tổng số ${s[2]}.`,a:String(N),
+      gy:`Gọi số ${s[1]} là $x$, số ${s[2]} mỗi ${s[1]} là $y$; tích $xy$ không đổi.`,
+      lg:lg2(`Tổng số ${s[2]} = (số ${s[1]}) × (số ${s[2]} mỗi ${s[1]}) không đổi, lập hệ hai phương trình bậc nhất.`,[
+        [R`Gọi số ${s[1]} là $x$, số ${s[2]} mỗi ${s[1]} là $y$ ($x,y$ nguyên dương, $x>${a}$, $y>${d}$).`,R`Công thức dùng: chọn ẩn, đặt điều kiện.\nDùng thế nào: tổng số ${s[2]} là $xy$.\nLàm chi tiết:\n• Bớt ${a} ${s[1]} thì còn $x-${a}$ ${s[1]} nên $x>${a}$\n• Mỗi ${s[1]} bớt ${d} ${s[2]} nên $y>${d}$`],
+        [R`$(x-${a})(y+${b})=xy$ và $(x+${c})(y-${d})=xy$, tức là $${b}x-${a}y=${a*b}$ và $-${d}x+${c}y=${c*d}$.`,R`Công thức dùng: tích không đổi; nhân đa thức rồi rút gọn.\nDùng thế nào: khai triển, triệt tiêu $xy$ hai vế.\nLàm chi tiết:\n• $xy+${b}x-${a}y-${a*b}=xy$ nên $${b}x-${a}y=${a*b}$\n• $xy-${d}x+${c}y-${c*d}=xy$ nên $-${d}x+${c}y=${c*d}$`],
+        [R`Giải hệ được $x=${x0}$, $y=${y0}$.`,R`Công thức dùng: phương pháp cộng đại số (hoặc thế).\nDùng thế nào: khử $y$.\nLàm chi tiết:\n• Nhân phương trình đầu với $${c}$, phương trình sau với $${a}$ rồi cộng: $(${b*c}-${a*d})x=${a*b*c}+${a*c*d}$\n• $x=${(a*b*c+a*c*d)}:${b*c-a*d}=${x0}$\n• Thay vào: $${c}y=${c*d}+${d}\cdot ${x0}$, $y=${y0}$`],
+        [R`Tổng: $${x0}\cdot ${y0}=${N}$.`,R`Công thức dùng: tổng $=xy$.\nDùng thế nào: nhân hai giá trị vừa tìm.\nLàm chi tiết:\n• $${x0}\cdot ${y0}=${N}$\nKiểm tra lại: $${x0-a}\cdot ${y0+b}=${(x0-a)*(y0+b)}$; $${x0+c}\cdot ${y0-d}=${(x0+c)*(y0-d)}$`]],
+        `Có tất cả $${N}$ ${s[2]}.`),_p:{a,b,c,d,x0,y0,N}}};
+  /* M8 – Bài IV.1a: độ dài cung (NB) */
+  MAU.TV8=r=>{const R0=ri(r,2,9),n=pick(r,[30,36,40,45,60,72,90]),l=3.14*R0*n/180;const v=fmt2(l);
+    const ds=[fmt2(3.14*R0*R0*n/360),fmt2(3.14*R0*n/360),fmt2(2*3.14*R0*n/180),fmt2(R0*n/180),fmt2(3.14*R0*R0*n/180)].filter(x=>x!==v);
+    return{t:'mc',md:'NB',q:R`Một hình quạt tròn bán kính $${R0}$ dm, góc ở tâm $${n}^\circ$. Tính độ dài cung của hình quạt (lấy $\pi\approx 3{,}14$, làm tròn đến hàng phần trăm).`,a:'$'+v+'$ dm',d:[...new Set(ds)].slice(0,3).map(x=>'$'+x+'$ dm'),
+      gy:R`$l=\dfrac{\pi R n}{180}$.`,
+      lg:lg2('Dùng công thức độ dài cung tròn $n^\\circ$.',[
+        [R`$l=\dfrac{\pi R n}{180}$ với $R=${R0}$, $n=${n}$.`,R`Công thức dùng: độ dài cung tròn $n^\circ$ của đường tròn bán kính $R$ là $l=\dfrac{\pi R n}{180}$.\nDùng thế nào: $R$ là bán kính hình quạt, $n$ là số đo góc ở tâm.\nLàm chi tiết:\n• $R=${R0}$ dm, $n=${n}$`],
+        [R`$l\approx\dfrac{3{,}14\cdot ${R0}\cdot ${n}}{180}\approx ${v}$ (dm).`,R`Công thức dùng: thay số, làm tròn.\nDùng thế nào: $\pi\approx 3{,}14$.\nLàm chi tiết:\n• $3{,}14\cdot ${R0}\cdot ${n}=${vn(r2(3.14*R0*n))}$\n• Chia $180$ được $\approx ${v}$\nLỗi hay gặp: nhầm với công thức diện tích $\dfrac{\pi R^2 n}{360}$.`]],
+        R`Chọn $${v}$ dm.`),_p:{R0,n}}};
+  /* M9 – Bài IV.1b: phần đen của vành khuyên (TH) */
+  MAU.TV9=r=>{let R0,r0;do{R0=ri(r,3,9);r0=ri(r,1,R0-1)+pick(r,[0,0.5])}while(r0>=R0);const S=3.14*(R0*R0-r0*r0)/2,v=fmt2(S);
+    const ds=[fmt2(3.14*(R0*R0-r0*r0)),fmt2(3.14*(R0-r0)*(R0-r0)/2),fmt2(3.14*R0*R0/2),fmt2(3.14*(R0*R0-r0*r0)/4),fmt2(3.14*r0*r0/2)].filter(x=>x!==v);
+    return{t:'mc',md:'TH',q:R`Một hoạ tiết hình tròn bán kính $${R0}$ dm chia thành $8$ hình quạt bằng nhau tô đen, trắng xen kẽ. Người ta cắt bỏ phần hình tròn đồng tâm bán kính $${vn(r0)}$ dm ở giữa. Diện tích phần màu đen còn lại là (lấy $\pi\approx 3{,}14$, làm tròn đến hàng phần trăm)`,
+      a:'$'+v+'$ dm²',d:[...new Set(ds)].slice(0,3).map(x=>'$'+x+'$ dm²'),gy:R`Phần đen bằng một nửa hình vành khuyên.`,
+      lg:lg2('Tính diện tích hình vành khuyên rồi lấy một nửa (đen, trắng xen kẽ, bằng nhau).',[
+        [R`$S_v=\pi\left(${R0}^2-${vn(r0)}^2\right)=${vn(R0*R0-r0*r0)}\pi$.`,R`Công thức dùng: diện tích hình vành khuyên $S=\pi\left(R^2-r^2\right)$.\nDùng thế nào: $R=${R0}$, $r=${vn(r0)}$.\nLàm chi tiết:\n• $${R0}^2=${R0*R0}$; $${vn(r0)}^2=${vn(r0*r0)}$\n• Hiệu $${vn(R0*R0-r0*r0)}$`],
+        [R`Phần đen $=\dfrac{S_v}{2}\approx ${v}$ (dm²).`,R`Công thức dùng: $8$ phần bằng nhau, $4$ phần đen.\nDùng thế nào: lấy một nửa.\nLàm chi tiết:\n• $\dfrac{${vn(R0*R0-r0*r0)}\cdot 3{,}14}{2}=${vn(+(S).toFixed(4))}\approx ${v}$`]],
+        R`Chọn $${v}$ dm².`),fig:figQuat(4,r0/R0),_p:{R0,r0}}};
+  /* M10 – Bài IV.2: khẳng định đúng/sai về hình (VD) */
+  const KD=[['Bốn điểm $A, E, H, F$ cùng thuộc đường tròn tâm $I$ đường kính $AH$.',true,R`$\widehat{AEH}=\widehat{AFH}=90^\circ$ nên $E$, $F$ thuộc đường tròn đường kính $AH$, tâm là trung điểm $I$ của $AH$.`],
+    ['$BF\\cdot BA=BH\\cdot BE$.',true,R`$\triangle BFH\backsim\triangle BEA$ (g.g) nên $\dfrac{BF}{BE}=\dfrac{BH}{BA}$, suy ra $BF\cdot BA=BH\cdot BE$.`],
+    ['$BF\\cdot BE=BH\\cdot BA$.',false,R`Từ $\triangle BFH\backsim\triangle BEA$ ta có $BF\cdot BA=BH\cdot BE$; đẳng thức đã cho đổi chỗ sai cặp cạnh.`],
+    ['$IE$ là tiếp tuyến của đường tròn $(O)$ đường kính $BC$.',true,R`$\widehat{IEH}=\widehat{IHE}=\widehat{BHD}$, $\widehat{OEB}=\widehat{OBE}$ nên $\widehat{IEO}=\widehat{BHD}+\widehat{HBD}=90^\circ$.`],
+    ['$OE$ là tiếp tuyến của đường tròn tâm $I$ đường kính $AH$.',true,R`$IE\perp OE$ tại $E$ thuộc đường tròn $(I)$ nên $OE$ là tiếp tuyến của $(I)$.`],
+    ['Tâm của đường tròn đi qua $A, E, H, F$ là trung điểm của $AE$.',false,R`Đường tròn qua $A,E,H,F$ có đường kính $AH$ (vì $\widehat{AEH}=\widehat{AFH}=90^\circ$), tâm là trung điểm $AH$.`],
+    ['$\\widehat{IEO}=\\widehat{BAC}$.',false,R`Thực ra $\widehat{IEO}=90^\circ$ trong khi $\widehat{BAC}<90^\circ$ (tam giác nhọn).`]];
+  MAU.TV10=r=>{const k=pick(r,KD);
+    return{t:'tf',md:'VD',q:R`Cho tam giác $ABC$ nhọn ($AB<AC$), hai đường cao $BE$, $CF$ cắt nhau tại $H$; $I$ là trung điểm $AH$, $O$ là trung điểm $BC$, $AH$ cắt $BC$ tại $D$.`+'\nKhẳng định: '+k[0],a:k[1],
+      gy:'Nhớ các góc vuông $\\widehat{AEH}$, $\\widehat{AFH}$ và tam giác cân $IEH$, $OEB$.',
+      lg:lg2('Dùng góc vuông chắn đường kính, tam giác đồng dạng và tam giác cân.',[
+        [k[2],R`Công thức dùng: tam giác vuông nội tiếp đường tròn có đường kính là cạnh huyền; tam giác đồng dạng g.g; tiếp tuyến vuông góc với bán kính tại tiếp điểm.\nDùng thế nào: xét đúng các góc vuông $\widehat{BEA}$, $\widehat{CFA}$, $\widehat{ADB}$.\nLàm chi tiết:\n• $H$ là trực tâm nên $AD\perp BC$\n• $IE=IH=IA=IF$; $OE=OB=OC$`]],
+        'Khẳng định trên '+(k[1]?'ĐÚNG':'SAI')+'.'),fig:figTG()}};
+  /* M11 – Bài V: rào chuồng có vách ngăn, cực trị tại biên (VDC) */
+  MAU.TV11=r=>{let k,L,w,y,S,ok=false;for(let t=0;t<400&&!ok;t++){k=pick(r,[2,3,4]);L=2*ri(r,15,60);w=ri(r,3,20);y=k*w;
+      if(!(y>L/4&&y<L/2)||((L-2*y)*y)%(k+1))continue;S=y*(L-2*y)/(k+1);ok=S>0&&S<=9999&&(L-2*y)%(k+1)===0&&!(k===3&&L===60&&w===6)}
+    if(!ok){k=3;L=60;w=6;y=18;S=108}
+    const x=(L-2*y)/(k+1);
+    return{t:'num',md:'VDC',q:R`Bác An dùng $${L}$ m lưới rào một chuồng hình chữ nhật chiều rộng $x$ (m), chiều dài $y$ (m), có ${k-1} vách ngăn song song với chiều rộng chia chuồng thành ${k} ngăn bằng nhau (lưới dùng cho cả xung quanh và vách ngăn). Bề ngang mỗi ngăn (theo chiều dài $y$) ít nhất $${w}$ m. Tìm diện tích lớn nhất của chuồng.`+'\n✍ Điền số mét vuông.',a:String(S),
+      gy:R`Lập $S$ theo $y$ với điều kiện $y\ge ${y}$; đỉnh parabol nằm ngoài miền cho phép.`,
+      lg:lg2('Biểu diễn $S$ theo $y$, xét điều kiện $y\\ge '+y+'$; giá trị lớn nhất đạt tại biên $y='+y+'$.',[
+        [R`$2y+${k+1}x=${L}$ nên $x=\dfrac{${L}-2y}{${k+1}}$; $\dfrac{y}{${k}}\ge ${w}$ nên $${y}\le y<${L/2}$.`,R`Công thức dùng: tổng chiều dài lưới = 2 chiều dài + (số cạnh rộng và vách) chiều rộng.\nDùng thế nào: có $2$ cạnh rộng và ${k-1} vách, tổng $${k+1}$ đoạn dài $x$.\nLàm chi tiết:\n• $2y+${k+1}x=${L}$\n• $x>0$ nên $y<${L/2}$\n• $\dfrac{y}{${k}}\ge ${w}$ nên $y\ge ${y}$`],
+        [R`$S=xy=\dfrac{y(${L}-2y)}{${k+1}}=${S}-${frac(2,k+1)}(y-${y})\left(y-${L/2-y}\right)$.`,R`Công thức dùng: biến đổi biểu thức bậc hai, đưa về tích hai thừa số.\nDùng thế nào: $y=${y}$ là nghiệm của $S(y)=${S}$.\nLàm chi tiết:\n• $\dfrac{y(${L}-2y)}{${k+1}}-${S}=-${frac(2,k+1)}\left(y^2-${L/2}y+${y*(L/2-y)}\right)$\n• $y^2-${L/2}y+${y*(L/2-y)}=(y-${y})(y-${L/2-y})$`],
+        [R`Với $y\ge ${y}$: $(y-${y})\left(y-${L/2-y}\right)\ge 0$ nên $S\le ${S}$, dấu "=" khi $y=${y}$, $x=${x}$.`,R`Công thức dùng: tích hai số không âm thì không âm.\nDùng thế nào: $y-${y}\ge 0$ và $y-${L/2-y}>0$ (vì $${L/2-y}<${y}$).\nLàm chi tiết:\n• $S\le ${S}$\n• $y=${y}$ thì $x=\dfrac{${L}-${2*y}}{${k+1}}=${x}$\nLỗi hay gặp: lấy đỉnh $y=${vn(L/4)}$ không thoả $y\ge ${y}$.`]],
+        R`Diện tích lớn nhất là $${S}$ m² khi $y=${y}$, $x=${x}$.`),fig:figChuong(k),_p:{k,L,w,y,S,x}}};
+
+  const DS=[
+    {id:'TV1',c:2,lv:2,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai|9.9.3 Rút gọn biểu thức chứa căn thức bậc hai|NB|cảnh giới 3|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV2',c:2,lv:4,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 7. Căn bậc hai và căn thức bậc hai|9.7.5 Giải phương trình dạng √(A) = B, √(A²) = B|TH|cảnh giới 5|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV3',c:2,lv:7,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 7. Căn bậc hai và căn thức bậc hai|9.7.5 Giải phương trình dạng √(A) = B, √(A²) = B|VD|cảnh giới 8|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV4',c:2,lv:1,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai|9.9.6 Câu hỏi phụ: tính giá trị, tìm x để P > a, P nguyên|NB|cảnh giới 2|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV5',c:2,lv:3,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai|9.9.5 Rút gọn biểu thức tổng hợp|TH|cảnh giới 4|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV6',c:2,lv:9,tag:'9|Chương III. Căn bậc hai và căn bậc ba|Bài 9. Biến đổi đơn giản và rút gọn biểu thức chứa căn thức bậc hai|9.9.6 Câu hỏi phụ: tính giá trị, tìm x để P > a, P nguyên|VDC|cảnh giới 10|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV7',c:0,lv:7,tag:'9|Chương I. Phương trình và hệ hai phương trình bậc nhất hai ẩn|Bài 3. Giải bài toán bằng cách lập hệ phương trình|9.3.10 Bài toán sắp xếp dãy, hàng (tích không đổi)|VD|cảnh giới 8|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV8',c:4,lv:1,tag:'9|Chương V. Đường tròn|Bài 15. Độ dài của cung tròn. Diện tích hình quạt tròn và hình vành khuyên|9.15.1 Tính độ dài cung, diện tích hình quạt, hình vành khuyên|NB|cảnh giới 2|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV9',c:4,lv:4,tag:'9|Chương V. Đường tròn|Bài 15. Độ dài của cung tròn. Diện tích hình quạt tròn và hình vành khuyên|9.15.7 Hình quạt tròn, vành khuyên (thực tế)|TH|cảnh giới 5|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV10',c:4,lv:8,tag:'9|Chương V. Đường tròn|Bài 16. Vị trí tương đối của đường thẳng và đường tròn|9.16.4 Chứng minh tiếp tuyến|VD|cảnh giới 9|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'},
+    {id:'TV11',c:1,lv:9,tag:'9|Chương II. Phương trình và bất phương trình bậc nhất một ẩn|Bài 5. Bất đẳng thức và tính chất|9.5.8 Bài toán tối ưu liên quan hình học phẳng|VDC|cảnh giới 10|Đề KS tháng 12 Toán 9 THCS Trưng Vương (Hà Nội) 2026-2027'}];
+  if(typeof window==='undefined'){module.exports={MAU,DS};return;}
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
+    if(G["9"]&&G["9"][x.c])G["9"][x.c].lv[x.lv].push(g);else(CHO["9|"+x.c]=CHO["9|"+x.c]||[]).push({lv:x.lv,g});});
+})();
