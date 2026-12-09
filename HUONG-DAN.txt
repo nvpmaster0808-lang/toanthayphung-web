@@ -1,3 +1,12 @@
+BẢN 264 (09/12/2026): BÀI THẦY GỬI PDF "LỰC CĂNG BA SỢI DÂY TREO ĐÈN" LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "NHÂN 5"
+  1) App Giáo viên: thêm 6 câu lớp 12 – Chương II, Bài 8, tiểu dạng MỚI 12.8.10.1 "Lực căng dây, cân bằng lực › Vật treo bởi ba sợi dây có
+     điểm neo cho trước trên trần" (đã thêm vào dang.json và tab Dạng toán của kho): L12-003875 (S(0;0;2), A(1;0;4), B(0;2;4), C(−2;−1;4), P = 70 N
+     → 20√5 ≈ 44,7 N; 10√2 ≈ 14,1 N; 30 N) + 5 bản nhân B1–B5, mỗi câu có hình theo số liệu (hinh12_4). Mã hoá lại kho; dem.json: 26 379 câu, 2 462 dạng.
+     app/index.html: app.js?v=264.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu lớp 12 Chương II, cảnh giới 8 (VD), hỏi lực căng một dây (làm tròn hàng phần mười), bốc 1 trong 6 bản đã kiểm,
+     có hình SVG, lời giải 2 tầng. tro-choi.js VER = "37"; các trang gọi tro-choi.js?v=264.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 263 (09/12/2026): BÀI THẦY GỬI PDF (UAV bay qua vùng quét ra đa – đề Sở GD&ĐT Phú Thọ, đề 2 năm 2026) LÊN APP GIÁO VIÊN + GAME – THẦY NHẮN "NHÂN BẢN 5 RỒI UP LÊN KHO, APP, GAME"
   1) App Giáo viên: thêm 6 câu lớp 12 – Chương V, Bài 17, dạng 12.17.5.2 (Bài toán thực tế › đường bay thẳng xuyên qua vùng phủ sóng hình cầu):
      L12-003867 (A(12;8;3), R = 30 km, M(72;28;3) → N(−32;−30;3), 240 km/h → 14 phút) + 5 bản nhân B1–B5 (34; 14; 7; 8; 17 phút),
