@@ -1,3 +1,7 @@
+BẢN 286 (10/12/2026): THÊM "💹 Đầu tư" Ở CHÂN TRANG MỌI TRANG WEB (CỘT LIÊN HỆ, NGAY DƯỚI "KHU VỰC GIÁO VIÊN (THỐNG KÊ)")
+  Link mở app Đầu tư riêng tư trên claude.ai của thầy (cần đăng nhập Claude của thầy + mật khẩu app). Sửa 68 tệp html + _seo/index_goc.html (mẫu trang mới).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare.
+
 BẢN 285 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 8. ĐẠO HÀM (THƯ MỤC DRIVE "PHÁT TRIỂN ĐỀ BGD") – KHO + APP GIÁO VIÊN + GAME (KHÔNG NHÂN BẢN)
   1) Kho chung + App Giáo viên: 42 câu gốc L11-002862 → L11-002903 (Chương IX. Đạo hàm, Bài 31–33; Nhân bản = Không), 13 hình đề vẽ lại chuẩn (TikZ).
      8 tiểu dạng mới: 11.32.1.1, 11.32.5.1, 11.32.6.6, 11.32.6.7, 11.32.7.2, 11.32.7.3, 11.32.7.4, 11.33.2.2 – đã thêm ở sheet dạng toán
