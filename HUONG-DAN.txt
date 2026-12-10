@@ -1,3 +1,11 @@
+BẢN 327 (11/12/2026): CHUYÊN ĐỀ VDC SỐ 11 – 20 BÀI CỰC TRỊ OXYZ Ý TƯỞNG ĐỘC LẠ (TOÁN 12 HK1 KNTT) – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 240 câu lớp 12 (40 câu gốc L12-005541 → L12-005580: 20 trả lời ngắn + 20 đúng/sai, mỗi câu 5 bản nhân) vào kho mã hoá bank12_4;
+     hình đề PNG vào phần mới hinh12_6 (hinh12 __parts = 6); 15 tiểu dạng mới 12.8.7.28–12.8.7.35, 12.8.8.9–12.8.8.14, 12.8.14.1; dem.json cập nhật; app.js?v=327.
+  2) Game Vạn Giới Toán Tiên: 40 mẫu lớp 12 – Chương II (Bài 8), mỗi mẫu bốc 1 trong 6 bản đã kiểm; VD → cảnh giới 8, VDC → cảnh giới 10;
+     lời giải 2 tầng ⟦Xem chi tiết⟧; hình SVG theo số liệu từng bản ở assets/vgtt/img/cxt20/ (đề + lời giải). VER 78, tro-choi.js?v=327.
+  3) Web: tài liệu đăng mục VẬN DỤNG CAO Toán 12 (PDF đề + đáp án + dãn dòng) qua Sheet – không cần sửa code.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 326 (11/12/2026): ÔN HSG TOÁN 10 (13 ĐỀ) – ĐỢT 2: ĐỀ SỐ 6–13 – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 287 câu lớp 10 (121 câu gốc L10-002909 → L10-003029 + 166 bản nhân, câu VD–VDC tham số hoá được nhân 5 bản) vào kho mã hoá bank10;
      hình đề SVG vào hinh10; dạng mới 10.15.7, 10.23.7.7, 10.19.6.1 (tìm đỉnh tam giác từ phân giác trong + đường cao), 10.23.5.12 (đường đi trên lưới tránh nút cấm); dem.json cập nhật; app.js?v=326.
