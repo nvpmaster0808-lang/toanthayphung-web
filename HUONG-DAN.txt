@@ -1,3 +1,15 @@
+BẢN 300 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 07. QUAN HỆ VUÔNG GÓC TRONG KHÔNG GIAN – PHẦN C (THƯ MỤC DRIVE "PHÁT TRIỂN ĐỀ BỘ GD 2026") – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 47 câu gốc trả lời ngắn, không nhân bản: L11-003828 → L11-003872 (45 câu lớp 11 Chương VII Bài 24–27)
+     + L12-005359, L12-005360 (Câu 49, 50 – lớp 12 Bài 13 ứng dụng tích phân: quả cầu khoan lõi, chân đế khoét chỏm cầu).
+     Bỏ 3 câu trùng kho: Câu 1 (= L11-001326), Câu 34 (= L12-000051), Câu 41 (= L12-003132).
+     31 dạng/tiểu dạng mới: 11.24.2.1, 11.25.1.8–11.25.1.10, 11.26.1.12–11.26.1.15, 11.26.3.10–11.26.3.20, 11.26.4.1, 11.26.6 (+ 11.26.6.1–11.26.6.3),
+     11.27.1.6–11.27.1.7, 11.27.2.2–11.27.2.3, 11.27.3.1–11.27.3.2, 11.27.5.6 (sheet dạng toán: LỚP 11 Dạng 24–54 chương Quan hệ vuông góc,
+     LTĐH Chuyên đề 8 Dạng 15–16; tab Dạng toán của kho; dang.json – thêm cả dòng 11.26.3.4 còn thiếu).
+     47 hình TikZ vẽ lại (hinh11_3, hinh12_4); bank11_3 (lớp 11: 7 604 câu), bank12_4; dem.json; mã hoá lại app/d/*.bin; app.js?v=300.
+  2) Game Vạn Giới Toán Tiên: 45 mẫu lớp 11 Chương VII (TH → cảnh giới 4, VD → 8, VDC → 10) + 2 mẫu lớp 12 Chương IV (cảnh giới 8),
+     lời giải 2 tầng ⟦…⟧; hình PNG assets/vgtt/img/nbv07/. VER 66, tro-choi.js?v=300.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 298 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 06. QUAN HỆ SONG SONG TRONG KHÔNG GIAN (THƯ MỤC DRIVE "PHÁT TRIỂN ĐỀ BỘ GD 2026") – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 37 câu gốc L11-003791 → L11-003827 (17 TN, 10 đúng/sai, 10 trả lời ngắn), không nhân bản; lớp 11 Chương IV Bài 10–14.
      Bỏ 3 câu trùng kho: Câu 10 (= L11-002628), Câu 18 (= L11-000649), Câu 20 (= L11-000573).
