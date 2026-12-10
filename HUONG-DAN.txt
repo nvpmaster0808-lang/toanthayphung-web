@@ -1,3 +1,9 @@
+BẢN 312 (10/12/2026): NGUỒN BTVN VIP22 LỚP 10 (ÔN TẬP HK1 B3) + VÁ LỖI CHƯƠNG TRƯỚC TRONG PHIẾU 5 MỨC
+  1) Nguồn mới btvn/v10-4jYwxNhNPs2cGU6fUQov (đáp án btvn/d10-VuUszC3W0YSJrl2gFI2q): 803 câu – 220 bản nhân VIP22, 140 câu họ vá lỗi Vectơ, p1d 159, pool 81, p3r Vectơ 123, p3a 45, p3b 27, vl2 20.
+  2) Máy chủ (AppsScript_BTVN.gs, tự cập nhật): ô vá lỗi riêng của em (Lần ≥ 100) chấm vào khoá "VIP22:I-1#109" → Phần 1 lấy bản nhân đúng câu Vectơ em sai
+     (không lấy nhầm bản nhân câu Mệnh đề của ô đó). Nguồn có câu src "vl2" thì máy chủ đọc thêm kết quả bài VIP tuần trước (VIP19).
+  3) btChon5: câu KHÓ chương trước em làm sai (VIP19 câu II-4, III-3…III-6) → 1 câu VD–VDC cùng dạng vào PHẦN 2 (A ≤ 2, B, C ≤ 3, D ≤ 4), thế chỗ câu cùng mức;
+     họ "slot#lần" không tính là chương đang học. Phần 3 giữ chuẩn: A, B, C ôn xoắn ốc Vectơ; D, E 3A + 3B HSG. btvn-web.js V = "312".
 BẢN 311 (10/12/2026): APP GIÁO VIÊN – NHÓM "SOẠN BÀI DẠY": G.A DẠY THÊM · ĐỀ CƯƠNG · ĐỀ THI · GIÁO ÁN · TẠO SÁCH
   1) "Lý thuyết + BTVN" đổi tên thành "G.A dạy thêm" (chức năng giữ nguyên).
   2) "Chuyên đề" thành "ĐỀ CƯƠNG ÔN TẬP" 3 phần (giữ mã cd, mở lại tài liệu cũ vẫn được):
