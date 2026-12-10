@@ -8560,3 +8560,66 @@ reg(C2,{"c": 4, "lv": 7, "tag": "11|Chương V. Giới hạn. Hàm số liên t�
 reg(C3,{"c": 4, "lv": 9, "tag": "11|Chương V. Giới hạn. Hàm số liên tục|Bài 16. Giới hạn của hàm số|11.16.10.3 Mẫu có nghiệm kép: d/dx + SHIFT SOLVE tìm tham số, CALC chặn 10⁻⁴|VDC|cảnh giới 10|Tổng hợp Casio chặn giới hạn"});
 reg(C4,{"c": 4, "lv": 7, "tag": "11|Chương V. Giới hạn. Hàm số liên tục|Bài 15. Giới hạn của dãy số|11.15.9.1 Dạng ∞ − ∞ của dãy số chứa tham số: triệt tiêu hệ số bậc cao, gán n = 10⁶ rồi SHIFT SOLVE|VD|cảnh giới 8|Tổng hợp Casio chặn giới hạn"});
 })();
+
+/* ==== Bản 303 (10/12/2026): CÂU CHẶN 10 KSCL TOÁN 11 LẦN 5 – XẾP BI VÀO Ô THẲNG HÀNG LẬP CẤP SỐ CỘNG – 1 mẫu HÀM SINH lớp 11 Chương II, lời giải 2 tầng ⟦…⟧ ==== */
+(function(){"use strict";
+/* Mẫu hàm sinh – Xếp bi đánh số vào 5 ô tròn trên hai đường thẳng sao cho mỗi bộ ba thẳng hàng lập cấp số cộng (lớp 11, Bài 6) – dùng chung kho, App Giáo viên, game */
+const HB = {
+  pick: (r, a) => a[Math.floor(r() * a.length) % a.length],
+  lg: (pt, st, kl) => "Phân tích: " + pt + "\n" + st.map((s, i) => "Bước " + (i + 1) + ": " + s[0] + (s[1] ? " ⟦" + s[1] + "⟧" : "")).join("\n") + "\nKết luận: " + kl
+};
+function hinhBi(n, L) {
+  /* L = {X, M1, P, M2, Y}: X–M1–P (ngang), P–M2–Y (dọc); thêm hai đoạn trang trí X–Y, M1–M2 như hình gốc */
+  const W = Math.max(250, 24 * n + 20), R = 13, r = 10;
+  const pos = { X: [48, 70], M1: [138, 70], P: [228, 70], M2: [228, 125], Y: [228, 180] };
+  const ox = (W - 250) / 2; for (const k in pos) pos[k][0] += ox;
+  const seg = (a, b) => { const [x1, y1] = pos[a], [x2, y2] = pos[b]; const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+    return `<line x1="${(x1 + ux * R).toFixed(1)}" y1="${(y1 + uy * R).toFixed(1)}" x2="${(x2 - ux * R).toFixed(1)}" y2="${(y2 - uy * R).toFixed(1)}" stroke="#1F3864" stroke-width="1.4"/>`; };
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} 200" width="${W}" height="200" font-family="Times New Roman, serif" font-size="12">`;
+  for (let i = 1; i <= n; i++) { const cx = (W - 24 * n) / 2 + 12 + 24 * (i - 1);
+    s += `<circle cx="${cx}" cy="20" r="${r}" fill="#22D1FD" fill-opacity="0.35" stroke="#1F3864" stroke-width="1.1"/><text x="${cx}" y="24" text-anchor="middle" fill="#1F3864">${i}</text>`; }
+  s += seg("X", "M1") + seg("M1", "P") + seg("P", "M2") + seg("M2", "Y") + seg("X", "Y") + seg("M1", "M2");
+  for (const k of ["X", "M1", "P", "M2", "Y"]) { const [x, y] = pos[k];
+    s += `<circle cx="${x}" cy="${y}" r="${R}" fill="#22D1FD" fill-opacity="0.35" stroke="#1F3864" stroke-width="1.3"/><text x="${x}" y="${y + 4.2}" text-anchor="middle" font-style="italic" fill="#1F3864">${L[k]}</text>`; }
+  return s + "</svg>";
+}
+function BI(r, P) {
+  let n, L;
+  if (P) ({ n, L } = P);
+  else {
+    n = HB.pick(r, [7, 8, 10, 11, 12, 13]);
+    const perms = [{ X: "D", M1: "B", P: "A", M2: "C", Y: "E" }, { X: "A", M1: "B", P: "C", M2: "D", Y: "E" }, { X: "E", M1: "D", P: "A", M2: "B", Y: "C" },
+      { X: "B", M1: "C", P: "A", M2: "D", Y: "E" }, { X: "C", M1: "A", P: "E", M2: "B", Y: "D" }, { X: "D", M1: "E", P: "B", M2: "A", Y: "C" }];
+    L = HB.pick(r, perms);
+  }
+  const { X, M1, P: Pp, M2, Y } = L;
+  const o = Math.ceil(n / 2), e = Math.floor(n / 2);
+  const T = o * (o - 1) * (o - 2) + e * (e - 1) * (e - 2);
+  const cls = [1, 2, 3, 0].map(t => { const a = []; for (let i = 1; i <= n; i++) if (i % 4 === t) a.push(i); return a; });
+  const S = cls.reduce((s, a) => s + a.length * (a.length - 1), 0), ans = T - 2 * S;
+  const lst = a => "\\{" + a.join(";") + "\\}";
+  const clsTxt = cls.filter(a => a.length).map(a => `$${lst(a)}$: $${a.length}\\cdot${a.length - 1}=${a.length * (a.length - 1)}$`).join("; ");
+  const odd = [], even = []; for (let i = 1; i <= n; i++) (i % 2 ? odd : even).push(i);
+  const q = `Có $${n}$ viên bi được đánh số theo thứ tự từ $1$ đến $${n}$ và $5$ ô tròn $A,B,C,D,E$ được bố trí như hình vẽ. Hỏi có tất cả bao nhiêu cách chọn ra $5$ viên bi từ $${n}$ viên bi đã cho để xếp vào $5$ ô tròn $A,B,C,D,E$ sao cho thoả mãn đồng thời: mỗi ô tròn được xếp đúng một viên bi; ba ô tròn thẳng hàng theo thứ tự tạo thành một cấp số cộng?`;
+  const fig = hinhBi(n, L);
+  const st = [
+    [`Hai bộ ba thẳng hàng là $(${X},${M1},${Pp})$ và $(${Pp},${M2},${Y})$ nên $2${M1}=${X}+${Pp}$ và $2${M2}=${Pp}+${Y}$ (ở đây mỗi chữ chỉ số ghi trên viên bi trong ô).`,
+      `Công thức dùng: ba số $u,v,w$ theo thứ tự lập cấp số cộng $\\Leftrightarrow 2v=u+w$.\nDùng thế nào: trên hình, ô $${M1}$ nằm giữa $${X}$ và $${Pp}$; ô $${M2}$ nằm giữa $${Pp}$ và $${Y}$ (hai đoạn còn lại chỉ nối hai ô, không tạo bộ ba).\nLàm chi tiết:\n• $(${X},${M1},${Pp})$ lập cấp số cộng $\\Rightarrow 2${M1}=${X}+${Pp}$.\n• $(${Pp},${M2},${Y})$ lập cấp số cộng $\\Rightarrow 2${M2}=${Pp}+${Y}$.\nLỗi hay gặp: coi cả hai đoạn chéo là bộ ba thẳng hàng.`],
+    [`Chọn $${Pp}=a$ trước; $${X}$, $${Y}$ phải cùng tính chẵn lẻ với $a$ (để $${M1}$, $${M2}$ nguyên), khác $a$ và khác nhau; khi đó $${M1}$, $${M2}$ được xác định duy nhất. Số cách: $${o}\\cdot${o - 1}\\cdot${o - 2}+${e}\\cdot${e - 1}\\cdot${e - 2}=${T}$.`,
+      `Công thức dùng: quy tắc nhân; $u+w$ chẵn $\\Leftrightarrow u,w$ cùng tính chẵn lẻ.\nDùng thế nào: $${M1}=\\dfrac{${X}+a}{2}$, $${M2}=\\dfrac{a+${Y}}{2}$ là số nguyên khi $${X}$, $${Y}$ cùng tính chẵn lẻ với $a$.\nLàm chi tiết:\n• Số lẻ: $${lst(odd)}$ ($${o}$ số); số chẵn: $${lst(even)}$ ($${e}$ số).\n• $a$ lẻ: $${o}$ cách chọn $a$, $${o - 1}$ cách chọn $${X}$, $${o - 2}$ cách chọn $${Y}$.\n• $a$ chẵn: $${e}\\cdot${e - 1}\\cdot${e - 2}$ cách.\n• Khi $${X}\\ne a$ thì $${M1}$ khác $a$ và $${X}$; tương tự $${M2}$ khác $a$, $${Y}$; $${X}\\ne ${Y}$ nên $${M1}\\ne ${M2}$.`],
+    [`Chỉ còn có thể trùng $${M1}=${Y}$ hoặc $${M2}=${X}$ (không xảy ra đồng thời). $${M1}=${Y}$ khi $a$, $${Y}$, $${X}$ lập cấp số cộng với $${Y}$ cùng tính chẵn lẻ với $a$, tức $${X}\\equiv a\\pmod 4$: có $${S}$ cặp $(a;${X})$.`,
+      `Công thức dùng: $\\dfrac{a+${X}}{2}\\equiv a\\pmod 2\\Leftrightarrow ${X}-a\\equiv0\\pmod4$.\nDùng thế nào: khi đó đặt $${Y}=\\dfrac{a+${X}}{2}$ thì $${Y}$ hợp lệ ở Bước 2 nhưng trùng $${M1}$.\nLàm chi tiết:\n• Chia các số theo số dư khi chia cho $4$, đếm cặp có thứ tự khác nhau trong cùng lớp: ${clsTxt}.\n• Tổng: $${S}$ cặp, mỗi cặp cho đúng một bộ bị trùng $${M1}=${Y}$.\n• Tương tự có $${S}$ bộ bị trùng $${M2}=${X}$.\n• Nếu cả hai cùng xảy ra thì $${Y}-a=\\dfrac{${X}-a}{2}$ và $${X}-a=\\dfrac{${Y}-a}{2}$, suy ra $${X}=a$: vô lí.`],
+    [`Số cách thoả mãn: $${T}-2\\cdot${S}=${ans}$.`,
+      `Công thức dùng: quy tắc trừ (phần bù).\nLàm chi tiết:\n• Số cách ở Bước 2 là $${T}$, trong đó $${S}+${S}=${2 * S}$ cách bị trùng số.\n• Còn lại $${T}-${2 * S}=${ans}$ cách.\nMẹo nhớ: chọn ô góc → chọn hai đầu mút cùng tính chẵn lẻ → trừ trường hợp ô giữa trùng đầu mút kia.`]
+  ];
+  const lg = HB.lg(`Chỉ có hai bộ ba ô thẳng hàng, ô góc $${Pp}$ chung. Chọn số ở ô góc rồi chọn hai số ở hai đầu mút (cùng tính chẵn lẻ), hai ô giữa tự xác định; cuối cùng trừ các cách bị trùng số.`, st, `Có $${ans}$ cách.`);
+  const kho = st.map((s, i) => `Bước ${i + 1}: ${s[0]}`).join("\n") + `\nKết luận: Có $${ans}$ cách.`;
+  return { t: "num", q, a: String(ans), lg, gy: `Ô $${Pp}$ nằm trên cả hai đường: chọn $${Pp}$ trước, hai đầu mút cùng tính chẵn lẻ với $${Pp}$.`, fig,
+    kho: { loai: "TLN", nd: q, da: String(ans), lg: kho, gy: `Ô $${Pp}$ nằm trên cả hai đường: chọn $${Pp}$ trước, hai đầu mút cùng tính chẵn lẻ với $${Pp}$.`,
+      kt: "Ba số $u,v,w$ lập cấp số cộng $\\Leftrightarrow 2v=u+w$; $u+w$ chẵn khi $u,w$ cùng tính chẵn lẻ; quy tắc nhân; loại trừ trường hợp trùng." },
+    key: n + "|" + X + M1 + Pp + M2 + Y, chk: { n, L, ans } };
+}
+const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="11";
+function reg(T,x){const g=r=>{const o=T(r);return{t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:'<div class="tc-fig" style="max-width:min(100%,300px);display:block;margin:6px auto">'+o.fig.replace(/width="\d+" height="\d+"/,'width="100%"')+'</div>',tag:x.tag};};g.tag=x.tag;const c=x.c;if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});}
+reg(BI,{"c": 1, "lv": 9, "tag": "11|Chương II. Dãy số. Cấp số cộng và cấp số nhân|Bài 6. Cấp số cộng|11.6.4.4 Xếp số vào các ô trên hai đường thẳng sao cho mỗi bộ ba ô thẳng hàng lập cấp số cộng: đếm số cách|VDC|cảnh giới 10|Trích đề KSCL Toán 11 lần 5 (2026-2027)"});
+})();

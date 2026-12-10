@@ -1,3 +1,9 @@
+BẢN 303 (10/12/2026): CÂU CHẶN 10 ĐỀ KSCL TOÁN 11 LẦN 5 – XẾP 5 VIÊN BI VÀO Ô THẲNG HÀNG LẬP CẤP SỐ CỘNG (ĐÁP SỐ 60) – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: câu gốc L11-003877 + 5 bản nhân (hàm sinh đổi số viên bi 8, 10, 11, 12, 13 và tên ô; kiểm bằng liệt kê vét cạn 0 lệch), mỗi câu có hình PNG theo chuẩn.
+     Tiểu dạng mới 11.6.4.4 (sheet dạng toán LỚP 11 Dạng 54; tab Dạng toán của kho; dang.json); bank11_3 + hinh11_3 (lớp 11: 7 798 câu); dem.json; mã hoá lại app/d/*.bin; app.js?v=303.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu HÀM SINH lớp 11 Chương II (cảnh giới 10), hình SVG vẽ theo số viên bi, lời giải 2 tầng ⟦…⟧. VER 68, tro-choi.js?v=303.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 302 (10/12/2026): TỔNG HỢP CASIO CHẶN GIỚI HẠN – 2 CÁCH (CASIO + TỰ LUẬN) + 2 DẠNG MỚI "TÍNH GIỚI HẠN BẰNG CASIO", "GIỚI HẠN CHỐNG CASIO" – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 4 câu gốc L11-003873 → L11-003876 (lớp 11 Chương V Bài 15, 16) + 20 bản nhân (mỗi câu VD–VDC 5 bản, hàm sinh, kiểm độc lập sympy 0 lỗi);
      lời giải 2 cách: Cách 1 Casio (chặn x sát x₀ / n = 10⁶, CALC, SHIFT SOLVE, d/dx), Cách 2 tự luận.
