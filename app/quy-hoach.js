@@ -98,9 +98,10 @@
     { k: 'lop', ten: 'Lớp học', mo: 'Học sinh · điểm · báo cáo', sub: [
       { v: 'lh', ten: 'Lớp học', mo: 'Chọn việc cần làm' },
       { href: '/app/lop/', ten: 'Lớp học của tôi ↗', mo: 'Mã học sinh, bảng điểm, báo cáo' }] },   // bản 309: bỏ mục Trợ giảng (chuyển sang App trợ giảng /tro-giang/)
-    { k: 'kho', ten: 'Kho của tôi', mo: 'Tài liệu đã tạo · dạng toán', sub: [
+    { k: 'kho', ten: 'Kho của tôi', mo: 'Tài liệu đã tạo · góp tài liệu', sub: [
       { v: 'tl', ten: 'Tài liệu đã tạo', mo: 'Mở lại, tải lại, xoá' },
       { v: 'dt', ten: 'Dạng toán', mo: 'Thêm, sửa dạng và từ khoá' },
+      { v: 'gop', ten: 'Góp tài liệu', mo: 'Gửi tài liệu cho thầy Phùng duyệt' },
       { v: 'kho', ten: 'Kho đề web', mo: 'Toàn bộ đề, tài liệu trên web', admin: true }] },
     { k: 'tk', ten: 'Tài khoản', mo: 'Thông tin & banner', sub: [
       { v: 'gv', ten: 'Thông tin giáo viên', mo: 'Banner, ảnh, logo, lịch sử câu đã xuất' }] }

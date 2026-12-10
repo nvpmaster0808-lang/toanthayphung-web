@@ -230,6 +230,7 @@ function doPost(e) {
         : d.a === "tv_mk" ? tvQuenMk_(d) : d.a === "tv_dn" ? tvDangNhap_(d) : d.a === "tv_kt" ? tvKiemTra_(d) : d.a === "tv_word" ? tvTaiWord_(d) : d.a === "tv_word_bo" ? tvTaiBo_(d)
         : d.a === "tl_ds" ? tlDs_(d) : d.a === "tl_luu" ? tlLuu_(d) : d.a === "tl_lay" ? tlLay_(d) : d.a === "tl_xoa" ? tlXoa_(d) : d.a === "tl_ten" ? tlTen_(d)
         : d.a === "gvu_gui" ? gvuGui_(d) : d.a === "gvu_ds" ? gvuDs_(d) : d.a === "gvu_lay" ? gvuLay_(d) : d.a === "gvu_tt" ? gvuTt_(d)
+        : d.a === "gtl_gui" ? gtlGui_(d) : d.a === "gtl_ds" ? gtlDs_(d) : d.a === "gtl_sua" ? gtlSua_(d)
         : /^lp_/.test(String(d.a)) ? lpLenh_(d)
         : d.a === "ai_doc" ? aiDoc_(d) : d.a === "chuyen_pdf" ? chuyenPdf_(d)
         : d.a === "ai_giai" ? aiGiai_(d) : d.a === "gv_dk" ? gvDangKy_(d) : d.a === "gv_tt" ? gvTt_(d) : d.a === "gv_dung" ? gvDung_(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
@@ -1458,6 +1459,80 @@ function gvuTt_(d) {
   const s = gvuSh_(), r = rows_(s, 1).map(x => String(x[0])), i = r.indexOf(ma); if (i < 0) return { ok: false, loi: "Không tìm thấy " + ma };
   s.getRange(i + 2, 15).setValue(tt); s.getRange(i + 2, 19).setValue(new Date()).setNumberFormat("dd/MM/yyyy HH:mm");
   return { ok: true };
+}
+
+/* =====================================================================
+   BẢN 317 – GÓP TÀI LIỆU (App Giáo viên → Kho của tôi → Góp tài liệu)
+   • Giáo viên (thành viên / dùng thử) tải file tài liệu lên: Word, PDF, ảnh, zip… → thư mục Drive "GÓP TÀI LIỆU – App Giáo viên"
+     + tab "GopTaiLieu" (trạng thái "Chưa duyệt"). Giáo viên chỉ thấy tài liệu của mình và KHÔNG xoá được.
+   • Admin (thầy): thấy tất cả, xem file (link Drive), Duyệt / Bỏ duyệt / Không dùng, Xoá (file vào thùng rác Drive),
+     gõ LỆNH CHO CLAUDE (vd "chỉ lấy câu VDC, giải chi tiết, lên kho + App + game") → cột lenh_claude, trạng thái Claude "Chờ Claude".
+   • Claude (skill xu-ly-tai-lieu-gop) đọc tab này, làm theo lệnh, ghi trang_thai_claude + ket_qua.
+   ===================================================================== */
+const H_GTL = ["ma", "thoi_gian", "gmail", "ho_ten", "sdt", "don_vi", "lop", "ten_tai_lieu", "loai", "ghi_chu_gv", "file_id", "link", "ten_file", "dung_luong",
+  "trang_thai", "lenh_claude", "trang_thai_claude", "ket_qua", "cap_nhat", "da_xoa"];
+const GTL_TT = ["Chưa duyệt", "Đã duyệt", "Không dùng"], GTL_CL = ["", "Chờ Claude", "Claude đang làm", "Claude đã xong"];
+function gtlThuMuc_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty("GTL_FOLDER");
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const f = DriveApp.createFolder("GÓP TÀI LIỆU – App Giáo viên (chờ thầy Phùng duyệt)"); p.setProperty("GTL_FOLDER", f.getId()); return f;
+}
+function gtlSh_() { return hdr_(sh_("GopTaiLieu", H_GTL), H_GTL); }
+function gtlRa_(r, ad) {
+  return { ma: String(r[0]), t: tlMs_(r[1]), g: ad ? String(r[2]) : "", ten: ad ? String(r[3]) : "", sdt: ad ? String(r[4]).replace(/^'/, "") : "", dv: ad ? String(r[5]) : "",
+    lop: String(r[6]), tl: String(r[7]), loai: String(r[8]), ghi: String(r[9]), fid: ad ? String(r[10]) : "", link: ad ? String(r[11]) : "", fn: String(r[12]), kb: Number(r[13]) || 0,
+    tt: String(r[14] || GTL_TT[0]), lenh: ad ? String(r[15] || "") : "", cl: String(r[16] || ""), kq: String(r[17] || ""), cn: tlMs_(r[18]) };
+}
+function gtlGui_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const f64 = String(d.f || ""); if (f64.length < 50) return { ok: false, loi: "Thiếu file." };
+  if (f64.length > 27e6) return { ok: false, loi: "File quá lớn (tối đa 20 MB) – thầy cô nén hoặc tách file nhé." };
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const s = gtlSh_(), all = rows_(s, H_GTL.length);
+    if (all.filter(r => gmail_(r[2]) === g && r[1] instanceof Date && Date.now() - r[1].getTime() < 864e5).length >= 30) return { ok: false, loi: "Mỗi ngày mỗi tài khoản góp tối đa 30 file – thầy cô gửi tiếp vào ngày mai nhé." };
+    const ids = all.map(r => String(r[0])); let ma = "GT" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "GT" + maNgauNhien_(5);
+    const fn = chu_(d.fn, 140) || "tai-lieu", duoi = (fn.match(/\.(\w{2,5})$/) || ["", ""])[1].toLowerCase();
+    const mime = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword", pdf: "application/pdf", zip: "application/zip", rar: "application/vnd.rar",
+      png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", heic: "image/heic", rtf: "application/rtf", odt: "application/vnd.oasis.opendocument.text", txt: "text/plain", tex: "text/plain",
+      pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", ppt: "application/vnd.ms-powerpoint", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }[duoi] || "application/octet-stream";
+    const lop = chu_(d.lop, 12), ten = chu_(d.ten, 160) || fn.replace(/\.\w+$/, ""), gv = d.gv || {}, sdt = chu_(gv.sdt, 20);
+    const bytes = Utilities.base64Decode(f64);
+    const fw = gtlThuMuc_().createFile(Utilities.newBlob(bytes, mime, ma + " – " + (lop ? "Toán " + lop + " – " : "") + fn));
+    const row = [ma, new Date(), g, chu_(gv.ten, 80), sdt ? "'" + sdt.replace(/^'/, "") : "", chu_(gv.dv, 120), lop, ten, chu_(d.loai, 40), chu_(d.ghi, 500), fw.getId(), fw.getUrl(), fn,
+      Math.round(bytes.length / 1024), GTL_TT[0], "", "", "", new Date(), ""];
+    const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_GTL.length).setValues([row]);
+    s.getRange(r0, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 19).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 7).setNumberFormat("@").setValue(lop);
+    return { ok: true, ma };
+  } finally { lock.releaseLock(); }
+}
+function gtlDs_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const ad = g === ADMIN_GM;
+  const ds = rows_(gtlSh_(), H_GTL.length).filter(r => r[0] && !String(r[19] || "") && (ad || gmail_(r[2]) === g)).map(r => gtlRa_(r, ad));
+  ds.sort((a, b) => b.t - a.t);
+  return { ok: true, admin: ad, ds: ds.slice(0, ad ? 800 : 300) };
+}
+function gtlSua_(d) {                     // admin: duyệt / bỏ duyệt / không dùng · lệnh cho Claude · xoá
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  if (g !== ADMIN_GM) return { ok: false, loi: "Chỉ tài khoản admin (thầy Phùng) được duyệt, xoá và giao lệnh cho Claude." };
+  const ma = String(d.ma || "").replace(/[^0-9A-Z]/gi, "").slice(0, 12).toUpperCase();
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = gtlSh_(), all = rows_(s, H_GTL.length), i = all.findIndex(r => String(r[0]) === ma); if (i < 0) return { ok: false, loi: "Không tìm thấy " + ma };
+    const row = i + 2, r = all[i];
+    if (d.xoa) {
+      try { DriveApp.getFileById(String(r[10])).setTrashed(true); } catch (e) { }
+      s.getRange(row, 20).setValue("Đã xoá " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy HH:mm"));
+    } else {
+      if (d.tt != null) { if (GTL_TT.indexOf(d.tt) < 0) return { ok: false, loi: "Trạng thái không hợp lệ." }; s.getRange(row, 15).setValue(d.tt); }
+      if (d.lenh != null) { const l = chu_(d.lenh, 1500); s.getRange(row, 16).setValue(l); s.getRange(row, 17).setValue(l ? GTL_CL[1] : ""); if (l && String(r[14]) === GTL_TT[0]) s.getRange(row, 15).setValue(GTL_TT[1]); }
+      if (d.cl != null && GTL_CL.indexOf(d.cl) >= 0) s.getRange(row, 17).setValue(d.cl);
+    }
+    s.getRange(row, 19).setValue(new Date()).setNumberFormat("dd/MM/yyyy HH:mm");
+    const r2 = s.getRange(row, 1, 1, H_GTL.length).getValues()[0];
+    return { ok: true, xoa: !!d.xoa, it: d.xoa ? null : gtlRa_(r2, true) };
+  } finally { lock.releaseLock(); }
 }
 
 /* =====================================================================

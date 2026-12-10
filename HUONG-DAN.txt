@@ -1,3 +1,14 @@
+BẢN 317 (10/12/2026): APP GIÁO VIÊN – MỤC "GÓP TÀI LIỆU" (Kho của tôi → Góp tài liệu)
+  1) Giáo viên (thành viên / dùng thử) tải file lên: Word, PDF, ảnh, PowerPoint, zip… (nhiều file cùng lúc, tối đa 20 MB/file), chọn lớp, loại, ghi chú.
+     File vào thư mục Drive "GÓP TÀI LIỆU – App Giáo viên (chờ thầy Phùng duyệt)"; mỗi file 1 dòng tab "GopTaiLieu" (Sheet Dùng thử App Giáo viên).
+  2) Tài liệu đã góp hiện ngay trong mục, trạng thái 🟡 Chưa duyệt / ✅ Đã duyệt / ✖ Không dùng. Giáo viên KHÔNG có nút xoá.
+  3) Tài khoản admin (thầy): thấy mọi tài liệu + người góp (tên, Gmail, SĐT, đơn vị), lọc Chưa duyệt / Đã duyệt / Chờ Claude; 👁 Xem file (Drive),
+     ✔ Duyệt / ↩ Bỏ duyệt / ✖ Không dùng, 🗑 Xoá (file vào thùng rác Drive).
+  4) 🤖 LỆNH CHO CLAUDE: thầy gõ (hoặc bấm mẫu: "Chỉ lấy các câu vận dụng cao…") → 💾 lưu vào hàng chờ (trạng thái "Chờ Claude");
+     🤖 Lưu + mở Claude: mở claude.ai với lệnh soạn sẵn (mã tài liệu, Drive id, lệnh); hoặc thầy nhắn Claude "Xử lý tài liệu góp" để làm hết hàng chờ.
+  5) Máy chủ: AppsScript_DungThuApp.gs (gtl_gui / gtl_ds / gtl_sua) – tự cập nhật qua GitHub.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare + Apps Script – thầy không cần kéo thả.
+
 BẢN 316 (10/12/2026): AI ĐỌC FILE ĐỀ – TĂNG TỐC TIẾP KHI GEMINI GIỚI HẠN LƯỢT
   1) Máy chủ: chia các trang cho NHIỀU mẫu Gemini (mỗi mẫu có hạn mức lượt/phút riêng); mẫu nào vừa báo hết lượt (429) thì "để nguội" 40 giây,
      các trang khác chuyển ngay sang mẫu còn lượt – bỏ hẳn khoảng chờ 2,5 giây mỗi lần.

@@ -3760,5 +3760,5 @@ window.__upInit = () => {
 renderBanners();
 loadKho();
 show(location.hash.slice(1) || VIEWS[0]);
-window.__app = { gaRows, show, VIEWS, laAdmin, toast, pdfFromHTML, htmlOfKind, XS: () => XS, buildDoc, generate, renderPreview, search, KS, LS: () => LS, GS: () => GS, blocksToFile, ltBlocks, btBlocks, gaBlocks, blocksHTML, saveFile, withBusy, needDocx, slug, gaPlain, GV: () => GV };
+window.__app = { API_ONL, tlTk, GVx: () => GV, gaRows, show, VIEWS, laAdmin, toast, pdfFromHTML, htmlOfKind, XS: () => XS, buildDoc, generate, renderPreview, search, KS, LS: () => LS, GS: () => GS, blocksToFile, ltBlocks, btBlocks, gaBlocks, blocksHTML, saveFile, withBusy, needDocx, slug, gaPlain, GV: () => GV };
 }
