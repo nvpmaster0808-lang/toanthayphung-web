@@ -7364,3 +7364,86 @@
   DS.forEach(x=>{const g=r=>{const o=MAU[x.id](r);const q={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy||'',fig:o.fig||'',tag:x.tag};if(o.d)q.d=o.d;return q};g.tag=x.tag;
     if(G["8"]&&G["8"][x.c])G["8"][x.c].lv[x.lv].push(g);else(CHO["8|"+x.c]=CHO["8|"+x.c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 321 (10/12/2026): BÀI HÌNH LỚP 8 – HÌNH CHỮ NHẬT TỪ TRUNG ĐIỂM CẠNH HUYỀN, ĐƯỜNG TRUNG BÌNH, CHỨNG MINH AM LÀ PHÂN GIÁC ∠NAB (mẫu HCNPG) – lớp 8 Chương IV, Bài 16; VDC → cảnh giới 10; lời giải 2 tầng ⟦…⟧, không ⇔ ⇒; hình SVG theo số liệu, nhãn đặt tự động ==== */
+(function(){"use strict";
+  const R=String.raw;
+  const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+  const pick=(r,arr)=>arr[Math.floor(r()*arr.length)%arr.length];
+  const NL=x=>String(x).replace(/\\n(?=[^a-z])/g,'\n');
+  function lg2(pt,steps,kl){return NL('Phân tích: '+pt+'\n'+steps.map((s,i)=>'Bước '+(i+1)+': '+s[0]+' ⟦'+s[1]+'⟧').join('\n')+'\nKết luận: '+kl)}
+  /* ---------- hình: ΔABC vuông tại A, ∠ABC = beta (beta > 45°) ---------- */
+  function diem(beta){const b=1,c=Math.tan(beta*Math.PI/180);
+    const A=[0,0],B=[0,2*b],C=[2*c,0],M=[c,b],K=[0,b],H=[c,0],I=[c/2,b/2],D=[1.5*c,0.5*b];
+    const t=(b*b-c*c)/(b*b+c*c),F=[c*(1+t),b*t],N=[c,(b*b-c*c)/(2*b)];
+    return{A,B,C,M,K,H,I,D,F,N}}
+  function segDist(p,a,b){const ux=b[0]-a[0],uy=b[1]-a[1],L=ux*ux+uy*uy;let t=L?((p[0]-a[0])*ux+(p[1]-a[1])*uy)/L:0;t=Math.max(0,Math.min(1,t));return Math.hypot(p[0]-a[0]-t*ux,p[1]-a[1]-t*uy)}
+  function boxDist(cx,cy,w,h,a,b){/* khoảng cách nhỏ nhất từ đoạn ab tới hình chữ nhật tâm (cx,cy) */
+    let m=Infinity;const pts=[];for(let i=0;i<=4;i++)for(let j=0;j<=4;j++)pts.push([cx-w/2+w*i/4,cy-h/2+h*j/4]);
+    for(const p of pts)m=Math.min(m,segDist(p,a,b));
+    for(let k=0;k<=20;k++){const q=[a[0]+(b[0]-a[0])*k/20,a[1]+(b[1]-a[1])*k/20];if(Math.abs(q[0]-cx)<=w/2&&Math.abs(q[1]-cy)<=h/2)return 0}
+    return m}
+  function FIG(beta,o){o=o||{};const P=diem(beta);const nm=Object.keys(P);
+    const xs=nm.map(k=>P[k][0]),ys=nm.map(k=>P[k][1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const s=Math.min(250/(x1-x0),210/(y1-y0)),mg=24,W=Math.round((x1-x0)*s+2*mg),Hh=Math.round((y1-y0)*s+2*mg);
+    const Q={};nm.forEach(k=>Q[k]=[mg+(P[k][0]-x0)*s,mg+(y1-P[k][1])*s]);
+    const f=v=>Math.round(v*10)/10;const st='stroke="#0b1f5c"';
+    const SEG=[['A','B'],['B','C'],['C','A'],['K','M'],['M','N'],['A','M'],['K','H'],['I','D'],['F','D'],['K','F'],['A','N']].concat(o.lg?[['I','F']]:[]);
+    let b=`<polygon points="${['A','K','M','H'].map(k=>f(Q[k][0])+','+f(Q[k][1])).join(' ')}" fill="#22D1FD" fill-opacity="0.33" stroke="none"/>`;
+    SEG.forEach(([u,v])=>{b+=`<line x1="${f(Q[u][0])}" y1="${f(Q[u][1])}" x2="${f(Q[v][0])}" y2="${f(Q[v][1])}" ${st} stroke-width="${(u+v).match(/^(AB|BC|CA)$/)?1.9:1.5}"/>`});
+    const RA=[['K','A','H'],['A','K','M'],['A','H','M'],['K','F','D']];const segs=SEG.map(([u,v])=>[Q[u],Q[v]]);
+    RA.forEach(([u,v,w])=>{const V=Q[v],a=[Q[u][0]-V[0],Q[u][1]-V[1]],c=[Q[w][0]-V[0],Q[w][1]-V[1]],na=Math.hypot(...a),nc=Math.hypot(...c),e=7;
+      const p1=[V[0]+e*a[0]/na,V[1]+e*a[1]/na],p2=[V[0]+e*c[0]/nc,V[1]+e*c[1]/nc],p3=[p1[0]+e*c[0]/nc,p1[1]+e*c[1]/nc];
+      b+=`<polyline points="${f(p1[0])},${f(p1[1])} ${f(p3[0])},${f(p3[1])} ${f(p2[0])},${f(p2[1])}" fill="none" ${st} stroke-width="1.1"/>`;segs.push([p1,p3],[p3,p2])});
+    nm.forEach(k=>{b+=`<circle cx="${f(Q[k][0])}" cy="${f(Q[k][1])}" r="2" fill="#0b1f5c"/>`});
+    /* đặt nhãn tự động: thử 24 hướng × 4 khoảng cách, chọn chỗ xa nét và nhãn khác nhất */
+    const placed=[];const w=9,h=11;
+    nm.forEach(k=>{const V=Q[k];let best=null;
+      for(const dd of [10,12.5,15,18])for(let i=0;i<24;i++){const t=i*Math.PI/12;const cx=V[0]+dd*Math.cos(t),cy=V[1]+dd*Math.sin(t);
+        if(cx-w/2<2||cx+w/2>W-2||cy-h/2<2||cy+h/2>Hh-2)continue;
+        let m=Infinity;for(const [a,c] of segs)m=Math.min(m,boxDist(cx,cy,w,h,a,c));
+        for(const p of placed)m=Math.min(m,Math.max(Math.abs(cx-p[0])-w,Math.abs(cy-p[1])-h));
+        for(const kk of nm)if(kk!==k)m=Math.min(m,Math.hypot(cx-Q[kk][0],cy-Q[kk][1])-8);
+        const sc=Math.min(m,4.5)-0.12*dd;if(!best||sc>best[0])best=[sc,cx,cy]}
+      placed.push([best[1],best[2]]);b+=`<text x="${f(best[1])}" y="${f(best[2]+4.2)}" text-anchor="middle" font-style="italic" fill="#0b1f5c">${k}</text>`});
+    return `<svg viewBox="0 0 ${W} ${Hh}" class="tc-fig" xmlns="http://www.w3.org/2000/svg" font-family="Times New Roman,serif" font-size="12" style="max-width:min(100%,320px);display:block;margin:6px auto">${b}</svg>`}
+  /* ---------- đề gốc (tự luận chứng minh) ---------- */
+  const DE_GOC=R`Cho $\triangle ABC$ vuông tại $A$. Gọi $M$ là trung điểm $BC$. Từ $M$ kẻ $MH\perp AC$ tại $H$ và $MK\perp AB$ tại $K$.
+a) Chứng minh: tứ giác $AKMH$ là hình chữ nhật.
+b) Gọi $I$ là giao điểm của $AM$ và $HK$. Từ $I$ kẻ đường thẳng song song với $AC$, cắt $BC$ tại $D$. Chứng minh: $D$ là trung điểm của $MC$. Tứ giác $AIDH$ là hình gì? Tại sao?
+c) Từ $K$ kẻ $KF\perp HD$ tại $F$. Kéo dài $AF$ cắt $MH$ tại $N$. Chứng minh: $AM$ là phân giác $\widehat{NAB}$.`;
+  /* các bước chứng minh dùng chung (chung cho đề gốc và mẫu tính góc) */
+  const ST_CM=[
+    [R`$H$ là trung điểm $AC$ ($MH\parallel AB$, $M$ là trung điểm $BC$); $I$ là trung điểm $AM$; $HD$ là đường trung bình của $\triangle CAM$ nên $HF\parallel AI$.`,
+     R`Công thức dùng: Đường thẳng đi qua trung điểm một cạnh của tam giác và song song với cạnh thứ hai thì đi qua trung điểm cạnh thứ ba; đường trung bình của tam giác song song với cạnh thứ ba.\nDùng thế nào: $MH\perp AC$, $AB\perp AC$ nên $MH\parallel AB$; $AKMH$ là hình chữ nhật nên hai đường chéo $AM$, $KH$ cắt nhau tại trung điểm $I$ của mỗi đường; $ID\parallel AC$ nên $D$ là trung điểm $MC$.\nLàm chi tiết:\n• Trong $\triangle CAM$: $H$ là trung điểm $CA$, $D$ là trung điểm $CM$ nên $HD\parallel AM$.\n• $F$ nằm trên đường thẳng $HD$ nên $HF\parallel AI$.`],
+    [R`$IF=\dfrac{KH}{2}=\dfrac{AM}{2}$ nên $IA=IK=IH=IF$.`,
+     R`Công thức dùng: Trong tam giác vuông, đường trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền; hình chữ nhật có hai đường chéo bằng nhau.\nDùng thế nào: $\triangle KFH$ vuông tại $F$, $FI$ là trung tuyến ứng với cạnh huyền $KH$.\nLàm chi tiết:\n• $IF=\dfrac{KH}{2}$.\n• $KH=AM$ nên $IA=IM=IK=IH=\dfrac{AM}{2}=IF$.`],
+    [R`Đặt $\widehat{BAM}=\alpha$, $\widehat{FAM}=x$: $\widehat{AIH}=2\alpha$, $\widehat{IFH}=\widehat{IHF}=180^\circ-2\alpha$, $\widehat{IFA}=x$.`,
+     R`Công thức dùng: Hai góc ở đáy của tam giác cân bằng nhau; góc ngoài của tam giác bằng tổng hai góc trong không kề với nó; hai đường thẳng song song tạo hai góc trong cùng phía bù nhau.\nDùng thế nào: $\triangle IAK$, $\triangle IFH$, $\triangle IAF$ đều cân tại $I$; $AI\parallel HF$.\nLàm chi tiết:\n• $\widehat{AIH}=\widehat{IAK}+\widehat{IKA}=2\alpha$.\n• $\widehat{IHF}=180^\circ-\widehat{AIH}=180^\circ-2\alpha$, và $\widehat{IFH}=\widehat{IHF}$.\n• $\widehat{IFA}=\widehat{IAF}=x$.`],
+    [R`$\widehat{FAI}+\widehat{AFH}=180^\circ$ nên $x+x+180^\circ-2\alpha=180^\circ$, suy ra $x=\alpha$: $\widehat{NAM}=\widehat{MAB}$.`,
+     R`Công thức dùng: $AI\parallel FH$ nên hai góc trong cùng phía $\widehat{FAI}$, $\widehat{AFH}$ bù nhau.\nDùng thế nào: $\widehat{AFH}=\widehat{AFI}+\widehat{IFH}$.\nLàm chi tiết:\n• $\widehat{AFH}=x+180^\circ-2\alpha$.\n• $x+(x+180^\circ-2\alpha)=180^\circ$ cho $2x=2\alpha$, $x=\alpha$.\n• $N$ thuộc tia $AF$ nên $\widehat{NAM}=x=\alpha=\widehat{MAB}$: $AM$ là tia phân giác của $\widehat{NAB}$.`]];
+  /* ---------- mẫu tính góc (trả lời ngắn) ---------- */
+  const HOI={
+    NAB:{t:R`\widehat{NAB}`,f:be=>2*be},
+    ANM:{t:R`\widehat{ANM}`,f:be=>180-2*be},
+    NAC:{t:R`\widehat{NAC}`,f:be=>2*be-90}};
+  function sinh(r){const be=ri(r,54,66);const k=pick(r,['NAB','ANM','NAC']);const h=HOI[k];const ans=h.f(be);
+    const q=R`Cho $\triangle ABC$ vuông tại $A$ có $\widehat{ABC}=${be}^\circ$. Gọi $M$ là trung điểm $BC$. Từ $M$ kẻ $MH\perp AC$ tại $H$, $MK\perp AB$ tại $K$; $I$ là giao điểm của $AM$ và $HK$. Đường thẳng qua $I$ song song với $AC$ cắt $BC$ tại $D$. Từ $K$ kẻ $KF\perp HD$ tại $F$; tia $AF$ cắt đường thẳng $MH$ tại $N$. Tính số đo $${h.t}$ (độ).`;
+    const st=ST_CM.map(s=>s.slice());
+    st.push([R`$\triangle ABC$ vuông tại $A$, $AM$ là trung tuyến nên $MA=MB$, suy ra $\widehat{MAB}=\widehat{ABC}=${be}^\circ$.`,
+      R`Công thức dùng: Trung tuyến ứng với cạnh huyền bằng nửa cạnh huyền: $MA=MB=MC=\dfrac{BC}{2}$.\nDùng thế nào: $\triangle MAB$ cân tại $M$ nên hai góc ở đáy bằng nhau.\nLàm chi tiết:\n• $\widehat{MAB}=\widehat{MBA}=${be}^\circ$.\n• Suy ra $\widehat{NAM}=\widehat{MAB}=${be}^\circ$.`]);
+    let cuoi;
+    if(k==='NAB')cuoi=[R`$\widehat{NAB}=\widehat{NAM}+\widehat{MAB}=2\cdot${be}^\circ=${ans}^\circ$.`,R`Công thức dùng: Tia $AM$ nằm giữa hai tia $AN$, $AB$ nên $\widehat{NAB}=\widehat{NAM}+\widehat{MAB}$.\nDùng thế nào: hai góc đều bằng $${be}^\circ$.\nLàm chi tiết:\n• $${be}^\circ+${be}^\circ=${ans}^\circ$.`];
+    if(k==='ANM')cuoi=[R`$MN\parallel AB$ nên $\widehat{AMN}=\widehat{MAB}=${be}^\circ$; $\triangle NAM$ có $\widehat{ANM}=180^\circ-2\cdot${be}^\circ=${ans}^\circ$.`,R`Công thức dùng: Hai góc so le trong bằng nhau; tổng ba góc của tam giác bằng $180^\circ$.\nDùng thế nào: $MN$ và $AB$ cùng vuông góc với $AC$ nên song song; $\triangle NAM$ có hai góc $\widehat{NAM}=\widehat{NMA}=${be}^\circ$ (tam giác cân tại $N$).\nLàm chi tiết:\n• $\widehat{ANM}=180^\circ-${be}^\circ-${be}^\circ=${ans}^\circ$.`];
+    if(k==='NAC')cuoi=[R`$\widehat{NAB}=2\cdot${be}^\circ=${2*be}^\circ$; $N$ và $B$ nằm khác phía đối với $AC$ nên $\widehat{NAC}=\widehat{NAB}-\widehat{BAC}=${2*be}^\circ-90^\circ=${ans}^\circ$.`,R`Công thức dùng: Tia $AC$ nằm giữa hai tia $AB$, $AN$ nên $\widehat{NAB}=\widehat{BAC}+\widehat{CAN}$.\nDùng thế nào: $\widehat{BAC}=90^\circ$, $\widehat{NAB}=\widehat{NAM}+\widehat{MAB}$.\nLàm chi tiết:\n• $\widehat{NAB}=${be}^\circ+${be}^\circ=${2*be}^\circ$.\n• $\widehat{NAC}=${2*be}^\circ-90^\circ=${ans}^\circ$.\nLỗi hay gặp: quên trừ góc vuông $\widehat{BAC}$.`];
+    st.push(cuoi);
+    return{t:'num',md:'VDC',be,k,q,a:String(ans),fig:FIG(be),
+      gy:'Chứng minh $AM$ là tia phân giác của $\\widehat{NAB}$ nhờ các tam giác cân tại $I$, rồi dùng $MA=MB$.',
+      lg:lg2('Chứng minh $\\widehat{NAM}=\\widehat{MAB}$ (dùng $IA=IK=IH=IF$ và $HF\\parallel AI$), sau đó tính góc nhờ $MA=MB$.',st,`$${h.t}=${ans}^\\circ$.`)}}
+  const API={FIG,diem,DE_GOC,ST_CM,sinh,HOI};
+  if(typeof window==='undefined'){if(typeof module!=='undefined')module.exports.HCNPG=API;return;}
+  const TAG='8|Chương IV. Định lí Thalès|Bài 16. Đường trung bình của tam giác|8.16.12 Hình chữ nhật từ trung điểm cạnh huyền và đường trung bình: chứng minh tia phân giác, tam giác cân|VDC|cảnh giới 10|';
+  const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};
+  const g=r=>{const o=sinh(r);return{t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:o.fig,tag:TAG}};g.tag=TAG;
+  if(G["8"]&&G["8"][3])G["8"][3].lv[9].push(g);else(CHO["8|3"]=CHO["8|3"]||[]).push({lv:9,g});
+})();
