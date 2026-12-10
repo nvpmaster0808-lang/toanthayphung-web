@@ -1,3 +1,9 @@
+BẢN 326 (11/12/2026): ÔN HSG TOÁN 10 (13 ĐỀ) – ĐỢT 2: ĐỀ SỐ 6–13 – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 287 câu lớp 10 (121 câu gốc L10-002909 → L10-003029 + 166 bản nhân, câu VD–VDC tham số hoá được nhân 5 bản) vào kho mã hoá bank10;
+     hình đề SVG vào hinh10; dạng mới 10.15.7, 10.23.7.7, 10.19.6.1 (tìm đỉnh tam giác từ phân giác trong + đường cao), 10.23.5.12 (đường đi trên lưới tránh nút cấm); dem.json cập nhật; app.js?v=326.
+  2) Game Vạn Giới Toán Tiên: 113 mẫu lớp 10 (đề 6–13), mỗi mẫu bốc 1 trong các bản đã kiểm, lời giải 2 tầng ⟦Xem chi tiết⟧, hình SVG theo số liệu; NB/TH → cảnh giới 2–4, VD → 7, VDC → 10. VER 77, tro-choi.js?v=326.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 325 (11/12/2026): CÂU 19 "MATCH COLOR BOTTLE" – XÁC SUẤT ÍT NHẤT HAI CHAI TRÙNG VỊ TRÍ (a+b = 911) – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 6 câu lớp 10 (câu gốc L10-002908 + 5 bản nhân, VDC, trả lời ngắn) vào kho mã hoá bank10; 6 hình đề SVG vào hinh10;
      tiểu dạng mới 10.27.4.33 "Xếp ngẫu nhiên n vật vào n vị trí đã định: xác suất có ít nhất / đúng k vật trùng vị trí" (Chương IX, Bài 27); dem.json cập nhật; app.js?v=325.
