@@ -1731,6 +1731,8 @@ function lpLenh_(d) {
 /* =====================================================================
    BẢN 306 – ĐỌC ĐỀ BẤT KỲ (ảnh chụp, PDF, Word không chuẩn…) BẰNG GEMINI → câu hỏi có cấu trúc cho thẻ "Dành riêng cho Thầy/cô"
    Bản 314: tắt "suy nghĩ" của Gemini khi chép trang + app gửi nhiều trang cùng lúc → nhanh gấp nhiều lần.
+   Bản 316: chia trang cho nhiều mẫu Gemini (mỗi mẫu một hạn mức riêng), mẫu hết lượt thì bỏ qua ngay không chờ.
+   Gói Gemini MIỄN PHÍ chỉ ~10 lượt/phút mỗi mẫu – bật trả phí (Tier 1, ~1.000 lượt/phút) là đọc 8 trang cùng lúc.
    • App gửi TỪNG TRANG (ảnh JPEG) + ngữ cảnh trang trước; Gemini trả JSON: câu hỏi (LaTeX $…$), phương án, đáp án có sẵn trong đề,
      lời giải, khung hình vẽ (toạ độ 0–1000) để app cắt hình đúng chỗ.
    • Thành viên App (kể cả dùng thử 1 tuần); mỗi Gmail tối đa AIDOC_NGAY trang / ngày (admin không giới hạn).
@@ -1772,9 +1774,14 @@ function aiDoc_(d) {
       else if (+v >= 3 || /latest/.test(m)) gc.thinkingConfig = { thinkingLevel: muc ? "low" : "minimal" }; }
     return JSON.stringify({ contents: noiDung, generationConfig: gc });
   };
+  // bản 316: CHIA TRANG CHO NHIỀU MẪU GEMINI (mỗi mẫu có hạn mức lượt/phút riêng) – trang 1 mẫu 1, trang 2 mẫu 2…;
+  // mẫu vừa báo hết lượt (429) được "để nguội" 40 giây, các trang khác bỏ qua mẫu đó ngay, không chờ.
+  const xoay = a => { const k = ((Number(d.trang) || 1) - 1) % (a.length || 1); return a.slice(k).concat(a.slice(0, k)); };
+  const nguoi = m => c.get("ai_nong_" + m.replace(/[^\w.-]/g, "")), datNong = m => c.put("ai_nong_" + m.replace(/[^\w.-]/g, ""), "1", 40);
   let loiCuoi = "", ds = aiMau_(key);
   for (let lan = 0; lan < 2; lan++) {
-    for (const m of ds) {
+    const ds2 = xoay(ds.filter(m => !nguoi(m))); if (!ds2.length) { loiCuoi = "Gemini đang quá tải lượt (429)"; break; }
+    for (const m of ds2) {
       let r, code = 0, txt = "";
       for (let muc = 0; muc < 3; muc++) {
         try { r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, payload: bodyCua(m, muc), muteHttpExceptions: true }); }
@@ -1792,7 +1799,7 @@ function aiDoc_(d) {
         if (Number(d.trang) === 1) try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "AI đọc file đề", chu_(String(d.ten || ""), 150) + " (" + (Number(d.tong) || 1) + " trang)", "Dành riêng cho Thầy/cô", "web"]); } catch (e) { }
         return { ok: true, mau: m, kq: o, con: g === ADMIN_GM ? null : AIDOC_NGAY - dem - 1 };
       }
-      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; Utilities.sleep(2500); continue; }
+      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; datNong(m); continue; }
       if (code === 401 || code === 403) { loiCuoi = "Khoá Gemini chưa dùng được (mã " + code + ")"; if (/API_KEY_INVALID|PERMISSION_DENIED|SERVICE_DISABLED/.test(txt)) break; continue; }
       loiCuoi = "Mẫu " + m + " lỗi " + code + ": " + txt.slice(0, 160);
     }

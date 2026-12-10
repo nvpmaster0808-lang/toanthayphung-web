@@ -1,3 +1,11 @@
+BẢN 316 (10/12/2026): AI ĐỌC FILE ĐỀ – TĂNG TỐC TIẾP KHI GEMINI GIỚI HẠN LƯỢT
+  1) Máy chủ: chia các trang cho NHIỀU mẫu Gemini (mỗi mẫu có hạn mức lượt/phút riêng); mẫu nào vừa báo hết lượt (429) thì "để nguội" 40 giây,
+     các trang khác chuyển ngay sang mẫu còn lượt – bỏ hẳn khoảng chờ 2,5 giây mỗi lần.
+  2) App: 6 luồng; quá tải chỉ giảm xuống tối thiểu 2 luồng (không còn tụt về 1) và TỰ TĂNG LẠI sau mỗi 2 trang đọc xong.
+  3) Nguyên nhân gốc: khoá Gemini đang ở gói MIỄN PHÍ (~10 lượt/phút mỗi mẫu, ~250 lượt/ngày). Bật thanh toán (Tier 1, ~1.000 lượt/phút)
+     ở aistudio.google.com → Settings/Billing của đúng project chứa GEMINI_KEY là đọc 6 trang cùng lúc, đề 20 trang khoảng 1 phút.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare + Apps Script – thầy không cần kéo thả.
+
 BẢN 315 (10/12/2026): APP GIÁO VIÊN – ĐỔI TÊN MỤC "TỪ FILE CỦA THẦY CÔ"
   Thanh mục con Soạn đề: "Trộn đề từ file thầy cô gửi lên" – dòng phụ "Chú ý: APP không tự giải đề của thầy cô."; đầu trang Dành riêng cho Thầy/cô
   thêm dòng đỏ nhắc app không tự giải đề (câu file chưa có đáp án app báo đỏ để thầy cô chọn).
