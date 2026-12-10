@@ -260,6 +260,7 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
    <a class="navlink" href="/" target="_blank" rel="noopener" title="Về trang web toanthayphung.vn (mở tab mới)"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/></svg><span>Trang web</span></a>
    <button data-v="gv"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><span>Thông tin<span class="lbl2"> giáo viên</span></span></button>
    <button data-v="tl" class="navtl" title="Mọi đề, phiếu, chuyên đề, giáo án thầy cô đã tạo – mở lại, tải lại bất cứ lúc nào"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M8 13h8M8 16h5"/></svg><span>Các tài liệu<span class="lbl2"> đã tạo</span></span></button>
+   <a class="navlink" href="/app/lop/" title="Lớp học của tôi: lớp + mã học sinh, bảng điểm, báo cáo từng em, thư tự động cho phụ huynh"><svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M9 21v-6h6v6M3 21h18"/></svg><span>Lớp học<span class="lbl2"> của tôi</span></span></a>
   </nav>
   <button class="gvchip" id="gvchip"><b id="gvname">Giáo viên</b><span>Banner tài liệu · bấm để sửa</span></button>
  </aside>
@@ -388,7 +389,7 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
    <div id="uppreview" hidden>
     <div class="prevbar noprint">
      <div class="tabs" role="tablist" id="uptabs"><button role="tab" data-k="de" aria-selected="true">Đề</button><button role="tab" data-k="da" aria-selected="false">Đáp án chi tiết</button><button role="tab" data-k="dd" aria-selected="false">Dãn dòng</button></div>
-     <div class="row"><button class="btn gold" id="updlpdf">Tải PDF tab đang xem</button><button class="btn gold" id="upzipp">Bộ PDF (.zip)</button><button class="btn ghost" id="updlword">Tải Word tab đang xem</button><button class="btn ghost" id="upzipw">Bộ Word (.zip)</button></div>
+     <div class="row"><button class="btn gold" id="updlpdf">Tải PDF tab đang xem</button><button class="btn gold" id="upzipp">Bộ PDF (.zip)</button><button class="btn ghost" id="updlword">Tải Word tab đang xem</button><button class="btn ghost" id="upzipw">Bộ Word (.zip)</button><button class="btn onl" id="uponl" title="Biến đề thầy cô vừa tải lên thành đề online: gửi 1 link cho cả lớp, học sinh làm trên điện thoại, chấm tự động">📝 Thành đề online</button></div>
     </div>
     <div class="paper" id="upaper"></div>
    </div>
@@ -582,7 +583,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$
 <script src="omml.js?v=126" defer></script>
 <script src="doc-up.js?v=301" defer></script>
 <script src="dung-thu.js?v=238" defer></script><script src="/assets/quay-lai.js?v=147" defer></script>
-<script src="app.js?v=304" defer></script>
+<script src="app.js?v=305" defer></script>
 <script src="giao-an-san.js?v=238" defer></script>
 <script src="tro-giang.js?v=256" defer></script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){});</script>

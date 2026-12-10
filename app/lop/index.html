@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b1f3a">
+<title>Lớp học của tôi – App Giáo viên Toán</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0b1f3a;--navy2:#14306b;--gold:#d4af37;--gold2:#f1d27a;--cream:#fbf7ee;--ink:#1b2333;--muted:#5d6678;--line:#e6dcc2;--ok:#1a7f37;--bad:#c00000}
+*{box-sizing:border-box}
+body{margin:0;background:var(--cream);color:var(--ink);font:16.5px/1.6 "Be Vietnam Pro",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+a{color:var(--navy2)}
+header.top{background:linear-gradient(135deg,#08173a,#14306b);border-bottom:3px double var(--gold);color:#fff}
+header.top .w{max-width:860px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:10px;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none}.brand img{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);object-fit:cover}
+.brand small{display:block;font-size:10.5px;letter-spacing:.16em;color:#b9c4d8}.brand b{font:700 17px "Playfair Display",serif;color:var(--gold2)}
+main{max-width:860px;margin:0 auto;padding:16px 14px 120px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 18px;box-shadow:0 6px 18px rgba(6,20,42,.06);margin:0 0 14px}
+.hero{background:radial-gradient(ellipse at 15% 0%,#1d3474,#0b1f3a 60%,#06142a);color:#fff;border-radius:18px;padding:22px 20px;position:relative;margin:0 0 14px}
+.hero:before{content:"";position:absolute;inset:7px;border:1.5px solid rgba(212,175,55,.55);border-radius:13px;pointer-events:none}
+.hero .k{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.12em;color:var(--navy);background:linear-gradient(180deg,#fbe7a6,#d4af37 60%,#b88d22);padding:4px 12px;border-radius:999px}
+.hero h1{font:800 26px/1.25 "Playfair Display",serif;margin:12px 0 8px;background:linear-gradient(180deg,#fff6d6,#f1d27a 45%,#c99a2a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .m{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:#cfd7e6}.hero .m b{color:var(--gold2)}
+label.f{display:block;font-weight:700;color:var(--navy);margin:4px 0 6px}
+input[type=text],input[type=email]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid #c9b46a;border-radius:12px;background:#fffdf6;outline:none}
+input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.25)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 18px;border-radius:12px;border:1px solid #8a6a14;cursor:pointer;font:800 15.5px "Be Vietnam Pro",sans-serif;text-decoration:none;
+ background:linear-gradient(180deg,#fff3c4,#f1d27a 40%,#d4af37 75%,#b88d22);color:var(--navy);box-shadow:0 3px 0 #7a5c10,0 6px 14px rgba(0,0,0,.15)}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #7a5c10}.btn.g{background:#fff;border-color:#c9b46a;box-shadow:0 3px 0 #c9b46a}.btn.n{background:linear-gradient(180deg,#1d3474,#0b1f3a);color:#fff;border-color:#0b1f3a;box-shadow:0 3px 0 #06142a}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.note{font-size:14px;color:var(--muted)}.err{color:var(--bad);font-weight:700}
+.bar{position:sticky;top:0;z-index:20;background:rgba(11,31,58,.97);color:#fff;border-bottom:2px solid var(--gold);margin:-16px -14px 14px;padding:8px 14px;display:flex;align-items:center;gap:10px}
+.bar .t{font-weight:800;color:var(--gold2);font-variant-numeric:tabular-nums;min-width:62px}.bar .t.low{color:#ff8a8a}
+.bar .p{flex:1;height:8px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.bar .p i{display:block;height:100%;background:linear-gradient(90deg,#f1d27a,#d4af37);width:0}
+.bar .c{font-size:13px;color:#cfd7e6;white-space:nowrap}.bar .btn{padding:8px 14px;font-size:14px}
+
+main{max-width:1060px}
+header.top .w{max-width:1060px}
+h2.sec{font:800 18px/1.3 "Be Vietnam Pro",sans-serif;color:var(--navy);margin:4px 2px 12px;padding-left:10px;border-left:5px solid var(--gold)}
+select,textarea,input[type=number]{font:inherit;padding:10px 12px;border:1.5px solid #c9b46a;border-radius:12px;background:#fffdf6;outline:none;width:100%}
+textarea{min-height:110px;font-size:14.5px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.tabs a{all:unset;cursor:pointer;padding:9px 16px;border-radius:999px;border:1.5px solid #c9b46a;font-weight:800;font-size:14.5px;color:var(--navy);background:#fff}
+.tabs a[aria-current=true]{background:var(--navy);color:var(--gold2);border-color:var(--navy)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.lc{all:unset;box-sizing:border-box;cursor:pointer;display:block;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 6px 18px rgba(6,20,42,.06);position:relative;overflow:hidden}
+.lc:before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,#f1d27a,#b88d22)}
+.lc h3{margin:0 0 4px;font:800 19px/1.25 "Playfair Display",serif;color:var(--navy)}.lc .m{font-size:13.5px;color:var(--muted)}
+.lc .big{font:800 26px "Playfair Display",serif;color:var(--navy2)}.lc:hover{box-shadow:0 10px 26px rgba(6,20,42,.13)}
+.lc.add{border:2px dashed #c9b46a;background:#fffdf6;display:grid;place-items:center;text-align:center;min-height:130px;color:#7a5c10;font-weight:800}
+.lc.add:before{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.chip{padding:5px 12px;border-radius:999px;font-weight:700;font-size:14px;background:#f4f6fb;border:1px solid #dfe5f1}
+.chip b{color:var(--navy2)}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+table.bd{border-collapse:separate;border-spacing:0;font-size:14px;min-width:100%}
+table.bd th,table.bd td{padding:7px 9px;border-bottom:1px solid #edf0f6;white-space:nowrap;text-align:center}
+table.bd th{background:var(--navy);color:var(--gold2);font-weight:700;position:sticky;top:0;z-index:2;vertical-align:bottom}
+table.bd th.de{white-space:normal;min-width:92px;max-width:130px;font-size:12.5px;line-height:1.3;font-weight:600;color:#fff}
+table.bd th.de b{display:block;color:var(--gold2);font-size:11.5px}
+table.bd td.nm,table.bd th.nm{text-align:left;position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #edf0f6}
+table.bd th.nm{background:var(--navy);z-index:3}
+table.bd td.nm a{font-weight:700;text-decoration:none;color:var(--navy)}table.bd td.nm a:hover{text-decoration:underline}
+table.bd tr.tb td{background:#f8f5ea;font-weight:800}table.bd tr.tb td.nm{background:#f8f5ea}
+.cl{all:unset;cursor:pointer;display:inline-block;min-width:44px;padding:3px 6px;border-radius:8px;font-weight:800}
+.s9{background:#dff3e4;color:#16692c}.s7{background:#e8f1fd;color:#174a8b}.s5{background:#fff3c4;color:#7a5c10}.s0{background:#fde8e8;color:#b00020}.sx{color:#b9c1cf;font-weight:700}
+.pt{display:grid;grid-template-columns:minmax(120px,42%) 1fr 54px;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.pb{height:10px;border-radius:99px;background:#eef1f7;overflow:hidden}.pb i{display:block;height:100%}
+.nx{background:#f8f5ea;border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14.5px}.nx p{margin:4px 0}
+.ov{position:fixed;inset:0;background:rgba(5,14,30,.6);z-index:50;display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:18px}
+.md{background:#fff;border-radius:16px;border:3px double #c9a227;max-width:560px;width:100%;margin:auto 0;padding:18px}
+.md h3{margin:0 0 10px;color:var(--navy)}
+.hsr{display:grid;grid-template-columns:64px 1.4fr 1fr 1fr 34px;gap:6px;align-items:center;margin:6px 0}
+.hsr input{padding:8px 10px;font-size:14.5px;border-radius:10px}.hsr .ma{font-weight:800;color:#7a5c10;font-size:13.5px}
+.hsr.h{font-size:12.5px;font-weight:800;color:var(--muted)}
+.x{all:unset;cursor:pointer;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:var(--bad);font-weight:800}.x:hover{background:#fde8e8}
+@media(max-width:640px){.hsr{grid-template-columns:52px 1fr 34px}.hsr .g{grid-column:2/3}.hsr.h{display:none}.hero h1{font-size:22px}}
+.step{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:var(--gold2);font-weight:800;margin-right:8px;flex:none}
+.stp{display:flex;align-items:flex-start;gap:4px;margin:10px 0}
+.ok{color:var(--ok);font-weight:800}.warn{background:#fff6e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px;font-size:14.5px}
+.sw{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:15px}.sw input{width:20px;height:20px;accent-color:#0b1f3a}
+.de-it{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.de-it h4{margin:0 0 4px;color:var(--navy);font-size:16px}
+.de-it .btn{padding:8px 12px;font-size:13.5px}
+.btn.sm{padding:8px 12px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;z-index:80;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.lgd{display:flex;flex-wrap:wrap;gap:6px;font-size:12.5px;margin-top:8px}.lgd span{padding:2px 8px;border-radius:6px}
+@media print{header.top,.noprint,.tabs{display:none!important}body{background:#fff}.card{box-shadow:none;border:0;padding:0}main{padding:0;max-width:none}
+ .hero{-webkit-print-color-adjust:exact;print-color-adjust:exact}.cl,.pb i,table.bd th{-webkit-print-color-adjust:exact;print-color-adjust:exact}@page{size:A4;margin:12mm}}
+</style>
+</head>
+<body>
+<header class="top"><div class="w"><a class="brand" href="/app/lop/"><img src="/assets/thay-phung-2.jpg" alt=""><span><small>KHU VỰC LỚP HỌC · APP GIÁO VIÊN</small><b>Lớp học của tôi</b></span></a><a class="btn g noprint" href="/app/" style="padding:7px 12px;font-size:13.5px">← App Giáo viên</a></div></header>
+<main id="app"><div class="card"><p class="note">Đang tải lớp học…</p></div></main>
+<script>
+/* KHU VỰC LỚP HỌC CỦA GIÁO VIÊN – App Giáo viên Toán (bản 305, 10/12/2026)
+   Lớp + mã học sinh · đề online giao theo lớp · bảng điểm cả lớp · báo cáo từng em · thư tự động bằng Gmail của chính giáo viên */
+(function () {
+'use strict';
+const API = 'https://script.google.com/macros/s/AKfycbzHEm_9kknwIUnZmxkwsy8iRltVT3ZY3H-Yv4_N49uKr5C8HTpEDzxEk_n7sHjPKK_U/exec';
+const $ = (s, r) => (r || document).querySelector(s), app = $('#app');
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ld = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const sv = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const fmt = x => x == null || isNaN(x) ? '–' : (Math.round(x * 100) / 100).toLocaleString('vi-VN');
+const ngay = t => t ? new Date(t).toLocaleDateString('vi-VN') : '';
+const GM_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const TV = ld('gvapp_tv') || {}, MAY = (ld('gvapp_may') || {}).id || '', GVI = ld('gvapp_gv') || {};
+const AUTH = { gmail: String(TV.email || '').toLowerCase(), tk: TV.tk || '', may: MAY };
+const TEN_LOAI = { TN: 'Trắc nghiệm', DS: 'Đúng – sai', TLN: 'Trả lời ngắn', TL: 'Tự luận' }, TEN_MD = { NB: 'Nhận biết', TH: 'Thông hiểu', VD: 'Vận dụng', VDC: 'Vận dụng cao' };
+let DS = null, BC = {};                                    // DS: lớp + đề + thư · BC[maLop]: báo cáo lớp
+async function post(o) { const r = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({}, AUTH, o)), redirect: 'follow' }); return r.json(); }
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+async function chep(t, b) { try { await navigator.clipboard.writeText(t); if (b) { const o = b.textContent; b.textContent = 'Đã chép ✓'; setTimeout(() => b.textContent = o, 1800); } else toast('Đã sao chép'); } catch (e) { prompt('Sao chép:', t); } }
+function gmailSoan(o) { const p = new URLSearchParams({ view: 'cm', fs: '1' }); ['to', 'cc', 'bcc'].forEach(k => { if (o[k]) p.set(k, o[k]); }); p.set('su', o.su || ''); p.set('body', o.body || ''); return 'https://mail.google.com/mail/?' + p.toString(); }
+function modal(html) { const ov = document.createElement('div'); ov.className = 'ov'; ov.innerHTML = `<div class="md">${html}</div>`; document.body.appendChild(ov);
+  ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) ov.remove(); }); return ov; }
+const lopOf = ma => (DS.lops || []).find(l => l.ma === ma);
+const hsCon = l => (l.hs || []).filter(h => !h.x);
+const sc = d => d == null ? 'sx' : d >= 8.5 ? 's9' : d >= 6.5 ? 's7' : d >= 5 ? 's5' : 's0';
+
+/* ---------- khởi động ---------- */
+async function boot() {
+  if (!AUTH.gmail || !AUTH.tk) return chuaDN();
+  let j = null; try { j = await post({ a: 'lp_ds' }); } catch (e) { }
+  if (!j || !j.ok) { if (j && j.dn) return chuaDN(); app.innerHTML = `<div class="card"><p class="err">${esc(j && j.loi || 'Mạng chậm, chưa tải được lớp học.')}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`; return; }
+  DS = j; route();
+}
+function chuaDN() {
+  app.innerHTML = `<div class="hero"><span class="k">👑 KHU VỰC LỚP HỌC</span><h1>Lớp học của tôi</h1><div class="m"><span>Tạo lớp · mã học sinh · giao đề online · bảng điểm · báo cáo từng em · thư tự động cho phụ huynh</span></div></div>
+  <div class="card"><p>Khu vực này dành cho <b>thành viên App Giáo viên</b> (kể cả đang <b>dùng thử 1 tuần</b>). Thầy cô mở App Giáo viên, đăng nhập bằng Gmail thành viên rồi quay lại trang này.</p>
+  <div class="row"><a class="btn" href="/app/">Mở App Giáo viên để đăng nhập</a><a class="btn g" href="/dang-ky-app">Đăng ký gói App Giáo viên</a></div>
+  <p class="note" style="margin-top:12px">Chưa có tài khoản? Trong App Giáo viên bấm <b>Đăng ký</b> (Gmail + số điện thoại) để được <b>dùng thử VIP 1 tuần</b> miễn phí.</p></div>`;
+}
+window.addEventListener('hashchange', route);
+function hp() { const o = {}; location.hash.replace(/^#/, '').split('&').forEach(x => { const [k, v] = x.split('='); if (k) o[k] = decodeURIComponent(v || ''); }); return o; }
+function route() {
+  if (!DS) return; const h = hp(); window.scrollTo(0, 0);
+  if (h.lop && lopOf(h.lop)) return h.hs ? veHs(h.lop, h.hs) : veLop(h.lop, h.tab || 'diem');
+  if ('thu' in h) return veThu();
+  veNha();
+}
+function dau() {
+  const han = DS.han || {}, het = !DS.act;
+  return `${het ? `<div class="warn noprint" style="margin-bottom:12px">⏳ Gói App Giáo viên của thầy cô <b>đã hết hạn</b> – vẫn xem lại được mọi lớp, bảng điểm, báo cáo cũ; muốn tạo lớp và giao đề mới thầy cô <a href="/dang-ky-app"><b>gia hạn gói</b></a> nhé.</div>`
+    : han.con != null && han.con <= 3 ? `<div class="warn noprint" style="margin-bottom:12px">Tài khoản còn <b>${han.con}</b> ngày (hạn ${esc(han.het)}). <a href="/dang-ky-app"><b>Gia hạn gói</b></a> để không gián đoạn.</div>` : ''}
+  <nav class="tabs noprint"><a href="#" aria-current="${!location.hash || location.hash === '#' || /lop=/.test(location.hash)}">🏫 Lớp học</a><a href="#thu" aria-current="${location.hash === '#thu'}">✉️ Thư tự động${DS.thu && DS.thu.bat ? ' <span class="ok">●</span>' : ''}</a><a href="/app/" >📝 Tạo đề trong App</a></nav>`;
+}
+
+/* ---------- trang đầu: danh sách lớp ---------- */
+function veNha() {
+  const L = DS.lops || [];
+  app.innerHTML = `<div class="hero"><span class="k">👑 KHU VỰC LỚP HỌC</span><h1>Lớp học của tôi</h1><div class="m"><span>✉ <b>${esc(DS.g)}</b></span><span>🏫 <b>${L.length}</b> lớp</span><span>📝 <b>${(DS.de || []).length}</b> đề đã giao</span>${DS.han && DS.han.het ? `<span>Hạn gói: <b>${esc(DS.han.het)}</b></span>` : ''}</div></div>
+  ${dau()}
+  ${!DS.thu || !DS.thu.bat ? `<div class="card noprint" style="border:2px solid #c9a227"><b>✉️ Thư kết quả tự động cho học sinh + phụ huynh</b><p class="note" style="margin:4px 0 8px">Gửi bằng <b>Gmail của chính thầy cô</b> – kích hoạt 1 lần khoảng 2 phút, sau đó mỗi em nộp bài là thư kết quả tự đi.</p><a class="btn sm" href="#thu">Kích hoạt ngay</a></div>` : ''}
+  <div class="grid">${L.map(l => { const de = (DS.de || []).filter(d => d.lop === l.ma); return `<a class="lc" href="#lop=${l.ma}"><h3>${esc(l.ten)}</h3><div class="m">Mã lớp <b>${l.ma}</b>${l.khoi ? ' · Khối ' + esc(l.khoi) : ''}${l.nam ? ' · ' + esc(l.nam) : ''}</div>
+      <div class="row" style="margin-top:10px;gap:18px"><div><div class="big">${hsCon(l).length}</div><div class="m">học sinh</div></div><div><div class="big">${de.length}</div><div class="m">đề đã giao</div></div><div><div class="big">${de.reduce((a, d) => a + d.nop, 0)}</div><div class="m">lượt nộp</div></div></div></a>`; }).join('')}
+    ${DS.act ? `<button class="lc add" id="themlop">➕<br>Tạo lớp mới</button>` : ''}</div>
+  ${!L.length ? `<div class="card" style="margin-top:14px"><h2 class="sec">Bắt đầu trong 3 bước</h2>
+    <div class="stp"><span class="step">1</span><div><b>Tạo lớp</b> và dán danh sách học sinh (họ tên, Gmail con, Gmail phụ huynh) – mỗi em tự có <b>mã học sinh</b>.</div></div>
+    <div class="stp"><span class="step">2</span><div>Trong App Giáo viên tạo đề → bấm <b>Thành đề online</b> → chọn <b>Giao cho lớp</b>. Gửi 1 link cho cả lớp, các em vào làm bằng mã của mình.</div></div>
+    <div class="stp"><span class="step">3</span><div>Xem <b>bảng điểm cả lớp</b>, <b>báo cáo từng em</b> qua mọi bài; thư kết quả tự gửi về Gmail học sinh + phụ huynh.</div></div></div>` : ''}`;
+  const b = $('#themlop'); if (b) b.onclick = () => suaLop(null);
+}
+
+/* ---------- tạo / sửa lớp + danh sách học sinh ---------- */
+function suaLop(l) {
+  const hs = l ? hsCon(l).map(h => Object.assign({}, h)) : [];
+  const ov = modal(`<h3>${l ? '✏️ Sửa lớp ' + esc(l.ten) : '➕ Tạo lớp mới'}</h3>
+    <label class="f">Tên lớp</label><input type="text" id="lten" maxlength="80" value="${esc(l ? l.ten : '')}" placeholder="Ví dụ: 10A1 – Ôn thi HK1">
+    <div class="row" style="flex-wrap:nowrap"><div style="flex:1"><label class="f">Khối</label><select id="lkhoi">${['', '6', '7', '8', '9', '10', '11', '12', 'Khác'].map(k => `<option ${l && l.khoi === k ? 'selected' : ''} value="${k}">${k || '–'}</option>`).join('')}</select></div>
+      <div style="flex:1"><label class="f">Năm học</label><input type="text" id="lnam" maxlength="20" value="${esc(l ? l.nam : '2026-2027')}"></div></div>
+    <label class="f" style="margin-top:12px">Danh sách học sinh</label>
+    <div class="hsr h"><span>Mã</span><span>Họ và tên</span><span>Gmail học sinh</span><span>Gmail phụ huynh</span><span></span></div><div id="hsds"></div>
+    <div class="row"><button class="btn g sm" id="them1">+ Thêm 1 em</button><button class="btn g sm" id="dan">📋 Dán từ Excel / Zalo</button></div>
+    <div id="danbox" hidden><textarea id="dantx" placeholder="Mỗi dòng 1 em: Họ tên [Tab] Gmail học sinh [Tab] Gmail phụ huynh&#10;(chép thẳng 2–3 cột từ Excel, hoặc mỗi dòng chỉ họ tên cũng được)"></textarea><button class="btn sm" id="danok" style="margin-top:6px">Thêm vào danh sách</button></div>
+    <p class="note">Gmail không bắt buộc – có Gmail thì kết quả, báo cáo tự gửi về cho con và phụ huynh. Mã học sinh do app tự đặt, không đổi khi sửa tên.</p>
+    <div class="row" style="justify-content:space-between;margin-top:8px">${l ? '<button class="btn g sm" id="xoalop" style="color:#b00020">Xoá lớp</button>' : '<span></span>'}<div class="row"><button class="btn g" data-x>Huỷ</button><button class="btn" id="luu">💾 Lưu lớp</button></div></div><p class="err" id="le"></p>`);
+  const ve = () => { $('#hsds', ov).innerHTML = hs.map((h, i) => `<div class="hsr"><span class="ma">${h.m ? (l ? l.ma + '-' : '') + h.m : 'mới'}</span><input data-i="${i}" data-k="t" value="${esc(h.t)}" placeholder="Họ và tên"><input class="g" data-i="${i}" data-k="gh" value="${esc(h.gh || '')}" placeholder="Gmail con"><input class="g" data-i="${i}" data-k="gp" value="${esc(h.gp || '')}" placeholder="Gmail phụ huynh"><button class="x" data-del="${i}" title="Xoá em này">✕</button></div>`).join('') || '<p class="note">Chưa có học sinh – bấm “Thêm 1 em” hoặc “Dán từ Excel”.</p>'; };
+  ve();
+  ov.addEventListener('input', e => { const t = e.target; if (t.dataset.i != null) hs[+t.dataset.i][t.dataset.k] = t.value; });
+  ov.addEventListener('click', async e => {
+    const d = e.target.closest('[data-del]'); if (d) { hs.splice(+d.dataset.del, 1); ve(); return; }
+    if (e.target.id === 'them1') { hs.push({ t: '', gh: '', gp: '' }); ve(); const a = ov.querySelectorAll('[data-k=t]'); a[a.length - 1].focus(); }
+    if (e.target.id === 'dan') $('#danbox', ov).hidden = false;
+    if (e.target.id === 'danok') {
+      $('#dantx', ov).value.split(/\r?\n/).forEach(line => {
+        const c = line.split(/\t|;|,(?=\s*[^\s@]+@)/).map(x => x.trim()).filter(Boolean); if (!c.length) return;
+        const gm = c.filter(x => GM_RE.test(x)), ten = c.filter(x => !GM_RE.test(x)).join(' ').replace(/^\d+[.)]?\s*/, '').trim(); if (!ten) return;
+        hs.push({ t: ten, gh: gm[0] || '', gp: gm[1] || '' });
+      });
+      $('#dantx', ov).value = ''; $('#danbox', ov).hidden = true; ve();
+    }
+    if (e.target.id === 'xoalop') { if (!confirm('Xoá lớp "' + l.ten + '"? Bài làm cũ vẫn được giữ trên máy chủ nhưng lớp sẽ không hiện nữa.')) return; const r = await post({ a: 'lp_xoa', ma: l.ma }); if (r && r.ok) { DS.lops = DS.lops.filter(x => x.ma !== l.ma); ov.remove(); location.hash = ''; route(); } else alert(r && r.loi || 'Lỗi'); }
+    if (e.target.id === 'luu') {
+      const ten = $('#lten', ov).value.trim(); if (!ten) { $('#le', ov).textContent = 'Thầy cô đặt tên lớp nhé.'; return; }
+      const bad = hs.find(h => (h.gh && !GM_RE.test(h.gh.trim())) || (h.gp && !GM_RE.test(h.gp.trim()))); if (bad) { $('#le', ov).textContent = 'Gmail của ' + (bad.t || 'một em') + ' chưa đúng.'; return; }
+      e.target.disabled = true; e.target.textContent = 'Đang lưu…';
+      let r = null; try { r = await post({ a: 'lp_luu', lop: { ma: l && l.ma, ten, khoi: $('#lkhoi', ov).value, nam: $('#lnam', ov).value, hs: hs.filter(h => h.t.trim()).map(h => ({ m: h.m, t: h.t.trim(), gh: (h.gh || '').trim(), gp: (h.gp || '').trim() })) } }); } catch (er) { }
+      if (!r || !r.ok) { e.target.disabled = false; e.target.textContent = '💾 Lưu lớp'; $('#le', ov).textContent = r && r.loi || 'Mạng chậm, thầy cô thử lại.'; return; }
+      const i = DS.lops.findIndex(x => x.ma === r.lop.ma); if (i >= 0) DS.lops[i] = r.lop; else DS.lops.push(r.lop);
+      delete BC[r.lop.ma]; ov.remove(); toast('Đã lưu lớp ' + r.lop.ten);
+      if (location.hash === '#lop=' + r.lop.ma + '&tab=hs') route(); else location.hash = 'lop=' + r.lop.ma + '&tab=hs';
+    }
+  });
+}
+
+/* ---------- báo cáo lớp (tải 1 lần, nhớ trong trang) ---------- */
+async function taiBC(ma, moi) {
+  if (BC[ma] && !moi) return BC[ma];
+  const j = await post({ a: 'lp_bc', ma }); if (!j || !j.ok) throw new Error(j && j.loi || 'Mạng chậm');
+  const de = j.de.sort((a, b) => a.tao - b.tao), cell = {};
+  j.kq.sort((a, b) => a.t - b.t).forEach(k => { cell[k.ma + '|' + k.id] = k; });   // lượt mới nhất của mỗi em mỗi đề
+  return BC[ma] = { lop: j.lop, de, kq: j.kq, cell };
+}
+function hsTk(B, h) {                                      // thống kê 1 em
+  const ma = B.lop.ma + '-' + h.m, bai = B.de.map(d => ({ d, k: B.cell[ma + '|' + d.id] }));
+  const co = bai.filter(x => x.k), dd = co.map(x => x.k.diem);
+  return { ma, bai, co, tb: dd.length ? dd.reduce((a, b) => a + b, 0) / dd.length : null, tien: dd.length >= 2 ? dd[dd.length - 1] - dd[0] : null };
+}
+function stDiem(s) { if (!s || s === 'wait') return null; if (s === 'ok') return 1; if (s === 'bad') return 0; const m = /^half(\d)/.exec(s); return m ? +m[1] / 4 : 0; }
+function phanTich(rows) {                                   // rows: [{d, k}] → theo dạng / mức độ / loại
+  const dg = {}, md = {}, lo = {};
+  rows.forEach(({ d, k }) => { if (!k || !k.st) return; (d.qs || []).forEach((q, i) => { const v = stDiem(k.st[i]); if (v == null) return;
+    [[dg, q.dg || 'Chưa gắn dạng'], [md, q.md || ''], [lo, q.l]].forEach(([o, key]) => { if (!key) return; const x = o[key] = o[key] || { n: 0, ok: 0 }; x.n++; x.ok += v; }); }); });
+  const ds = o => Object.keys(o).map(k => ({ k, n: o[k].n, p: o[k].ok / o[k].n }));
+  return { dg: ds(dg), md: ds(md), lo: ds(lo) };
+}
+const thanh = (t, p, n) => `<div class="pt"><span>${esc(t)}${n != null ? ` <span class="note">(${n})</span>` : ''}</span><div class="pb"><i style="width:${Math.round(p * 100)}%;background:${p >= .8 ? '#1a7f37' : p >= .6 ? '#2b6cb0' : p >= .4 ? '#c99a2a' : '#c00000'}"></i></div><b>${Math.round(p * 100)}%</b></div>`;
+
+/* ---------- trang 1 lớp ---------- */
+async function veLop(ma, tab) {
+  const l = lopOf(ma), des = (DS.de || []).filter(d => d.lop === ma);
+  app.innerHTML = `<div class="hero"><span class="k">🏫 LỚP ${esc(ma)}</span><h1>${esc(l.ten)}</h1><div class="m"><span>👥 <b>${hsCon(l).length}</b> học sinh</span><span>📝 <b>${des.length}</b> đề đã giao</span>${l.khoi ? `<span>Khối <b>${esc(l.khoi)}</b></span>` : ''}${l.nam ? `<span>${esc(l.nam)}</span>` : ''}</div></div>
+  ${dau()}
+  <nav class="tabs noprint">${[['diem', '📊 Bảng điểm & báo cáo'], ['de', '📝 Đề đã giao'], ['hs', '👥 Học sinh & mã']].map(([k, t]) => `<a href="#lop=${ma}&tab=${k}" aria-current="${tab === k}">${t}</a>`).join('')}</nav>
+  <div id="nd"><div class="card"><p class="note">Đang tải…</p></div></div>`;
+  if (tab === 'hs') return veHsDs(l);
+  if (tab === 'de') return veDe(l, des);
+  let B; try { B = await taiBC(ma); } catch (e) { $('#nd').innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Tải lại</button></div>`; return; }
+  veDiem(l, B);
+}
+function veHsDs(l) {
+  const hs = hsCon(l), txt = `Mã học sinh lớp ${l.ten} (dùng để làm đề online):\n` + hs.map(h => `${h.m}. ${h.t}: ${l.ma}-${h.m}`).join('\n');
+  $('#nd').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 class="sec" style="margin:0">Học sinh & mã làm bài</h2><div class="row noprint">${DS.act ? '<button class="btn sm" id="sua">✏️ Sửa / thêm học sinh</button>' : ''}<button class="btn g sm" id="cpma">📋 Chép mã gửi Zalo lớp</button><button class="btn g sm" onclick="print()">🖨 In phiếu mã</button></div></div>
+    ${hs.length ? `<div class="tw" style="margin-top:12px"><table class="bd"><tr><th>STT</th><th class="nm">Họ và tên</th><th>Mã học sinh</th><th>Gmail con</th><th>Gmail phụ huynh</th></tr>${hs.map(h => `<tr><td>${+h.m}</td><td class="nm">${esc(h.t)}</td><td><b style="color:#7a5c10;font-size:15px">${l.ma}-${h.m}</b></td><td>${esc(h.gh || '–')}</td><td>${esc(h.gp || '–')}</td></tr>`).join('')}</table></div>`
+      : '<p class="note">Lớp chưa có học sinh.</p>'}
+    <p class="note">Học sinh mở link đề → nhập <b>mã học sinh</b> (vd <b>${l.ma}-01</b>, hoặc chỉ cần số <b>1</b>) → app tự nhận tên con. Mỗi mã làm mỗi đề 1 lần; muốn cho em nào làm lại, thầy cô bấm vào điểm của em đó ở Bảng điểm.</p></div>`;
+  const s = $('#sua'); if (s) s.onclick = () => suaLop(l);
+  $('#cpma').onclick = e => chep(txt, e.currentTarget);
+  if (!hs.length && DS.act) suaLop(l);
+}
+function linkDe(d) { return `${location.origin}/app/lam/#${d.id}`; }
+function veDe(l, des) {
+  $('#nd').innerHTML = `<div class="card noprint" style="border:2px solid #c9a227"><b>➕ Giao đề mới cho lớp này</b>
+    <div class="stp"><span class="step">1</span><div>Mở <a href="/app/" target="_blank" rel="noopener"><b>App Giáo viên</b></a> → tạo đề (Xuất đề theo ma trận, Dành riêng cho thầy cô, Lý thuyết + BTVN, Chuyên đề…).</div></div>
+    <div class="stp"><span class="step">2</span><div>Bấm <b>📝 Thành đề online</b> → ô <b>Giao cho lớp</b> chọn <b>${esc(l.ten)}</b> → Tạo.</div></div>
+    <div class="stp"><span class="step">3</span><div>Gửi link làm bài vào nhóm Zalo lớp – các em vào bằng mã học sinh.</div></div>
+    ${DS.act ? `<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;color:var(--navy2)">Đã tạo đề online trước đây? Gắn vào lớp này</summary><div class="row" style="margin-top:8px;flex-wrap:nowrap"><input type="text" id="ganlk" placeholder="Dán link QUẢN LÝ của đề (…/app/lam/#ABC123~XXXX)"><button class="btn sm" id="gan">Gắn</button></div><p class="err" id="ganE"></p></details>` : ''}</div>
+  ${des.length ? des.map(d => { const L = linkDe(d), si = hsCon(l).length; return `<div class="de-it"><h4>${esc(d.t)}</h4><div class="note">Mã đề <b>${d.id}</b> · ${d.n} câu · giao ngày ${ngay(d.tao)} · đã nộp <b>${d.nop}</b>${si ? '/' + si : ''} · ${d.che === 'giu' ? (d.mo ? '🔓 đã mở đáp án' : '🔒 đang giữ đáp án') : '📖 luyện tập (có lời giải ngay)'}</div>
+      <div class="row" style="margin-top:8px"><button class="btn sm" data-cp="${esc(L)}">📋 Chép link làm bài</button><button class="btn g sm" data-zl="${d.id}">💬 Tin nhắn Zalo</button><a class="btn g sm" href="${esc(L)}~${esc(d.k)}" target="_blank" rel="noopener">⚙ Quản lý · mở đáp án</a><a class="btn g sm" href="#lop=${l.ma}&tab=diem">📊 Điểm</a></div></div>`; }).join('')
+    : '<div class="card"><p class="note">Chưa có đề nào giao cho lớp này.</p></div>'}`;
+  $('#nd').onclick = e => {
+    const c = e.target.closest('[data-cp]'); if (c) return chep(c.dataset.cp, c);
+    const z = e.target.closest('[data-zl]'); if (z) { const d = des.find(x => x.id === z.dataset.zl); return chep(`📝 ${d.t}\nCác con làm bài online tại link này, nhập MÃ HỌC SINH của mình (thầy cô đã gửi) – nộp bài là có điểm:\n${linkDe(d)}`, z); }
+    if (e.target.id === 'gan') (async () => {
+      const m = $('#ganlk').value.match(/#([0-9A-Za-z]{5,10})(?:~([0-9A-Za-z]{6,12}))?/); if (!m) { $('#ganE').textContent = 'Link chưa đúng.'; return; }
+      e.target.disabled = true; const r = await post({ a: 'lp_gan', ma: l.ma, id: m[1].toUpperCase(), k: (m[2] || '').toUpperCase() }).catch(() => null); e.target.disabled = false;
+      if (!r || !r.ok) { $('#ganE').textContent = r && r.loi || 'Mạng chậm.'; return; }
+      toast('Đã gắn đề vào lớp'); const j = await post({ a: 'lp_ds' }); if (j && j.ok) DS = j; delete BC[l.ma]; route();
+    })();
+  };
+}
+function veDiem(l, B) {
+  const hs = hsCon(l), de = B.de;
+  if (!de.length) { $('#nd').innerHTML = `<div class="card"><p>Lớp chưa có đề nào. Vào thẻ <a href="#lop=${l.ma}&tab=de"><b>📝 Đề đã giao</b></a> để xem cách giao đề.</p></div>`; return; }
+  const tk = hs.map(h => Object.assign({ h }, hsTk(B, h)));
+  const xep = tk.filter(x => x.tb != null).sort((a, b) => b.tb - a.tb); xep.forEach((x, i) => x.hang = i + 1);
+  const deTk = de.map(d => { const ks = hs.map(h => B.cell[l.ma + '-' + h.m + '|' + d.id]).filter(Boolean), dd = ks.map(k => k.diem);
+    return { d, n: ks.length, tb: dd.length ? dd.reduce((a, b) => a + b, 0) / dd.length : null, chua: hs.filter(h => !B.cell[l.ma + '-' + h.m + '|' + d.id]) }; });
+  const all = tk.filter(x => x.tb != null).map(x => x.tb), tbLop = all.length ? all.reduce((a, b) => a + b, 0) / all.length : null;
+  const nopTile = de.length && hs.length ? deTk.reduce((a, x) => a + x.n, 0) / (de.length * hs.length) : 0;
+  const pt = phanTich(tk.flatMap(x => x.co)), yeu = pt.dg.filter(x => x.n >= 2).sort((a, b) => a.p - b.p).slice(0, 6);
+  const cuoi = deTk[deTk.length - 1];
+  $('#nd').innerHTML = `<div class="card"><div class="row" style="justify-content:space-between"><h2 class="sec" style="margin:0">Bảng điểm lớp ${esc(l.ten)}</h2>
+      <div class="row noprint"><button class="btn g sm" id="csv">⬇ Tải Excel</button><button class="btn g sm" onclick="print()">🖨 In / PDF báo cáo lớp</button><button class="btn g sm" id="tl">↻ Cập nhật</button></div></div>
+    <div class="chips"><span class="chip">Điểm TB lớp: <b>${fmt(tbLop)}</b></span><span class="chip">Số đề: <b>${de.length}</b></span><span class="chip">Tỉ lệ nộp bài: <b>${Math.round(nopTile * 100)}%</b></span>${xep[0] ? `<span class="chip">🥇 ${esc(xep[0].h.t)}: <b>${fmt(xep[0].tb)}</b></span>` : ''}</div>
+    <div class="tw"><table class="bd"><tr><th class="nm">Học sinh</th>${de.map((d, i) => `<th class="de" title="${esc(d.t)}"><b>Đ${i + 1} · ${ngay(d.tao).slice(0, 5)}</b>${esc(d.t.length > 38 ? d.t.slice(0, 36) + '…' : d.t)}</th>`).join('')}<th>TB</th><th>Hạng</th><th>Tiến bộ</th></tr>
+      ${tk.map(x => `<tr><td class="nm"><a href="#lop=${l.ma}&hs=${x.h.m}">${esc(x.h.t)}</a> <span class="note">${x.h.m}</span></td>${x.bai.map(b => b.k ? `<td><button class="cl ${sc(b.k.diem)}" data-c="${x.h.m}|${b.d.id}">${b.k.cho ? '…' : fmt(b.k.diem)}</button></td>` : `<td><span class="sx">–</span></td>`).join('')}
+        <td><b>${fmt(x.tb)}</b></td><td>${x.hang || '–'}</td><td>${x.tien == null ? '–' : x.tien > 0 ? `<span class="ok">▲ ${fmt(x.tien)}</span>` : x.tien < 0 ? `<span style="color:#b00020;font-weight:800">▼ ${fmt(-x.tien)}</span>` : '='}</td></tr>`).join('')}
+      <tr class="tb"><td class="nm">TB đề · nộp</td>${deTk.map(x => `<td>${fmt(x.tb)}<div class="note" style="font-weight:600">${x.n}/${hs.length}</div></td>`).join('')}<td>${fmt(tbLop)}</td><td></td><td></td></tr></table></div>
+    <div class="lgd"><span class="s9">≥ 8,5</span><span class="s7">6,5 – 8,5</span><span class="s5">5 – 6,5</span><span class="s0">&lt; 5</span><span class="note">Bấm vào điểm để xem bài / cho làm lại · bấm tên để xem báo cáo của em</span></div></div>
+  ${cuoi && cuoi.chua.length ? `<div class="card noprint"><b>⏰ Chưa nộp đề mới nhất (${esc(cuoi.d.t)}): ${cuoi.chua.length} em</b><p style="margin:6px 0">${cuoi.chua.map(h => esc(h.t)).join(', ')}</p><button class="btn g sm" id="nhac">💬 Chép tin nhắc nộp bài</button></div>` : ''}
+  ${yeu.length ? `<div class="card"><h2 class="sec">Dạng toán cả lớp còn yếu</h2>${yeu.map(x => thanh(x.k, x.p, x.n + ' lượt')).join('')}<p class="note">Tỉ lệ làm đúng của cả lớp theo dạng (tính trên mọi đề đã giao). Nên chữa và giao thêm bài các dạng này.</p></div>` : ''}
+  ${pt.md.length ? `<div class="card"><h2 class="sec">Theo mức độ</h2>${['NB', 'TH', 'VD', 'VDC'].map(k => pt.md.find(x => x.k === k)).filter(Boolean).map(x => thanh(TEN_MD[x.k], x.p, x.n)).join('')}</div>` : ''}`;
+  $('#tl').onclick = async () => { delete BC[l.ma]; const j = await post({ a: 'lp_ds' }).catch(() => null); if (j && j.ok) DS = j; route(); };
+  const nh = $('#nhac'); if (nh) nh.onclick = e => chep(`⏰ Nhắc nộp bài "${cuoi.d.t}"\nCác con chưa nộp: ${cuoi.chua.map(h => h.t).join(', ')}.\nLink làm bài (nhập mã học sinh): ${linkDe(cuoi.d)}`, e.currentTarget);
+  $('#csv').onclick = () => {
+    const rows = [['STT', 'Mã HS', 'Họ tên'].concat(de.map((d, i) => `Đ${i + 1} ${d.t}`)).concat(['Điểm TB', 'Hạng', 'Tiến bộ'])].concat(tk.map((x, i) => [i + 1, x.ma, x.h.t].concat(x.bai.map(b => b.k ? String(b.k.diem).replace('.', ',') : '')).concat([x.tb == null ? '' : String(Math.round(x.tb * 100) / 100).replace('.', ','), x.hang || '', x.tien == null ? '' : String(Math.round(x.tien * 100) / 100).replace('.', ',')])));
+    const csv = '\ufeff' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = `Bang_diem_${l.ma}_${l.ten.replace(/[^\p{L}\d]+/gu, '_')}.csv`; a.click();
+  };
+  $('#nd').addEventListener('click', e => { const c = e.target.closest('[data-c]'); if (!c) return; const [m, id] = c.dataset.c.split('|'); oDiem(l, B, m, id); });
+}
+function oDiem(l, B, m, id) {
+  const h = l.hs.find(x => x.m === m), d = B.de.find(x => x.id === id), k = B.cell[l.ma + '-' + m + '|' + id], n = B.kq.filter(x => x.ma === l.ma + '-' + m && x.id === id).length;
+  const ov = modal(`<h3>${esc(h.t)} – ${esc(d.t)}</h3><p>Điểm <b>${fmt(k.diem)}</b> · đúng ${k.dung}/${k.tong} câu · làm ${fmt(k.phut)} phút · nộp ${new Date(k.t).toLocaleString('vi-VN')}${n > 1 ? ` · <b>${n}</b> lượt (lấy lượt mới nhất)` : ''}${k.cho ? '<br><span class="note">Đang chờ con tự chấm phần tự luận.</span>' : ''}</p>
+    <div class="row"><a class="btn sm" href="/app/lam/#${id}!${esc(k.lan)}" target="_blank" rel="noopener">👁 Xem bài làm của em</a>${DS.act ? `<button class="btn g sm" id="lai">↺ Cho em làm lại đề này</button>` : ''}<button class="btn g sm" data-x>Đóng</button></div>${d.lai && d.lai.split(',').indexOf(l.ma + '-' + m) >= 0 ? '<p class="note">Em này đang được phép làm lại.</p>' : ''}<p class="err" id="lE"></p>`);
+  const b = $('#lai', ov); if (b) b.onclick = async () => { b.disabled = true; const r = await post({ a: 'lp_cholai', id, hs: l.ma + '-' + m }).catch(() => null); if (r && r.ok) { d.lai = (d.lai ? d.lai + ',' : '') + l.ma + '-' + m; ov.remove(); toast('Đã cho ' + h.t + ' làm lại – lượt mới sẽ thay điểm cũ'); } else { b.disabled = false; $('#lE', ov).textContent = r && r.loi || 'Mạng chậm.'; } };
+}
+
+/* ---------- báo cáo 1 học sinh ---------- */
+function bieuDo(co) {
+  if (co.length < 2) return '';
+  const W = 640, H = 190, P = 34, n = co.length, x = i => P + (W - 2 * P) * (n === 1 ? .5 : i / (n - 1)), y = v => H - P - (H - 2 * P) * v / 10;
+  const pts = co.map((b, i) => `${x(i).toFixed(1)},${y(b.k.diem).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;max-height:230px" role="img" aria-label="Biểu đồ điểm">
+    ${[0, 5, 8, 10].map(v => `<line x1="${P}" x2="${W - P}" y1="${y(v)}" y2="${y(v)}" stroke="#e6dcc2" stroke-dasharray="${v ? '4 4' : ''}"/><text x="${P - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#5d6678">${v}</text>`).join('')}
+    <polyline points="${pts}" fill="none" stroke="#0b1f3a" stroke-width="2.5"/>
+    ${co.map((b, i) => `<circle cx="${x(i)}" cy="${y(b.k.diem)}" r="5" fill="${b.k.diem >= 8 ? '#1a7f37' : b.k.diem >= 5 ? '#c99a2a' : '#c00000'}"/><text x="${x(i)}" y="${y(b.k.diem) - 10}" font-size="12" font-weight="700" text-anchor="middle" fill="#0b1f3a">${fmt(b.k.diem)}</text><text x="${x(i)}" y="${H - 10}" font-size="11" text-anchor="middle" fill="#5d6678">Đ${b.i + 1}</text>`).join('')}</svg>`;
+}
+function nhanXet(t, pt) {
+  const out = [], tb = t.tb;
+  if (tb == null) return ['Em chưa làm đề nào của lớp.'];
+  out.push(tb >= 9 ? 'Kết quả <b>xuất sắc</b>, nắm chắc kiến thức – nên thử sức thêm các câu vận dụng cao.' : tb >= 8 ? 'Kết quả <b>tốt</b>; cần cẩn thận hơn ở các câu vận dụng để vươn lên 9–10.' : tb >= 6.5 ? 'Kết quả <b>khá</b>; còn một số dạng chưa vững, cần luyện thêm theo các dạng yếu bên dưới.' : tb >= 5 ? 'Kết quả <b>trung bình</b>; kiến thức cơ bản còn hổng – nên làm lại các câu sai và ôn các dạng yếu.' : 'Kết quả <b>chưa đạt</b>; cần ôn lại kiến thức nền từng dạng, gia đình nhắc con làm bài đều đặn.');
+  if (t.tien != null) out.push(t.tien >= 1 ? `Điểm <b>tăng ${fmt(t.tien)}</b> so với bài đầu – tiến bộ rõ rệt, rất đáng khen.` : t.tien <= -1 ? `Điểm <b>giảm ${fmt(-t.tien)}</b> so với bài đầu – cần chú ý nhắc nhở.` : 'Điểm khá <b>ổn định</b> qua các bài.');
+  const chua = t.bai.length - t.co.length; if (chua) out.push(`Còn <b>${chua}</b> đề chưa làm – nhắc con hoàn thành đầy đủ.`);
+  const vdc = pt.md.find(x => x.k === 'VD' || x.k === 'VDC'); if (vdc && vdc.p < .5 && tb >= 6.5) out.push('Câu vận dụng còn yếu – đây là phần quyết định điểm 8+.');
+  return out;
+}
+async function veHs(ma, m) {
+  const l = lopOf(ma), h = (l.hs || []).find(x => x.m === m);
+  if (!h) { location.hash = 'lop=' + ma; return; }
+  app.innerHTML = `<div class="card"><p class="note">Đang tải báo cáo…</p></div>`;
+  let B; try { B = await taiBC(ma); } catch (e) { app.innerHTML = `<div class="card"><p class="err">${esc(e.message)}</p></div>`; return; }
+  const t = hsTk(B, h); t.co.forEach(b => b.i = B.de.indexOf(b.d)); const pt = phanTich(t.co);
+  const yeu = pt.dg.filter(x => x.p < .75).sort((a, b) => a.p - b.p || b.n - a.n).slice(0, 6), manh = pt.dg.filter(x => x.p >= .8 && x.n >= 2).sort((a, b) => b.p - a.p || b.n - a.n).slice(0, 4);
+  const tbs = hsCon(l).map(x => hsTk(B, x).tb).filter(v => v != null), hang = t.tb == null ? null : tbs.filter(v => v > t.tb).length + 1;
+  const tbLop = tbs.length ? tbs.reduce((a, b) => a + b, 0) / tbs.length : null, nx = nhanXet(t, pt);
+  app.innerHTML = `<div class="hero"><span class="k">📄 BÁO CÁO HỌC TẬP</span><h1>${esc(h.t)}</h1><div class="m"><span>Lớp <b>${esc(l.ten)}</b></span><span>Mã <b>${esc(t.ma)}</b></span><span>Đến ngày <b>${new Date().toLocaleDateString('vi-VN')}</b></span>${GVI.ten && GVI.ten !== 'Nguyễn Văn A' ? `<span>GV: <b>${esc(GVI.ten)}</b></span>` : ''}</div></div>
+  <div class="row noprint" style="margin-bottom:12px"><a class="btn g sm" href="#lop=${ma}">← Bảng điểm lớp</a><button class="btn g sm" onclick="print()">🖨 In / Lưu PDF</button>${h.gp || h.gh ? '<button class="btn sm" id="gui">✉️ Gửi báo cáo cho phụ huynh</button>' : '<span class="note">(Thêm Gmail phụ huynh ở thẻ Học sinh để gửi báo cáo)</span>'}</div>
+  <div class="card"><div class="chips"><span class="chip">Điểm TB: <b>${fmt(t.tb)}</b></span><span class="chip">TB lớp: <b>${fmt(tbLop)}</b></span><span class="chip">Xếp hạng: <b>${hang ? hang + '/' + tbs.length : '–'}</b></span><span class="chip">Đã làm: <b>${t.co.length}/${t.bai.length}</b> đề</span>${t.tien != null ? `<span class="chip">Tiến bộ: <b>${t.tien > 0 ? '+' : ''}${fmt(t.tien)}</b></span>` : ''}</div>
+    ${bieuDo(t.co)}
+    <div class="nx">${nx.map(x => `<p>• ${x}</p>`).join('')}</div></div>
+  <div class="card"><h2 class="sec">Kết quả từng bài</h2><div class="tw"><table class="bd"><tr><th>#</th><th class="nm">Đề</th><th>Ngày</th><th>Điểm</th><th>Đúng</th><th>TB lớp</th><th class="noprint"></th></tr>
+    ${t.bai.map((b, i) => { const ks = hsCon(l).map(x => B.cell[l.ma + '-' + x.m + '|' + b.d.id]).filter(Boolean), tl = ks.length ? ks.reduce((a, k) => a + k.diem, 0) / ks.length : null;
+      return `<tr><td>Đ${i + 1}</td><td class="nm" style="white-space:normal;min-width:180px">${esc(b.d.t)}</td><td>${ngay(b.d.tao)}</td><td>${b.k ? `<span class="cl ${sc(b.k.diem)}">${fmt(b.k.diem)}</span>` : '<span class="sx">chưa làm</span>'}</td><td>${b.k ? b.k.dung + '/' + b.k.tong : ''}</td><td>${fmt(tl)}</td><td class="noprint">${b.k ? `<a href="/app/lam/#${b.d.id}!${esc(b.k.lan)}" target="_blank" rel="noopener">xem bài</a>` : ''}</td></tr>`; }).join('')}</table></div></div>
+  ${pt.dg.length ? `<div class="card"><h2 class="sec">Dạng toán cần luyện thêm</h2>${yeu.length ? yeu.map(x => thanh(x.k, x.p, x.n + ' câu')).join('') : '<p class="ok">Em làm tốt mọi dạng đã kiểm tra 👏</p>'}
+    ${manh.length ? `<h2 class="sec" style="margin-top:16px">Dạng làm tốt</h2>${manh.map(x => thanh(x.k, x.p, x.n + ' câu')).join('')}` : ''}</div>` : ''}
+  ${pt.md.length || pt.lo.length ? `<div class="card"><h2 class="sec">Theo mức độ và loại câu</h2>${['NB', 'TH', 'VD', 'VDC'].map(k => pt.md.find(x => x.k === k)).filter(Boolean).map(x => thanh(TEN_MD[x.k], x.p, x.n + ' câu')).join('')}
+    ${pt.lo.map(x => thanh(TEN_LOAI[x.k] || x.k, x.p, x.n + ' câu')).join('')}</div>` : ''}`;
+  const g = $('#gui'); if (g) g.onclick = () => guiBC(l, h, t, pt, yeu, nx, tbLop, hang, tbs.length);
+}
+function htmlBC(l, h, t, yeu, nx, tbLop, hang, si) {
+  const td = 'padding:6px 8px;border:1px solid #e6dcc2';
+  return `<div style="font:15px/1.6 Arial,sans-serif;color:#0b1f3a;max-width:660px;margin:auto;border:3px double #c9a227;border-radius:14px;overflow:hidden">
+  <div style="background:#0b1f3a;color:#f1d27a;padding:14px 18px"><div style="font-size:12px;letter-spacing:2px;color:#cfd7e6">BÁO CÁO HỌC TẬP · LỚP ${esc(l.ten.toUpperCase())}</div><div style="font-size:20px;font-weight:bold">${esc(h.t)}</div></div>
+  <div style="padding:16px 18px"><p style="margin:0 0 8px">Kính gửi quý phụ huynh, ${GVI.ten && GVI.ten !== 'Nguyễn Văn A' ? esc(GVI.ten) : 'giáo viên'} xin gửi báo cáo kết quả học tập môn Toán của con đến ngày ${new Date().toLocaleDateString('vi-VN')}:</p>
+  <p style="margin:0 0 10px">Điểm trung bình: <b style="font-size:22px">${fmt(t.tb)}</b> · TB lớp ${fmt(tbLop)} · xếp hạng <b>${hang ? hang + '/' + si : '–'}</b> · đã làm <b>${t.co.length}/${t.bai.length}</b> đề</p>
+  <table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#eaf1fb"><th style="${td};text-align:left">Bài</th><th style="${td}">Ngày</th><th style="${td}">Điểm</th></tr>
+  ${t.bai.map(b => `<tr><td style="${td}">${esc(b.d.t)}</td><td style="${td};text-align:center">${ngay(b.d.tao)}</td><td style="${td};text-align:center;font-weight:bold">${b.k ? fmt(b.k.diem) : '<span style="color:#b00020">chưa làm</span>'}</td></tr>`).join('')}</table>
+  ${yeu.length ? `<p style="margin:12px 0 4px"><b>Dạng toán con cần luyện thêm:</b></p><ul style="margin:0;padding-left:20px">${yeu.map(x => `<li>${esc(x.k)} – đúng ${Math.round(x.p * 100)}%</li>`).join('')}</ul>` : ''}
+  <p style="margin:12px 0 4px"><b>Nhận xét:</b></p><ul style="margin:0;padding-left:20px">${nx.map(x => `<li>${x}</li>`).join('')}</ul>
+  <p style="margin:14px 0 0;color:#5d6678;font-size:13px">Thư gửi từ Gmail của giáo viên qua Khu vực lớp học – App Giáo viên Toán (toanthayphung.vn)</p></div></div>`;
+}
+function guiBC(l, h, t, pt, yeu, nx, tbLop, hang, si) {
+  const to = h.gp || h.gh, cc = h.gp && h.gh ? h.gh : '', su = `[Báo cáo học tập] ${h.t} – lớp ${l.ten}`;
+  if (DS.thu && DS.thu.bat) {
+    post({ a: 'lp_gui', thu: [{ to, cc, su, html: htmlBC(l, h, t, yeu, nx, tbLop, hang, si), loai: 'bc', ma: t.ma }] }).then(r => {
+      if (r && r.ok) { DS.thu = r.thu; toast('Đã xếp thư – Gmail của thầy cô sẽ gửi trong ~10 phút'); } else alert(r && r.loi || 'Mạng chậm, thầy cô thử lại.');
+    }).catch(() => alert('Mạng chậm, thầy cô thử lại.'));
+    return;
+  }
+  const strip = s => s.replace(/<[^>]+>/g, '');
+  const body = `Kính gửi quý phụ huynh,\n\nBáo cáo học tập môn Toán của con ${h.t} (lớp ${l.ten}) đến ngày ${new Date().toLocaleDateString('vi-VN')}:\n- Điểm trung bình: ${fmt(t.tb)} (TB lớp ${fmt(tbLop)}), xếp hạng ${hang ? hang + '/' + si : '–'}\n- Đã làm ${t.co.length}/${t.bai.length} đề\n\n`
+    + t.bai.map((b, i) => `Đ${i + 1}. ${b.d.t}: ${b.k ? fmt(b.k.diem) : 'chưa làm'}`).join('\n')
+    + (yeu.length ? `\n\nDạng toán cần luyện thêm:\n${yeu.map(x => `- ${x.k} (đúng ${Math.round(x.p * 100)}%)`).join('\n')}` : '') + `\n\nNhận xét:\n${nx.map(x => '- ' + strip(x)).join('\n')}\n\n${GVI.ten && GVI.ten !== 'Nguyễn Văn A' ? GVI.ten : ''}`;
+  window.open(gmailSoan({ to, cc, su, body }), '_blank', 'noopener');
+}
+
+/* ---------- thư tự động ---------- */
+async function veThu() {
+  app.innerHTML = `<div class="hero"><span class="k">✉️ THƯ TỰ ĐỘNG</span><h1>Gửi kết quả bằng Gmail của thầy cô</h1><div class="m"><span>Không tốn lượt thư của web · kích hoạt 1 lần ~2 phút</span></div></div>${dau()}<div id="nd"><div class="card"><p class="note">Đang tải…</p></div></div>`;
+  let th = DS.thu; if (!th || !th.kh) { const r = await post({ a: 'lp_thu_kh' }).catch(() => null); if (!r || !r.ok) { $('#nd').innerHTML = `<div class="card"><p class="err">${esc(r && r.loi || 'Mạng chậm.')}</p></div>`; return; } th = DS.thu = r.thu; }
+  const kiem = th.kiem ? new Date(th.kiem) : null, song = kiem && Date.now() - th.kiem < 40 * 60000;
+  $('#nd').innerHTML = `<div class="card" style="border:2px solid ${th.bat ? (song ? '#1a7f37' : '#c99a2a') : '#c9a227'}">
+    <h2 class="sec">Trạng thái</h2>
+    ${th.bat ? `<p>${song ? '<span class="ok">● Đang hoạt động</span>' : '<b style="color:#b8860b">● Đã kích hoạt nhưng chưa thấy Sheet “Thư tự động” hỏi máy chủ hơn 40 phút</b> – thầy cô mở bản sao Sheet, menu <b>📧 Thư tự động → Kích hoạt</b> lại nhé.'}
+      · gửi từ <b>${esc(th.gui || '?')}</b>${kiem ? ` · lần kiểm gần nhất ${kiem.toLocaleString('vi-VN')}` : ''}</p>
+      <div class="chips"><span class="chip">Đã gửi: <b>${th.da}</b> thư</span><span class="chip">Đang chờ: <b>${th.cho}</b></span>${th.quota != null ? `<span class="chip">Hạn mức Gmail hôm nay còn: <b>${th.quota}</b> người nhận</span>` : ''}</div>`
+    : '<p><b>Chưa kích hoạt.</b> Làm 3 bước dưới đây (chỉ 1 lần).</p>'}</div>
+  <div class="card"><h2 class="sec">Kích hoạt (1 lần)</h2>
+    <div class="stp"><span class="step">1</span><div>Mã kích hoạt của thầy cô: <b style="font-size:20px;letter-spacing:2px;color:#7a5c10">${esc(th.khoa)}</b> <button class="btn g sm" id="cpk">Chép mã</button><div class="note">Giữ riêng mã này – ai có mã sẽ gửi được thư kết quả lớp thầy cô.</div></div></div>
+    <div class="stp"><span class="step">2</span><div><a class="btn sm" href="${esc(th.mau)}" target="_blank" rel="noopener">📄 Tạo bản sao Sheet “Thư tự động”</a><div class="note">Đăng nhập đúng <b>Gmail muốn dùng để gửi thư</b> → bấm <b>Tạo bản sao</b> (Make a copy). File nằm trong Google Drive của thầy cô.</div></div></div>
+    <div class="stp"><span class="step">3</span><div>Trong file vừa tạo, đợi vài giây sẽ có menu <b>📧 Thư tự động</b> trên thanh menu → <b>Kích hoạt</b> → dán mã ở bước 1 → <b>Cho phép</b>.
+      <div class="note">Google sẽ hiện “Google chưa xác minh ứng dụng này” vì đây là mã chạy trong file <b>của chính thầy cô</b>: bấm <b>Nâng cao</b> → <b>Đi tới Thư tự động (không an toàn)</b> → <b>Cho phép</b>. Mã chỉ gửi thư kết quả của lớp thầy cô, không đọc thư trong hộp thư.</div></div></div>
+    <p class="note">Xong! Cứ 10 phút, file đó tự lấy các thư đang chờ và gửi bằng Gmail của thầy cô. Gmail cá nhân gửi được tối đa <b>100 người nhận/ngày</b> (Gmail trường/Workspace: 1.500) – thư vượt hạn mức tự để sang ngày hôm sau, không mất.</p></div>
+  <div class="card"><h2 class="sec">Cài đặt thư</h2>
+    <label class="sw"><input type="checkbox" id="c_kq" ${th.gui_kq ? 'checked' : ''}> Gửi kết quả ngay khi học sinh nộp bài (đề giao theo lớp)</label>
+    <label class="sw"><input type="checkbox" id="c_ph" ${th.cc_ph ? 'checked' : ''}> Gửi kèm (CC) cho Gmail phụ huynh</label>
+    <label class="sw"><input type="checkbox" id="c_mo" ${th.gui_mo_da ? 'checked' : ''}> Khi thầy cô mở đáp án đề kiểm tra: gửi thư báo từng em xem lời giải</label>
+    <label class="f" style="margin-top:8px">Tên ký cuối thư</label><input type="text" id="c_ten" maxlength="80" value="${esc(th.ten || (GVI.ten && GVI.ten !== 'Nguyễn Văn A' ? GVI.ten : ''))}" placeholder="Ví dụ: Cô Lan – Toán 10A1">
+    <div class="row" style="margin-top:12px"><button class="btn" id="luuC">💾 Lưu cài đặt</button>${th.bat ? '<button class="btn g sm" id="tatT">⏸ Tạm tắt thư tự động</button>' : ''}<button class="btn g sm" id="doiK">🔑 Đổi mã kích hoạt</button></div><p class="note" id="cE"></p></div>`;
+  $('#cpk').onclick = e => chep(th.khoa, e.currentTarget);
+  const luu = async (o) => { const r = await post(Object.assign({ a: 'lp_thu_cd', gui_kq: $('#c_kq').checked, cc_ph: $('#c_ph').checked, gui_mo_da: $('#c_mo').checked, ten: $('#c_ten').value.trim() }, o)).catch(() => null);
+    if (r && r.ok) { DS.thu = r.thu; toast('Đã lưu'); veThu(); } else $('#cE').textContent = r && r.loi || 'Mạng chậm.'; };
+  $('#luuC').onclick = () => luu({});
+  const t = $('#tatT'); if (t) t.onclick = () => confirm('Tạm tắt thư tự động? Muốn bật lại: mở Sheet “Thư tự động” → menu Kích hoạt.') && luu({ tat: 1 });
+  $('#doiK').onclick = () => confirm('Đổi mã kích hoạt? Sheet đang dùng mã cũ sẽ ngừng gửi – thầy cô phải kích hoạt lại bằng mã mới.') && luu({ doiKhoa: 1 });
+}
+boot();
+})();
+</script>
+</body>
+</html>

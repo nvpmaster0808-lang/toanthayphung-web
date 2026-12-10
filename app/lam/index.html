@@ -102,6 +102,7 @@ const SK = 'gvlam_' + ID;
 let DE = null, S = null, timer = 0;
 async function typeset(el) { for (let i = 0; i < 60 && !(window.MathJax && MathJax.typesetPromise); i++) await new Promise(r => setTimeout(r, 150)); try { await MathJax.startup.promise; await MathJax.typesetPromise([el || app]); } catch (e) {} }
 const imgSrc = s => /^data:image\/(png|jpeg|gif|webp|svg\+xml)[;,]/.test(String(s || '')) ? s : '';
+const hImg = (h, q) => String(h).replace(/⟦H:([\w-]+)⟧/g, (m, id) => { const s = imgSrc(q && q.hm && q.hm[id]); return s ? `<img class="fig" src="${s}" alt="Hình">` : ''; });   // bản 305: hình chèn giữa câu (đề Word thầy cô tải lên)
 function plainLen(s) { return String(s).replace(/\\(dfrac|frac)/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}$\\^_ ]/g, '').length; }
 const opCols = ops => { const L = Math.max(...ops.map(plainLen)); return L <= 16 ? 'c4' : L <= 38 ? 'c2' : ''; };
 function solHTML(s) {
@@ -163,6 +164,7 @@ async function xemLai(q) {                               // xem lại bài: link
 }
 
 function gioiThieu() {
+  if (DE.cl) return gioiThieuLop();
   const n = DE.qs.length, dem = {}; DE.qs.forEach(q => { dem[q.l] = (dem[q.l] || 0) + 1; });
   app.innerHTML = `<div class="hero"><span class="k">${DE.vip ? '👑 ' : ''}ĐỀ ONLINE</span><h1>${esc(DE.t)}</h1><div class="m">${DE.L ? `<span>📘 <b>${esc(DE.L)}</b></span>` : ''}<span>📝 <b>${n}</b> câu</span><span>⏱ ${DE.tg ? `<b>${DE.tg}</b> phút` : 'Không giới hạn thời gian'}</span>${DE.gv ? `<span>✍ <b>${esc(DE.gv)}</b></span>` : ''}</div></div>
   <div class="card"><div class="chips" style="justify-content:flex-start">${Object.keys(dem).map(l => `<span class="chip">${TEN_LOAI[l] || l}: ${dem[l]}</span>`).join('')}</div>
@@ -182,20 +184,45 @@ function gioiThieu() {
   const x = $('#xlg'); if (x) x.onclick = e => { e.preventDefault(); const g = prompt('Nhập Gmail con đã dùng khi làm bài:', ld('gvlam_gm') || ''); if (g && GMAIL_RE.test(g.trim())) xemLai({ g: g.trim().toLowerCase() }); };
 }
 
+/* ---------- bản 305: đề giao theo lớp – học sinh vào bằng MÃ HỌC SINH ---------- */
+function gioiThieuLop() {
+  const n = DE.qs.length, dem = {}; DE.qs.forEach(q => { dem[q.l] = (dem[q.l] || 0) + 1; });
+  app.innerHTML = `<div class="hero"><span class="k">${DE.vip ? '👑 ' : ''}ĐỀ ONLINE${DE.tlop ? ' · LỚP ' + esc(DE.tlop.toUpperCase()) : ''}</span><h1>${esc(DE.t)}</h1><div class="m"><span>📝 <b>${n}</b> câu</span><span>⏱ ${DE.tg ? `<b>${DE.tg}</b> phút` : 'Không giới hạn thời gian'}</span>${DE.gv ? `<span>✍ <b>${esc(DE.gv)}</b></span>` : ''}</div></div>
+  <div class="card"><div class="chips" style="justify-content:flex-start">${Object.keys(dem).map(l => `<span class="chip">${TEN_LOAI[l] || l}: ${dem[l]}</span>`).join('')}</div>
+  <label class="f" for="mahs">Mã học sinh của con</label><input type="text" id="mahs" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="Ví dụ: K7QX-07 (hoặc chỉ số 7)" value="${esc(ld('gvlam_ma') || '')}">
+  <p class="note" style="margin:8px 0 14px">Mã do thầy cô gửi riêng cho từng em. ${locked() ? '🔒 Bài kiểm tra: nộp bài con xem được điểm; đáp án và lời giải thầy cô mở sau khi cả lớp làm xong.' : 'Nộp bài là có điểm và lời giải chi tiết.'} Mỗi mã làm đề này <b>1 lần</b>, kết quả tự về bảng điểm của thầy cô.</p>
+  <button class="btn" id="go" style="width:100%">▶ Bắt đầu làm bài</button><p class="err" id="e" style="margin:8px 0 0"></p><div id="xn"></div></div>
+  <p class="foot">Đề tạo từ App Giáo viên Toán · <a href="/">toanthayphung.vn</a></p>`;
+  const go = $('#go');
+  go.onclick = async () => {
+    const ma = $('#mahs').value.trim(); if (!ma) { $('#e').textContent = 'Con nhập mã học sinh trước nhé.'; $('#mahs').focus(); return; }
+    go.disabled = true; go.textContent = 'Đang kiểm tra mã…'; $('#e').textContent = ''; let j = null;
+    try { j = await api({ a: 'hs', id: ID, ma }); } catch (e) { }
+    go.disabled = false; go.textContent = '▶ Bắt đầu làm bài';
+    if (!j || !j.ok) { $('#e').textContent = j && j.loi || 'Mạng chậm, con thử lại nhé.'; return; }
+    sv('gvlam_ma', j.ma);
+    if (j.da) { $('#xn').innerHTML = `<div class="warn" style="margin-top:12px;background:#fff6e0;border:1px solid #f0d58a;border-radius:12px;padding:10px 14px"><b>${esc(j.ten)}</b> đã nộp đề này rồi. Muốn làm lại, con nhờ thầy cô bấm "Cho làm lại".<div class="row" style="margin-top:8px"><a class="btn" href="#${ID}!${esc(j.lan)}">👁 Xem lại bài đã làm</a></div></div>`; return; }
+    $('#xn').innerHTML = `<div style="margin-top:12px;border:2px solid var(--gold);border-radius:12px;padding:12px 14px;background:#fffdf6"><p style="margin:0 0 8px">Con là <b style="font-size:18px">${esc(j.ten)}</b> (mã ${esc(j.ma)}) đúng không?</p><div class="row"><button class="btn" id="ok">✓ Đúng, bắt đầu làm bài</button><button class="btn g" id="sai">Không phải con</button></div></div>`;
+    $('#sai').onclick = () => { $('#xn').innerHTML = ''; $('#mahs').value = ''; $('#mahs').focus(); };
+    $('#ok').onclick = () => { S = { ten: j.ten, ma: j.ma, gm: '', start: Date.now(), ans: {}, lan: Date.now().toString(36) + Math.random().toString(36).slice(2, 6) }; sv(SK, S); lamBai(); };
+  };
+  $('#mahs').addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
+}
+
 /* ---------- làm bài ---------- */
 function qBody(q, i, mode) {                // mode: lam | kq (có đáp án) | xem (đáp án đang giữ – chỉ hiện bài làm)
   const a = S.ans[i], dis = mode !== 'lam' ? 'disabled' : '';
-  let h = `<div class="nd">${tx(q.nd)}</div>`;
+  let h = `<div class="nd">${hImg(tx(q.nd), q)}</div>`;
   if (imgSrc(q.img)) h += `<img class="fig" src="${imgSrc(q.img)}" alt="Hình vẽ câu ${q.n}">`;
   if (q.l === 'TN') {
     const k = 'ABCD'.indexOf(q.da);
     h += `<div class="ops ${opCols(q.op || [])}">${(q.op || []).map((o, j) => {
       let cl = ''; if (mode === 'kq') { if (j === k) cl = ' k'; else if (a === 'ABCD'[j]) cl = ' x'; }
-      return `<button class="op${cl}" type="button" data-i="${i}" data-v="${'ABCD'[j]}" aria-pressed="${a === 'ABCD'[j]}" ${dis}><b>${'ABCD'[j]}</b><span>${tx(o)}</span></button>`;
+      return `<button class="op${cl}" type="button" data-i="${i}" data-v="${'ABCD'[j]}" aria-pressed="${a === 'ABCD'[j]}" ${dis}><b>${'ABCD'[j]}</b><span>${hImg(tx(o), q)}</span></button>`;
     }).join('')}</div>`;
   } else if (q.l === 'DS') {
     const v = a || '????';
-    h += `<table class="ds">${(q.op || []).map((o, j) => `<tr><td class="y"><b>${'abcd'[j]})</b> ${tx(o)}${mode === 'kq' ? ` <span class="st ${v[j] === q.da[j] ? 'ok' : 'bad'}">${q.da[j] === 'Đ' ? 'Đúng' : 'Sai'}</span>` : ''}</td>
+    h += `<table class="ds">${(q.op || []).map((o, j) => `<tr><td class="y"><b>${'abcd'[j]})</b> ${hImg(tx(o), q)}${mode === 'kq' ? ` <span class="st ${v[j] === q.da[j] ? 'ok' : 'bad'}">${q.da[j] === 'Đ' ? 'Đúng' : 'Sai'}</span>` : ''}</td>
       <td><div class="tg">${['Đ', 'S'].map(t => `<button type="button" data-i="${i}" data-j="${j}" data-v="${t}" aria-pressed="${v[j] === t}" ${dis}>${t === 'Đ' ? 'Đúng' : 'Sai'}</button>`).join('')}</div></td></tr>`).join('')}</table>`;
   } else if (q.l === 'TLN') {
     h += `<div class="tln"><label for="t${i}"><b>Đáp số:</b></label><input type="text" id="t${i}" data-i="${i}" inputmode="decimal" autocomplete="off" value="${esc(a || '')}" ${dis} placeholder="Nhập số"></div>${mode !== 'lam' ? '' : '<p class="note" style="margin:4px 0 0">Số thập phân dùng dấu phẩy hoặc dấu chấm, ví dụ 2,5. Phân số viết dạng 3/4.</p>'}`;
@@ -270,10 +297,10 @@ function nopBai(het) {
 }
 async function guiKQ() {
   const t = tongKet(), dt = S.start ? (S.end - S.start) / 60000 : 0;
-  const o = { a: 'nopbai', id: ID, lan: S.lan, ten: S.ten, gmail: S.gm || '', ans: S.ans, tc: S.tc || {}, kp: S.kp || {}, diem: t.diem, dung: t.dung, tong: t.tong, phut: dt, may: MAY, xong: !t.cho };
-  try { const j = await post(o); S.gui = j && j.ok ? 1 : 0; if (j && j.ok && j.diem != null) S.kq = { diem: j.diem, dung: j.dung, tong: j.tong, cho: j.cho, dem: j.dem }; }
+  const o = { a: 'nopbai', id: ID, lan: S.lan, ten: S.ten, ma: S.ma || '', gmail: S.gm || '', ans: S.ans, tc: S.tc || {}, kp: S.kp || {}, diem: t.diem, dung: t.dung, tong: t.tong, phut: dt, may: MAY, xong: !t.cho };
+  try { const j = await post(o); S.gui = j && j.ok ? 1 : 0; S.loi = j && !j.ok && j.loi ? j.loi : ''; if (j && j.ok && j.diem != null) S.kq = { diem: j.diem, dung: j.dung, tong: j.tong, cho: j.cho, dem: j.dem }; }
   catch (e) { try { navigator.sendBeacon && navigator.sendBeacon(API, new Blob([JSON.stringify(o)], { type: 'text/plain' })); S.gui = 1; } catch (er) { S.gui = 0; } }
-  sv(SK, S); const g = $('#gui'); if (g) g.textContent = S.gui ? '✓ Kết quả đã lưu ở bảng điểm của thầy cô' : 'Chưa lưu được kết quả (mạng yếu) – con bấm "Gửi kết quả về Gmail".';
+  sv(SK, S); const g = $('#gui'); if (g) g.textContent = S.gui ? '✓ Kết quả đã lưu ở bảng điểm của thầy cô' : S.loi ? S.loi : 'Chưa lưu được kết quả (mạng yếu) – con bấm "Gửi kết quả về Gmail".';
 }
 
 /* ---------- kết quả ---------- */
@@ -288,7 +315,7 @@ function loiGiai(q, i) {
     h += a === 'chua' ? '<div class="ans">Con chọn “chưa biết làm” – con đọc kĩ lời giải dưới đây rồi làm lại vào vở nhé.</div>'
       : `<div class="ans">Con so bài làm trên giấy với lời giải từng bước rồi tự chấm:</div><div class="tg noprint" style="margin:6px 0">${[['dung', '✓ Con làm đúng'], ['sai', '✗ Con làm sai']].map(([v, t]) => `<button type="button" data-tc="${i}" data-v="${v}" aria-pressed="${tc === v}">${t}</button>`).join('')}</div>`;
   }
-  return h + `<div class="sol"><span class="lb">Lời giải</span>${solHTML(q.lg)}</div>`;
+  return h + `<div class="sol"><span class="lb">Lời giải</span>${hImg(solHTML(q.lg), q)}</div>`;
 }
 const caiSai = () => DE.qs.map((q, i) => i).filter(i => { const s = chamCau(i).s; return s === 'bad' || s === 'half'; });
 function kpTrangThai(i) {                  // khắc phục câu sai: ok = làm đúng hết câu tương tự · bad = làm lại vẫn sai · '' = chưa làm lại
@@ -338,7 +365,7 @@ function ketQua(het) {
     <p class="note" id="cho">${!kh && t.cho ? `Còn <b>${t.cho}</b> bài tự luận chờ con tự chấm (kéo xuống phần lời giải).` : ''}</p>
     ${kh ? `<p class="note">🔒 Đáp án và lời giải sẽ hiện khi thầy cô mở. Con mở lại link này (hoặc link trong Gmail) để xem.</p>` : ''}
     <p class="note" id="gui">${S.gui === 1 ? '✓ Kết quả đã lưu ở bảng điểm của thầy cô' : 'Đang lưu kết quả…'}</p>
-    <div class="row noprint" style="justify-content:center"><a class="btn n" id="mail" target="_blank" rel="noopener">✉️ Gửi kết quả về Gmail</a><button class="btn" id="share">📤 Gửi qua Zalo</button>${kh ? '<button class="btn g" id="kt">↻ Xem đáp án đã mở chưa</button>' : '<button class="btn g" onclick="print()">🖨 In / Lưu PDF</button>'}${!locked() && !S.xl && DE.che !== 'giu' ? '<button class="btn g" id="redo">↻ Làm lại</button>' : ''}</div>
+    <div class="row noprint" style="justify-content:center"><a class="btn n" id="mail" target="_blank" rel="noopener">✉️ Gửi kết quả về Gmail</a><button class="btn" id="share">📤 Gửi qua Zalo</button>${kh ? '<button class="btn g" id="kt">↻ Xem đáp án đã mở chưa</button>' : '<button class="btn g" onclick="print()">🖨 In / Lưu PDF</button>'}${!locked() && !S.xl && DE.che !== 'giu' && !DE.cl ? '<button class="btn g" id="redo">↻ Làm lại</button>' : ''}</div>
     <p class="note" style="margin-top:8px">"Gửi kết quả về Gmail" mở Gmail của con, gửi cho chính con${DE.gvm ? ' và thầy cô' : ''} – trong thư có link xem lại bài.</p></div>
   ${vip ? phanTich() : ''}
   ${kh ? `<details class="sd card"><summary>Bài làm của con</summary></details>${veDe('xem')}` : `<details class="sd card noprint" open><summary>Đáp án và lời giải chi tiết từng câu</summary></details>${veDe('kq')}`}

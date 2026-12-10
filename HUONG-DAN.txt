@@ -3490,3 +3490,14 @@ BẢN 79 (23/11/2026) – TRÒ CHƠI VẠN GIỚI TOÁN TIÊN BẢN 14
     3) Chọn hàm baoVeWord → ▶ Chạy → cấp quyền. Chưa xong trong 5 phút thì tự chạy tiếp sau 1 phút.
     4) Chọn hàm caiTuDongHangNgay → ▶ Chạy 1 lần (mỗi sáng tự khóa file Word mới).
 
+
+• BẢN 305 – KHU VỰC LỚP HỌC CỦA GIÁO VIÊN (toanthayphung.vn/app/lop/ – nút "Lớp học của tôi" trong App Giáo viên)
+  Thành viên gói App Giáo viên (kể cả dùng thử 1 tuần) tạo LỚP + danh sách học sinh → mỗi em có MÃ (vd K7QX-07).
+  Tạo đề online (Xuất đề / Dành riêng cho Thầy/cô / Lý thuyết + BTVN / Chuyên đề) → ô "Giao cho lớp" → học sinh vào bằng mã,
+  mỗi mã làm 1 lần (giáo viên bấm điểm → "Cho làm lại"). Bảng điểm cả lớp, báo cáo từng em qua mọi bài, dạng yếu, xuất Excel, in PDF.
+  Hết hạn gói: vẫn xem dữ liệu cũ, không tạo lớp / giao đề mới.
+  Máy chủ: AppsScript_DungThuApp.gs (tab mới LopHoc, ThuGV, HangThu; DeOnline thêm cột ma_lop, cho_lam_lai; KetQuaOnline thêm ma_hs).
+  THƯ TỰ ĐỘNG bằng Gmail CỦA GIÁO VIÊN (không tốn lượt thư web): máy chủ chỉ xếp thư vào tab HangThu. Giáo viên tạo bản sao Sheet mẫu
+  "Thư tự động – Lớp học của tôi" (ID 1OCvfJ_-gKLNIxkOIoBjn6pbo2zBiT3N4GeVIgYac_PA, link /copy) → menu 📧 Thư tự động → Kích hoạt (dán mã
+  ở /app/lop/#thu). Mã của Sheet mẫu = MauThuGV.gs: sửa trên GitHub → Bộ cập nhật máy chủ tự gắn lại vào Sheet mẫu (bản sao CŨ của giáo
+  viên không tự đổi – nên giữ MauThuGV.gs gọn, mọi nội dung thư do máy chủ dựng).

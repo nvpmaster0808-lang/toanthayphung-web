@@ -119,13 +119,14 @@ function doPost(e) {
       try { var c = cnGoi_(CN_API + p.id + "/content"); return p.name + " [" + p.id.slice(0, 10) + "…]: " + (c.files || []).map(function (f) { return f.name; }).join(", "); }
       catch (err) { return p.name + " [" + p.id.slice(0, 10) + "…]: LỖI " + String(err.message || err).slice(0, 220); }
     }) });
+    if (o.gan) return cnOut_(cnGan_(o.gan));                                      // bản 305: dự án GẮN SHEET mẫu (Thư tự động của giáo viên)
     if (!o.ten || !o.ma || String(o.ma).length < 50) return cnOut_({ ok: false, error: "Thiếu mã" });
     return cnOut_(cnCapNhat_(String(o.ten), String(o.ma), String(o.ghi || "")));
   } catch (err) { return cnOut_({ ok: false, error: String(err.message || err) }); }
   finally { L.releaseLock(); }
 }
 function doGet() { return cnOut_({ ok: true, boCapNhat: CN_BAN }); }
-var CN_BAN = "256d";
+var CN_BAN = "305";
 /* bản 256d: GitHub gửi BoCapNhatAppsScript.gs → thay tệp mã của chính dự án này (giữ nguyên dòng CN_THEM thầy đã điền),
    tạo phiên bản mới, chuyển bản triển khai Web app sang phiên bản đó (link giữ nguyên). */
 function cnTuCapNhat_(ma, ghi) {
@@ -143,6 +144,21 @@ function cnTuCapNhat_(ma, ghi) {
     doi.push(d.deploymentId.slice(0, 12) + "…");
   });
   return { ok: true, ten: "BoCapNhatAppsScript.gs", kq: [{ duAn: "Bo cap nhat may chu", phienBan: v.versionNumber, trienKhai: doi }] };
+}
+/* bản 305: tạo (lần đầu) hoặc thay mã dự án Apps Script GẮN với 1 Sheet mẫu của thầy – dùng cho Sheet "Thư tự động – Lớp học của tôi"
+   (giáo viên bấm link /copy → bản sao kèm mã). gan = {parentId, title, files:[{name,type,source}]} – chỉ nhận Sheet do chính thầy sở hữu. */
+function cnGan_(g) {
+  var pid = String(g && g.parentId || "").replace(/[^\w-]/g, ""); if (pid.length < 25) return { ok: false, error: "Thiếu ID Sheet mẫu" };
+  var me = Session.getEffectiveUser().getEmail();
+  try { var f = DriveApp.getFileById(pid), ow = f.getOwner(); if (ow && me && ow.getEmail() !== me) return { ok: false, error: "Sheet mẫu không thuộc tài khoản của thầy" }; }
+  catch (err) { return { ok: false, error: "Không mở được Sheet mẫu: " + String(err.message || err).slice(0, 160) }; }
+  var files = (g.files || []).filter(function (x) { return x && x.name && x.type && typeof x.source === "string"; });
+  if (!files.some(function (x) { return x.name === "appsscript" && x.type === "JSON"; })) return { ok: false, error: "Thiếu appsscript.json" };
+  var P = PropertiesService.getScriptProperties(), key = "GAN_" + pid, sid = P.getProperty(key), moi = false;
+  if (sid) { try { cnGoi_(CN_API + sid + "/content"); } catch (err) { sid = null; } }
+  if (!sid) { sid = cnGoi_(CN_API.replace(/\/$/, ""), "post", { title: String(g.title || "Thư tự động").slice(0, 80), parentId: pid }).scriptId; P.setProperty(key, sid); moi = true; }
+  cnGoi_(CN_API + sid + "/content", "put", { files: files.map(function (x) { return { name: x.name, type: x.type, source: x.source }; }) });
+  return { ok: true, scriptId: sid, moi: moi };
 }
 function cnOut_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 

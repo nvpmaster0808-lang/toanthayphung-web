@@ -6,7 +6,7 @@ name: Cap nhat Apps Script
 on:
   push:
     branches: [main]
-    paths: ['AppsScript_*.gs', 'BoCapNhatAppsScript.gs', '.github/workflows/cap-nhat-apps-script.yml', '.capnhat']
+    paths: ['AppsScript_*.gs', 'BoCapNhatAppsScript.gs', 'MauThuGV.gs', '.github/workflows/cap-nhat-apps-script.yml', '.capnhat']
   workflow_dispatch:
     inputs:
       tep:
@@ -39,6 +39,12 @@ jobs:
           else T=$(ls AppsScript_*.gs); fi
           T=$(echo $T | tr ' ' '\n' | sort -u | tr '\n' ' ')
           echo "Tep: $T"; echo "tep=$T" >> $GITHUB_OUTPUT
+          # bản 305: mã Thư tự động gắn Sheet mẫu của giáo viên
+          M=0
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then M=1;
+          elif git rev-parse -q --verify HEAD~1 >/dev/null && git diff --name-only HEAD~1 HEAD | grep -qx 'MauThuGV.gs'; then M=1;
+          elif ! git rev-parse -q --verify HEAD~1 >/dev/null; then M=1; fi
+          echo "mau=$M" >> $GITHUB_OUTPUT
       - name: Kiem tra bo cap nhat (khi .capnhat co dong THU)
         if: env.URL != '' && hashFiles('.capnhat') != ''
         run: |
@@ -64,3 +70,22 @@ jobs:
           done
           rm -f /tmp/body.json
           exit $LOI
+      - name: Gan ma Thu tu dong vao Sheet mau giao vien (ban 304)
+        if: always() && env.URL != '' && steps.chon.outputs.mau == '1'
+        run: |
+          sleep 5
+          python3 - <<'PY' > /tmp/gan.json
+          import json, os, re
+          src = open('MauThuGV.gs', encoding='utf-8').read()
+          pid = re.search(r'MAU_SHEET:\s*([\w-]{25,})', src).group(1)
+          man = {"timeZone": "Asia/Ho_Chi_Minh", "runtimeVersion": "V8", "exceptionLogging": "STACKDRIVER",
+                 "oauthScopes": ["https://www.googleapis.com/auth/script.send_mail", "https://www.googleapis.com/auth/script.external_request",
+                                 "https://www.googleapis.com/auth/script.scriptapp", "https://www.googleapis.com/auth/spreadsheets.currentonly",
+                                 "https://www.googleapis.com/auth/script.container.ui", "https://www.googleapis.com/auth/userinfo.email"]}
+          print(json.dumps({'key': os.environ['KEY'].strip(), 'gan': {'parentId': pid, 'title': 'Thư tự động',
+            'files': [{'name': 'appsscript', 'type': 'JSON', 'source': json.dumps(man, indent=2)}, {'name': 'Code', 'type': 'SERVER_JS', 'source': src}]}}))
+          PY
+          R=$(curl -sSL --max-time 300 -H "Content-Type: text/plain;charset=utf-8" --data-binary @/tmp/gan.json "$(echo $URL | tr -d "[:space:]")")
+          rm -f /tmp/gan.json
+          echo "MauThuGV.gs -> $R"
+          echo "$R" | python3 -c "import sys,json; d=json.load(sys.stdin); sys.exit(0 if d.get('ok') else 1)"

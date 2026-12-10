@@ -2622,6 +2622,13 @@ function deDangXem(v) {
     const k = LT_KIND[base] ? base : 'bt', ten = { lt: 'Phiếu lý thuyết – ví dụ', mr: 'Dạy mở rộng', bt: 'Bài tập về nhà' }[k] || '';
     return { t: `${ten}: ${LS.out.title}`, L: 'Toán ' + LS.out.L, tg: 0, items: gomKhoi(LT_KIND[k][1](LS.out)) };
   }
+  if (v === 'up') {                                          // bản 305: đề Word thầy cô tải lên → đề online (hình chèn ⟦H:mã⟧ gửi kèm từng câu)
+    if (!UP || !UP.qs || !UP.qs.length) return null; const items = [];
+    LOAI.forEach(l => { const a = UP.qs.filter(q => q.loai === l); if (!a.length) return; items.push({ h: 1, s: PHAN_ONL[l] });
+      a.forEach(q => { const o = itemOnl({ x: { q, l }, l }), hm = {}; (q.nd + '|' + (q.op || []).join('|') + '|' + (q.lg || '')).replace(/⟦H:([\w-]+)⟧/g, (m, id) => { const s = himgSrc(id); if (s) hm[id] = s; return m; });
+        if (Object.keys(hm).length) o.hm = hm; items.push(o); }); });
+    return { t: ($('#upten') && $('#upten').value.trim()) || UP.ten || 'Đề kiểm tra', L: 'Toán ' + (($('#uplop') || {}).value || ''), tg: +(($('#uptg') || {}).value) || 0, items };
+  }
   if (v === 'cd') { if (!CS || !CS.out) return null;
     if (CDO.tg || CDO.sua) return { t: (CDO.tg ? `Kiểm tra ${CDO.tg} phút: ` : 'Đề: ') + CS.out.title, L: cdTen(CS.out.L), tg: CDO.tg, items: cdChonTheoMx() };
     return { t: 'Chuyên đề: ' + CS.out.title, L: cdTen(CS.out.L), tg: 0, items: gomKhoi(CD_KIND.cd[1](CS.out)) }; }
@@ -2763,10 +2770,15 @@ async function taoOnline(v) {
   if (!D || !D.items.some(x => x.l)) { toast('Thầy cô bấm Tạo trước, rồi mới bấm "Thành đề online".'); return; }
   const n = D.items.filter(x => x.l).length, tv = store.get('tv', {}), vip = laTVApp();
   const gv0 = GV && GV.ten && GV.ten !== GV0.ten ? GV.ten : '', gm0 = store.get('onl_gvm', '') || (tv && tv.email) || '';
+  const lops = vip ? await lpDsNhanh() : [], lop0 = store.get('onl_lop', '');
   const ov = onlModal(`<h3>📝 THIẾT LẬP ĐỀ ONLINE</h3><p class="s">${n} câu${v === 'cd' && !(CDO.tg || CDO.sua) ? ' · cả phiếu chuyên đề' : ''}</p>
     <label for="onlt">Tên đề</label><input id="onlt" maxlength="150" value="${esc(D.t)}">
     <div class="r" style="margin-top:0"><div style="flex:1;min-width:140px"><label for="onltg">Thời gian (phút, 0 = không giới hạn)</label><input id="onltg" type="number" min="0" max="300" value="${D.tg || 0}"></div>
       <div style="flex:2;min-width:180px"><label for="onlgvt">Giáo viên (hiện trên đề)</label><input id="onlgvt" maxlength="80" value="${esc(gv0)}" placeholder="Ví dụ: Cô Lan – THCS Ngọc Lâm"></div></div>
+    <label for="onllop">Giao cho lớp <a href="/app/lop/" target="_blank" rel="noopener" style="font-weight:600;font-size:13px">(🏫 quản lý lớp học)</a></label>
+    ${vip ? `<select id="onllop" class="onl-sel" style="max-width:none;width:100%"><option value="">— Không giao lớp: học sinh tự nhập họ tên + Gmail —</option>${lops.map(l => `<option value="${esc(l.ma)}" ${l.ma === lop0 ? 'selected' : ''}>${esc(l.ten)} · ${(l.hs || []).filter(h => !h.x).length} học sinh (mã ${esc(l.ma)})</option>`).join('')}</select>
+      <p class="s" style="text-align:left;margin:4px 0 0">${lops.length ? 'Giao cho lớp: học sinh vào bằng <b>mã học sinh</b>, điểm gom vào <b>bảng điểm + báo cáo từng em</b>, thư kết quả tự gửi bằng Gmail của thầy cô.' : 'Chưa có lớp nào – <a href="/app/lop/" target="_blank" rel="noopener"><b>tạo lớp + mã học sinh</b></a> để có bảng điểm, báo cáo từng em qua mọi bài.'}</p>`
+      : `<p class="s" style="text-align:left;margin:0">👑 Thành viên App: tạo lớp + mã học sinh, bảng điểm cả lớp, báo cáo từng em, thư tự động cho phụ huynh – <a href="/dang-ky-app" target="_blank" rel="noopener"><b>đăng ký gói</b></a>.</p>`}
     <label for="onlgm">Gmail của thầy cô nhận kết quả</label><input id="onlgm" type="email" maxlength="80" value="${esc(gm0)}" placeholder="vidu@gmail.com">
     <p class="s" style="text-align:left;margin:4px 0 0">Học sinh gửi kết quả bằng Gmail của chính các em (CC thầy cô) · thầy cô xem bảng điểm cả lớp bất cứ lúc nào ở link quản lý.</p>
     <label>Đáp án và lời giải</label>
@@ -2780,16 +2792,16 @@ async function taoOnline(v) {
     const gvm = $('#onlgm').value.trim().toLowerCase();
     if (!laGmail(gvm)) { $('#onle').textContent = 'Thầy cô nhập Gmail nhận kết quả (vd: tencuathayco@gmail.com).'; $('#onlgm').focus(); return; }
     res({ t: ($('#onlt').value || D.t).trim(), tg: Math.max(0, Math.min(300, Math.round(+$('#onltg').value || 0))), gv: $("#onlgvt").value.trim(), gvm,
-      che: (ov.querySelector('[name=onlche]:checked') || {}).value || 'hien' });
+      che: (ov.querySelector('[name=onlche]:checked') || {}).value || 'hien', lop: ($('#onllop') || {}).value || '' });
   }); });
   if (!f) return;
-  const { t, tg, gv, gvm, che } = f;
-  store.set('onl_gvm', gvm); if (gv) store.set('onl_gv', gv);
+  const { t, tg, gv, gvm, che, lop } = f, lopO = lops.find(l => l.ma === lop);
+  store.set('onl_gvm', gvm); store.set('onl_lop', lop || ''); if (gv) store.set('onl_gv', gv);
   onlBoSung(D, v, vip);
   onlModal(`<h3>📝 ĐANG TẠO ĐỀ ONLINE…</h3><p class="s">${esc(t)} · ${n} câu</p><p style="text-align:center">Đang gửi đề lên máy chủ, thầy cô chờ vài giây…</p>`);
   let j = null;
   try {
-    const r = await fetch(API_ONL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ a: 'taode', t, L: D.L, tg, gv, gvmail: gvm, che, may: (store.get('may', {}) || {}).id || '', gmail: tv && tv.tk && tv.email || '', tk: tv && tv.tk || '', items: D.items }) });
+    const r = await fetch(API_ONL, { method: 'POST', redirect: 'follow', body: JSON.stringify({ a: 'taode', t, L: D.L, tg, gv, gvmail: gvm, che, lop, may: (store.get('may', {}) || {}).id || '', gmail: tv && tv.tk && tv.email || '', tk: tv && tv.tk || '', items: D.items }) });
     j = await r.json();
   } catch (e) { j = { ok: false, loi: 'Mạng chậm hoặc máy chủ đang bận, thầy cô thử lại sau ít phút.' }; }
   if (!j || !j.ok) { onlModal(`<h3>CHƯA TẠO ĐƯỢC ĐỀ ONLINE</h3><p class="s" style="color:#C00000">${esc(j && j.loi || 'Lỗi không rõ')}</p><button class="btn x" data-x>Đóng</button>`); return; }
@@ -2797,7 +2809,7 @@ async function taoOnline(v) {
   window.DUNGTHU && window.DUNGTHU.used('Tạo đề online: ' + t + ' (' + j.id + ')');
   const L1 = `${location.origin}/app/lam/#${j.id}`, L2 = `${L1}~${j.k}`;
   const thu = gmailSoan({ to: gvm, su: `[Đề online] ${t} – mã ${j.id}`, body: `Đề online: ${t}\nSố câu: ${n}${tg ? ` · Thời gian: ${tg} phút` : ''}\nChế độ: ${che === 'giu' ? 'Kiểm tra (giữ đáp án đến khi mở)' : 'Luyện tập (hiện lời giải ngay)'}\n\n1) Link làm bài – gửi học sinh:\n${L1}\n\n2) Link QUẢN LÝ & KẾT QUẢ – thầy cô giữ riêng (bảng điểm, thống kê từng câu, mở đáp án, gửi đáp án cả lớp):\n${L2}\n\nTạo từ App Giáo viên Toán – toanthayphung.vn` });
-  const ov2 = onlModal(`<h3>✅ ĐÃ TẠO ĐỀ ONLINE</h3><p class="s">${esc(t)} · ${n} câu${tg ? ` · ${tg} phút` : ''} · mã đề <b>${esc(j.id)}</b>${j.vip ? ' · 👑' : ''}<br>${che === 'giu' ? '🔒 Chế độ kiểm tra: đáp án đang giữ – mở ở link quản lý khi cả lớp làm xong.' : '📖 Chế độ luyện tập: nộp bài là có lời giải.'}</p>
+  const ov2 = onlModal(`<h3>✅ ĐÃ TẠO ĐỀ ONLINE</h3><p class="s">${esc(t)} · ${n} câu${tg ? ` · ${tg} phút` : ''} · mã đề <b>${esc(j.id)}</b>${j.vip ? ' · 👑' : ''}<br>${j.lop && lopO ? `🏫 Đã giao cho lớp <b>${esc(lopO.ten)}</b> – học sinh vào bằng <b>mã học sinh</b> · <a href="/app/lop/#lop=${esc(j.lop)}" target="_blank" rel="noopener"><b>Xem bảng điểm lớp</b></a><br>` : ''}${che === 'giu' ? '🔒 Chế độ kiểm tra: đáp án đang giữ – mở ở link quản lý khi cả lớp làm xong.' : '📖 Chế độ luyện tập: nộp bài là có lời giải.'}</p>
     <label>1) Link làm bài – gửi cho học sinh (cả lớp dùng chung 1 link)</label><input readonly value="${esc(L1)}" onclick="this.select()">
     <div class="r"><button class="btn gold" data-cp="${esc(L1)}">Sao chép link</button><button class="btn" data-sh="${esc(L1)}">Gửi qua Zalo…</button><a class="btn ghost" href="${esc(L1)}" target="_blank" rel="noopener">Mở thử</a></div>
     <label>2) Link quản lý & kết quả – thầy cô giữ riêng</label><input readonly value="${esc(L2)}" onclick="this.select()">
@@ -2807,13 +2819,25 @@ async function taoOnline(v) {
   ov2.addEventListener('click', async e => {
     const c = e.target.closest('[data-cp]'), s = e.target.closest('[data-sh]');
     if (c) { try { await navigator.clipboard.writeText(c.dataset.cp); c.textContent = 'Đã chép ✓'; } catch (er) { prompt('Sao chép link:', c.dataset.cp); } }
-    if (s) { const txt = `📝 ${t}\nCác con làm đề online tại link này (nhập họ tên + Gmail, nộp bài là có điểm):\n${s.dataset.sh}`;
+    if (s) { const txt = `📝 ${t}\nCác con làm đề online tại link này (${j.lop ? 'nhập MÃ HỌC SINH thầy cô đã gửi' : 'nhập họ tên + Gmail'}, nộp bài là có điểm):\n${s.dataset.sh}`;
       try { if (navigator.share) { await navigator.share({ title: t, text: txt }); return; } } catch (er) { return; }
       try { await navigator.clipboard.writeText(txt); s.textContent = 'Đã chép tin nhắn ✓'; } catch (er) { prompt('Sao chép tin nhắn:', txt); } }
   });
   veDsGV();
 }
 
+/* bản 305: danh sách lớp của thầy cô (Khu vực lớp học /app/lop/) cho ô "Giao cho lớp" – nhớ 2 phút */
+let LPDS = null;
+async function lpDsNhanh() {
+  if (LPDS && Date.now() - LPDS.t < 120000) return LPDS.lops;
+  const tv = store.get('tv', {}); if (!tv || !tv.tk) return [];
+  try {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch(API_ONL, { method: 'POST', redirect: 'follow', signal: ctl.signal, body: JSON.stringify({ a: 'lp_ds', gmail: tv.email, tk: tv.tk, may: (store.get('may', {}) || {}).id || '' }) });
+    clearTimeout(to); const j = await r.json(); if (j && j.ok) { LPDS = { t: Date.now(), lops: j.act ? j.lops || [] : [] }; return LPDS.lops; }
+  } catch (e) { }
+  return [];
+}
 function veDsGV() {                                        // danh sách đề online đã tạo ở thẻ Thông tin giáo viên
   const gv = document.getElementById('gv'); if (!gv) return; onlCss();
   let box = document.getElementById('onlgv');
@@ -2821,7 +2845,7 @@ function veDsGV() {                                        // danh sách đề o
   const a = DSONL();
   box.innerHTML = `<h2>📝 Đề online đã tạo</h2>${a.length ? `<div class="onl-md" style="max-width:none;box-shadow:none;border:0;padding:0;background:none">${dsDaTaoHTML()}</div>` : '<p class="hint">Chưa có đề online nào. Ở thẻ Xuất đề, Lý thuyết + BTVN hoặc Chuyên đề, bấm Tạo rồi bấm "📝 Thành đề online".</p>'}`;
 }
-[['#dlonl', 'xuat'], ['#ltonl', 'lt'], ['#cdonl', 'cd']].forEach(([s, v]) => { const b = $(s); if (b) b.addEventListener('click', e => withBusy(e.currentTarget, () => taoOnline(v))); });
+[['#dlonl', 'xuat'], ['#ltonl', 'lt'], ['#cdonl', 'cd'], ['#uponl', 'up']].forEach(([s, v]) => { const b = $(s); if (b) b.addEventListener('click', e => withBusy(e.currentTarget, () => taoOnline(v))); });
 onlCss(); veDsGV();
 
 /* =====================================================================
