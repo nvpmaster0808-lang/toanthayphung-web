@@ -1,3 +1,11 @@
+BẢN 323 (11/12/2026): PHÁT TRIỂN CÂU 49 ĐỀ MINH HỌA TN THPT 2024 (TỔ 12 – ĐỢT 11) – 30 CÂU VDC OXYZ – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 168 câu lớp 12 (28 câu gốc L12-005513 → L12-005540 + 140 bản nhân, mỗi câu 5 bản) vào kho mã hoá bank12_4;
+     dạng mới 12.17.6 "Cực trị liên quan đến mặt cầu, khối nón, khối trụ trong Oxyz (VDC)" + 11 tiểu dạng 12.17.6.1–12.17.6.11, đưa 12.17.4.5 lên app; dem.json cập nhật; app.js?v=323.
+     (Câu 12, 15 trong file gốc trùng câu 8, 7 nên bỏ; câu 18: đáp án gốc 7 sai – đã sửa phương án đúng √(50+2√17) − 1.)
+  2) Game Vạn Giới Toán Tiên: 28 mẫu VDC lớp 12 – Chương V – cảnh giới 10, mỗi mẫu bốc 1 trong 6 bản đã kiểm (gốc + 5 bản nhân), lời giải 2 tầng ⟦Xem chi tiết⟧;
+     hình minh hoạ SVG ở assets/vgtt/img/pt49/. VER 74, tro-choi.js?v=323.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 322 (11/12/2026): ÔN HSG TOÁN 10 (13 ĐỀ THẦY GỬI) – ĐỢT 1: ĐỀ SỐ 1–4 – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 248 câu lớp 10 (85 câu gốc L10-002823 → L10-002907 + 163 bản nhân) vào kho mã hoá bank10; 33 hình đề SVG vào hinh10;
      dạng mới 10.4.4.2, 10.18.5, 10.11.8.2, 10.6.4.1, 10.103.9 + đưa 4 dạng đã có trong Sheet kho lên app; dem.json cập nhật; app.js?v=322.
