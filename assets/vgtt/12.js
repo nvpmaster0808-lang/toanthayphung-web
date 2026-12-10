@@ -5127,3 +5127,47 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 296 (10/12/2026): MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 10 (Bài 46–49) – mẫu HÀM SINH (vô số bản theo hạt giống r), lời giải 2 tầng ⟦…⟧ ==== */
+(function(){"use strict";
+/* 5 mẫu hàm sinh – "Mỗi ngày chinh phục 5 bài toán hay và khó" (Bài 46–50) – dùng chung cho kho, App Giáo viên, game */
+const H = {
+  pick: (r, a) => a[Math.floor(r() * a.length) % a.length],
+  gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; },
+  fr(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; if (d === 1) return String(n); return (n < 0 ? "-" : "") + "\\dfrac{" + Math.abs(n) + "}{" + d + "}"; },
+  dec(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; let x = d, k = 0; while (x % 2 === 0) x /= 2; while (x % 5 === 0) x /= 5; if (x !== 1) return null; const v = n / d; let s = String(Math.round(v * 1e6) / 1e6); return s.replace(".", ","); },
+  L: s => String(s).replace(",", "{,}"),
+  lg: (pt, st, kl) => "Phân tích: " + pt + "\n" + st.map((s, i) => "Bước " + (i + 1) + ": " + s[0] + (s[1] ? " ⟦" + s[1] + "⟧" : "")).join("\n") + "\nKết luận: " + kl,
+  hs: (k, v, first) => { /* hệ số k trước biến v */ if (k === 0) return ""; const s = k < 0 ? "-" : (first ? "" : "+"); const a = Math.abs(k); return s + (a === 1 ? "" : a) + v; }
+};
+
+/* ===== Bài 46: hàm số chứa tích phân hằng số (lớp 12, Bài 12) ===== */
+function T46(r, P) {
+  const C = [];
+  for (const a of [1, 2, 3]) for (const k of [-2, -1, 1, 3, 4]) for (const m of [1, 2, 3]) {
+    const n = a * m * m * (m * (2 - k) + k), d = 3 * (2 - k), s = H.dec(n, d);
+    if (s !== null && s.length <= 4 && n !== 0) C.push({ a, k, m, n, d, s });
+  }
+  const p = P ? C.find(c => c.a === P.a && c.k === P.k && c.m === P.m) : H.pick(r, C);
+  const { a, k, m } = p;
+  const fx = H.hs(a, "x^2", true) + H.hs(k, "x", false) + "\\displaystyle\\int_0^1 f(t)\\,\\mathrm dt";
+  const cN = 2 * a, cD = 3 * (2 - k); // c = 2a/(3(2-k))
+  const cS = H.fr(cN, cD);
+  const q = `Cho hàm số $f(x)$ liên tục trên $\\mathbb R$ và thỏa mãn $f(x)=${fx}$ với mọi $x\\in\\mathbb R$. Giá trị của $\\displaystyle\\int_0^${m} f(x)\\,\\mathrm dx$ bằng bao nhiêu?`;
+  const kc = H.fr(k * cN, cD); // hệ số của x trong f
+  const fNew = H.hs(a, "x^2", true) + (k * cN / cD > 0 ? "+" : "") + (kc === "1" ? "" : kc === "-1" ? "-" : kc) + "x";
+  const I1 = H.fr(a * m ** 3, 3), I2 = H.fr(k * cN * m * m, 2 * cD);
+  const lg = H.lg("Tích phân trên đoạn cố định $[0;1]$ là một HẰNG SỐ. Đặt nó là $c$, đưa $f$ về đa thức có hệ số $c$, rồi lấy tích phân hai vế để tìm $c$.", [
+    [`Đặt $c=\\displaystyle\\int_0^1 f(t)\\,\\mathrm dt$ thì $f(x)=${H.hs(a, "x^2", true)}${H.hs(k, "cx", false)}$.`,
+      `Công thức dùng: tích phân xác định $\\displaystyle\\int_a^b f(t)\\,\\mathrm dt$ là một số, không phụ thuộc biến $t$.\nDùng thế nào: cận $0$ và $1$ cố định nên $\\displaystyle\\int_0^1 f(t)\\,\\mathrm dt$ là một số; gọi số đó là $c$ rồi thay vào đề.\nLàm chi tiết:\n• $f(x)=${H.hs(a, "x^2", true)}${H.hs(k, "x", false)}\\cdot c=${H.hs(a, "x^2", true)}${H.hs(k, "cx", false)}$.\nLỗi hay gặp: coi $\\displaystyle\\int_0^1 f(t)\\,\\mathrm dt$ là một hàm của $x$.`],
+    [`Lấy tích phân hai vế trên $[0;1]$: $c=${H.fr(a, 3)}${k > 0 ? "+" : "-"}${H.fr(Math.abs(k), 2)}c$, suy ra $c=${cS}$.`,
+      `Công thức dùng: $\\displaystyle\\int_0^1 x^2\\,\\mathrm dx=\\dfrac13$; $\\displaystyle\\int_0^1 x\\,\\mathrm dx=\\dfrac12$.\nDùng thế nào: vế trái $\\displaystyle\\int_0^1 f(x)\\,\\mathrm dx$ chính là $c$; vế phải tính từng số hạng, $c$ là hằng số nên đưa ra ngoài dấu tích phân.\nLàm chi tiết:\n• $\\displaystyle\\int_0^1 ${a === 1 ? "" : a}x^2\\,\\mathrm dx=${H.fr(a, 3)}$; $\\displaystyle\\int_0^1 ${k === 1 ? "" : k === -1 ? "-" : k}cx\\,\\mathrm dx=${H.fr(k, 2)}c$.\n• $c${k > 0 ? "-" : "+"}${H.fr(Math.abs(k), 2)}c=${H.fr(a, 3)}$, tức $${H.fr(2 - k, 2)}c=${H.fr(a, 3)}$, nên $c=${cS}$.\nKiểm tra lại: thay $c=${cS}$ vào $${H.fr(a, 3)}${k > 0 ? "+" : "-"}${H.fr(Math.abs(k), 2)}c$ được đúng $${cS}$.`],
+    [`Khi đó $f(x)=${fNew}$ và $\\displaystyle\\int_0^${m} f(x)\\,\\mathrm dx=${I1}${k > 0 ? "+" : ""}${I2}=${H.L(p.s)}$.`,
+      `Công thức dùng: $\\displaystyle\\int_0^m x^2\\,\\mathrm dx=\\dfrac{m^3}3$; $\\displaystyle\\int_0^m x\\,\\mathrm dx=\\dfrac{m^2}2$.\nLàm chi tiết:\n• $\\displaystyle\\int_0^${m} ${a === 1 ? "" : a}x^2\\,\\mathrm dx=${a === 1 ? "" : a + "\\cdot"}\\dfrac{${m}^3}{3}=${I1}$.\n• $\\displaystyle\\int_0^${m} (${kc})x\\,\\mathrm dx=${kc}\\cdot\\dfrac{${m}^2}{2}=${I2}$.\n• Cộng lại: $${I1}${k > 0 ? "+" : ""}${I2}=${H.L(p.s)}$.`]
+  ], `$\\displaystyle\\int_0^${m} f(x)\\,\\mathrm dx=${H.L(p.s)}$.`);
+  return { t: "num", q, a: p.s, lg, gy: "Đặt $c=\\int_0^1 f(t)\\,dt$ là hằng số rồi lấy tích phân hai vế trên $[0;1]$.", fig: "", key: [a, k, m].join(",") };
+}
+const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="12";
+function reg(T,x){const g=r=>{const o=T(r);return{t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:o.fig,tag:x.tag};};g.tag=x.tag;const c=x.c;if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});}
+reg(T46,{"c": 3, "lv": 7, "tag": "12|Chương IV. Nguyên hàm và tích phân|Bài 12. Tích phân|12.12.1.6 Hàm số chứa tích phân hằng số: đặt c = ∫ f(t)dt rồi lấy tích phân hai vế|VD|cảnh giới 8|Trích đề thi HSG tỉnh Phú Thọ"});
+})();

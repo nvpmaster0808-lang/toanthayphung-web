@@ -1,3 +1,14 @@
+BẢN 296 (10/12/2026): MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 10 (BÀI 46–50) – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 4 câu gốc + 20 bản nhân (mỗi câu VD–VDC 5 bản, sinh bằng hàm sinh, kiểm độc lập 0 lỗi):
+     L12-005318 (Bài 46, lớp 12 Bài 12 – 12.12.1.6), L10-002809 (Bài 47, lớp 10 Bài 23 – 10.23.5.10),
+     L11-003790 (Bài 48, lớp 11 Bài 21 – 11.21.5.8), L10-002810 (Bài 49, lớp 10 Bài 23 – 10.23.5.11).
+     Bài 50 (tô màu bát giác đều rồi quay) trùng kho L10-002356 – không nạp lại.
+     3 tiểu dạng mới 12.12.1.6, 10.23.5.10, 10.23.5.11 + bổ sung dòng dạng 11.21.5.8 (mã đã dùng nhưng thiếu dòng) – đã thêm ở sheet dạng toán
+     (LỚP 10 Dạng 28–29, LỚP 12 Dạng 51, LT ĐGNL Dạng 38–39), tab Dạng toán của kho, dang.json; dem.json; app.js?v=296.
+  2) Game Vạn Giới Toán Tiên: 4 mẫu HÀM SINH (mỗi lượt một bộ số liệu mới) – lớp 12 Chương IV (cảnh giới 8), lớp 10 Chương VIII (2 mẫu, cảnh giới 8),
+     lớp 11 Chương VI (cảnh giới 10); lời giải 2 tầng ⟦…⟧. VER 63, tro-choi.js?v=296.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 295 (10/12/2026): BÀI BỂ CÁ 2 NGĂN KHÔNG NẮP (CÔ-SI 3 SỐ) – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 1 câu gốc L12-005317 + 2 bản nhân B1, B2 (thầy dặn nhân 2), trả lời ngắn, mức VD, có hình:
      Lớp 12 Chương I Bài 5, tiểu dạng có sẵn 12.5.1.19 (bể không nắp có vách ngăn, tốn ít vật liệu nhất – AM–GM).

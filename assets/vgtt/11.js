@@ -8298,3 +8298,56 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 296 (10/12/2026): MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 10 (Bài 46–49) – mẫu HÀM SINH (vô số bản theo hạt giống r), lời giải 2 tầng ⟦…⟧ ==== */
+(function(){"use strict";
+/* 5 mẫu hàm sinh – "Mỗi ngày chinh phục 5 bài toán hay và khó" (Bài 46–50) – dùng chung cho kho, App Giáo viên, game */
+const H = {
+  pick: (r, a) => a[Math.floor(r() * a.length) % a.length],
+  gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; },
+  fr(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; if (d === 1) return String(n); return (n < 0 ? "-" : "") + "\\dfrac{" + Math.abs(n) + "}{" + d + "}"; },
+  dec(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; let x = d, k = 0; while (x % 2 === 0) x /= 2; while (x % 5 === 0) x /= 5; if (x !== 1) return null; const v = n / d; let s = String(Math.round(v * 1e6) / 1e6); return s.replace(".", ","); },
+  L: s => String(s).replace(",", "{,}"),
+  lg: (pt, st, kl) => "Phân tích: " + pt + "\n" + st.map((s, i) => "Bước " + (i + 1) + ": " + s[0] + (s[1] ? " ⟦" + s[1] + "⟧" : "")).join("\n") + "\nKết luận: " + kl,
+  hs: (k, v, first) => { /* hệ số k trước biến v */ if (k === 0) return ""; const s = k < 0 ? "-" : (first ? "" : "+"); const a = Math.abs(k); return s + (a === 1 ? "" : a) + v; }
+};
+
+/* ===== Bài 48: hàm đặc trưng PT lôgarit hai ẩn + tập giá trị lượng giác (lớp 11, Bài 21) ===== */
+function T48(r, P) {
+  const PQ = [[4, 2], [2, 4], [6, 2], [3, 1], [5, 1], [6, 4], [8, 2], [8, 4], [10, 2], [4, 4], [6, 6]];
+  const AB = [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]];
+  const C = [];
+  for (const [p, q] of PQ) { const M = (p + q) / 2; if (M % 1) continue;
+    for (const [a, b, R] of AB) {
+      C.push({ p, q, M, n: M, T: "pi", a, b, R });
+      C.push({ p, q, M, n: 2 * M, T: "pi2", a, b, R });
+      if (M % 3 === 0) C.push({ p, q, M, n: 2 * M / 3, T: "3pi2", a, b, R });
+    } }
+  const c = P ? C.find(x => x.p === P.p && x.q === P.q && x.a === P.a && x.b === P.b && x.T === P.T) : H.pick(r, C);
+  const { p, q: qq, M, n, T, a, b, R } = c;
+  let cnt, rg, rgTxt;
+  if (T === "pi") { cnt = R + a + 1; rg = `[-${a};${R}]`; rgTxt = `$t$ tăng từ $0$ đến $t_0$ thì $P$ tăng từ $${a}$ (không đạt) lên $${R}$; $t$ tăng từ $t_0$ đến $\\pi$ thì $P$ giảm từ $${R}$ về $P(\\pi)=-${a}$`; }
+  else if (T === "pi2") { if (b < a) { cnt = R - b + 1; rg = `[${b};${R}]`; } else { cnt = R - a; rg = `(${a};${R}]`; }
+    rgTxt = `$t$ tăng từ $0$ đến $t_0$ thì $P$ tăng từ $${a}$ (không đạt) lên $${R}$; $t$ tăng từ $t_0$ đến $\\dfrac\\pi2$ thì $P$ giảm về $P\\left(\\dfrac\\pi2\\right)=${b}$`; }
+  else { cnt = 2 * R + 1; rg = `[-${R};${R}]`; rgTxt = `$t_0+\\pi\\in\\left(0;\\dfrac{3\\pi}2\\right]$ nên $P$ đạt cả giá trị lớn nhất $${R}$ (tại $t_0$) và nhỏ nhất $-${R}$ (tại $t_0+\\pi$)`; }
+  const Tl = T === "pi" ? "\\pi" : T === "pi2" ? "\\dfrac\\pi2" : "\\dfrac{3\\pi}2";
+  const arg = `\\dfrac{\\pi x}{${n}}`;
+  const py = (p === 1 ? "" : p) + "y";
+  const q = `Gọi $x$ là số thực dương sao cho tồn tại số thực $y\\ge1$ thỏa mãn $\\left(xy^2+x-${py}-${qq}\\right)\\ln y-x\\ln\\left(\\dfrac{1}{xy^2}\\right)=x\\ln\\left(${py}-x+${qq}\\right)$. Có bao nhiêu số nguyên trong tập các giá trị của biểu thức $P=${a}\\cos\\left(${arg}\\right)+${b}\\sin\\left(${arg}\\right)$?`;
+  const lg = H.lg("Ghép hai biểu thức trong ngoặc thành $u=xy^2$ và $v=" + py + "-x+" + qq + "$; phương trình có dạng $g(u)=g(v)$ với $g$ đồng biến nên $u=v$. Rút $x$ theo $y$, khảo sát để có tập giá trị của $x$, rồi xét $P$ như hàm của $t=" + arg + "$.", [
+    [`$-x\\ln\\dfrac1{xy^2}=x\\ln(xy^2)$. Đặt $u=xy^2>0$, $v=${py}-x+${qq}$ thì $xy^2+x-${py}-${qq}=u-v$.`,
+      `Công thức dùng: $\\ln\\dfrac1A=-\\ln A$ $(A>0)$.\nDùng thế nào: $-x\\ln\\dfrac1{xy^2}=-x\\cdot(-\\ln(xy^2))=x\\ln(xy^2)=x\\ln u$.\nLàm chi tiết:\n• $u-v=xy^2-(${py}-x+${qq})=xy^2+x-${py}-${qq}$ – đúng biểu thức trong ngoặc ở đề.\n• Vế phải có $\\ln v$ nên $v>0$.`],
+    [`Phương trình thành $x\\ln u+u\\ln y=x\\ln v+v\\ln y$. Hàm $g(s)=x\\ln s+s\\ln y$ đồng biến trên $(0;+\\infty)$ nên $u=v$, tức $x=\\dfrac{${py}+${qq}}{y^2+1}$.`,
+      `Công thức dùng: nếu $g$ đồng biến (tăng) trên khoảng $K$ và $g(u)=g(v)$ với $u,v\\in K$ thì $u=v$.\nDùng thế nào: $(u-v)\\ln y+x\\ln u=x\\ln v$ $\\Leftrightarrow x\\ln u+u\\ln y=x\\ln v+v\\ln y$.\nLàm chi tiết:\n• $g'(s)=\\dfrac xs+\\ln y>0$ vì $x>0$, $s>0$, $y\\ge1$ nên $\\ln y\\ge0$.\n• $u=v$: $xy^2=${py}-x+${qq}\\Rightarrow x(y^2+1)=${py}+${qq}$.\nLỗi hay gặp: chia hai vế cho $\\ln y$ (sai khi $y=1$).`],
+    [`Xét $h(y)=\\dfrac{${py}+${qq}}{y^2+1}$ trên $[1;+\\infty)$: $h$ nghịch biến, $h(1)=${M}$, $h(y)\\to0$ khi $y\\to+\\infty$; nên $x\\in(0;${M}]$.`,
+      `Công thức dùng: đạo hàm thương $\\left(\\dfrac{U}{V}\\right)'=\\dfrac{U'V-UV'}{V^2}$.\nLàm chi tiết:\n• $h'(y)=\\dfrac{${p}(y^2+1)-2y(${py}+${qq})}{(y^2+1)^2}=\\dfrac{-${p}y^2-${2 * qq}y+${p}}{(y^2+1)^2}$.\n• Với $y\\ge1$: $-${p}y^2+${p}\\le0$ và $-${2 * qq}y<0$ nên $h'(y)<0$.\n• $h(1)=\\dfrac{${p}+${qq}}{2}=${M}$; $x$ nhận mọi giá trị trong $(0;${M}]$ (hàm liên tục, giảm về $0$).`],
+    [`Đặt $t=${arg}\\in\\left(0;${Tl}\\right]$, $P=${a}\\cos t+${b}\\sin t=${R}\\sin(t+\\alpha)$; tập giá trị của $P$ là $${rg}$.`,
+      `Công thức dùng: $a\\cos t+b\\sin t=\\sqrt{a^2+b^2}\\,\\sin(t+\\alpha)$, lớn nhất bằng $\\sqrt{a^2+b^2}$ tại $t_0$ với $\\tan t_0=\\dfrac ba$.\nDùng thế nào: $\\sqrt{${a}^2+${b}^2}=${R}$; $t_0=\\arctan\\dfrac{${b}}{${a}}\\in\\left(0;\\dfrac\\pi2\\right)$ nằm trong khoảng của $t$.\nLàm chi tiết:\n• $x\\in(0;${M}]\\Rightarrow t=${arg}\\in\\left(0;${Tl}\\right]$.\n• ${rgTxt}.\nLỗi hay gặp: lấy luôn $[-${R};${R}]$ mà quên $t$ chỉ chạy trong $\\left(0;${Tl}\\right]$.`],
+    [`Số nguyên trong $${rg}$: $${cnt}$ số.`, `Làm chi tiết:\n• Đếm các số nguyên từ đầu mút trái đến $${R}$ (bỏ đầu mút nếu là ngoặc tròn).`]
+  ], `Có $${cnt}$ giá trị nguyên của $P$.`);
+  return { t: "num", q, a: String(cnt), lg, gy: "Viết lại phương trình dạng $g(xy^2)=g(" + py + "-x+" + qq + ")$ với $g(s)=x\\ln s+s\\ln y$.", fig: "", key: [p, qq, a, b, T].join(",") };
+}
+const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="11";
+function reg(T,x){const g=r=>{const o=T(r);return{t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:o.fig,tag:x.tag};};g.tag=x.tag;const c=x.c;if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});}
+reg(T48,{"c": 5, "lv": 9, "tag": "11|Chương VI. Hàm số mũ và hàm số lôgarit|Bài 21. Phương trình, bất phương trình mũ và lôgarit|11.21.5.8 Hàm đặc trưng cho phương trình mũ, lôgarit hai ẩn: rút quan hệ giữa x và y rồi tìm GTLN, GTNN, tập giá trị của biểu thức|VDC|cảnh giới 10|Trích đề thi HSG tỉnh Thanh Hóa"});
+})();

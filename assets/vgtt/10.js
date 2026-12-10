@@ -3091,3 +3091,85 @@ module.exports = { M, NG, DE: 'C' };
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 296 (10/12/2026): MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 10 (Bài 46–49) – mẫu HÀM SINH (vô số bản theo hạt giống r), lời giải 2 tầng ⟦…⟧ ==== */
+(function(){"use strict";
+/* 5 mẫu hàm sinh – "Mỗi ngày chinh phục 5 bài toán hay và khó" (Bài 46–50) – dùng chung cho kho, App Giáo viên, game */
+const H = {
+  pick: (r, a) => a[Math.floor(r() * a.length) % a.length],
+  gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; },
+  fr(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; if (d === 1) return String(n); return (n < 0 ? "-" : "") + "\\dfrac{" + Math.abs(n) + "}{" + d + "}"; },
+  dec(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; let x = d, k = 0; while (x % 2 === 0) x /= 2; while (x % 5 === 0) x /= 5; if (x !== 1) return null; const v = n / d; let s = String(Math.round(v * 1e6) / 1e6); return s.replace(".", ","); },
+  L: s => String(s).replace(",", "{,}"),
+  lg: (pt, st, kl) => "Phân tích: " + pt + "\n" + st.map((s, i) => "Bước " + (i + 1) + ": " + s[0] + (s[1] ? " ⟦" + s[1] + "⟧" : "")).join("\n") + "\nKết luận: " + kl,
+  hs: (k, v, first) => { /* hệ số k trước biến v */ if (k === 0) return ""; const s = k < 0 ? "-" : (first ? "" : "+"); const a = Math.abs(k); return s + (a === 1 ? "" : a) + v; }
+};
+
+/* ===== Bài 47: đồng hồ điện tử hiển thị số đối xứng (lớp 10, Bài 23) ===== */
+function T47(r, P) {
+  const V = P ? P.v : H.pick(r, ["day", "win", "win", "12a", "12b"]);
+  const p2 = n => String(n).padStart(2, "0");
+  const pal = s => s === s.split("").reverse().join("");
+  let q, ds = [], h1 = 0, h2 = 23, txt;
+  if (V === "day" || V === "win") {
+    if (V === "win") { do { h1 = Math.floor(r() * 20); h2 = h1 + 3 + Math.floor(r() * 9); } while (h2 > 23 || (h1 === 0 && h2 === 23)); }
+    for (let h = h1; h <= h2; h++) for (let m = 0; m < 60; m++) { const s = p2(h) + p2(m); if (pal(s)) ds.push(p2(h) + ":" + p2(m)); }
+    q = V === "day" ? "Một đồng hồ điện tử $24$ giờ hiển thị từ $00{:}00$ đến $23{:}59$. Trong một ngày, có bao nhiêu lần màn hình hiển thị một số đối xứng (đọc xuôi và đọc ngược như nhau), ví dụ $20{:}02$ hay $23{:}32$?"
+      : `Một đồng hồ điện tử $24$ giờ hiển thị giờ dạng $hh{:}mm$ (từ $00{:}00$ đến $23{:}59$). Trong khoảng thời gian từ $${p2(h1)}{:}00$ đến $${p2(h2)}{:}59$ cùng một ngày, có bao nhiêu lần màn hình hiển thị một số đối xứng (đọc xuôi và đọc ngược như nhau), ví dụ $20{:}02$ hay $13{:}31$?`;
+    txt = "dạng $ab{:}cd$ đối xứng khi $d=a$, $c=b$, tức phút $=\\overline{ba}$ (giờ viết ngược); cần $\\overline{ba}\\le59$, nghĩa là chữ số hàng đơn vị của giờ $b\\le5$";
+  } else if (V === "12a") {
+    for (let h = 1; h <= 12; h++) for (let m = 0; m < 60; m++) { const s = h + p2(m); if (pal(s)) ds.push(h + ":" + p2(m)); }
+    q = "Một đồng hồ điện tử $12$ giờ hiển thị từ $1{:}00$ đến $12{:}59$ (giờ không có chữ số $0$ ở đầu, ví dụ $9{:}05$). Trong một lượt từ $1{:}00$ đến $12{:}59$, có bao nhiêu lần màn hình hiển thị một số đối xứng (đọc xuôi và đọc ngược như nhau), ví dụ $3{:}43$ hay $11{:}11$?";
+    txt = "giờ $1$–$9$: dạng $a{:}ba$ ($3$ chữ số) cần $b\\le5$; giờ $10$–$12$: dạng $ab{:}ba$";
+  } else {
+    for (let h = 1; h <= 12; h++) for (let m = 0; m < 60; m++) { const s = p2(h) + p2(m); if (pal(s)) ds.push(p2(h) + ":" + p2(m)); }
+    q = "Một đồng hồ điện tử $12$ giờ hiển thị từ $01{:}00$ đến $12{:}59$ (luôn đủ $4$ chữ số, ví dụ $09{:}05$). Trong một lượt từ $01{:}00$ đến $12{:}59$, có bao nhiêu lần màn hình hiển thị một số đối xứng (đọc xuôi và đọc ngược như nhau), ví dụ $11{:}11$?";
+    txt = "dạng $ab{:}cd$ đối xứng khi phút $=\\overline{ba}$; cần $\\overline{ba}\\le59$";
+  }
+  const N = ds.length;
+  // nhóm theo giờ
+  const byH = {}; ds.forEach(x => { const h = x.split(":")[0]; (byH[h] = byH[h] || []).push(x); });
+  const hs = Object.keys(byH);
+  const list = ds.map(x => "$" + x.replace(":", "{:}") + "$").join("; ");
+  const lg = H.lg("Một số đọc xuôi, ngược như nhau thì nửa sau là nửa đầu viết ngược. Vì vậy với mỗi giờ, phút bị xác định hoàn toàn (nếu hợp lệ) – chỉ cần đếm các giờ cho phút hợp lệ.", [
+    ["Điều kiện: " + txt + ".", `Công thức dùng: số $\\overline{abcd}$ đối xứng $\\Leftrightarrow d=a,\\ c=b$; số $\\overline{abc}$ đối xứng $\\Leftrightarrow c=a$.\nDùng thế nào: chọn giờ trước (quy tắc nhân: mỗi giờ có tối đa $1$ phút phù hợp), sau đó kiểm tra phút có $\\le59$ không.\nLỗi hay gặp: quên điều kiện phút không quá $59$ (ví dụ giờ $06$ cho phút $60$ – không có).`],
+    [`Các giờ cho phút hợp lệ: ${hs.length} giờ; các thời điểm: ${list}.`, `Làm chi tiết:\n` + hs.map(h => "• Giờ $" + h + "$: " + byH[h].map(x => "$" + x.replace(":", "{:}") + "$").join(", ")).join("\n")],
+    [`Đếm: có tất cả $${N}$ thời điểm.`, `Công thức dùng: quy tắc cộng – cộng số thời điểm của từng giờ (các giờ là các trường hợp rời nhau).`]
+  ], `Có $${N}$ lần màn hình hiển thị số đối xứng.`);
+  return { t: "num", q, a: String(N), lg, gy: "Với mỗi giờ, phút phải là giờ viết ngược – kiểm tra phút có hợp lệ không.", fig: "", key: V + h1 + "-" + h2 };
+}
+/* ===== Bài 49: đếm bằng hai cách – mảnh ghép quả bóng, đèn lồng (lớp 10, Bài 23) ===== */
+function T49(r, P) {
+  const S = [
+    { vat: "Một quả bóng đá", A: "ngũ giác đều", cA: "đỏ", nA: 12, eA: 5, sA: 5, B: "lục giác đều", cB: "trắng", eB: 6, tB: 3, kB: 3 },
+    { vat: "Một quả bóng đá", A: "ngũ giác đều", cA: "đen", nA: 12, eA: 5, sA: 5, B: "lục giác đều", cB: "trắng", eB: 6, tB: 3, kB: 3 },
+    { vat: "Một chiếc đèn lồng trang trí", A: "tam giác đều", cA: "vàng", nA: 20, eA: 3, sA: 3, B: "ngũ giác đều", cB: "đỏ", eB: 5, tB: 5, kB: 0 },
+    { vat: "Một mô hình đa diện bằng giấy", A: "tam giác đều", cA: "xanh", nA: 8, eA: 3, sA: 3, B: "hình vuông", cB: "trắng", eB: 4, tB: 4, kB: 0 },
+    { vat: "Một khối xốp đồ chơi", A: "hình vuông", cA: "đỏ", nA: 6, eA: 4, sA: 4, B: "lục giác đều", cB: "vàng", eB: 6, tB: 3, kB: 3 },
+    { vat: "Một mô hình đa diện bằng gỗ", A: "tam giác đều", cA: "đỏ", nA: 8, eA: 3, sA: 3, B: "bát giác đều", cB: "xanh", eB: 8, tB: 4, kB: 4 },
+    { vat: "Một chiếc đèn trang trí", A: "tam giác đều", cA: "xanh", nA: 4, eA: 3, sA: 3, B: "lục giác đều", cB: "trắng", eB: 6, tB: 3, kB: 3 },
+    { vat: "Một quả cầu trang trí", A: "tam giác đều", cA: "vàng", nA: 20, eA: 3, sA: 3, B: "thập giác đều", cB: "xanh", eB: 10, tB: 5, kB: 5 }
+  ];
+  const s = P ? S[P.i] : H.pick(r, S);
+  const kind = P ? P.k : H.pick(r, ["B", "B", "E"]);
+  const nB = s.nA * s.sA / s.tB, E = (s.nA * s.eA + nB * s.eB) / 2;
+  const ke = s.kB ? ` (và ${s.kB} ${s.B})` : "";
+  let q = `${s.vat} được ghép từ $${s.nA}$ mảnh ${s.A} màu ${s.cA} và một số mảnh ${s.B} màu ${s.cB}. Mỗi mảnh ${s.A} kề với $${s.sA}$ mảnh ${s.B}, mỗi mảnh ${s.B} kề với đúng $${s.tB}$ mảnh ${s.A}${ke}.`;
+  q += kind === "B" ? ` Có bao nhiêu mảnh ${s.B}?` : ` Mỗi đường may là cạnh chung của đúng hai mảnh. Có bao nhiêu đường may?`;
+  const st = [
+    [`Đếm số cặp (mảnh ${s.A}, mảnh ${s.B}) kề nhau theo các mảnh ${s.A}: $${s.nA}\\cdot${s.sA}=${s.nA * s.sA}$ cặp.`,
+      `Công thức dùng: quy tắc nhân – có $${s.nA}$ mảnh ${s.A}, mỗi mảnh cho $${s.sA}$ cặp.\nDùng thế nào: "cặp kề nhau" là một mảnh ${s.A} và một mảnh ${s.B} chung một cạnh.`],
+    [`Đếm lại theo các mảnh ${s.B}: mỗi mảnh góp $${s.tB}$ cặp, nên số mảnh ${s.B} là $${s.nA * s.sA}:${s.tB}=${nB}$.`,
+      `Công thức dùng: đếm một tập hợp bằng hai cách thì hai kết quả bằng nhau.\nLàm chi tiết:\n• Gọi số mảnh ${s.B} là $n$: số cặp $=${s.tB}n$.\n• $${s.tB}n=${s.nA * s.sA}\\Rightarrow n=${nB}$.\nLỗi hay gặp: lấy $${s.nA}\\cdot${s.sA}=${s.nA * s.sA}$ làm đáp số (mỗi mảnh ${s.B} bị đếm $${s.tB}$ lần).`]
+  ];
+  if (kind === "E") st.push([`Tổng số cạnh của các mảnh: $${s.nA}\\cdot${s.eA}+${nB}\\cdot${s.eB}=${2 * E}$; mỗi đường may là cạnh của đúng $2$ mảnh nên có $${2 * E}:2=${E}$ đường may.`,
+    `Công thức dùng: đếm hai cách – mỗi đường may được đếm hai lần khi cộng cạnh của tất cả các mảnh.\nLàm chi tiết:\n• Mảnh ${s.A}: $${s.nA}\\cdot${s.eA}=${s.nA * s.eA}$ cạnh; mảnh ${s.B}: $${nB}\\cdot${s.eB}=${nB * s.eB}$ cạnh.`]);
+  const ans = kind === "B" ? nB : E;
+  const lg = H.lg("Không đếm trực tiếp được thì đếm MỘT tập hợp (các cặp mảnh kề nhau) theo hai cách rồi cho hai kết quả bằng nhau.", st,
+    kind === "B" ? `Có $${nB}$ mảnh ${s.B}.` : `Có $${E}$ đường may.`);
+  return { t: "num", q, a: String(ans), lg, gy: "Đếm số cặp mảnh kề nhau theo hai cách.", fig: "", key: S.indexOf(s) + kind };
+}
+const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="10";
+function reg(T,x){const g=r=>{const o=T(r);return{t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:o.fig,tag:x.tag};};g.tag=x.tag;const c=x.c;if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});}
+reg(T47,{"c": 7, "lv": 7, "tag": "10|Chương VIII. Đại số tổ hợp|Bài 23. Quy tắc đếm|10.23.5.10 Đồng hồ điện tử hiển thị số đối xứng: đếm theo giờ, kiểm tra phút hợp lệ|VD|cảnh giới 8|Đề ĐGNL TSA – HSA"});reg(T49,{"c": 7, "lv": 7, "tag": "10|Chương VIII. Đại số tổ hợp|Bài 23. Quy tắc đếm|10.23.5.11 Đếm bằng hai cách số cặp mảnh kề nhau (quả bóng đá, đa diện ghép mảnh)|VD|cảnh giới 8|Đề ĐGNL TSA – HSA"});
+})();
