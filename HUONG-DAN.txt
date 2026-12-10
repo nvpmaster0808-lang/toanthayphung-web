@@ -1,3 +1,10 @@
+BẢN 325 (11/12/2026): CÂU 19 "MATCH COLOR BOTTLE" – XÁC SUẤT ÍT NHẤT HAI CHAI TRÙNG VỊ TRÍ (a+b = 911) – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 6 câu lớp 10 (câu gốc L10-002908 + 5 bản nhân, VDC, trả lời ngắn) vào kho mã hoá bank10; 6 hình đề SVG vào hinh10;
+     tiểu dạng mới 10.27.4.33 "Xếp ngẫu nhiên n vật vào n vị trí đã định: xác suất có ít nhất / đúng k vật trùng vị trí" (Chương IX, Bài 27); dem.json cập nhật; app.js?v=325.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu VDC lớp 10 – Chương IX – cảnh giới 10, bốc 1 trong 6 bản đã kiểm (chai màu / thư – phong bì / mũ – chủ), hình SVG theo số liệu,
+     lời giải 2 tầng ⟦Xem chi tiết⟧. VER 76, tro-choi.js?v=325.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 324 (11/12/2026): ĐỀ CƯƠNG HK1 TOÁN 8 TH&THCS TÂN KHAI 2026-2027 – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 184 câu lớp 8 (64 câu gốc L8-000672 → L8-000735 + 120 bản nhân, 24 câu VD–VDC × 5 bản) vào kho mã hoá bank8; 16 hình đề vào hinh8;
      dạng mới 8.15.15 "Chứng minh các tỉ số đoạn thẳng bằng nhau bằng định lí Thalès" và tiểu dạng 8.9.9.1 "GTLN, GTNN của phân thức có mẫu là tam thức bậc hai"; dem.json cập nhật; app.js?v=324.
