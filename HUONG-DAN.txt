@@ -1,3 +1,24 @@
+BẢN 313 (10/12/2026): KIỂM THỬ KỸ MỤC "DÀNH RIÊNG CHO THẦY/CÔ" (TẢI FILE ĐỀ → TRỘN ĐỀ) + SỬA LỖI TÌM ĐƯỢC
+  Đã thử: 32 công thức MathType thật (OLE "Equation Native") – đọc đúng hết, so hình với MathML chuẩn; 6 file Word dựng theo kiểu thầy cô hay soạn
+  (MathType; Equation; đánh số tự động "Câu %1."; phương án trong bảng 2×2; đáp án gạch chân / tô đỏ / tô nền / "Chọn B" / bảng đáp án cuối;
+  mẫu nhóm có [Mức độ], FB, GVSB/GVPB; tự luận THCS "Bài 1 (2,0 điểm)" + bảng số liệu + hình; phương án là hình; shape của Word) – 27/27 câu
+  đúng loại + đúng đáp án; file Word app xuất (đề 4 mã, đáp án chi tiết, sách) – đáp án khớp 100% bảng đáp án; ảnh chụp 2 trang + PDF 3 trang qua
+  luồng AI (máy chủ giả lập); trộn 3 mã: đáp án mọi mã trỏ đúng phương án gốc; Word (công thức Equation, không còn $), PDF, đề online,
+  lưu vào tài khoản, mở lại; giao diện điện thoại.
+  Sửa (app/doc-up.js?v=313, app/app.js?v=313):
+  1) File đề có NHIỀU MÃ ĐỀ: trước đây câu của mã 102, 103… bị dán nhầm vào lời giải mã 101 → nay chỉ lấy mã đầu, bỏ các mã sau tới phần đáp án.
+  2) Dòng "Đáp số: 55" / "Chọn B." ngay sau đề (không có chữ "Lời giải") trước đây nằm luôn trong đề → nay nhận là đáp án (không lộ ra đề).
+  3) Lời giải có "… Đáp án: C" ở cuối dòng: bỏ chữ cái cũ (trộn phương án sẽ đổi chữ cái, app tự ghi "Chọn …" đúng theo mã).
+  4) Lời giải chép lại đề ("Đề bài: … a) b) c) d)") – bỏ phần chép lại vì app đã in đề ngay trên lời giải.
+  5) Phiếu học / sách: nhận "Ví dụ 1." là câu; tiêu đề "Bài 1. Tính đơn điệu…" (dòng sau là "A. Kiến thức…", "Dạng 1.") không còn bị coi là câu;
+     bỏ qua MỤC LỤC; "Dạng n.", "Bài tập tự luyện" là tiêu đề mục.
+  6) Shape của Word: báo đỏ đúng câu có hình chưa lấy được (trước chỉ báo chung cả file).
+  7) Công thức MathType "dấu ngã dưới" (\utilde – MathJax không có) → \underset{\sim}{…}.
+  8) Nhiều ảnh chụp: gói thành 1 file .zip để lưu vào tài khoản (trước không lưu); AI lỡ ghi "A." đầu phương án → tự bỏ; tên đề lấy từ tên file
+     đổi "_" thành dấu cách, tiêu đề dài không tràn khung trên điện thoại.
+  Máy chủ (AppsScript_DungThuApp.gs, tự cập nhật qua GitHub): file thầy cô gửi lưu đúng loại (PDF, ảnh, .zip… – trước luôn gắn kiểu Word).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare + Apps Script – thầy không cần kéo thả.
+
 BẢN 312 (10/12/2026): APP GIÁO VIÊN – ĐỀ ONLINE: NÚT CHÉP LINK 1 CHẠM, HẾT LỖI CỬA SỔ TỰ ĐÓNG KHI BÔI ĐEN
   1) Cửa sổ "ĐÃ TẠO ĐỀ ONLINE" (và mọi cửa sổ đề online): chỉ đóng khi bấm nút Đóng hoặc NHẤN + THẢ ở nền tối; bôi đen chữ rồi thả chuột ra ngoài
      không còn làm cửa sổ biến mất.

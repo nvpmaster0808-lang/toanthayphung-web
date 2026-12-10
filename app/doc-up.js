@@ -161,7 +161,7 @@
     const top = list();
     return emitTop(top);
   }
-  const EMB = { 2: '\\dot', 3: '\\ddot', 4: '\\dddot', 8: '\\tilde', 9: '\\hat', 10: '\\not', 11: '\\overrightarrow', 12: '\\overleftarrow', 13: '\\overleftrightarrow', 14: '\\overrightarrow', 15: '\\overleftarrow', 17: '\\overline', 19: '\\overset{\\frown}', 20: '\\overset{\\smile}', 29: '\\underline', 30: '\\utilde' };
+  const EMB = { 2: '\\dot', 3: '\\ddot', 4: '\\dddot', 8: '\\tilde', 9: '\\hat', 10: '\\not', 11: '\\overrightarrow', 12: '\\overleftarrow', 13: '\\overleftrightarrow', 14: '\\overrightarrow', 15: '\\overleftarrow', 17: '\\overline', 19: '\\overset{\\frown}', 20: '\\overset{\\smile}', 29: '\\underline', 30: '\\underset{\\sim}' };
   const PRIME = { 5: "'", 6: "''", 7: '`', 18: "'''" };
   function emitTop(objs) {
     const lines = objs.filter(o => o.t === 'line' || o.t === 'pile' || o.t === 'mx' || o.t === 'tm' || o.t === 'ch');
@@ -429,6 +429,7 @@
             else if (xn === 'w:drawing' || xn === 'w:pict' || xn === 'mc:AlternateContent') {
               const bl = desc(x, 'a:blip').map(b => attr(b, 'r:embed')).concat(desc(x, 'v:imagedata').map(v => attr(v, 'r:id'))).filter(Boolean);
               const seen = new Set(); for (const rid of bl) { if (seen.has(rels[rid])) continue; seen.add(rels[rid]); const id = await imgOf(rid); if (id) segs.push({ k: 'i', s: id, m: false }); }
+              if (!bl.length && (desc(x, 'wps:wsp').length || desc(x, 'v:shape').length || desc(x, 'wpg:wgp').length)) segs.push({ k: 't', s: '\u0004', m: false });   // bản 312: đánh dấu câu có shape
               if (!bl.length && (desc(x, 'wps:wsp').length || desc(x, 'v:shape').length || desc(x, 'wpg:wgp').length)) WARN.push('Có hình vẽ bằng công cụ vẽ của Word (shape) – app chưa đọc được, thầy cô chèn lại hình dạng ảnh.');
               // chữ trong khung văn bản
               for (const tb of desc(x, 'w:txbxContent').slice(0, 1)) for (const pp of kidsE(tb).filter(pp => nn(pp) === 'w:p')) { segs.push({ k: 't', s: '\n', m: false }); await runSegs(pp, segs, m); }
@@ -503,9 +504,10 @@
     return null;
   }
   const SOL_HEAD = /^(ĐÁP ÁN|HƯỚNG DẪN GIẢI|HƯỚNG DẪN CHẤM|LỜI GIẢI|BẢNG ĐÁP ÁN|HƯỚNG DẪN|GIẢI CHI TIẾT)\b/;
-  const Q_RE = /^\s*[\u0001\u0002]*\s*(Câu|CÂU|Bài|BÀI|Question)\s*[\u0001\u0002]*\s*(\d{1,3})\s*[\u0001\u0002]*\s*(?:\([^)]{0,40}\))?\s*[\u0001\u0002]*\s*[.:)]?\s*[\u0001\u0002]*/;
+  const Q_RE = /^\s*[\u0001\u0002]*\s*(Câu|CÂU|Bài|BÀI|Question|Ví dụ|VÍ DỤ)\s*[\u0001\u0002]*\s*(\d{1,3})\s*[\u0001\u0002]*\s*(?:\([^)]{0,40}\))?\s*[\u0001\u0002]*\s*[.:)]?\s*[\u0001\u0002]*/;
   const LG_RE = /^\s*[\u0001\u0002]*\s*(Lời giải chi tiết|Lời giải|LỜI GIẢI|Hướng dẫn giải|HƯỚNG DẪN GIẢI|Hướng dẫn chấm|Hướng dẫn|HDG|Giải)\s*[\u0001\u0002]*\s*(?:[.:]|$)\s*/;
   const ANS_LINE = /^\s*[\u0001\u0002]*\s*(Chọn|CHỌN|Đáp án|ĐÁP ÁN|Đáp số|Trả lời|ĐS)\b/;
+  const ANS_ONLY = /^\s*(?:(?:Chọn|CHỌN)\s*(?:đáp án|phương án)?\s*[:.]?\s*\$?\s*[A-D]\s*\$?\s*\.?\s*$|(?:Đáp án|ĐÁP ÁN|Đáp số|ĐÁP SỐ|Trả lời|ĐS|Kết quả)\s*(?:đúng)?\s*[:.]\s*\S)/;
   function keyFromCells(rows) {   // bảng đáp án → [{n, v}]
     const out = [], txt = c => stripM(c).replace(/\$/g, '').replace(/\\text\{([^{}]*)\}/g, '$1').trim();
     const R = rows.map(r => r.map(txt));
@@ -566,25 +568,33 @@
   const plainAns = s => stripM(s).replace(/\$/g, '').replace(/\\text\{([^{}]*)\}/g, '$1').replace(/\\(?:left|right)/g, '').replace(/[{}]/g, '').replace(/\\dfrac(\d)(\d)/g, '$1/$2').trim();
   function splitQ(LINES, opt) {
     const Q = [], keys = [];
-    let part = null, mode = 'de', cur = null, any = false, docDS = false;
+    let part = null, mode = 'de', cur = null, any = false, docDS = false, toc = false;
     let kind = 'C';
     const find = (pt, no) => Q.find(q => q.part === pt && q.no === no && q.kind === kind) || (pt ? null : Q.find(q => q.no === no && q.kind === kind));
     const lines = [];
     LINES.forEach(L => { if (L.tbl) { const r = tableLines(L.tbl); if (r.key) { keys.push(...r.key); lines.push({ key: true }); } else r.lines.forEach(t => lines.push({ t })); } else String(L.t).split('\n').forEach(t => lines.push({ t })); });
     let lop = '', title = '';
     for (const L of lines.slice(0, 40)) { const s = stripM(L.t || ''); if (!lop) { const m = s.match(/(?:lớp|LỚP|Toán|TOÁN|khối|KHỐI)\s*(1[0-2]|[6-9])\b/); if (m) lop = m[1]; } if (!title && /ĐỀ|KIỂM TRA|ÔN TẬP|THI/.test(s) && s === s.toUpperCase() && s.length > 6 && s.length < 160 && !/^PH[ẦA]N/.test(s)) title = s.replace(/\$[^$]*\$/g, '').trim(); }
+    // bản 312: tiêu đề bài học "Bài 1. Tính đơn điệu…" (phiếu học, sách, đề cương) không phải câu hỏi – nhận ra nhờ dòng sau là "A. Kiến thức…", "Dạng 1.", "I. …"
+    lines.forEach((L, i) => { if (L.key || L.t == null) return; const s = stripM(L.t).trim(), m = s.match(/^(Bài|BÀI)\s*\d{1,3}\s*[.:]\s*(.+)$/); if (!m || /[$?]|điểm|\.$|:$/.test(m[2]) || m[2].length > 90) return;
+      for (let k = i + 1; k < Math.min(lines.length, i + 4); k++) { const n2 = lines[k].t == null ? '' : stripM(lines[k].t).trim(); if (!n2) continue; if (/^(A\.\s*(Kiến thức|Lý thuyết|Tóm tắt|Trọng tâm|Kiến thức cần nhớ)|I\.\s+\S|Dạng\s*\d+\s*[.:]|KIẾN THỨC|LÝ THUYẾT|TÓM TẮT)/i.test(n2)) L.head = true; break; } });
     for (const L of lines) {
       if (L.key) { cur = null; continue; }
       const raw = L.t, s = stripM(raw).trim();
       if (!s && !/\u0003/.test(raw)) { if (cur) (cur.inSol ? cur.sol : cur.lines).push(''); continue; }
+      if (/^M[ỤU]C L[ỤU]C$/i.test(s)) { toc = true; continue; }                       // bản 312: bỏ qua mục lục (dòng kết thúc bằng tab + số trang)
+      if (toc) { if (/\t\s*\d{0,4}\s*$/.test(raw)) continue; toc = false; }
       if (/đúng[\s\-–/]*sai/i.test(s) && s.length < 200) docDS = true;
+      if (L.head || /^(Dạng|DẠNG)\s*\d+\s*[.:]/.test(s) || /^(Bài tập tự luyện|BÀI TẬP TỰ LUYỆN|Bài tập vận dụng|Bài tập rèn luyện|Ví dụ minh hoạ|VÍ DỤ MINH HOẠ)\s*:?$/.test(s)) { cur = null; continue; }   // bản 312: tiêu đề mục, không phải câu
       const pt = partOf(raw);
       if (pt !== null || /^PH[ẦẨA]N\s*(IV|I{1,3}|[1-4])\b/i.test(s)) { part = pt || part; cur = null; continue; }
       if (SOL_HEAD.test(s) && s === s.toUpperCase() && s.length < 90 && any) { mode = /^BẢNG ĐÁP ÁN/.test(s) ? 'key' : 'sol'; cur = null; continue; }
       if (/^[-–—_\s.]*HẾT[-–—_\s.!]*$/i.test(s)) { cur = null; continue; }
+      if (any && mode !== 'sol' && /^\s*Mã đề\s*(thi)?\s*[:.]?\s*\d{2,4}\b/i.test(s) && s.length < 60) { mode = 'skip'; cur = null; continue; }   // bản 312: đề nhiều mã → chỉ lấy mã đầu
+      if (mode === 'skip') { if (SOL_HEAD.test(s) && s === s.toUpperCase() && s.length < 120) { mode = /^BẢNG ĐÁP ÁN/.test(s) ? 'key' : 'sol'; cur = null; } continue; }
       const lead = (raw.match(/^(?:\s*\u0003[^\u0003]*\u0003)+/) || [''])[0], qm = raw.slice(lead.length).match(Q_RE);
       if (qm && stripM(qm[0]).trim()) {
-        kind = /^b/i.test(qm[1]) ? 'B' : 'C'; const no = +qm[2], rest = raw.slice(lead.length + qm[0].length) + (lead ? '\n' + lead.trim() : '');
+        kind = /^b/i.test(qm[1]) ? 'B' : /^v/i.test(qm[1]) ? 'V' : 'C'; const no = +qm[2], rest = raw.slice(lead.length + qm[0].length) + (lead ? '\n' + lead.trim() : '');
         let target = find(part, no);
         if (mode === 'de' && target) {   // "Câu n" lặp lại: chỉ coi là bắt đầu phần lời giải khi quay lại câu đầu tiên của phần
           const first = Q.filter(x => x.part === part && x.kind === kind)[0];
@@ -602,7 +612,8 @@
       if (cur.solMode) { cur.block.push(raw); continue; }
       const lg = raw.match(LG_RE);
       if (lg && (stripM(lg[0]).trim().length > 4 || /^\s*[\u0001\u0002]*\s*(Giải|HDG)\s*[\u0001\u0002]*\s*[.:]?\s*$/.test(raw))) { cur.inSol = true; const r = raw.slice(lg[0].length); if (stripM(r).trim()) cur.sol.push(r); continue; }
-      if (!cur.inSol && ANS_LINE.test(raw) && cur.lines.length > 1) { cur.inSol = true; cur.sol.push(raw); continue; }
+      if (!cur.inSol && ANS_ONLY.test(stripM(raw))) { cur.inSol = true; cur.sol.push(raw); continue; }   // bản 312: "Đáp số: 55", "Chọn B." ngay sau đề
+      if (!cur.inSol && ANS_LINE.test(raw) && cur.lines.length > 1 && !/^\s*(Chọn|CHỌN)\s+(khẳng định|mệnh đề|phương án|câu|đáp án)\s+(đúng|sai)/.test(stripM(raw))) { cur.inSol = true; cur.sol.push(raw); continue; }
       (cur.inSol ? cur.sol : cur.lines).push(raw);
     }
     // dựng câu
@@ -619,7 +630,8 @@
       let md = '';
       if (q.lines.length) q.lines[0] = q.lines[0].replace(/^\s*[\u0001\u0002]*\s*[\[(]\s*(?:Mức độ|MĐ|Mức)\s*(\d)\s*[\])]\s*[\u0001\u0002]*\s*/i, (m, k) => { md = ['', 'NB', 'TH', 'VD', 'VDC'][+k] || ''; return ''; })
         .replace(/^\s*[\[(]\s*(NB|TH|VDC|VD)\s*[\])]\s*/, (m, k) => { md = k; return ''; }).replace(/^\s*\(\s*\d+([,.]\d+)?\s*(điểm|đ)\s*\)\s*/i, '');
-      const stemRaw = q.lines.join('\n').replace(/^\n+|\n+$/g, '');
+      let stemRaw = q.lines.join('\n').replace(/^\n+|\n+$/g, '');
+      if (/\u0004/.test(stemRaw)) { warn.push('Câu này có hình vẽ bằng công cụ vẽ (shape) của Word – app chưa lấy được hình, thầy cô chụp hình đó dán lại dạng ảnh.'); stemRaw = stemRaw.replace(/\u0004/g, ''); }
       const pr = protect(stemRaw);
       let loai = null, nd = '', op = [], da = '', marks = [];
       const tn = splitOpts(pr.p, ['A', 'B', 'C', 'D'], '[.)]');
@@ -647,7 +659,8 @@
       }
       if (!da) { const ln = loai === 'TN' ? 'TN' : loai === 'DS' ? 'DS' : loai === 'TLN' ? 'TLN' : null; }
       // lời giải: bỏ dòng "Chọn B" / "Đáp án: B" (trộn phương án sẽ đổi chữ cái – app tự ghi lại đáp án đúng)
-      let lg = solRaw.split('\n').map(x => stripM(x)).filter(x => !/^\s*(FB|Facebook)\b|^\s*(GV|Gv|Giáo viên)\s*(làm|soạn|giải|phản biện|PB|SB)\b|^\s*(GVSB|GVPB|Người giải|Người phản biện|Tác giả|Phản biện)\s*[:.]|^\s*(Câu\s*\d+\s*)?(Giải chi tiết|Lời giải chi tiết|Đáp án)\s*\(?\s*(giải thích)?\s*\)?\s*$/i.test(x) && !((loai === 'TLN') && /^\s*(Đáp án|Đáp số|Trả lời|ĐS|Kết quả)\s*[:.]\s*[^\s]{1,12}\s*\.?\s*$/.test(x))).filter(x => !(loai === 'TN' && /^\s*(Chọn|CHỌN|Đáp án|ĐÁP ÁN)\s*(đáp án|phương án)?\s*[:.]?\s*\$?\s*[A-D]\s*\$?\s*[.]?\s*$/.test(x))).map(x => loai === 'TN' ? x.replace(/\s*(Chọn|chọn)\s*(đáp án|phương án)?\s*[A-D]\s*\.?\s*$/, '') : x).join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
+      let lg = solRaw.replace(/\u0004/g, '').split('\n').map(x => stripM(x)).filter(x => !/^\s*(FB|Facebook)\b|^\s*(GV|Gv|Giáo viên)\s*(làm|soạn|giải|phản biện|PB|SB)\b|^\s*(GVSB|GVPB|Người giải|Người phản biện|Tác giả|Phản biện)\s*[:.]|^\s*(Câu\s*\d+\s*)?(Giải chi tiết|Lời giải chi tiết|Đáp án)\s*\(?\s*(giải thích)?\s*\)?\s*$/i.test(x) && !((loai === 'TLN') && /^\s*(Đáp án|Đáp số|Trả lời|ĐS|Kết quả)\s*[:.]\s*[^\s]{1,12}\s*\.?\s*$/.test(x))).filter(x => !(loai === 'TN' && /^\s*(Chọn|CHỌN|Đáp án|ĐÁP ÁN)\s*(đáp án|phương án)?\s*[:.]?\s*\$?\s*[A-D]\s*\$?\s*[.]?\s*$/.test(x))).map(x => loai === 'TN' ? x.replace(/[\s.,;:→⇒]*(?:\b[Vv]ậy\s+)?(?:Chọn|chọn|CHỌN|Đáp án|đáp án|ĐÁP ÁN)\s*(?:đúng)?\s*(?:là)?\s*(?:đáp án|phương án)?\s*[:.]?\s*\$?\s*[A-D]\s*\$?\s*\.?\s*$/, m => /^[\s]*$/.test(m) ? m : '.').replace(/^\.$/, '').replace(/([^.])\.\.$/, '$1.') : x).join('\n').replace(/^\n+|\n+$/g, '').replace(/\n{3,}/g, '\n\n');
+      lg = lg.replace(/^\s*Đề bài\s*[:.][\s\S]*?\n\s*(?:d\)|D\.)[^\n]*(?:\n|$)/, '').replace(/^\n+/, '');   // bản 312: lời giải chép lại đề (mẫu đáp án chi tiết) – app đã in đề ngay trên lời giải
       out.push({ part: q.part, no: q.no, loai, md: md || (q.part === 'TLN' ? 'VD' : 'TH'), nd: stripM(nd).replace(/^[\s\t]+|[\s\t]+$/g, '').replace(/\t+/g, ' '), op: op.map(cleanOp), da, lg, warn });
     });
     // bảng đáp án: gán theo thứ tự câu trong từng loại

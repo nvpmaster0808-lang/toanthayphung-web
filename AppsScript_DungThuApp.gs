@@ -1410,7 +1410,7 @@ function gvuThuMuc_() {
 function gvuSh_() { const s = hdr_(sh_("TaiLieuGVGui", H_GVU), H_GVU); return s; }
 function gvuGui_(d) {
   const g = tlGmail_(d); if (!g) return TL_HET;
-  const f64 = String(d.f || ""); if (!f64) return { ok: false, loi: "Thiếu file Word." };
+  const f64 = String(d.f || ""); if (!f64) return { ok: false, loi: "Thiếu file." };
   if (f64.length > 21e6) return { ok: false, loi: "File quá lớn (tối đa 15 MB)." };
   const h = String(d.h || "").replace(/[^0-9a-f]/gi, "").slice(0, 32), data = String(d.data || "");
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
@@ -1421,7 +1421,9 @@ function gvuGui_(d) {
     if (all.filter(r => gmail_(r[2]) === g && r[1] instanceof Date && Date.now() - r[1].getTime() < 864e5).length >= 30) return { ok: false, loi: "Mỗi ngày mỗi tài khoản gửi tối đa 30 file – thầy cô gửi tiếp vào ngày mai nhé." };
     const ids = all.map(r => String(r[0])); let ma = "GV" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "GV" + maNgauNhien_(5);
     const dir = gvuThuMuc_(), ten = chu_(d.ten, 160) || "Tài liệu", lop = chu_(d.lop, 6), fn = chu_(d.fn, 120) || "de.docx";
-    const fw = dir.createFile(Utilities.newBlob(Utilities.base64Decode(f64), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ma + " – Toán " + lop + " – " + fn));
+    const duoi = (fn.match(/\.(\w{2,5})$/) || ["", ""])[1].toLowerCase();   // bản 312: lưu đúng loại file (Word, PDF, ảnh, gói ảnh .zip…)
+    const mime = { docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", doc: "application/msword", pdf: "application/pdf", zip: "application/zip", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", rtf: "application/rtf", odt: "application/vnd.oasis.opendocument.text", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", ppt: "application/vnd.ms-powerpoint" }[duoi] || "application/octet-stream";
+    const fw = dir.createFile(Utilities.newBlob(Utilities.base64Decode(f64), mime, ma + " – Toán " + lop + " – " + fn));
     let fd = "";
     if (data && data.length < 4.5e6 && /^\{/.test(data)) fd = dir.createFile(ma + " – du-lieu.json.txt", data, MimeType.PLAIN_TEXT).getId();
     const gv = d.gv || {}, sdtRaw = chu_(gv.sdt, 20);

@@ -3524,9 +3524,9 @@ async function upDoc(file) {
     HIMG.gvup = HIMG.gvup || {};
     for (const im of r.imgs) { if (im.bad) continue; try { HIMG.gvup[im.id] = await upPng(im); } catch (e) { } }
     UP.qs = r.qs.filter(q => q.nd.trim() || q.op.length).map((q, i) => ({ id: 'U' + i, ma: '', goc: '', loai: q.loai, md: q.md || 'TH', nd: UTOK(q.nd), op: q.op.map(UTOK), da: q.da || '', lg: UTOK(q.lg), warn: q.warn, ed: '', c: 0, b: 0 }));
-    UP.st = r.st; UP.warnDoc = r.warnDoc || []; UP.file = new Uint8Array(ab); UP.fname = file.name; UP.ma = '';
+    UP.st = r.st; UP.warnDoc = r.warnDoc || []; UP.file = new Uint8Array(ab); UP.fname = file.name; UP.fsave = ''; UP.ma = '';
     UP.hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', ab))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
-    UP.ten = (r.title || file.name.replace(/\.docx$/i, '')).trim(); UP.lop = r.lop || UP.lop || '';
+    UP.ten = (r.title || file.name.replace(/\.docx$/i, '').replace(/[_]+/g, ' ')).trim(); UP.lop = r.lop || UP.lop || '';
     $('#upten').value = UP.ten; if (UP.lop) $('#uplop').value = UP.lop;
     if (!UP.qs.length) { $('#upstat').innerHTML = '<span class="busy"></span> File Word trình bày khác chuẩn – app chuyển sang đọc bằng AI…'; return 0; }   // bản 306: tự chuyển sang AI
     $('#upstat').innerHTML = `✓ Đã đọc xong <b>${esc(file.name)}</b> – <b>${UP.qs.length}</b> câu. <a href="#" id="upaila" title="Nếu app tách câu, nhận đáp án chưa đúng">App đọc chưa đúng? Đọc lại bằng AI</a>`;
@@ -3615,7 +3615,7 @@ async function upDocAI(files) {
       const o = j.kq || {}; con = j.con;
       if (!ten && o.tieu_de) ten = String(o.tieu_de).trim(); if (!lop && /^(6|7|8|9|10|11|12)$/.test(String(o.lop || '').trim())) lop = String(o.lop).trim();
       (o.cau || []).forEach(c => {
-        const h1 = hinh(cv, c.hinh), h2 = hinh(cv, c.hinh_lg), so = parseInt(c.so, 10), op = Array.isArray(c.op) ? c.op.map(x => String(x || '').trim()) : [];
+        const h1 = hinh(cv, c.hinh), h2 = hinh(cv, c.hinh_lg), so = parseInt(c.so, 10), op = Array.isArray(c.op) ? c.op.map(x => String(x || '').trim().replace(/^[A-Da-d]\s*[.)]\s+/, '')) : [];   // bản 312: AI lỡ ghi kèm "A." ở đầu
         const cu = c.tiep || isNaN(so) ? ds[ds.length - 1] : tim(c.phan, so);
         if (cu && (c.tiep || isNaN(so) || cu)) {
           if (c.tiep || isNaN(so)) { cu.nd = ghep(cu.nd, ghep(c.nd, h1)); if (op.length && cu.op.filter(Boolean).length < 4) cu.op = cu.op.filter(Boolean).concat(op).slice(0, 4); }
@@ -3642,9 +3642,10 @@ async function upDocAI(files) {
     });
     if (!UP.qs.length) throw new Error('AI chưa thấy câu hỏi nào trong file – thầy cô kiểm tra file có đúng là đề / bài tập không nhé.');
     UP.st = null; UP.warnDoc = []; UP.ma = ''; UP.fname = files.length === 1 ? files[0].name : files.length + ' ảnh';
-    UP.file = files.length === 1 && files[0].size < 15 * 1048576 ? new Uint8Array(await files[0].arrayBuffer()) : null;
+    UP.file = files.length === 1 && files[0].size < 15 * 1048576 ? new Uint8Array(await files[0].arrayBuffer()) : null; UP.fsave = '';
+    if (!UP.file && files.length > 1 && window.JSZip && files.reduce((a, f) => a + f.size, 0) < 15 * 1048576) { try { const z = new JSZip(); files.forEach((f, k) => z.file(String(k + 1).padStart(2, '0') + '_' + f.name, f)); UP.file = await z.generateAsync({ type: 'uint8array' }); UP.fsave = files.length + '_anh_' + (files[0].name || 'de').replace(/\.\w+$/, '') + '.zip'; } catch (e) { UP.file = null; } }   // bản 312: nhiều ảnh → gói zip để lưu vào tài khoản
     UP.hash = UP.file ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', UP.file))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24) : '';
-    UP.ten = (ten || files[0].name.replace(/\.\w+$/, '')).trim(); UP.lop = lop || UP.lop || '';
+    UP.ten = (ten || files[0].name.replace(/\.\w+$/, '').replace(/[_]+/g, ' ')).trim(); UP.lop = lop || UP.lop || '';
     $('#upten').value = UP.ten; if (UP.lop) $('#uplop').value = UP.lop;
     const thieu = UP.qs.filter(q => q.warn.length).length;
     st(`✓ AI đã đọc xong <b>${esc(UP.fname)}</b> (${trang.length} trang) – <b>${UP.qs.length}</b> câu${thieu ? `, <b style="color:#C00000">${thieu}</b> câu chưa có đáp án (báo đỏ bên dưới)` : ''}. Thầy cô xem lại nhanh từng câu trước khi trộn đề nhé.${con != null ? ` <span class="hint">(Hôm nay còn ${con} trang đọc bằng AI.)</span>` : ''}`);
@@ -3678,13 +3679,13 @@ async function upZip(kind) {
 /* ---------- máy chủ: tài liệu chờ up kho ---------- */
 const upPost = o => fetch(API_ONL, { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign(o, tlTk() || {})) }).then(r => r.json());
 async function upGui() {
-  if (!UP.file) return;
+  if (!UP.file) { $('#upguinote').textContent = UP.qs.length ? 'Tài liệu quá lớn nên chưa lưu vào tài khoản – trộn đề, tải file vẫn dùng bình thường.' : ''; return; }
   if (!tlTk()) { $('#upguinote').innerHTML = 'Thầy cô <b>đăng nhập tài khoản thành viên</b> (hoặc đăng ký dùng thử) để tài liệu được lưu vào mục "Các tài liệu thầy cô đã đưa lên" – mở lại trên máy nào cũng được.'; return; }
   if (UP.file.length > 15 * 1048576) { $('#upguinote').textContent = 'File trên 15 MB nên chưa lưu lên máy chủ được – thầy cô vẫn trộn đề, tải file bình thường.'; return; }
   $('#upguinote').innerHTML = '<span class="busy"></span> Đang lưu tài liệu vào tài khoản…';
   const S = upSum(), data = JSON.stringify({ v: 1, ten: UP.ten, lop: $('#uplop').value, qs: UP.qs, img: Object.fromEntries(Object.entries(HIMG.gvup || {}).filter(([k]) => UP.qs.some(q => (q.nd + q.op.join() + q.lg).includes('⟦H:' + k + '⟧')))) });
   try {
-    const j = await upPost({ a: 'gvu_gui', ten: UP.ten, lop: $('#uplop').value, n: UP.qs.length, ct: S.txt, thieu: S.thieu, h: UP.hash, fn: UP.fname, f: upB64(UP.file), data: data.length < 4e6 ? data : '', gv: { ten: GV.ten, dv: GV.dv, sdt: GV.sdt } });
+    const j = await upPost({ a: 'gvu_gui', ten: UP.ten, lop: $('#uplop').value, n: UP.qs.length, ct: S.txt, thieu: S.thieu, h: UP.hash, fn: UP.fsave || UP.fname, f: upB64(UP.file), data: data.length < 4e6 ? data : '', gv: { ten: GV.ten, dv: GV.dv, sdt: GV.sdt } });
     if (j && j.ok) { UP.ma = j.ma; $('#upguinote').innerHTML = `✓ Đã lưu vào tài khoản (mã <b>${esc(j.ma)}</b>)${j.cu ? ' – file này thầy cô đã gửi trước đây' : ''}. Tài liệu đang <b>chờ thầy Phùng giải lại</b> trước khi lên kho chung.`; upDs(); }
     else $('#upguinote').textContent = (j && j.het) ? 'Phiên đăng nhập đã hết – thầy cô đăng nhập lại rồi tải file lên lần nữa nhé.' : 'Chưa lưu được lên máy chủ' + (j && j.loi ? ': ' + j.loi : '') + ' (trộn đề, tải file vẫn dùng bình thường).';
   } catch (e) { $('#upguinote').textContent = 'Không kết nối được máy chủ – trộn đề, tải file vẫn dùng bình thường.'; }
