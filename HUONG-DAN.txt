@@ -1,3 +1,16 @@
+BẢN 294 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 05. CẤP SỐ NHÂN – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 42 câu gốc L11-003748 → L11-003789 (22 TN, 10 đúng/sai, 10 trả lời ngắn; không nhân bản theo lời thầy):
+     Lớp 11 Chương II Bài 7 Cấp số nhân (37 câu) + Chương V Bài 15 Giới hạn của dãy số (5 câu: tổng cấp số nhân lùi vô hạn, số thập phân tuần hoàn,
+     bóng nảy, hình vuông lồng nhau, dao động tắt dần). Nguồn: Câu 1–2 "Trích đề TN THPT 2026 – Bộ GD&ĐT", câu [NBV] "Phát triển từ đề TN THPT 2026 – Bộ GD&ĐT".
+     21 tiểu dạng mới: 11.7.1.2, 11.7.2.5–11.7.2.8, 11.7.3.2–11.7.3.3, 11.7.4.2–11.7.4.3, 11.7.5.9–11.7.5.17, 11.7.6.3, 11.15.4.4, 11.15.7.2 –
+     đã thêm ở sheet dạng toán (LỚP 11 Dãy số – Cấp số Dạng 33–53, LTĐH-TNTHPT Chuyên đề 7 Dạng 8), tab Dạng toán của kho, dang.json.
+     bank11 (7516 câu), dang, dem.json; app.js?v=294.
+     SỬA LỖI HÌNH LỚP 11: hinh11.json chính chưa có chỉ mục {"__parts"} nên app chỉ đọc được 667 hình cũ, bỏ sót hình ở hinh11_1, hinh11_2
+     (gồm hình các câu CĐ02–CĐ04). Nay hinh11 = {"__parts": 3}, nội dung cũ chuyển sang hinh11_3 (+7 hình đề CĐ05 vẽ lại TikZ: câu 23, 26, 29, 30, 33, 35, 41).
+  2) Game Vạn Giới Toán Tiên: 42 mẫu ở assets/vgtt/11.js – 37 mẫu Chương II, 5 mẫu Chương V; NB/TH cảnh giới 2/4, VD 8;
+     câu đúng/sai bốc 1 ý; lời giải 2 tầng ⟦…⟧; hình PNG assets/vgtt/img/nbv05/. VER 61, tro-choi.js?v=294.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 293 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 04. CẤP SỐ CỘNG – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 53 câu gốc L11-003695 → L11-003747 (33 TN, 10 đúng/sai, 10 trả lời ngắn; không nhân bản theo lời thầy):
      Lớp 11 Chương II (Bài 5 Dãy số, Bài 6 Cấp số cộng): số hạng, công sai, tổng n số hạng đầu, ba số lập cấp số cộng, bài toán thực tế.
