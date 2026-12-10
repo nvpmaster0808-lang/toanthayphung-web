@@ -1,3 +1,13 @@
+BẢN 302 (10/12/2026): TỔNG HỢP CASIO CHẶN GIỚI HẠN – 2 CÁCH (CASIO + TỰ LUẬN) + 2 DẠNG MỚI "TÍNH GIỚI HẠN BẰNG CASIO", "GIỚI HẠN CHỐNG CASIO" – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 4 câu gốc L11-003873 → L11-003876 (lớp 11 Chương V Bài 15, 16) + 20 bản nhân (mỗi câu VD–VDC 5 bản, hàm sinh, kiểm độc lập sympy 0 lỗi);
+     lời giải 2 cách: Cách 1 Casio (chặn x sát x₀ / n = 10⁶, CALC, SHIFT SOLVE, d/dx), Cách 2 tự luận.
+     Dạng mới (thầy yêu cầu): "Tính giới hạn bằng Casio" 11.16.10 (+ 11.16.10.1–3), 11.15.9 (+ 11.15.9.1);
+     "Giới hạn chống Casio" 11.16.11 (+ 11.16.11.1–7), 11.15.10 (+ 11.15.10.1) – đã trích vào dạng này 162 câu (27 gốc + 135 bản nhân)
+     của Chuyên đề HSG Toán 11 – Giới hạn chống Casio (L11-002272 → L11-002299; trước đó app chưa có các câu này, nay đã có, kèm 2 câu TH cùng chuyên đề).
+     Sheet dạng toán LỚP 11: Dạng 20, 21 chương Giới hạn; tab Dạng toán của kho; dang.json; bank11_3 (lớp 11: 7 792 câu); dem.json; mã hoá lại app/d/*.bin; app.js?v=302.
+  2) Game Vạn Giới Toán Tiên: 4 mẫu HÀM SINH lớp 11 Chương V (3 mẫu VD → cảnh giới 8, 1 mẫu VDC → cảnh giới 10), lời giải 2 tầng ⟦…⟧ kèm mẹo Casio. VER 67, tro-choi.js?v=302.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 301 (10/12/2026): APP GIÁO VIÊN – MỤC MỚI "DÀNH RIÊNG CHO THẦY/CÔ" (TẢI FILE WORD ĐỀ → TRỘN ĐỀ → PDF CHUẨN LATEX) + MỤC "TÀI LIỆU CHỜ UP KHO"
   1) Thầy cô tải file Word (.docx) đề của mình lên: app đọc NGAY TRÊN MÁY (không dùng AI, không tốn token):
      công thức MathType (OLE, MTEF – kể cả DSMT4/6/7), Equation của Word, hay lẫn cả hai → tự chuyển sang chuẩn LaTeX (app/doc-up.js);

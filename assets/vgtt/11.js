@@ -8374,3 +8374,189 @@ reg(T48,{"c": 5, "lv": 9, "tag": "11|Chương VI. Hàm số mũ và hàm số l�
   DS.forEach(x=>{const g=r=>mk(x,r);g.tag=x.tag;const c=x.c;
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
+
+/* ==== Bản 302 (10/12/2026): TỔNG HỢP CASIO CHẶN GIỚI HẠN – 2 CÁCH (Casio + tự luận) – 4 mẫu HÀM SINH lớp 11 Chương V, lời giải 2 tầng ⟦…⟧ ==== */
+(function(){"use strict";
+/* 4 mẫu hàm sinh – "Tổng hợp Casio chặn giới hạn: 2 cách + bản chất" (lớp 11, Chương V) – dùng chung cho kho, App Giáo viên, game */
+const H = {
+  pick: (r, a) => a[Math.floor(r() * a.length) % a.length],
+  gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; },
+  fr(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; if (d === 1) return String(n); return (n < 0 ? "-" : "") + "\\dfrac{" + Math.abs(n) + "}{" + d + "}"; },
+  frt(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; return d === 1 ? String(n) : n + "/" + d; },
+  dec(n, d) { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; n /= g; d /= g; let x = d; while (x % 2 === 0) x /= 2; while (x % 5 === 0) x /= 5; if (x !== 1) return null; return String(Math.round(n / d * 1e6) / 1e6).replace(".", ","); },
+  lg: (pt, st, kl) => "Phân tích: " + pt + "\n" + st.map((s, i) => "Bước " + (i + 1) + ": " + s[0] + (s[1] ? " ⟦" + s[1] + "⟧" : "")).join("\n") + "\nKết luận: " + kl,
+  /* hạng tử k·v (v="" là hằng số) */
+  t(k, v, first) { if (k === 0) return ""; const s = k < 0 ? "-" : (first ? "" : "+"); const a = Math.abs(k); return s + (a === 1 && v ? "" : a) + v; },
+  poly(cs, v) { /* cs: [[hệ số, "x^2"], ...] */ let o = "", f = true; for (const [k, m] of cs) { if (!k) continue; o += H.t(k, m, f); f = false; } return o || "0"; },
+  xm: (x0, v) => v + (x0 < 0 ? "+" + (-x0) : "-" + x0)   /* x - x0 */
+};
+/* phân số {n,d} */
+const Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = H.gcd(n, d) || 1; return { n: n / g, d: d / g }; };
+const qa = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d), qm = (a, b) => Q(a.n * b.n, a.d * b.d);
+const qs = a => H.fr(a.n, a.d), qt = a => H.frt(a.n, a.d);
+
+/* ===== Câu 1: lim_{x→x0} (x²+ax+b)/(x−x0) = L. Tìm a, b ===== */
+function C1(r, P) {
+  let x0, L;
+  if (P) ({ x0, L } = P); else { x0 = H.pick(r, [1, 2, 3, 4, 5, -1, -2, -3]); L = H.pick(r, [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); if (L === 2 * x0) L += 1; }
+  const a = L - 2 * x0, b = x0 * x0 - L * x0;
+  const den = H.xm(x0, "x"), DEN = H.xm(x0, "X");
+  const ab = (u, v) => `$a=${u},\\ b=${v}$`;
+  const q = `Biết $\\lim\\limits_{x\\to${x0}}\\dfrac{x^2+ax+b}{${den}}=${L}$. Tìm $a$, $b$.`;
+  const a1 = L - x0, d1 = [a1, -x0 * x0 - a1 * x0];
+  const a2 = 2 * x0 - L, d2 = [a2, -x0 * x0 - a2 * x0];
+  const d3 = [a, b !== 0 ? -b : x0 * x0];
+  const cand = [d1, d2, d3, [a + 1, -x0 * x0 - (a + 1) * x0], [-a, -x0 * x0 + a * x0], [a - 1, -x0 * x0 - (a - 1) * x0]].map(([u, v]) => ab(u, v));
+  const ds = []; for (const z of cand) if (ds.length < 3 && z !== ab(a, b) && !ds.includes(z)) ds.push(z);
+  const fac = `(${den})\\left(${H.poly([[1, "x"], [x0 + a, ""]])}\\right)`;
+  const lg = H.lg(`Mẫu $\\to0$ mà giới hạn hữu hạn nên tử $\\to0$, tức tử nhận $x=${x0}$ làm nghiệm; phân tích tử thành $(${den})(x+m)$ rồi giản ước.`, [
+    [`Tử $\\to0$: $${x0 * x0}${x0 < 0 ? "-" + (-x0) : "+" + x0}a+b=0\\Rightarrow b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}a$.`,
+      `Công thức dùng: nếu $\\lim\\limits_{x\\to x_0}\\dfrac{f(x)}{g(x)}=L$ (hữu hạn) và $\\lim\\limits_{x\\to x_0}g(x)=0$ thì $\\lim\\limits_{x\\to x_0}f(x)=0$.\nDùng thế nào: mẫu $${den}\\to0$ khi $x\\to${x0}$ nên tử $x^2+ax+b\\to0$, mà tử là đa thức nên $${x0}^2+${x0 < 0 ? "(" + x0 + ")" : x0}a+b=0$.\nLàm chi tiết:\n• Thay $x=${x0}$ vào tử: $${x0 * x0}${x0 < 0 ? "-" + (-x0) : "+" + x0}a+b=0$.\n• Rút $b$ theo $a$: $b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}a$.\nLỗi hay gặp: quên điều kiện tử $\\to0$ nên thiếu một phương trình.`],
+    [`Tử $=x^2+ax${-x0 * x0 < 0 ? "-" + x0 * x0 : "+" + (-x0 * x0)}${x0 < 0 ? "+" + (-x0) : "-" + x0}a=(${den})(x+${x0 < 0 ? "(" + x0 + ")" : x0}+a)$, nên giới hạn $=2\\cdot${x0 < 0 ? "(" + x0 + ")" : x0}+a=${L}\\Rightarrow a=${a}$.`,
+      `Công thức dùng: đa thức $P(x)$ có nghiệm $x_0$ thì $P(x)=(x-x_0)Q(x)$; $\\lim\\limits_{x\\to x_0}Q(x)=Q(x_0)$.\nDùng thế nào: $x^2+ax-${x0 * x0}-${x0 < 0 ? "(" + x0 + ")" : x0}a=(x^2-${x0 * x0})+a(${den})=(${den})(x+${x0 < 0 ? "(" + x0 + ")" : x0})+a(${den})$.\nLàm chi tiết:\n• Đặt nhân tử chung: tử $=(${den})(x+${x0 < 0 ? "(" + x0 + ")" : x0}+a)$.\n• Giản ước $${den}$: biểu thức $=x+${x0 < 0 ? "(" + x0 + ")" : x0}+a\\to${2 * x0}+a$.\n• $${2 * x0}+a=${L}\\Rightarrow a=${a}$.`],
+    [`$b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}\\cdot(${a})=${b}$.`,
+      `Làm chi tiết:\n• Thay $a=${a}$ vào $b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}a$: $b=${-x0 * x0}${x0 < 0 ? "+" : "-"}${Math.abs(x0)}\\cdot(${a})=${b}$.\nKiểm tra lại: tử $=${fac}$, giới hạn $=${L}$ ✓.`],
+    [`Casio (chặn): $b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}A$; nhập $\\dfrac{X^2+AX${-x0 * x0 < 0 ? "-" + x0 * x0 : "+" + (-x0 * x0)}${x0 < 0 ? "+" + (-x0) : "-" + x0}A}{${DEN}}=${L}$, SHIFT SOLVE với $X=${x0}+10^{-6}$ được $A\\approx${a}$.`,
+      `Công thức dùng: gán $x$ sát $x_0$ thì biểu thức gần bằng giới hạn.\nDùng thế nào: máy fx-580VN X cho chọn ẩn khi SOLVE: gán $X=${x0}{,}000001$ trước, rồi giải theo ẩn $A$.\nLàm chi tiết:\n• Máy ra $A$ lệch $${a}$ chỉ cỡ $10^{-6}$, làm tròn được $a=${a}$.\n• Suy ra $b=${b}$.\nMẹo nhớ: "tử bằng 0 trước – chặn sau".`]
+  ], `$a=${a},\\ b=${b}$.`);
+  const kho = [
+    "Cách 1 (Casio):",
+    `Bước 1: Mẫu $\\to0$ mà giới hạn hữu hạn nên tử $\\to0$: $${x0 * x0}${x0 < 0 ? "-" + (-x0) : "+" + x0}a+b=0\\Rightarrow b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}a$.`,
+    `Bước 2: Nhập $\\dfrac{X^2+AX${-x0 * x0 < 0 ? "-" + x0 * x0 : "+" + (-x0 * x0)}${x0 < 0 ? "+" + (-x0) : "-" + x0}A}{${DEN}}=${L}$, bấm SHIFT SOLVE, gán $X=${x0}+10^{-6}$, giải theo ẩn $A$: máy ra $A\\approx${a}$, nên $a=${a}$, $b=${b}$.`,
+    "Cách 2 (Tự luận):",
+    `Bước 1: Giới hạn hữu hạn mà mẫu $\\to0$ nên tử $\\to0$: $b=${-x0 * x0}${x0 < 0 ? "+" + (-x0) : "-" + x0}a$.`,
+    `Bước 2: Khi đó tử $=(${den})(x+${x0 < 0 ? "(" + x0 + ")" : x0}+a)$, nên $\\lim\\limits_{x\\to${x0}}(x+${x0 < 0 ? "(" + x0 + ")" : x0}+a)=${2 * x0}+a=${L}\\Rightarrow a=${a}$.`,
+    `Bước 3: $b=${b}$.`,
+    `Kết luận: $a=${a},\\ b=${b}$.`].join("\n");
+  return { t: "mc", q, a: ab(a, b), d: ds, lg, gy: `Tử phải bằng $0$ tại $x=${x0}$; tử $=(${den})(x+m)$.`, fig: "",
+    kho: { loai: "TL", nd: q, da: `a = ${a}; b = ${b}`, lg: kho, gy: `Tử phải nhận $x=${x0}$ làm nghiệm, rồi phân tích tử thành $(${den})(x+m)$.`, kt: "Giới hạn $\\dfrac{f}{g}$ hữu hạn, $g\\to0$ thì $f\\to0$; Casio: gán $X=x_0+10^{-6}$ rồi SHIFT SOLVE theo tham số." },
+    key: [x0, L].join(","), chk: { x0, L, a, b } };
+}
+
+/* ===== Câu 2: hàm ẩn ===== */
+function C2(r, P) {
+  let x0, m, c, p, Lf, k, q;
+  if (P) ({ x0, m, c, p, Lf, k } = P);
+  else {
+    for (let t = 0; t < 500; t++) {
+      x0 = H.pick(r, [1, 2, 3]); m = H.pick(r, [1, 2, 3, 4, 5]); c = H.pick(r, [2, 3, 4, 5]); p = H.pick(r, [1, 2, 3, 4, 5, 6, 7, 8]);
+      Lf = H.pick(r, [2, 4, 5, 6, 8, 10, 12, 15, 16, 20, 24, 25, 30]); k = H.pick(r, [2, 3, 4, 5, 6, 8, 9, 10, 12]);
+      q = c ** 3 - p * Lf; if (q === 0 || Math.abs(q) > 80) continue;
+      const v = H.dec(p * k, 3 * c * c * (x0 + m)); if (v && v.length <= 4 && v !== "0") break;
+    }
+  }
+  q = c ** 3 - p * Lf;
+  const T = Q(p * k, 3 * c * c * (x0 + m)), Tdec = H.dec(T.n, T.d), Tm = Tdec.replace(",", "{,}");
+  const den = H.poly([[1, "x^2"], [m - x0, "x"], [-m * x0, ""]]);
+  const DEN = H.poly([[1, "X^2"], [m - x0, "X"], [-m * x0, ""]]);
+  const pf = (p === 1 ? "" : p) + "f(x)" + (q > 0 ? "+" + q : q);
+  const b0 = Lf - k * x0, fx = H.poly([[k, "x"], [b0, ""]]), FX = H.poly([[k, "X"], [b0, ""]]);
+  const inside = H.poly([[p * k, "X"], [p * b0 + q, ""]]);
+  const qq = `Cho hàm số $f(x)$ thỏa mãn $\\lim\\limits_{x\\to${x0}}\\dfrac{f(x)-${Lf}}{${H.xm(x0, "x")}}=${k}$. Tính $T=\\lim\\limits_{x\\to${x0}}\\dfrac{\\sqrt[3]{${pf}}-${c}}{${den}}$.`;
+  const A = `\\sqrt[3]{${pf}}`;
+  const lg = H.lg(`Từ giả thiết suy ra $f(x)\\to${Lf}$. Nhân liên hợp căn bậc ba để làm xuất hiện $f(x)-${Lf}$, dùng giả thiết; mẫu phân tích thành $(${H.xm(x0, "x")})(x+${m})$.`, [
+    [`$\\lim\\limits_{x\\to${x0}}f(x)=${Lf}$ nên $A=${A}\\to\\sqrt[3]{${p * Lf + q}}=${c}$.`,
+      `Công thức dùng: $f(x)-${Lf}=\\dfrac{f(x)-${Lf}}{${H.xm(x0, "x")}}\\cdot(${H.xm(x0, "x")})$, giới hạn của tích bằng tích các giới hạn.\nDùng thế nào: $\\lim(f(x)-${Lf})=${k}\\cdot0=0$.\nLàm chi tiết:\n• $f(x)\\to${Lf}$, nên $${pf}\\to${p}\\cdot${Lf}${q > 0 ? "+" + q : q}=${c ** 3}$.\n• $A\\to\\sqrt[3]{${c ** 3}}=${c}$.`],
+    [`$A-${c}=\\dfrac{A^3-${c ** 3}}{A^2+${c}A+${c * c}}=\\dfrac{${p === 1 ? "" : p}\\left(f(x)-${Lf}\\right)}{A^2+${c}A+${c * c}}$; mẫu $=(${H.xm(x0, "x")})(x+${m})$.`,
+      `Công thức dùng: $A-B=\\dfrac{A^3-B^3}{A^2+AB+B^2}$.\nDùng thế nào: với $B=${c}$: $A^3-${c ** 3}=${pf}-${c ** 3}=${p === 1 ? "" : p}f(x)-${p * Lf}=${p === 1 ? "" : p}(f(x)-${Lf})$.\nLàm chi tiết:\n• Mẫu: $${den}=(${H.xm(x0, "x")})(x+${m})$ (nghiệm $${x0}$ và $${-m}$).\n• Biểu thức $=\\dfrac{f(x)-${Lf}}{${H.xm(x0, "x")}}\\cdot\\dfrac{${p}}{(x+${m})(A^2+${c}A+${c * c})}$.`],
+    [`$T=${k}\\cdot\\dfrac{${p}}{${x0 + m}\\cdot${3 * c * c}}=${qs(T)}$.`,
+      `Công thức dùng: giới hạn của tích bằng tích các giới hạn.\nLàm chi tiết:\n• $\\dfrac{f(x)-${Lf}}{${H.xm(x0, "x")}}\\to${k}$.\n• $x+${m}\\to${x0 + m}$; $A^2+${c}A+${c * c}\\to${c * c}+${c * c}+${c * c}=${3 * c * c}$.\n• $T=\\dfrac{${k}\\cdot${p}}{${x0 + m}\\cdot${3 * c * c}}=${qs(T)}${T.d === 1 ? "" : "=" + Tm}$.`],
+    [`Casio: chọn $f(x)=${fx}$ (thỏa giả thiết), nhập $\\dfrac{\\sqrt[3]{${inside}}-${c}}{${DEN}}$, CALC $X=${x0}+10^{-6}$ ra $\\approx${Tm}$.`,
+      `Công thức dùng: giả thiết cho $f(${x0})=${Lf}$, $f'(${x0})=${k}$ nên hàm bậc nhất $f(x)=${k}(${H.xm(x0, "x")})+${Lf}=${fx}$ thỏa mãn.\nDùng thế nào: $\\dfrac{${fx}-${Lf}}{${H.xm(x0, "x")}}=${k}$ đúng với mọi $x\\ne${x0}$.\nLàm chi tiết:\n• $${p === 1 ? "" : p}f(x)${q > 0 ? "+" + q : q}=${inside.replace(/X/g, "x")}$.\n• CALC $X=${x0}{,}000001$ máy ra gần $${Tm}$.\nMẹo nhớ: bài hàm ẩn trắc nghiệm – chọn $f$ bậc nhất "đi qua" giả thiết.`]
+  ], `$T=${qs(T)}$.`);
+  const kho = [
+    "Cách 1 (Casio):",
+    `Bước 1: Chọn hàm thỏa giả thiết: $f(x)=${fx}$ (vì $\\dfrac{${fx}-${Lf}}{${H.xm(x0, "x")}}=${k}$).`,
+    `Bước 2: Nhập $\\dfrac{\\sqrt[3]{${inside}}-${c}}{${DEN}}$, CALC $X=${x0}+10^{-6}$, máy ra $\\approx${Tm}$.`,
+    "Cách 2 (Tự luận):",
+    `Bước 1: Từ giả thiết, $\\lim\\limits_{x\\to${x0}}f(x)=${Lf}$ nên $A=${A}\\to${c}$.`,
+    `Bước 2: Nhân liên hợp: $A-${c}=\\dfrac{${p === 1 ? "" : p}\\left(f(x)-${Lf}\\right)}{A^2+${c}A+${c * c}}$; mẫu $${den}=(${H.xm(x0, "x")})(x+${m})$.`,
+    `Bước 3: $T=\\lim\\limits_{x\\to${x0}}\\dfrac{f(x)-${Lf}}{${H.xm(x0, "x")}}\\cdot\\dfrac{${p}}{(x+${m})(A^2+${c}A+${c * c})}=${k}\\cdot\\dfrac{${p}}{${x0 + m}\\cdot${3 * c * c}}=${qs(T)}$.`,
+    (T.d === 1 ? `Kết luận: $T=${qs(T)}$.` : `Kết luận: $T=${qs(T)}=${Tm}$.`)].join("\n");
+  return { t: "num", q: qq, a: Tdec, lg, gy: `Nhân liên hợp căn bậc ba để làm xuất hiện $f(x)-${Lf}$.`, fig: "",
+    kho: { loai: "TLN", nd: qq, da: Tdec, lg: kho, gy: `Nhân liên hợp căn bậc ba để làm xuất hiện $f(x)-${Lf}$ (hoặc chọn $f$ bậc nhất rồi CALC).`, kt: "$A-B=\\dfrac{A^3-B^3}{A^2+AB+B^2}$; giả thiết $\\lim\\dfrac{f(x)-L}{x-x_0}=k$ cho $f(x)\\to L$; Casio: chọn $f(x)=k(x-x_0)+L$." },
+    key: [x0, m, c, p, Lf, k].join(","), chk: { x0, m, c, p, q, Lf, k, T } };
+}
+
+/* ===== Câu 3: mẫu có nghiệm kép x=1 ===== */
+function C3(r, P) {
+  let e, d;
+  const ok = (e, d) => { const k = d - e * e; if (k === 0) return false; const S = C3v(e, d).S; return S.d <= 400 && Math.abs(S.n) < 20000; };
+  if (P) ({ e, d } = P); else { for (let t = 0; t < 400; t++) { e = H.pick(r, [1, 2, 3, 4]); d = H.pick(r, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 15, 16, 18, 20, 24, 25, 30]); if (ok(e, d)) break; } }
+  const { k, a, b, c, S, s } = C3v(e, d);
+  const num = `\\sqrt{ax^2+${d}}-bx-${e}`;
+  const qq = `Biết $\\lim\\limits_{x\\to1}\\dfrac{${num}}{x^3-3x+2}=c$ với $a$, $b$, $c$ là các số thực. Tính $a^2+b^2+c^2$.`;
+  const D = []; { const ab2 = qa(qm(a, a), qm(b, b)); for (const x of [qa(ab2, qm(qm(c, c), Q(4))), ab2, qa(ab2, c), qa(ab2, Q(-c.n * c.n, c.d * c.d)), qa(qa(ab2, qm(c, c)), Q(1)), qa(ab2, Q(1))]) { if (D.length < 3 && !(x.n === S.n && x.d === S.d) && !D.some(y => y.n === x.n && y.d === x.d)) D.push(x); } }
+  const sx = x => (x.n < 0 ? "\\left(" + qs(x) + "\\right)" : qs(x));
+  const lg = H.lg(`Mẫu $x^3-3x+2=(x-1)^2(x+2)$ có nghiệm kép $x=1$, nên tử phải "triệt tiêu hai lần" tại $x=1$. Nhân liên hợp tử để đưa về đa thức bậc hai, rồi buộc đa thức đó bằng $k(x-1)^2$.`, [
+    [`Liên hợp: $\\sqrt{ax^2+${d}}-(bx+${e})=\\dfrac{(a-b^2)x^2-${2 * e}bx${d - e * e < 0 ? "" : "+"}${d - e * e}}{\\sqrt{ax^2+${d}}+bx+${e}}$.`,
+      `Công thức dùng: $\\sqrt U-V=\\dfrac{U-V^2}{\\sqrt U+V}$.\nDùng thế nào: $U=ax^2+${d}$, $V=bx+${e}$.\nLàm chi tiết:\n• $V^2=b^2x^2+${2 * e}bx+${e * e}$.\n• $U-V^2=(a-b^2)x^2-${2 * e}bx+${d}-${e * e}=(a-b^2)x^2-${2 * e}bx${d - e * e < 0 ? "" : "+"}${d - e * e}$.`],
+    [`Mẫu chứa $(x-1)^2$ nên $(a-b^2)x^2-${2 * e}bx${k < 0 ? "" : "+"}${k}=${k}(x-1)^2$: $b=${qs(b)}$, $a=${qs(a)}$.`,
+      `Công thức dùng: giới hạn hữu hạn mà mẫu có nhân tử $(x-1)^2$ thì tử (đa thức) phải chia hết cho $(x-1)^2$.\nDùng thế nào: đa thức bậc hai chia hết cho $(x-1)^2$ thì bằng $k(x-1)^2$; so hệ số tự do được $k=${k}$.\nLàm chi tiết:\n• $${k}(x-1)^2=${k}x^2${-2 * k < 0 ? "" : "+"}${-2 * k}x${k < 0 ? "" : "+"}${k}$.\n• So hệ số của $x$: $-${2 * e}b=${-2 * k}\\Rightarrow b=${qs(b)}$.\n• So hệ số $x^2$: $a-b^2=${k}\\Rightarrow a=${k}+${sx(qm(b, b))}=${qs(a)}$.\n• Kiểm tra: $\\sqrt{a+${d}}=${qs(s)}=b+${e}$ nên tử $\\to0$ ✓.`],
+    [`$c=\\lim\\limits_{x\\to1}\\dfrac{${k}}{(x+2)\\left(\\sqrt{ax^2+${d}}+bx+${e}\\right)}=\\dfrac{${k}}{3\\cdot${sx(qm(Q(2), s))}}=${qs(c)}$.`,
+      `Công thức dùng: giản ước $(x-1)^2$ rồi thay $x=1$.\nLàm chi tiết:\n• Biểu thức $=\\dfrac{${k}(x-1)^2}{(x-1)^2(x+2)\\left(\\sqrt{ax^2+${d}}+bx+${e}\\right)}$.\n• Tại $x=1$: $x+2=3$; $\\sqrt{a+${d}}+b+${e}=${qs(s)}+${qs(s)}=${qs(qm(Q(2), s))}$.\n• $c=${qs(c)}$.`],
+    [`$a^2+b^2+c^2=${qs(qm(a, a))}+${qs(qm(b, b))}+${qs(qm(c, c))}=${qs(S)}$.`,
+      `Cách làm nhanh (Casio): tử $=0$ cho $b=\\sqrt{a+${d}}-${e}$; nhập $\\dfrac{d}{dx}\\left(\\sqrt{AX^2+${d}}-(\\sqrt{A+${d}}-${e})X\\right)\\Big|_{x=1}=0$, SHIFT SOLVE được $A=${qs(a)}$; rồi CALC biểu thức tại $X=1{,}0001$ được $c\\approx${qs(c)}$.\nLỗi hay gặp: nghiệm kép mà chặn $10^{-6}$ thì máy dễ sai số – nên chặn $10^{-4}$.`]
+  ], `$a^2+b^2+c^2=${qs(S)}$.`);
+  const kho = [
+    "Cách 1 (Casio):",
+    `Bước 1: Mẫu $=(x-1)^2(x+2)$ có nghiệm kép $x=1$ nên tử cũng có nghiệm kép $x=1$: tử $=0$ và đạo hàm của tử $=0$ tại $x=1$. Tử $=0$ cho $b=\\sqrt{a+${d}}-${e}$.`,
+    `Bước 2: Nhập $\\dfrac{d}{dx}\\left(\\sqrt{AX^2+${d}}-(\\sqrt{A+${d}}-${e})X\\right)\\Big|_{x=1}=0$, SHIFT SOLVE theo $A$ được $A=${qs(a)}$, suy ra $b=${qs(b)}$.`,
+    `Bước 3: CALC biểu thức tại $X=1{,}0001$ (nghiệm kép nên chặn $10^{-4}$) được $c\\approx${qs(c)}$.`,
+    "Cách 2 (Tự luận):",
+    `Bước 1: Nhân liên hợp: $\\sqrt{ax^2+${d}}-(bx+${e})=\\dfrac{(a-b^2)x^2-${2 * e}bx${k < 0 ? "" : "+"}${k}}{\\sqrt{ax^2+${d}}+bx+${e}}$.`,
+    `Bước 2: Mẫu chứa $(x-1)^2$ nên $(a-b^2)x^2-${2 * e}bx${k < 0 ? "" : "+"}${k}=${k}(x-1)^2$, suy ra $b=${qs(b)}$, $a=${qs(a)}$.`,
+    `Bước 3: $c=\\lim\\limits_{x\\to1}\\dfrac{${k}}{(x+2)\\left(\\sqrt{ax^2+${d}}+bx+${e}\\right)}=\\dfrac{${k}}{3\\cdot${sx(qm(Q(2), s))}}=${qs(c)}$.`,
+    `Bước 4: $a^2+b^2+c^2=${qs(qm(a, a))}+${qs(qm(b, b))}+${qs(qm(c, c))}=${qs(S)}$.`,
+    `Kết luận: $a^2+b^2+c^2=${qs(S)}$.`].join("\n");
+  return { t: "mc", q: qq, a: `$${qs(S)}$`, d: D.map(x => `$${qs(x)}$`), lg, gy: "Mẫu có nghiệm kép $x=1$: tử phải triệt tiêu hai lần.", fig: "",
+    kho: { loai: "TL", nd: qq, da: qt(S), lg: kho, gy: "Mẫu có nghiệm kép $x=1$ nên tử (sau liên hợp) phải bằng $k(x-1)^2$.", kt: "$\\sqrt U-V=\\dfrac{U-V^2}{\\sqrt U+V}$; mẫu có nghiệm kép thì tử phải chia hết cho $(x-x_0)^2$; Casio: tử $=0$ và $\\dfrac{d}{dx}$ tử $=0$." },
+    key: [e, d].join(","), chk: { e, d, a, b, c, S } };
+}
+function C3v(e, d) {
+  const k = d - e * e, b = Q(k, e), a = qa(Q(k), qm(b, b)), s = Q(d, e), c = Q(k * e, 6 * d);
+  const S = qa(qa(qm(a, a), qm(b, b)), qm(c, c));
+  return { k, a, b, c, S, s };
+}
+
+/* ===== Câu 4: dãy số dạng ∞ − ∞ ===== */
+function C4(r, P) {
+  let p, q, rr, s, L;
+  if (P) ({ p, q, r: rr, s, L } = P);
+  else for (let t = 0; t < 500; t++) {
+    rr = H.pick(r, [2, 3, 4, 5, 6]); s = H.pick(r, [-3, -2, -1, 1, 2, 3]); p = H.pick(r, [-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+    q = H.pick(r, [1, 2, 3, 4, 5, 6, 7, 8, 9]); L = H.pick(r, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+    if ((p - rr * L) % s) continue; const B = (p - rr * L) / s; if (B === 0 || Math.abs(B * (rr + 1)) > 999) continue; break;
+  }
+  const B = (p - rr * L) / s, A = rr * B, M = A + B;
+  const nu = `an^2${H.poly([[p, "n"], [q, ""]]).replace(/^(?=[^-])/, "+")}`;
+  const de = H.poly([[rr, "n"], [s, ""]]);
+  const qq = `Biết $\\lim\\left(\\dfrac{${nu}}{${de}}-bn\\right)=${L}$. Tính $M=a+b$.`;
+  const top = H.poly([[p, "X"], [q, ""]]).replace(/^(?=[^-])/, "+");
+  const lg = H.lg(`Quy đồng thành một phân thức; giới hạn hữu hạn thì bậc tử không vượt bậc mẫu, nên hệ số $n^2$ phải bằng $0$.`, [
+    [`$\\dfrac{${nu}}{${de}}-bn=\\dfrac{(a-${rr}b)n^2+(${p}${-s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}b)n+${q}}{${de}}$.`,
+      `Công thức dùng: quy đồng $\\dfrac{P}{Q}-R=\\dfrac{P-RQ}{Q}$.\nLàm chi tiết:\n• $bn(${de})=${rr}bn^2${s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}bn$.\n• Tử: $an^2${H.poly([[p, "n"], [q, ""]]).replace(/^(?=[^-])/, "+")}-${rr}bn^2${s > 0 ? "-" : "+"}${Math.abs(s) === 1 ? "" : Math.abs(s)}bn=(a-${rr}b)n^2+(${p}${-s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}b)n+${q}$.`],
+    [`Giới hạn hữu hạn nên $a-${rr}b=0$; khi đó giới hạn $=\\dfrac{${p}${-s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}b}{${rr}}=${L}\\Rightarrow b=${B}$.`,
+      `Công thức dùng: $\\lim\\dfrac{\\alpha n^2+\\beta n+\\gamma}{${rr}n${s > 0 ? "+" : "-"}${Math.abs(s)}}$ hữu hạn $\\Leftrightarrow\\alpha=0$, và khi đó bằng $\\dfrac{\\beta}{${rr}}$.\nDùng thế nào: chia tử và mẫu cho $n$.\nLàm chi tiết:\n• $${p}${-s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}b=${rr * L}$.\n• $b=${B}$.`],
+    [`$a=${rr}b=${A}$, $M=a+b=${M}$.`,
+      `Cách làm nhanh (Casio): thay $a=${rr}B$, nhập $\\dfrac{${rr}BX^2${top}}{${H.poly([[rr, "X"], [s, ""]])}}-BX=${L}$, SHIFT SOLVE với $X=10^6$ được $B\\approx${B}$.\nLỗi hay gặp: quên điều kiện hệ số $n^2$ bằng $0$, nên giải sai $a$.`]
+  ], `$M=${M}$.`);
+  const kho = [
+    "Cách 1 (Casio):",
+    `Bước 1: Biểu thức $\\approx\\left(\\dfrac a${rr}-b\\right)n+\\dots$ nên muốn giới hạn hữu hạn thì $a=${rr}b$.`,
+    `Bước 2: Nhập $\\dfrac{${rr}BX^2${top}}{${H.poly([[rr, "X"], [s, ""]])}}-BX=${L}$, SHIFT SOLVE, gán $X=10^6$, giải theo $B$ được $B\\approx${B}$, nên $b=${B}$, $a=${A}$.`,
+    "Cách 2 (Tự luận):",
+    `Bước 1: Quy đồng: $\\dfrac{(a-${rr}b)n^2+(${p}${-s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}b)n+${q}}{${de}}$.`,
+    `Bước 2: Giới hạn hữu hạn nên $a-${rr}b=0$; khi đó giới hạn $=\\dfrac{${p}${-s > 0 ? "+" : "-"}${Math.abs(s) === 1 ? "" : Math.abs(s)}b}{${rr}}=${L}\\Rightarrow b=${B}$, $a=${A}$.`,
+    `Kết luận: $M=a+b=${M}$.`].join("\n");
+  return { t: "num", q: qq, a: String(M), lg, gy: "Quy đồng; hệ số của $n^2$ ở tử phải bằng $0$.", fig: "",
+    kho: { loai: "TLN", nd: qq, da: String(M), lg: kho, gy: "Quy đồng rồi cho hệ số của $n^2$ ở tử bằng $0$.", kt: "$\\lim\\dfrac{\\alpha n^2+\\beta n+\\gamma}{rn+s}$ hữu hạn $\\Leftrightarrow\\alpha=0$, khi đó bằng $\\dfrac\\beta r$; Casio: gán $n=10^6$ rồi SHIFT SOLVE." },
+    key: [p, q, rr, s, L].join(","), chk: { p, q, r: rr, s, L, A, B, M } };
+}
+const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="11";
+function reg(T,x){const g=r=>{const o=T(r);const v={t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:o.fig,tag:x.tag};if(o.d)v.d=o.d;return v;};g.tag=x.tag;const c=x.c;if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});}
+reg(C1,{"c": 4, "lv": 7, "tag": "11|Chương V. Giới hạn. Hàm số liên tục|Bài 16. Giới hạn của hàm số|11.16.10.1 Chặn x sát x₀ rồi SHIFT SOLVE: tìm tham số để giới hạn dạng 0/0 bằng số cho trước|VD|cảnh giới 8|Tổng hợp Casio chặn giới hạn"});
+reg(C2,{"c": 4, "lv": 7, "tag": "11|Chương V. Giới hạn. Hàm số liên tục|Bài 16. Giới hạn của hàm số|11.16.10.2 Giới hạn hàm ẩn: chọn f(x) bậc nhất thỏa giả thiết rồi CALC|VD|cảnh giới 8|Tổng hợp Casio chặn giới hạn"});
+reg(C3,{"c": 4, "lv": 9, "tag": "11|Chương V. Giới hạn. Hàm số liên tục|Bài 16. Giới hạn của hàm số|11.16.10.3 Mẫu có nghiệm kép: d/dx + SHIFT SOLVE tìm tham số, CALC chặn 10⁻⁴|VDC|cảnh giới 10|Tổng hợp Casio chặn giới hạn"});
+reg(C4,{"c": 4, "lv": 7, "tag": "11|Chương V. Giới hạn. Hàm số liên tục|Bài 15. Giới hạn của dãy số|11.15.9.1 Dạng ∞ − ∞ của dãy số chứa tham số: triệt tiêu hệ số bậc cao, gán n = 10⁶ rồi SHIFT SOLVE|VD|cảnh giới 8|Tổng hợp Casio chặn giới hạn"});
+})();
