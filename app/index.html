@@ -153,6 +153,13 @@ table.mt{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numer
 .paper table.mx .yc{margin:2px 0 4px}.paper table.mx .yc div{margin-left:8px;text-indent:-8px}
 .khlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px;margin-top:6px}.khlist button{display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:9px 12px;cursor:pointer;font:inherit;color:inherit}.khlist button:hover{border-color:var(--gold)}.khlist button b{color:#1F3864}.khlist button span{font-size:12.5px;color:var(--mute)}
 .cdmx{border-collapse:collapse;font-size:13px}.cdmx th,.cdmx td{border:1px solid var(--line);padding:5px 7px;text-align:center}.cdmx th{background:var(--panel)}.cdmx input{width:58px;text-align:center}.cdmx small{display:block;color:var(--mute);font-size:11px}
+/* bản 311: ma trận Phần 2 của Đề cương – chương · bài · dạng × hình thức */
+.cdmt{border-collapse:collapse;font-size:13.5px;width:100%;min-width:640px}.cdmt th,.cdmt td{border:1px solid var(--line);padding:5px 7px;text-align:center;vertical-align:middle}
+.cdmt th{background:var(--panel);font-size:13px}.cdmt td:first-child{text-align:left}.cdmt input[type=number]{width:56px;text-align:center;padding:4px;min-height:32px}
+.cdmt small{display:block;color:var(--mute);font-size:11px}.cdmt small.thieu{color:#C00000;font-weight:700}
+.cdmt tr.r-c td{background:rgba(31,56,100,.09);font-weight:800;color:var(--ink)}.cdmt tr.r-b td{background:rgba(201,162,39,.1);font-weight:700}.cdmt tr.r-b td:first-child{padding-left:16px}
+.cdmt tr.r-d td:first-child{padding-left:28px}.cdmt tr.r-d label{display:flex;gap:6px;align-items:flex-start;font-weight:500}.cdmt tr.r-d.off td{opacity:.45}.cdmt tr.r-t th{font-size:14px}
+.cdmt input[data-cdlv]::placeholder{color:var(--mute)}.cdqrow{gap:10px;align-items:flex-end}
 .cdd{display:flex;flex-wrap:wrap;gap:6px 14px;margin:4px 0 10px}.cdd label{display:flex;gap:6px;align-items:center;font-size:13.5px}.cdd .n{color:var(--mute);font-size:12px}
 .mini{display:flex;flex-direction:column;font-size:11.5px;color:var(--mute);gap:2px}.mini input{width:64px}
 textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink);font:inherit;resize:vertical}
@@ -247,7 +254,7 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
 <body>
 <div class="app">
  <aside class="rail">
-  <div class="brand"><b>Toán Thầy Phùng</b><span>APP GIÁO VIÊN VIP · bản 308</span></div>
+  <div class="brand"><b>Toán Thầy Phùng</b><span>APP GIÁO VIÊN VIP · bản 311</span></div>
   <nav class="nav" id="nav">
    <button data-v="kho" id="navkho" hidden title="Chỉ hiện trên tài khoản admin"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span>Kho đề<span class="lbl2"> &amp; tài liệu</span></span></button>
    <button data-v="xuat" aria-current="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span>Xuất đề<span class="lbl2"> theo ma trận</span></span></button>
@@ -290,8 +297,8 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
 
   <!-- XUẤT ĐỀ -->
   <section id="xuat">
-   <h1>Xuất đề theo ma trận</h1>
-   <p class="sub">Chọn phạm vi, cấu trúc và mức độ – app tự lập ma trận, lấy câu từ kho đã có lời giải chi tiết, xuất Đề · Đáp án · Dãn dòng · Ma trận.</p>
+   <h1>Đề thi theo ma trận đặc tả</h1>
+   <p class="sub">Chọn phạm vi, mẫu đề (15 phút → 150 phút), thời gian, số câu từng hình thức và mức độ – app tự lập ma trận + bản đặc tả theo Công văn 7991, lấy câu từ kho đã có lời giải chi tiết, xuất Đề · Đáp án · Dãn dòng · Ma trận.</p>
    <div class="card noprint"><h2><span class="step">1</span>Khối lớp</h2><div class="row" id="xlop"></div><p class="hint" id="xlopnote" style="margin:8px 0 0"></p></div>
    <div class="card noprint"><h2><span class="step">2</span>Phạm vi kiến thức</h2>
     <div class="row" style="margin-bottom:12px" id="quick"></div>
@@ -387,7 +394,7 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
 
   <!-- LÝ THUYẾT + BTVN -->
   <section id="lt" hidden>
-   <h1>Phiếu lý thuyết + BTVN</h1>
+   <h1>Giáo án dạy thêm</h1>
    <p class="sub">Chọn bài và thời lượng dạy – app tự tính số dạng, số ví dụ vừa đủ thời gian, rồi xuất phiếu lý thuyết (bản học sinh và bản có lời giải) kèm phiếu BTVN 3 phần.</p>
    <div class="card noprint"><h2><span class="step">1</span>Lớp và bài dạy</h2>
     <div class="row" id="llop"></div><p class="hint" id="llopnote" style="margin:8px 0 10px"></p>
@@ -446,30 +453,68 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
    </div>
   </section>
 
-  <!-- CHUYÊN ĐỀ -->
+  <!-- ĐỀ CƯƠNG (bản 311: thay mục Chuyên đề – giữ mã cd để mọi chức năng cũ chạy tiếp) -->
   <section id="cd" hidden>
-   <h1>Chuyên đề</h1>
-   <p class="sub">Chọn bài, dạng toán, trình độ và số câu theo từng mức độ – app xuất chuyên đề phân dạng (tóm tắt lý thuyết, kiến thức cần nhớ, bài tập từ dễ đến khó) gồm bản đề bài, bản dãn dòng và bản đáp án chi tiết.</p>
-   <div class="card noprint"><h2><span class="step">1</span>Lớp và bài</h2>
+   <h1>Đề cương ôn tập</h1>
+   <p class="sub">Chọn chương, bài – app soạn đề cương 3 phần: <b>Phần 1</b> Kiến thức cần ôn tập · <b>Phần 2</b> Bài tập tham khảo theo ma trận (chương, bài, dạng toán, hình thức câu hỏi) · <b>Phần 3</b> Đề thi minh hoạ theo cấu trúc và thời gian thầy cô chọn. Mỗi lần tạo có 3 bản: đề cương, dãn dòng, đáp án chi tiết.</p>
+   <div class="card noprint"><h2><span class="step">1</span>Lớp, chương và bài ôn tập</h2>
     <div class="row" id="cdlop"></div><p class="hint" id="cdlopnote" style="margin:8px 0 10px"></p>
     <div class="tree" id="cdtree"></div></div>
-   <div class="card noprint"><h2><span class="step">2</span>Dạng toán</h2>
-    <p class="hint" style="margin:0 0 8px">Mặc định lấy tất cả dạng của các bài đã chọn – bỏ chọn dạng không muốn đưa vào chuyên đề.</p>
-    <div id="cddang"></div></div>
-   <div class="card noprint"><h2><span class="step">3</span>Trình độ và số câu</h2>
-    <label class="f">Trình độ (chọn để điền nhanh số câu, sau đó sửa tuỳ ý)</label><div class="row" id="cdlv"></div>
-    <div style="overflow-x:auto;margin-top:12px"><table class="cdmx" id="cdmx"></table></div>
-    <p class="hint" id="cdsum" style="margin:8px 0 0"></p>
+   <div class="card noprint"><h2><span class="step">2</span>Phần 1 – Kiến thức cần ôn tập</h2>
+    <label class="row" style="gap:8px"><input type="checkbox" id="cdlt" checked>Đưa vào đề cương: tóm tắt lý thuyết từng bài + kiến thức cần nhớ của từng dạng toán</label></div>
+   <div class="card noprint"><h2><span class="step">3</span>Phần 2 – Bài tập tham khảo: ma trận số câu</h2>
+    <p class="hint" style="margin:0 0 10px">Mỗi ô là số câu của <b>dạng toán</b> theo <b>hình thức câu hỏi</b>. Gõ số ở dòng <b>chương</b> hoặc <b>bài</b> để đặt nhanh cho mọi dạng bên dưới; bỏ tích dạng nào thì dạng đó không đưa vào. Dưới mỗi ô là số câu đang có trong kho.</p>
+    <label class="f">Trình độ (chọn mức độ ưu tiên và số câu mặc định)</label><div class="row" id="cdlv"></div>
+    <div class="row cdqrow" id="cdq" style="margin-top:12px"></div>
+    <div class="scroll" style="margin-top:12px"><div id="cddang"></div></div>
+    <p class="hint" id="cdsum" style="margin:8px 0 0"></p></div>
+   <div class="card noprint"><h2><span class="step">4</span>Phần 3 – Đề thi minh hoạ</h2>
+    <label class="row" style="gap:8px;margin-bottom:10px"><input type="checkbox" id="cdp3on" checked>Kèm đề thi minh hoạ (lấy câu trong phạm vi đã chọn, không trùng câu ở Phần 2)</label>
+    <div class="presets" id="cdp3pre"></div>
     <div class="grid2" style="margin-top:12px">
-     <div><label class="f" for="cdten">Tiêu đề chuyên đề</label><input type="text" id="cdten" value=""></div>
-     <div><label class="row" style="gap:6px;margin-top:26px"><input type="checkbox" id="cdlt" checked>Kèm tóm tắt lý thuyết mỗi bài</label></div>
-    </div>
-    <div class="row" style="margin-top:16px"><button class="btn gold" id="cdgen">Tạo chuyên đề</button><span class="hint" id="cdnote"></span></div></div>
+     <div><label class="f" for="cdp3tg">Thời gian làm bài (phút)</label><input type="number" id="cdp3tg" min="10" max="180" value="90" style="max-width:120px"></div>
+     <div><label class="f" for="cdp3so">Số đề minh hoạ</label><input type="number" id="cdp3so" min="1" max="5" value="1" style="max-width:120px"></div>
+    </div></div>
+   <div class="card noprint"><h2><span class="step">5</span>Tiêu đề và tạo đề cương</h2>
+    <div><label class="f" for="cdten">Tiêu đề đề cương</label><input type="text" id="cdten" value=""></div>
+    <div class="row" style="margin-top:16px"><button class="btn gold" id="cdgen">Tạo đề cương</button><span class="hint" id="cdnote"></span></div></div>
    <div id="cdprev" hidden>
     <div class="prevbar noprint"><div class="tabs" role="tablist" id="cdtabs">
-      <button role="tab" data-k="cd" aria-selected="true">Chuyên đề đề bài</button><button role="tab" data-k="cdd" aria-selected="false">Chuyên đề dãn dòng</button><button role="tab" data-k="cdg" aria-selected="false">Chuyên đề đáp án chi tiết</button></div>
+      <button role="tab" data-k="cd" aria-selected="true">Đề cương</button><button role="tab" data-k="cdd" aria-selected="false">Bản dãn dòng</button><button role="tab" data-k="cdg" aria-selected="false">Đáp án chi tiết</button></div>
      <div class="row"><span class="eqbox"></span><button class="btn" id="cdword">Tải Word tab đang xem</button><button class="btn ghost" id="cdpdf">Tải PDF tab đang xem</button><button class="btn gold" id="cdzipw">Bộ Word (.zip)</button><button class="btn gold" id="cdzipp">Bộ PDF (.zip)</button><button class="btn onl" id="cdonl" title="Biến các câu đang xem thành đề online: học sinh làm trên điện thoại, nộp bài là có điểm và lời giải">📝 Thành đề online</button></div></div>
     <div class="paper" id="cdpaper"></div>
+   </div>
+  </section>
+
+  <!-- TẠO SÁCH (bản 311) -->
+  <section id="sach" hidden>
+   <h1>Tạo sách</h1>
+   <p class="sub">Chọn chương, bài, dạng toán – app đóng thành một cuốn sách: bìa, mục lục, kiến thức cần nhớ, các dạng toán có ví dụ giải mẫu, bài tập tự luyện và đáp án – lời giải ở cuối sách. Tải về dạng <b>Ebook</b> (đọc trên điện thoại, máy tính bảng, máy tính – không cần cài gì), <b>PDF</b> hoặc <b>Word</b>.</p>
+   <div class="card noprint"><h2><span class="step">1</span>Lớp, chương và bài</h2>
+    <div class="row" id="skop"></div><p class="hint" id="sknote" style="margin:8px 0 10px"></p>
+    <div class="tree" id="sktree"></div></div>
+   <div class="card noprint"><h2><span class="step">2</span>Dạng toán</h2>
+    <p class="hint" style="margin:0 0 8px">Mặc định lấy tất cả dạng của các bài đã chọn – bỏ tích dạng không muốn đưa vào sách.</p>
+    <div id="skdang"><span class="hint">Chọn ít nhất một bài.</span></div></div>
+   <div class="card noprint"><h2><span class="step">3</span>Nội dung mỗi dạng</h2>
+    <div class="grid2">
+     <div><label class="f" for="skvd">Ví dụ giải mẫu mỗi dạng</label><input type="number" id="skvd" min="0" max="10" value="2" style="max-width:120px"></div>
+     <div><label class="f" for="skbt">Bài tập tự luyện mỗi dạng</label><input type="number" id="skbt" min="0" max="40" value="6" style="max-width:120px"></div>
+     <div><label class="f">Hình thức câu hỏi</label><div class="row" id="skloai"></div></div>
+     <div><label class="f">Trình độ (mức độ ưu tiên)</label><div class="row" id="sklv"></div></div>
+    </div>
+    <div class="row" style="margin-top:12px;gap:18px"><label class="row" style="gap:6px"><input type="checkbox" id="sklt" checked>Kiến thức cần nhớ đầu mỗi bài</label><label class="row" style="gap:6px"><input type="checkbox" id="skda" checked>Đáp án – lời giải cuối sách</label></div>
+    <p class="hint" id="sksum" style="margin:10px 0 0"></p></div>
+   <div class="card noprint"><h2><span class="step">4</span>Thông tin sách</h2>
+    <div class="grid2">
+     <div style="grid-column:span 2"><label class="f" for="skten">Tên sách</label><input type="text" id="skten" value=""></div>
+     <div><label class="f" for="sktg">Tác giả / biên soạn</label><input type="text" id="sktg" value=""></div>
+     <div><label class="f" for="sknam">Năm học</label><input type="text" id="sknam" value="2026 – 2027"></div>
+    </div>
+    <div class="row" style="margin-top:16px"><button class="btn gold" id="skgen">📚 Tạo sách</button><span class="hint" id="sknote2"></span></div></div>
+   <div id="skprev" hidden>
+    <div class="prevbar noprint"><b id="skinfo">Xem trước sách</b><div class="row"><span class="eqbox"></span><button class="btn gold" id="skebook" title="Một file .html: mở bằng trình duyệt trên điện thoại, máy tính bảng, máy tính – có mục lục, chỉnh cỡ chữ, chế độ tối, bấm để xem lời giải">📱 Ebook</button><button class="btn" id="skpdf">📕 PDF</button><button class="btn" id="skword">📄 Word</button></div></div>
+    <div class="paper" id="skpaper"></div>
    </div>
   </section>
 
@@ -570,9 +615,9 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$
 <script src="omml.js?v=126" defer></script>
 <script src="doc-up.js?v=301" defer></script>
 <script src="dung-thu.js?v=238" defer></script><script src="/assets/quay-lai.js?v=147" defer></script>
-<script src="app.js?v=307" defer></script>
+<script src="app.js?v=311" defer></script>
 <script src="giao-an-san.js?v=238" defer></script>
-<script src="quy-hoach.js?v=309" defer></script>
+<script src="quy-hoach.js?v=311" defer></script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){});</script>
 </body>
 </html>

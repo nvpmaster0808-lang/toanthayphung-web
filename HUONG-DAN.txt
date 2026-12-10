@@ -1,3 +1,22 @@
+BẢN 311 (10/12/2026): APP GIÁO VIÊN – NHÓM "SOẠN BÀI DẠY": G.A DẠY THÊM · ĐỀ CƯƠNG · ĐỀ THI · GIÁO ÁN · TẠO SÁCH
+  1) "Lý thuyết + BTVN" đổi tên thành "G.A dạy thêm" (chức năng giữ nguyên).
+  2) "Chuyên đề" thành "ĐỀ CƯƠNG ÔN TẬP" 3 phần (giữ mã cd, mở lại tài liệu cũ vẫn được):
+     Phần 1 Kiến thức cần ôn tập (lý thuyết từng bài + kiến thức cần nhớ từng dạng);
+     Phần 2 Bài tập tham khảo – ma trận số câu theo CHƯƠNG · BÀI · DẠNG × hình thức (TN, đúng sai, trả lời ngắn, tự luận):
+       gõ ở dòng chương/bài là đặt cho mọi dạng bên dưới, bỏ tích dạng không lấy, dưới mỗi ô là số câu có trong kho; trình độ = mức độ ưu tiên;
+     Phần 3 Đề thi minh hoạ: chọn mẫu đề (như mục Đề thi), thời gian, số đề (1–5), không trùng câu Phần 2.
+     3 bản: Đề cương · Bản dãn dòng · Đáp án chi tiết (bảng đáp án + hướng dẫn chấm đề minh hoạ). Word / PDF / 2 zip.
+  3) Mục "Đề thi" (cùng màn Xuất đề theo ma trận đặc tả CV 7991) có 12 mẫu đề: 15 phút (trắc nghiệm / cấu trúc mới / tự luận),
+     45 phút (có / không tự luận), 60 phút, 90 phút (định kỳ 7991, TN THPT 2026, có tự luận), vào 10 (120 phút), HSG (150 phút), tự thiết kế.
+  4) Mục mới "TẠO SÁCH": chọn lớp (cả LTĐH, ĐGNL, thi chuyên, vào 10, vào 6), chương, bài, dạng, số ví dụ giải mẫu + bài tự luyện mỗi dạng,
+     hình thức câu hỏi, trình độ → sách có bìa, mục lục, kiến thức cần nhớ, dạng toán, ví dụ giải mẫu, bài tự luyện, đáp án – lời giải cuối sách.
+     Tải: 📱 Ebook (1 file .html đọc offline trên điện thoại/máy tính: mục lục, chỉnh cỡ chữ, chế độ tối, bấm "Xem lời giải", nhớ chỗ đang đọc),
+     📕 PDF, 📄 Word.
+  5) Sửa chung: đáp án trắc nghiệm ghi bằng nội dung phương án (vd "$3$") nay được nhận đúng → bảng đáp án, "Chọn B", đề online không còn trống.
+     Đề cương và sách chỉ lấy câu đủ đáp án, không lấy 2 bản nhân của cùng một câu gốc.
+  app/app.js?v=311, app/quy-hoach.js?v=311 (thanh mục con Soạn bài dạy: G.A dạy thêm · Đề cương · Đề thi · Giáo án · Tạo sách · Công cụ giảng).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 310 (10/12/2026): APP TRỢ GIẢNG – ĐĂNG NHẬP 1 LẦN, MÁY NHỚ MÃI
   1) Trợ giảng đăng nhập 1 lần là máy tự nhớ (lưu 3 lớp: localStorage + cookie 400 ngày + IndexedDB, mất lớp nào tự khôi phục từ lớp còn lại);
      mở app là vào thẳng 2 nút. Chỉ thoát khi bấm "🚪 Thoát" (góc trên, hoặc nút "🚪 Thoát tài khoản" cuối trang) hoặc khi thầy KHOÁ tài khoản.

@@ -85,13 +85,15 @@
     cc: '<svg viewBox="0 0 24 24"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9z"/><path d="M12 12 4 7.5M12 12l8-4.5M12 12v9"/></svg>'
   };
   const G = [
-    { k: 'de', ten: 'Soạn đề', mo: 'Đề theo ma trận · đề của thầy cô', sub: [
-      { v: 'xuat', ten: 'Từ kho của app', mo: 'Chọn ma trận – app lấy câu có lời giải' },
+    { k: 'de', ten: 'Soạn đề', mo: 'Đề thi theo ma trận · đề của thầy cô', sub: [
+      { v: 'xuat', ten: 'Đề thi từ kho app', mo: 'Ma trận đặc tả CV 7991 · mẫu 15 → 150 phút' },
       { v: 'up', ten: 'Từ file của thầy cô', mo: 'Word, PDF, ảnh → trộn nhiều mã đề' }] },
-    { k: 'bai', ten: 'Soạn bài dạy', mo: 'Phiếu học · chuyên đề · giáo án', sub: [
-      { v: 'lt', ten: 'Lý thuyết + BTVN', mo: 'Phiếu học trên lớp và bài về nhà' },
-      { v: 'cd', ten: 'Chuyên đề', mo: 'Phân dạng, dễ → khó' },
+    { k: 'bai', ten: 'Soạn bài dạy', mo: 'G.A dạy thêm · đề cương · đề thi · sách', sub: [
+      { v: 'lt', ten: 'G.A dạy thêm', mo: 'Phiếu học trên lớp + BTVN' },
+      { v: 'cd', ten: 'Đề cương', mo: 'Kiến thức · bài tập · đề minh hoạ' },
+      { v: 'xuat', ten: 'Đề thi', mo: 'Ma trận đặc tả · mẫu 15 → 150 phút' },
       { v: 'ga', ten: 'Giáo án', mo: 'Kế hoạch bài dạy theo công văn' },
+      { v: 'sach', ten: 'Tạo sách', mo: 'Ebook · PDF · Word' },
       { href: '/cong-cu/', ten: 'Công cụ giảng ↗', mo: 'Bài giảng từng bước có hình động' }] },
     { k: 'lop', ten: 'Lớp học', mo: 'Học sinh · điểm · báo cáo', sub: [
       { v: 'lh', ten: 'Lớp học', mo: 'Chọn việc cần làm' },
@@ -103,7 +105,8 @@
     { k: 'tk', ten: 'Tài khoản', mo: 'Thông tin & banner', sub: [
       { v: 'gv', ten: 'Thông tin giáo viên', mo: 'Banner, ảnh, logo, lịch sử câu đã xuất' }] }
   ];
-  const nhomCua = v => (G.find(g => g.sub.some(s => s.v === v)) || G[0]);
+  let nhomChon = '';   // bản 311: mục Đề thi có ở cả Soạn đề và Soạn bài dạy → giữ nhóm vừa bấm
+  const nhomCua = v => { const c = G.find(g => g.k === nhomChon && g.sub.some(s => s.v === v)); return c || G.find(g => g.sub.some(s => s.v === v)) || G[0]; };
   const coMuc = s => s.href || (s.v === 'lh') || (VIEWS.includes(s.v) && (!s.admin || laThay()));
 
   /* trang "Lớp học" – 2 thẻ lớn, dễ hiểu */
@@ -130,6 +133,7 @@
   const nho = () => { try { return JSON.parse(localStorage.getItem(NHO) || '{}') || {}; } catch (e) { return {}; } };
   qn.addEventListener('click', e => {
     const b = e.target.closest('[data-g]'); if (!b) return;
+    nhomChon = b.dataset.g; setTimeout(capNhat, 0);
     const g = G.find(x => x.k === b.dataset.g), n = nho()[g.k];
     const v = (n && g.sub.some(s => s.v === n && coMuc(s))) ? n : g.sub.find(s => s.v && coMuc(s)).v;
     moView(v);
@@ -140,12 +144,11 @@
   ql.innerHTML = `<a href="/" target="_blank" rel="noopener" title="Về trang web toanthayphung.vn">${IC.web}Trang web</a><a href="/cong-cu/" target="_blank" rel="noopener" title="Công cụ giảng dạy: bài giảng từng bước có hình động">${IC.cc}Công cụ giảng</a>`;
   qn.after(ql);
   const brandB = $('.rail .brand b'); if (brandB && !brandB.querySelector('a')) brandB.innerHTML = `<a class="qhweb" href="/" target="_blank" rel="noopener" title="Về trang web">${brandB.innerHTML}</a>`;
-  const brandS = $('.rail .brand > span'); if (brandS) brandS.textContent = brandS.textContent.replace(/bản \d+/, 'bản 308');
 
   /* thanh mục con ở đầu trang */
   const qs = document.createElement('div'); qs.className = 'qhsub noprint'; qs.id = 'qhsub'; qs.setAttribute('role', 'tablist');
   const mob = $('#dtmob'); (mob ? mob.after(qs) : main.prepend(qs));
-  qs.addEventListener('click', e => { const b = e.target.closest('[data-qhv]'); if (b) { e.stopPropagation(); e.preventDefault(); moView(b.dataset.qhv); } });
+  qs.addEventListener('click', e => { const b = e.target.closest('[data-qhv]'); if (b) { e.stopPropagation(); e.preventDefault(); nhomChon = qs.dataset.g || nhomChon; moView(b.dataset.qhv); setTimeout(capNhat, 0); } });
 
   let dangXem = '';
   function capNhat() {
