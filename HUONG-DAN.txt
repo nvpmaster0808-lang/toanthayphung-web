@@ -1,3 +1,11 @@
+BẢN 312 (10/12/2026): APP GIÁO VIÊN – ĐỀ ONLINE: NÚT CHÉP LINK 1 CHẠM, HẾT LỖI CỬA SỔ TỰ ĐÓNG KHI BÔI ĐEN
+  1) Cửa sổ "ĐÃ TẠO ĐỀ ONLINE" (và mọi cửa sổ đề online): chỉ đóng khi bấm nút Đóng hoặc NHẤN + THẢ ở nền tối; bôi đen chữ rồi thả chuột ra ngoài
+     không còn làm cửa sổ biến mất.
+  2) Nút "📋 Sao chép link" (link làm bài) và "📋 Sao chép link quản lý" (nút vàng, rõ ràng): bấm 1 lần là chép, nút chuyển xanh "✓ Đã chép";
+     máy/trình duyệt chặn bộ nhớ tạm thì tự chép cách khác, cuối cùng mới hiện ô để chép tay.
+  3) Danh sách "Đề online đã tạo": mỗi đề có thêm 2 nút "📋 Chép" cạnh "Làm bài" và "Quản lý & kết quả" (cả ở mục Thông tin giáo viên).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 312 (10/12/2026): NGUỒN BTVN VIP22 LỚP 10 (ÔN TẬP HK1 B3) + VÁ LỖI CHƯƠNG TRƯỚC TRONG PHIẾU 5 MỨC
   1) Nguồn mới btvn/v10-4jYwxNhNPs2cGU6fUQov (đáp án btvn/d10-VuUszC3W0YSJrl2gFI2q): 803 câu – 220 bản nhân VIP22, 140 câu họ vá lỗi Vectơ, p1d 159, pool 81, p3r Vectơ 123, p3a 45, p3b 27, vl2 20.
   2) Máy chủ (AppsScript_BTVN.gs, tự cập nhật): ô vá lỗi riêng của em (Lần ≥ 100) chấm vào khoá "VIP22:I-1#109" → Phần 1 lấy bản nhân đúng câu Vectơ em sai

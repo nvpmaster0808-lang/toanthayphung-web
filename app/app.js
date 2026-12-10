@@ -2985,7 +2985,9 @@ function onlCss() {
 .onl-md label{display:block;font-weight:800;margin:10px 0 4px}.onl-md input{width:100%;box-sizing:border-box;padding:10px 12px;border:1.5px solid #c9b46a;border-radius:10px;font:600 14px "Be Vietnam Pro",sans-serif;background:#fff}
 .onl-md .r{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.onl-md .r .btn{flex:1;min-width:120px;justify-content:center}
 .onl-md .ls{margin-top:14px;border-top:1px dashed #d9c98f;padding-top:10px;font-size:13.5px}.onl-md .ls div{display:flex;gap:8px;justify-content:space-between;padding:5px 0;border-bottom:1px solid #f0e8cc}
-.onl-md .ls a{white-space:nowrap}.onl-md .x{display:block;margin:14px auto 0}
+.onl-md .ls a{white-space:nowrap}.onl-md .ls .lk{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;justify-content:flex-end}
+.onl-md .cpm{border:1.5px solid #C9A227;background:#fff8dc;color:#0E2452;border-radius:999px;padding:2px 9px;font:700 12px "Be Vietnam Pro",sans-serif;cursor:pointer;white-space:nowrap}
+.onl-md .cpm.dachep,.onl-md .btn.dachep{background:#1b7a3d!important;color:#fff!important;border-color:#1b7a3d!important}.onl-md .x{display:block;margin:14px auto 0}
 .onl-sel{width:auto!important;max-width:220px;flex:0 0 auto;padding:9px 10px;border:1.5px solid #c9b46a;border-radius:10px;font:700 14px "Be Vietnam Pro",sans-serif;background:#fffdf6;color:#0E2452}
 .onl-mx{border-collapse:collapse;width:100%;font-size:14px}.onl-mx th{background:#0E2452;color:#F1D27A;padding:6px 8px}.onl-mx td{border:1px solid #e6dcc2;padding:5px 6px;text-align:center;white-space:nowrap}
 .onl-mx td:first-child{text-align:left}.onl-mx input{width:58px!important;padding:6px!important;text-align:center}.onl-mx small{color:#8a7a45;margin-left:3px}
@@ -2996,14 +2998,33 @@ function onlCss() {
 function onlModal(html) {
   onlCss(); onlClose(); const ov = document.createElement('div'); ov.className = 'onl-ov'; ov.id = 'onlov';
   ov.innerHTML = `<div class="onl-md" role="dialog" aria-modal="true">${html}</div>`;
+  // bản 312: chỉ đóng khi NHẤN và THẢ đều ở nền tối, và không đang bôi đen chữ (trước đây bôi đen link rồi thả chuột ra ngoài là cửa sổ biến mất)
+  let nhanNen = false;
+  ov.addEventListener('pointerdown', e => { nhanNen = e.target === ov; }, true);
+  ov.addEventListener('click', e => { if (e.target !== ov) return; const sel = String((window.getSelection && window.getSelection()) || '');
+    if (!nhanNen || sel) { e.stopImmediatePropagation(); nhanNen = false; } }, true);
   ov.addEventListener('click', e => { if (e.target === ov || e.target.closest('[data-x]')) onlClose(); });
   document.body.appendChild(ov); return ov;
 }
 function onlClose() { const o = document.getElementById('onlov'); if (o) o.remove(); }
-function dsDaTaoHTML() {
+function dsDaTaoHTML() {          // bản 312: mỗi đề có nút 📋 chép nhanh link làm bài / link quản lý
   const a = DSONL(); if (!a.length) return '';
-  return `<div class="ls"><b>📋 Đề online đã tạo trên máy này</b>${a.slice(0, 30).map(x => `<div><span>${esc(x.t)} <small style="color:#888">(${esc(x.id)} · ${new Date(x.ts).toLocaleDateString('vi-VN')})</small></span><span><a href="/app/lam/#${esc(x.id)}" target="_blank" rel="noopener">Làm bài</a> · <a href="/app/lam/#${esc(x.id)}~${esc(x.k)}" target="_blank" rel="noopener">Quản lý & kết quả</a></span></div>`).join('')}</div>`;
+  const O = location.origin + '/app/lam/#';
+  return `<div class="ls"><b>📋 Đề online đã tạo trên máy này</b>${a.slice(0, 30).map(x => `<div><span>${esc(x.t)} <small style="color:#888">(${esc(x.id)} · ${new Date(x.ts).toLocaleDateString('vi-VN')})</small></span><span class="lk"><a href="/app/lam/#${esc(x.id)}" target="_blank" rel="noopener">Làm bài</a><button type="button" class="cpm" data-cp="${esc(O + x.id)}" title="Chép link làm bài (gửi học sinh)">📋 Chép</button><a href="/app/lam/#${esc(x.id)}~${esc(x.k)}" target="_blank" rel="noopener">Quản lý & kết quả</a><button type="button" class="cpm" data-cp="${esc(O + x.id + '~' + x.k)}" title="Chép link quản lý (thầy cô giữ riêng)">📋 Chép</button></span></div>`).join('')}</div>`;
 }
+/* bản 312: chép link 1 chạm – không cần bôi đen (bôi đen rồi thả chuột ra ngoài làm cửa sổ tự đóng) */
+async function onlChep(b, txt) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { }
+  if (!ok) { const t = document.createElement('textarea'); t.value = txt; t.setAttribute('readonly', ''); t.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    (b.closest('.onl-md') || document.body).appendChild(t); t.select(); try { ok = document.execCommand('copy'); } catch (e) { } t.remove(); }
+  if (!ok) { prompt('Sao chép link:', txt); return; }
+  if (!b.dataset.goc) b.dataset.goc = b.innerHTML;
+  b.innerHTML = '✓ Đã chép'; b.classList.add('dachep'); clearTimeout(b._t);
+  b._t = setTimeout(() => { b.innerHTML = b.dataset.goc; b.classList.remove('dachep'); }, 2000);
+  try { toast('✓ Đã chép link – dán vào Zalo / tin nhắn để gửi', 2500); } catch (e) { }
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (b && (b.closest('.onl-md') || b.closest('#onlgv'))) { e.preventDefault(); e.stopPropagation(); onlChep(b, b.dataset.cp); } }, true);
 /* ===== BẢN 152: ĐỀ ONLINE CHO GIÁO VIÊN – thời gian + ma trận cho Chuyên đề, Gmail nhận kết quả, chế độ đáp án, câu tương tự (thành viên) ===== */
 const ONL_TG = [15, 30, 45, 50, 90];
 const ONL_PHUT = { TN: [1, 1.5, 2.5, 3.5], DS: [4, 5, 6, 7], TLN: [2, 3, 4, 6], TL: [4, 6, 9, 12] };      // phút ước tính / câu theo mức độ
@@ -3152,14 +3173,13 @@ async function taoOnline(v) {
   const thu = gmailSoan({ to: gvm, su: `[Đề online] ${t} – mã ${j.id}`, body: `Đề online: ${t}\nSố câu: ${n}${tg ? ` · Thời gian: ${tg} phút` : ''}\nChế độ: ${che === 'giu' ? 'Kiểm tra (giữ đáp án đến khi mở)' : 'Luyện tập (hiện lời giải ngay)'}\n\n1) Link làm bài – gửi học sinh:\n${L1}\n\n2) Link QUẢN LÝ & KẾT QUẢ – thầy cô giữ riêng (bảng điểm, thống kê từng câu, mở đáp án, gửi đáp án cả lớp):\n${L2}\n\nTạo từ App Giáo viên Toán – toanthayphung.vn` });
   const ov2 = onlModal(`<h3>✅ ĐÃ TẠO ĐỀ ONLINE</h3><p class="s">${esc(t)} · ${n} câu${tg ? ` · ${tg} phút` : ''} · mã đề <b>${esc(j.id)}</b>${j.vip ? ' · 👑' : ''}<br>${j.lop && lopO ? `🏫 Đã giao cho lớp <b>${esc(lopO.ten)}</b> – học sinh vào bằng <b>mã học sinh</b> · <a href="/app/lop/#lop=${esc(j.lop)}" target="_blank" rel="noopener"><b>Xem bảng điểm lớp</b></a><br>` : ''}${che === 'giu' ? '🔒 Chế độ kiểm tra: đáp án đang giữ – mở ở link quản lý khi cả lớp làm xong.' : '📖 Chế độ luyện tập: nộp bài là có lời giải.'}</p>
     <label>1) Link làm bài – gửi cho học sinh (cả lớp dùng chung 1 link)</label><input readonly value="${esc(L1)}" onclick="this.select()">
-    <div class="r"><button class="btn gold" data-cp="${esc(L1)}">Sao chép link</button><button class="btn" data-sh="${esc(L1)}">Gửi qua Zalo…</button><a class="btn ghost" href="${esc(L1)}" target="_blank" rel="noopener">Mở thử</a></div>
+    <div class="r"><button class="btn gold" data-cp="${esc(L1)}">📋 Sao chép link</button><button class="btn" data-sh="${esc(L1)}">Gửi qua Zalo…</button><a class="btn ghost" href="${esc(L1)}" target="_blank" rel="noopener">Mở thử</a></div>
     <label>2) Link quản lý & kết quả – thầy cô giữ riêng</label><input readonly value="${esc(L2)}" onclick="this.select()">
-    <div class="r"><button class="btn ghost" data-cp="${esc(L2)}">Sao chép</button><a class="btn ghost" href="${esc(L2)}" target="_blank" rel="noopener">Mở trang quản lý</a><a class="btn gold" href="${esc(thu)}" target="_blank" rel="noopener">✉️ Lưu 2 link vào Gmail của tôi</a></div>
+    <div class="r"><button class="btn gold" data-cp="${esc(L2)}">📋 Sao chép link quản lý</button><a class="btn ghost" href="${esc(L2)}" target="_blank" rel="noopener">Mở trang quản lý</a><a class="btn gold" href="${esc(thu)}" target="_blank" rel="noopener">✉️ Lưu 2 link vào Gmail của tôi</a></div>
     <p class="s" style="margin-top:12px;text-align:left">Học sinh nhập Họ tên + Gmail rồi làm bài. Kết quả từng em hiện ngay ở link quản lý (tải được Excel). Ở đó thầy cô bấm <b>Mở đáp án</b> và <b>Gửi đáp án cho cả lớp</b> bằng Gmail của thầy cô. Nên bấm "Lưu 2 link vào Gmail của tôi" để mở lại đề ở bất kỳ máy nào.</p>
     ${dsDaTaoHTML()}<button class="btn x" data-x>Đóng</button>`);
   ov2.addEventListener('click', async e => {
-    const c = e.target.closest('[data-cp]'), s = e.target.closest('[data-sh]');
-    if (c) { try { await navigator.clipboard.writeText(c.dataset.cp); c.textContent = 'Đã chép ✓'; } catch (er) { prompt('Sao chép link:', c.dataset.cp); } }
+    const s = e.target.closest('[data-sh]');
     if (s) { const txt = `📝 ${t}\nCác con làm đề online tại link này (${j.lop ? 'nhập MÃ HỌC SINH thầy cô đã gửi' : 'nhập họ tên + Gmail'}, nộp bài là có điểm):\n${s.dataset.sh}`;
       try { if (navigator.share) { await navigator.share({ title: t, text: txt }); return; } } catch (er) { return; }
       try { await navigator.clipboard.writeText(txt); s.textContent = 'Đã chép tin nhắn ✓'; } catch (er) { prompt('Sao chép tin nhắn:', txt); } }
