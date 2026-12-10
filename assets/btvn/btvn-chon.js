@@ -39,7 +39,7 @@ function btChon5(items, kq, seedStr, opt) {
     E: { n1: 20, them: [], p2: [[9.5, 8], [10, 12]], on: [], p3: [[10, 10]], h3: [[8, 4], [9, 10], [10, 6, 1]] }
   }[band];
   // nguồn đời cũ (bản 147–152: kho · p1x · p3 · p3t) → quy về cùng khung: bài vừa học = p1d, cùng chương = pool, chương khác = p3r (ôn xoắn ốc)
-  var ch0 = {}, bai0 = {}; items.forEach(function (x) { if (x[10] === "vip") { ch0[x[8]] = 1; bai0[x[8] + "|" + x[9]] = 1; } });
+  var ch0 = {}, bai0 = {}; items.forEach(function (x) { if (x[10] === "vip" && String(x[4]).indexOf("#") < 0) { ch0[x[8]] = 1; bai0[x[8] + "|" + x[9]] = 1; } });   // bản 312: họ "slot#lần" (vá lỗi chương trước) không tính là chương đang học
   var all = items.map(function (x) {
     var lv = x[6], nh = x[11] || "", src = x[10], m = +x[12];
     if (src === "p1x") src = "p1d"; else if (src === "p3t") { src = "p3a"; nh = nh || "hk"; } else if (src === "kho") src = bai0[x[8] + "|" + x[9]] ? "p1d" : ch0[x[8]] ? "pool" : "p3r";
@@ -54,7 +54,7 @@ function btChon5(items, kq, seedStr, opt) {
     var c = ds.filter(function (x) { return !dung[x.id] && !mau[x.goc] && (!ok || ok(x)); }).sort(function (a, b) { return Math.abs(a.m - m) - Math.abs(b.m - m); });
     return c.length ? lay([c[0]]) : null;
   }
-  var chHoc = {}; all.forEach(function (x) { if (x.src === "vip") chHoc[x.ch] = 1; });
+  var chHoc = {}; all.forEach(function (x) { if (x.src === "vip" && String(x.cau).indexOf("#") < 0) chHoc[x.ch] = 1; });
   var nhan = {}; all.forEach(function (it) { if (it.src === "vip" && it.ban > 0) { var k = it.vip + ":" + it.cau; (nhan[k] = nhan[k] || []).push(it); } });
   Object.keys(nhan).forEach(function (k) { nhan[k] = tron(nhan[k]); });
   var RK = function (r) { if (!r) return 9; var bad = r.st === "bad" || r.st === "part"; if (bad && r.f !== "kc") return 0; if (r.f === "cb") return 1; if (bad) return 2; if (r.st === "none") return 3; return 9; };
@@ -91,7 +91,15 @@ function btChon5(items, kq, seedStr, opt) {
   /* ---------- PHẦN 2: cả chương đang học (không lấy câu Phần 3, không lấy câu chương khác) ---------- */
   var nguon2 = pool.concat(p1d).filter(function (x) { return !Object.keys(chHoc).length || chHoc[x.ch]; });
   var P2 = [];
-  KH.p2.forEach(function (t) { var g = { m: t[0], sao: !!t[2], ds: [] }; for (var q = 0; q < t[1]; q++) { var c = layMuc(nguon2, t[0], function (x) { return !x.hsg; }) || layMuc(nguon2, t[0]); if (c) g.ds.push(c); } if (g.ds.length) P2.push(g); });
+  /* bản 312: câu KHÓ của chương trước em làm sai (src "vl2", cột vip:cau = câu đề VIP tuần trước) → 1 câu cùng dạng vào Phần 2, thế chỗ câu cùng mức */
+  var vl2 = {}; all.forEach(function (x) { if (x.src === "vl2") { var k = x.vip + ":" + x.cau; (vl2[k] = vl2[k] || []).push(x); } });
+  var q2 = KH.p2.map(function (t) { return t[1]; }), vlG = KH.p2.map(function () { return []; });
+  if (band !== "E") tron(Object.keys(vl2).filter(function (k) { return RK(kq[k]) <= 2; })).slice(0, { A: 2, B: 3, C: 3, D: 4 }[band]).forEach(function (k) {
+    var c = lay(tron(vl2[k]), band === "A" ? function (x) { return x.m <= 9; } : null); if (!c) return;
+    var bi = -1; KH.p2.forEach(function (t, i) { if (!t[2] && q2[i] > 0 && (bi < 0 || Math.abs(t[0] - c.m) < Math.abs(KH.p2[bi][0] - c.m))) bi = i; });
+    if (bi < 0) return; q2[bi]--; vlG[bi].push(c);
+  });
+  KH.p2.forEach(function (t, i0) { var g = { m: t[0], sao: !!t[2], ds: vlG[i0].slice() }; for (var q = 0; q < q2[i0]; q++) { var c = layMuc(nguon2, t[0], function (x) { return !x.hsg; }) || layMuc(nguon2, t[0]); if (c) g.ds.push(c); } if (g.ds.length) P2.push(g); });
   /* ---------- PHẦN 3: A, B, C = ôn xoắn ốc chương trước (vừa sức + thử thách) · D, E = 3A câu điểm cao các chương + 3B HSG ---------- */
   var p3o = [], p3a = [], p3b = [], khac = function (x) { return !chHoc[x.ch]; };
   var nguon3 = tron(p3s.concat(pool, p1d).filter(function (x) { return !dung[x.id]; }));   // thiếu câu chương khác thì bù bằng câu cùng chương còn lại
