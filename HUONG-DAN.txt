@@ -1,3 +1,11 @@
+BẢN 324 (11/12/2026): ĐỀ CƯƠNG HK1 TOÁN 8 TH&THCS TÂN KHAI 2026-2027 – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 184 câu lớp 8 (64 câu gốc L8-000672 → L8-000735 + 120 bản nhân, 24 câu VD–VDC × 5 bản) vào kho mã hoá bank8; 16 hình đề vào hinh8;
+     dạng mới 8.15.15 "Chứng minh các tỉ số đoạn thẳng bằng nhau bằng định lí Thalès" và tiểu dạng 8.9.9.1 "GTLN, GTNN của phân thức có mẫu là tam thức bậc hai"; dem.json cập nhật; app.js?v=324.
+  2) Game Vạn Giới Toán Tiên: 49 mẫu lớp 8 (Chương I, II, IV) – phân tích nhân tử, rút gọn, tìm x, GTLN–GTNN, tối ưu diện tích, thang chữ A, bập bênh, đo chiều cao cây; mỗi mẫu bốc 1 trong các bản đã kiểm, lời giải 2 tầng ⟦Xem chi tiết⟧;
+     hình ở assets/vgtt/img/tk8/; NB→cảnh giới 3, TH→5, VD→8, VDC→10. VER 75, tro-choi.js?v=324.
+  3) Web: đề cương đăng mục ĐỀ CƯƠNG HK1 Toán 8 (PDF đề + dãn dòng) qua Sheet – không cần sửa code.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 323 (11/12/2026): PHÁT TRIỂN CÂU 49 ĐỀ MINH HỌA TN THPT 2024 (TỔ 12 – ĐỢT 11) – 30 CÂU VDC OXYZ – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 168 câu lớp 12 (28 câu gốc L12-005513 → L12-005540 + 140 bản nhân, mỗi câu 5 bản) vào kho mã hoá bank12_4;
      dạng mới 12.17.6 "Cực trị liên quan đến mặt cầu, khối nón, khối trụ trong Oxyz (VDC)" + 11 tiểu dạng 12.17.6.1–12.17.6.11, đưa 12.17.4.5 lên app; dem.json cập nhật; app.js?v=323.
