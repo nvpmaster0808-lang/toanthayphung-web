@@ -356,6 +356,7 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
   <section id="up" hidden>
    <h1>Dành riêng cho Thầy/cô</h1>
    <p class="sub">Thầy cô tải lên <b>bất kỳ file đề nào</b> – Word, PDF, ảnh chụp hay bản scan. App tự đọc, trộn thành nhiều mã đề và xuất <b>Word chuẩn</b> + <b>PDF chuẩn LaTeX</b> mang banner của thầy cô, hoặc biến thành <b>đề online</b> giao cho lớp.</p>
+   <p class="sub" style="margin-top:-4px;color:#C00000;font-weight:700">⚠ Chú ý: APP không tự giải đề của thầy cô – câu nào file chưa có đáp án, app báo đỏ để thầy cô chọn đáp án.</p>
    <div class="card noprint"><h2><span class="step">1</span>Tải file đề của thầy cô</h2>
     <label class="updrop" id="updrop"><input type="file" id="upfile" multiple accept=".docx,.doc,.pdf,.rtf,.odt,.ppt,.pptx,.odp,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><b>📄 Bấm để chọn file đề – loại nào cũng được</b><span>Word, PDF, ảnh chụp / scan (chọn nhiều ảnh cùng lúc), PowerPoint… · hoặc kéo thả vào đây</span></label>
     <p class="hint" style="margin:8px 0 0">App tự đọc câu hỏi, công thức, hình vẽ, đáp án và lời giải → thầy cô trộn đề, xuất <b>Word chuẩn</b> và <b>PDF chuẩn LaTeX</b>. Câu nào file chưa có đáp án, app báo đỏ để thầy cô chọn nhanh.</p>
@@ -617,7 +618,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$
 <script src="dung-thu.js?v=238" defer></script><script src="/assets/quay-lai.js?v=147" defer></script>
 <script src="app.js?v=314" defer></script>
 <script src="giao-an-san.js?v=238" defer></script>
-<script src="quy-hoach.js?v=311" defer></script>
+<script src="quy-hoach.js?v=315" defer></script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){});</script>
 </body>
 </html>

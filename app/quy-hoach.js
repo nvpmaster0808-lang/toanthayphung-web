@@ -87,7 +87,7 @@
   const G = [
     { k: 'de', ten: 'Soạn đề', mo: 'Đề thi theo ma trận · đề của thầy cô', sub: [
       { v: 'xuat', ten: 'Đề thi từ kho app', mo: 'Ma trận đặc tả CV 7991 · mẫu 15 → 150 phút' },
-      { v: 'up', ten: 'Từ file của thầy cô', mo: 'Word, PDF, ảnh → trộn nhiều mã đề' }] },
+      { v: 'up', ten: 'Trộn đề từ file thầy cô gửi lên', mo: 'Chú ý: APP không tự giải đề của thầy cô.' }] },
     { k: 'bai', ten: 'Soạn bài dạy', mo: 'G.A dạy thêm · đề cương · đề thi · sách', sub: [
       { v: 'lt', ten: 'G.A dạy thêm', mo: 'Phiếu học trên lớp + BTVN' },
       { v: 'cd', ten: 'Đề cương', mo: 'Kiến thức · bài tập · đề minh hoạ' },

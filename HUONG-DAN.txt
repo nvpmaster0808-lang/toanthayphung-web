@@ -1,3 +1,8 @@
+BẢN 315 (10/12/2026): APP GIÁO VIÊN – ĐỔI TÊN MỤC "TỪ FILE CỦA THẦY CÔ"
+  Thanh mục con Soạn đề: "Trộn đề từ file thầy cô gửi lên" – dòng phụ "Chú ý: APP không tự giải đề của thầy cô."; đầu trang Dành riêng cho Thầy/cô
+  thêm dòng đỏ nhắc app không tự giải đề (câu file chưa có đáp án app báo đỏ để thầy cô chọn).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 314 (10/12/2026): APP GIÁO VIÊN – "DÀNH RIÊNG CHO THẦY/CÔ": AI ĐỌC FILE ĐỀ NHANH GẤP NHIỀU LẦN
   1) Máy chủ (AppsScript_DungThuApp.gs, tự cập nhật): khi chép trang đề, tắt chế độ "suy nghĩ" của Gemini (Gemini 2.5: thinkingBudget 0;
      Gemini 3+: thinkingLevel minimal → low → bỏ, tự lùi nếu mẫu không nhận) – chép đề không cần suy luận, mỗi trang nhanh gấp 3–5 lần.
