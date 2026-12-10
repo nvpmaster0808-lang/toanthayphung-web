@@ -348,23 +348,10 @@ table.dtt input{width:100%;min-height:36px;font-size:14px;text-align:left}
   <!-- DÀNH RIÊNG CHO THẦY/CÔ (bản 301) -->
   <section id="up" hidden>
    <h1>Dành riêng cho Thầy/cô</h1>
-   <p class="sub">Thầy cô tải lên file Word đề của mình – <b>công thức dạng nào cũng được</b> (MathType, Equation hay lẫn cả hai). App tự chuyển mọi công thức sang chuẩn LaTeX, tách câu, nhận đáp án, rồi trộn thành nhiều mã đề và xuất <b>PDF chuẩn LaTeX</b> (kèm Word sửa được). Mọi việc chạy ngay trên máy thầy cô.</p>
-   <div class="card noprint"><h2><span class="step">1</span>Tải file Word đề của thầy cô</h2>
-    <label class="updrop" id="updrop"><input type="file" id="upfile" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><b>📄 Bấm để chọn file Word (.docx)</b><span>hoặc kéo thả file vào đây</span></label>
-    <details class="uphd"><summary>File thế nào thì app đọc chuẩn nhất? (bấm để xem)</summary>
-     <ul>
-      <li><b>Công thức:</b> MathType, Equation của Word hay lẫn cả hai đều được – app tự chuyển hết sang chuẩn LaTeX, thầy cô <b>không phải</b> Convert Equations.</li>
-      <li><b>Mỗi câu</b> bắt đầu bằng <b>"Câu 1."</b>, <b>"Câu 2:"</b>… (tự luận có thể ghi "Bài 1."). Đánh số tự động của Word cũng được.</li>
-      <li><b>Chia phần</b> (nếu có): "PHẦN I. …", "PHẦN II. … đúng sai", "PHẦN III. … trả lời ngắn", "PHẦN IV. Tự luận" hoặc "I. TRẮC NGHIỆM", "II. TỰ LUẬN".</li>
-      <li><b>Trắc nghiệm:</b> 4 phương án <b>A. B. C. D.</b> (cùng dòng cách nhau bằng Tab, hoặc mỗi phương án một dòng, hoặc trong bảng).</li>
-      <li><b>Đáp án đúng</b> – một trong các cách: <b>gạch chân</b> / <b>tô đỏ</b> / tô nền phương án đúng; dòng <b>"Chọn B"</b> hoặc <b>"Đáp án: B"</b>; hoặc <b>bảng đáp án</b> cuối file.</li>
-      <li><b>Đúng sai:</b> 4 ý <b>a) b) c) d)</b>; đáp án ghi "a) Đúng", "b) Sai"… hoặc "Đáp án: ĐSĐS". <b>Trả lời ngắn:</b> dòng "Đáp án: 2,5".</li>
-      <li><b>Lời giải</b> (nếu có) đặt sau dòng <b>"Lời giải"</b>, hoặc ở phần "HƯỚNG DẪN GIẢI" cuối file – app tự ghép vào đúng câu.</li>
-      <li><b>Hình vẽ:</b> ảnh PNG/JPG giữ nguyên. Hình vẽ bằng công cụ vẽ của Word (shape) hoặc ảnh WMF/EMF đời cũ app chưa hiển thị được – thầy cô chụp lại thành ảnh nhé.</li>
-      <li>File .doc đời cũ: mở bằng Word → Lưu thành → Word Document (.docx).</li>
-     </ul>
-     <p class="hint" style="margin:6px 0 0">Câu nào app chưa nhận ra đáp án sẽ <b style="color:#C00000">báo đỏ</b> để thầy cô chọn lại ngay trên màn hình – không âm thầm trộn sai.</p>
-    </details>
+   <p class="sub">Thầy cô tải lên <b>bất kỳ file đề nào</b> – Word, PDF, ảnh chụp hay bản scan. App tự đọc, trộn thành nhiều mã đề và xuất <b>Word chuẩn</b> + <b>PDF chuẩn LaTeX</b> mang banner của thầy cô, hoặc biến thành <b>đề online</b> giao cho lớp.</p>
+   <div class="card noprint"><h2><span class="step">1</span>Tải file đề của thầy cô</h2>
+    <label class="updrop" id="updrop"><input type="file" id="upfile" multiple accept=".docx,.doc,.pdf,.rtf,.odt,.ppt,.pptx,.odp,image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden><b>📄 Bấm để chọn file đề – loại nào cũng được</b><span>Word, PDF, ảnh chụp / scan (chọn nhiều ảnh cùng lúc), PowerPoint… · hoặc kéo thả vào đây</span></label>
+    <p class="hint" style="margin:8px 0 0">App tự đọc câu hỏi, công thức, hình vẽ, đáp án và lời giải → thầy cô trộn đề, xuất <b>Word chuẩn</b> và <b>PDF chuẩn LaTeX</b>. Câu nào file chưa có đáp án, app báo đỏ để thầy cô chọn nhanh.</p>
     <p id="upstat" class="hint" style="margin:10px 0 0"></p>
     <p id="upguinote" class="hint" style="margin:4px 0 0"></p>
    </div>
@@ -583,7 +570,7 @@ window.MathJax={tex:{inlineMath:[['$','$'],['\\(','\\)']],displayMath:[['$$','$$
 <script src="omml.js?v=126" defer></script>
 <script src="doc-up.js?v=301" defer></script>
 <script src="dung-thu.js?v=238" defer></script><script src="/assets/quay-lai.js?v=147" defer></script>
-<script src="app.js?v=305" defer></script>
+<script src="app.js?v=306" defer></script>
 <script src="giao-an-san.js?v=238" defer></script>
 <script src="tro-giang.js?v=256" defer></script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js",{scope:"/app/"}).catch(function(){});</script>

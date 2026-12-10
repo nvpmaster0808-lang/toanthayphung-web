@@ -231,6 +231,7 @@ function doPost(e) {
         : d.a === "tl_ds" ? tlDs_(d) : d.a === "tl_luu" ? tlLuu_(d) : d.a === "tl_lay" ? tlLay_(d) : d.a === "tl_xoa" ? tlXoa_(d) : d.a === "tl_ten" ? tlTen_(d)
         : d.a === "gvu_gui" ? gvuGui_(d) : d.a === "gvu_ds" ? gvuDs_(d) : d.a === "gvu_lay" ? gvuLay_(d) : d.a === "gvu_tt" ? gvuTt_(d)
         : /^lp_/.test(String(d.a)) ? lpLenh_(d)
+        : d.a === "ai_doc" ? aiDoc_(d) : d.a === "chuyen_pdf" ? chuyenPdf_(d)
         : d.a === "ai_giai" ? aiGiai_(d) : d.a === "gv_dk" ? gvDangKy_(d) : d.a === "gv_tt" ? gvTt_(d) : d.a === "gv_dung" ? gvDung_(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
     }
   } catch (err) { out = { ok: false, loi: String(err && err.message || err) }; }
@@ -1723,4 +1724,85 @@ function lpLenh_(d) {
   const f = { lp_ds: lpDs_, lp_luu: lpLuu_, lp_xoa: lpXoa_, lp_gan: lpGan_, lp_bc: lpBc_, lp_cholai: lpChoLai_, lp_thu_kh: lpThuKh_, lp_thu_cd: lpThuCd_,
     lp_gui: lpGui_, lp_thu_on: lpThuOn_, lp_thu: lpThuLay_, lp_thu_xong: lpThuXong_ }[String(d.a)];
   return f ? f(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
+}
+
+/* =====================================================================
+   BẢN 306 – ĐỌC ĐỀ BẤT KỲ (ảnh chụp, PDF, Word không chuẩn…) BẰNG GEMINI → câu hỏi có cấu trúc cho thẻ "Dành riêng cho Thầy/cô"
+   • App gửi TỪNG TRANG (ảnh JPEG) + ngữ cảnh trang trước; Gemini trả JSON: câu hỏi (LaTeX $…$), phương án, đáp án có sẵn trong đề,
+     lời giải, khung hình vẽ (toạ độ 0–1000) để app cắt hình đúng chỗ.
+   • Thành viên App (kể cả dùng thử 1 tuần); mỗi Gmail tối đa AIDOC_NGAY trang / ngày (admin không giới hạn).
+   • chuyen_pdf: file .doc/.rtf/.odt/.ppt/.pptx… → Google Drive đổi sang PDF (xong xoá file tạm) để app đọc tiếp như PDF.
+   ===================================================================== */
+const AIDOC_NGAY = 120;
+function aiDocNhac_(d) {
+  let nc = {}; try { nc = JSON.parse(String(d.nc || "{}")) || {}; } catch (e) { }
+  return [
+    "Bạn là chuyên gia số hoá đề thi / tài liệu Toán Việt Nam (lớp 6–12). Ảnh là TRANG " + (Number(d.trang) || 1) + "/" + (Number(d.tong) || 1) + " của một tài liệu.",
+    nc.khu ? "Ngữ cảnh trang trước: đang ở " + (nc.khu === "lg" ? "phần LỜI GIẢI / HƯỚNG DẪN GIẢI" : "phần ĐỀ BÀI") + (nc.phan ? ", phần " + nc.phan : "") + (nc.so ? ", câu cuối là câu " + nc.so : "") + "." : "",
+    "Nhiệm vụ: chép lại CHÍNH XÁC, ĐẦY ĐỦ từng câu hỏi trên trang (không tóm tắt, không sửa số liệu, không bỏ chữ). Bỏ qua tiêu đề trang, chân trang, số trang, logo, hình mờ, quảng cáo, thông tin người soạn (GV, FB, GVSB, GVPB…).",
+    "Công thức toán viết bằng LaTeX đặt trong $…$ (ví dụ $\\dfrac{1}{2}$, $\\sqrt{x}$, $x^2$, $\\vec{u}$, $\\left(\\dfrac{a}{b}\\right)$). Dùng \\dfrac cho phân số. Bảng (kể cả bảng biến thiên đơn giản) viết bằng $\\begin{array}…\\end{array}$; bảng phức tạp coi như hình vẽ. Không dùng Markdown, không dùng **.",
+    "Mỗi câu: \"phan\" = I/II/III/IV theo đề (đề TN THPT: I trắc nghiệm, II đúng sai, III trả lời ngắn, IV tự luận; đề không chia phần thì để \"\"), \"so\" = số thứ tự câu ghi trong đề (số nguyên),",
+    "\"loai\": TN (4 phương án A,B,C,D) | DS (4 ý a,b,c,d chọn Đúng/Sai) | TLN (trả lời ngắn bằng 1 số) | TL (tự luận / bài nhiều ý),",
+    "\"nd\" = đề bài (không gồm chữ \"Câu 1.\"), \"op\" = mảng 4 phương án (TN) hoặc 4 ý a–d (DS), KHÔNG kèm \"A.\" \"a)\" ở đầu; tự luận nhiều ý a), b) thì để cả trong nd.",
+    "\"da\" = đáp án CHỈ KHI tài liệu có ghi (phương án gạch chân / tô màu / in đậm khác thường, dòng \"Chọn B\", \"Đáp án: …\", bảng đáp án): TN = một chữ A–D; DS = 4 ký tự Đ/S theo a,b,c,d (ví dụ \"ĐSĐS\"); TLN = số (dấu phẩy thập phân). Tài liệu không ghi thì để \"\" – TUYỆT ĐỐI không tự giải để điền.",
+    "\"lg\" = lời giải / hướng dẫn giải nếu có ngay trên trang (giữ nguyên các bước, mỗi bước 1 dòng, bỏ dòng \"Chọn B\"). \"md\" = mức độ nếu đề ghi (NB/TH/VD/VDC) không thì \"\".",
+    "\"hinh\" = các khung hình vẽ / đồ thị / bảng biến thiên phức tạp thuộc đề bài của câu, dạng [ymin, xmin, ymax, xmax] theo thang 0–1000 của ảnh, khung bao TRỌN hình và nhãn chữ của hình nhưng không lấn sang chữ của đề; \"hinh_lg\" = khung hình nằm trong lời giải.",
+    "Nếu đầu trang là PHẦN TIẾP của một câu ở trang trước (không có chữ \"Câu …\" mở đầu) thì đưa phần đó thành 1 phần tử có \"tiep\": true (so để null).",
+    "Nếu trang thuộc phần HƯỚNG DẪN GIẢI / ĐÁP ÁN riêng cuối tài liệu (câu được nhắc lại kèm lời giải) thì KHÔNG đưa vào \"cau\" mà đưa vào \"loi_giai\": [{\"phan\",\"so\",\"da\",\"lg\",\"hinh_lg\"}]. Bảng đáp án dạng lưới thì đưa vào \"bang_da\": [{\"phan\",\"so\",\"da\"}].",
+    "Trả về DUY NHẤT JSON: {\"tieu_de\": \"tên đề nếu thấy ở trang này\", \"lop\": \"số lớp nếu thấy\", \"cau\": [...], \"loi_giai\": [...], \"bang_da\": [...], \"khu_cuoi\": \"de\" hoặc \"lg\" (trang kết thúc ở phần nào), \"phan_cuoi\": \"…\"}."
+  ].filter(Boolean).join("\n");
+}
+function aiDoc_(d) {
+  const g = gmail_(d.email);
+  if (!tvPhien_(g, d.tk, d.may)) return { ok: false, het: true, loi: "Đọc file ảnh / PDF bằng AI dành cho thành viên App (kể cả dùng thử 1 tuần) – thầy cô đăng nhập hoặc bấm Đăng ký để dùng thử nhé." };
+  const key = aiKhoa_(); if (!key) return { ok: false, loi: "Máy chủ chưa gắn khoá Gemini." };
+  const anh = String(d.anh || "").replace(/^data:image\/[\w+.-]+;base64,/, "");
+  if (anh.length < 500) return { ok: false, loi: "Trang trống." }; if (anh.length > 9e6) return { ok: false, loi: "Trang quá lớn." };
+  const c = CacheService.getScriptCache(), kn = "aidoc_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd") + "_" + g, dem = Number(c.get(kn) || 0);
+  if (g !== ADMIN_GM && dem >= AIDOC_NGAY) return { ok: false, loi: "Hôm nay tài khoản này đã đọc " + AIDOC_NGAY + " trang bằng AI – mai thầy cô dùng tiếp nhé." };
+  const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: aiDocNhac_(d) }, { inline_data: { mime_type: /^iVBOR/.test(anh) ? "image/png" : "image/jpeg", data: anh } }] }],
+    generationConfig: { temperature: 0.1, responseMimeType: "application/json", maxOutputTokens: 32768 } });
+  let loiCuoi = "", ds = aiMau_(key);
+  for (let lan = 0; lan < 2; lan++) {
+    for (const m of ds) {
+      let r; try { r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, payload: body, muteHttpExceptions: true }); }
+      catch (e) { loiCuoi = String(e.message || e); continue; }
+      const code = r.getResponseCode(), txt = r.getContentText();
+      if (code === 200) {
+        let s = ""; try { const j = JSON.parse(txt); s = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join(""); } catch (e) { }
+        s = s.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
+        let o = null; try { o = JSON.parse(s); } catch (e) { const k = s.indexOf("{"), k2 = s.lastIndexOf("}"); if (k >= 0 && k2 > k) try { o = JSON.parse(s.slice(k, k2 + 1)); } catch (er) { } }
+        if (!o) { loiCuoi = "AI trả về chưa đúng dạng"; continue; }
+        c.put(kn, String(dem + 1), 86400);
+        if (Number(d.trang) === 1) try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "AI đọc file đề", chu_(String(d.ten || ""), 150) + " (" + (Number(d.tong) || 1) + " trang)", "Dành riêng cho Thầy/cô", "web"]); } catch (e) { }
+        return { ok: true, mau: m, kq: o, con: g === ADMIN_GM ? null : AIDOC_NGAY - dem - 1 };
+      }
+      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; Utilities.sleep(4000); continue; }
+      if (code === 401 || code === 403) { loiCuoi = "Khoá Gemini chưa dùng được (mã " + code + ")"; if (/API_KEY_INVALID|PERMISSION_DENIED|SERVICE_DISABLED/.test(txt)) break; continue; }
+      loiCuoi = "Mẫu " + m + " lỗi " + code + ": " + txt.slice(0, 160);
+    }
+    ds = aiMau_(key, true);
+  }
+  return { ok: false, loi: /429/.test(loiCuoi) ? "AI đang quá nhiều người dùng – thầy cô đợi 1 phút rồi bấm đọc lại nhé." : "Chưa đọc được trang này. " + loiCuoi };
+}
+/* .doc / .rtf / .odt / .ppt / .pptx / .odp … → PDF qua Google Drive (file tạm, xoá ngay) */
+function chuyenPdf_(d) {
+  const g = gmail_(d.email); if (!tvPhien_(g, d.tk, d.may)) return { ok: false, het: true, loi: "Tính năng dành cho thành viên App (kể cả dùng thử)." };
+  const b64 = String(d.f || ""); if (b64.length < 100 || b64.length > 28e6) return { ok: false, loi: "File trống hoặc quá lớn (tối đa ~20 MB)." };
+  const ten = String(d.ten || "file").slice(0, 120), duoi = (ten.match(/\.(\w{2,5})$/) || ["", ""])[1].toLowerCase();
+  const goc = { doc: "application/msword", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", rtf: "application/rtf", odt: "application/vnd.oasis.opendocument.text", txt: "text/plain",
+    ppt: "application/vnd.ms-powerpoint", pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation", odp: "application/vnd.oasis.opendocument.presentation" }[duoi];
+  if (!goc) return { ok: false, loi: "Chưa hỗ trợ đổi file ." + duoi + " – thầy cô lưu thành PDF rồi tải lên nhé." };
+  const dich = /^(ppt|pptx|odp)$/.test(duoi) ? "application/vnd.google-apps.presentation" : "application/vnd.google-apps.document";
+  const tok = ScriptApp.getOAuthToken(), bd = "tp" + Date.now();
+  const payload = Utilities.newBlob("--" + bd + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify({ name: "tam_" + ten, mimeType: dich }) + "\r\n--" + bd + "\r\nContent-Type: " + goc + "\r\n\r\n").getBytes()
+    .concat(Utilities.base64Decode(b64)).concat(Utilities.newBlob("\r\n--" + bd + "--").getBytes());
+  const up = UrlFetchApp.fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id", { method: "post", contentType: "multipart/related; boundary=" + bd, payload, headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true });
+  if (up.getResponseCode() >= 300) return { ok: false, loi: "Google Drive chưa đổi được file này (" + up.getResponseCode() + ") – thầy cô mở file và lưu thành PDF rồi tải lên nhé.", ct: up.getContentText().slice(0, 200) };
+  const id = JSON.parse(up.getContentText()).id;
+  try {
+    const ex = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + id + "/export?mimeType=application/pdf", { headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true });
+    if (ex.getResponseCode() >= 300) return { ok: false, loi: "Chưa xuất được PDF (" + ex.getResponseCode() + ")." };
+    return { ok: true, pdf: Utilities.base64Encode(ex.getContent()) };
+  } finally { try { UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + id, { method: "delete", headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true }); } catch (e) { } }
 }

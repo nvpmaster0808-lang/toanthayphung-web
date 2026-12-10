@@ -3135,7 +3135,7 @@ function upVe() {
   const S = upSum(), st = UP.st || {};
   $('#upkq').hidden = !UP.qs.length; $('#uptron').hidden = !UP.qs.length;
   if (!UP.qs.length) return;
-  $('#upsum').innerHTML = `<b>${UP.qs.length} câu</b> – ${S.txt}.` + ` Công thức: ${st.mt || 0} MathType + ${st.om || 0} Equation đã chuyển chuẩn LaTeX` + (st.mtBad ? `, <b style="color:#C00000">${st.mtBad} công thức chưa đọc được</b> (giữ ảnh)` : '') + `. Hình: ${st.img || 0}` + (st.imgBad ? `, <b style="color:#C00000">${st.imgBad} hình dạng WMF/EMF chưa hiển thị được</b>` : '') + '.'
+  $('#upsum').innerHTML = `<b>${UP.qs.length} câu</b> – ${S.txt}.` + (!UP.st ? ` Công thức chuẩn LaTeX · hình vẽ: ${UP.qs.reduce((a, q) => a + ((q.nd + q.op.join() + q.lg).match(/⟦H:/g) || []).length, 0)}.` : ` Công thức: ${st.mt || 0} MathType + ${st.om || 0} Equation đã chuyển chuẩn LaTeX` + (st.mtBad ? `, <b style="color:#C00000">${st.mtBad} công thức chưa đọc được</b> (giữ ảnh)` : '') + `. Hình: ${st.img || 0}` + (st.imgBad ? `, <b style="color:#C00000">${st.imgBad} hình dạng WMF/EMF chưa hiển thị được</b>` : '') + '.')
     + (S.thieu ? `<br><b style="color:#C00000">⚠ ${S.thieu} câu chưa có đáp án</b> – thầy cô chọn giúp ở danh sách dưới (câu thiếu đáp án vẫn trộn được, bảng đáp án để trống).` : '<br><b style="color:#1B7F3B">✓ Mọi câu đã có đáp án.</b>')
     + (UP.warnDoc.length ? '<br>' + UP.warnDoc.map(esc).join('<br>') : '');
   $('#uplist').innerHTML = UP.qs.map((q, i) => {
@@ -3153,7 +3153,7 @@ function upVe() {
 }
 async function upDoc(file) {
   if (!file) return;
-  if (!/\.docx$/i.test(file.name)) { toast(/\.doc$/i.test(file.name) ? 'File .doc đời cũ: thầy cô mở bằng Word → Lưu thành (Save As) → Word Document (.docx) rồi tải lên nhé.' : 'Thầy cô chọn file Word (.docx) nhé.', 8000); return; }
+  if (!/\.docx$/i.test(file.name)) return 0;
   if (file.size > 30 * 1048576) { toast('File quá lớn (trên 30 MB) – thầy cô tách đề ra file nhỏ hơn nhé.'); return; }
   $('#upstat').innerHTML = '<span class="busy"></span> Đang đọc file Word, chuyển công thức sang chuẩn LaTeX…';
   try {
@@ -3167,12 +3167,130 @@ async function upDoc(file) {
     UP.hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', ab))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
     UP.ten = (r.title || file.name.replace(/\.docx$/i, '')).trim(); UP.lop = r.lop || UP.lop || '';
     $('#upten').value = UP.ten; if (UP.lop) $('#uplop').value = UP.lop;
-    if (!UP.qs.length) { $('#upstat').innerHTML = '<b style="color:#C00000">App chưa tìm thấy câu hỏi nào.</b> Thầy cô kiểm tra mỗi câu bắt đầu bằng "Câu 1.", "Câu 2."… (hoặc "Bài 1.") nhé.'; upVe(); return; }
-    $('#upstat').innerHTML = `✓ Đã đọc xong <b>${esc(file.name)}</b>.`;
+    if (!UP.qs.length) { $('#upstat').innerHTML = '<span class="busy"></span> File Word trình bày khác chuẩn – app chuyển sang đọc bằng AI…'; return 0; }   // bản 306: tự chuyển sang AI
+    $('#upstat').innerHTML = `✓ Đã đọc xong <b>${esc(file.name)}</b> – <b>${UP.qs.length}</b> câu. <a href="#" id="upaila" title="Nếu app tách câu, nhận đáp án chưa đúng">App đọc chưa đúng? Đọc lại bằng AI</a>`;
+    const ai = $('#upaila'); if (ai) ai.onclick = ev => { ev.preventDefault(); upDocAI([file]); };
     upVe(); upGui();
     window.DUNGTHU && window.DUNGTHU.used('Tạo đề trộn từ file Word: ' + file.name);
     $('#upkq').scrollIntoView({ behavior: 'smooth' });
-  } catch (e) { console.error(e); $('#upstat').innerHTML = '<b style="color:#C00000">Chưa đọc được file:</b> ' + esc(e.message || e); }
+    return UP.qs.length;
+  } catch (e) { console.error(e); $('#upstat').innerHTML = '<span class="busy"></span> App chưa đọc trực tiếp được file Word này – chuyển sang đọc bằng AI…'; return 0; }
+}
+/* ===== BẢN 306: THẦY CÔ TẢI FILE BẤT KỲ – Word (mọi kiểu trình bày), PDF, ảnh chụp/scan (nhiều ảnh), .doc/.rtf/.odt/.pptx…
+   Word .docx: đọc thẳng (công thức MathType/Equation chính xác 100%); không nhận ra câu nào → tự chuyển sang AI.
+   Còn lại: tách từng trang thành ảnh → máy chủ nhờ Gemini đọc (câu hỏi LaTeX, phương án, đáp án có sẵn, lời giải, khung hình)
+   → app cắt hình vẽ đúng chỗ → cùng định dạng với đề Word → trộn đề, xuất Word chuẩn + PDF chuẩn LaTeX như cũ. ===== */
+const upDuoi = n => (String(n || '').match(/\.(\w{1,5})$/) || ['', ''])[1].toLowerCase();
+const UP_ANH = /^(png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/;
+async function upChonFile(list) {
+  const files = [...(list || [])].filter(Boolean); if (!files.length) return;
+  if (files.length === 1 && upDuoi(files[0].name) === 'docx') { const n = await upDoc(files[0]); if (n) return; }
+  await upDocAI(files);
+}
+let PDFJS = null;
+function upPdfLib() {
+  if (!PDFJS) PDFJS = import('/pdf-api/lib/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = '/pdf-api/lib/pdf.worker.min.mjs'; return m; })
+    .catch(() => import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs').then(m => { m.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs'; return m; }));
+  return PDFJS;
+}
+function upCanvas(src, w, h, maxL) { const s = Math.min(1, maxL / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * s); c.height = Math.round(h * s);
+  const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(src, 0, 0, c.width, c.height); return c; }
+async function upAnhFile(f) {
+  try { const bm = await createImageBitmap(f); return upCanvas(bm, bm.width, bm.height, 2000); }
+  catch (e) { return await new Promise((res, rej) => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { URL.revokeObjectURL(u); res(upCanvas(im, im.naturalWidth, im.naturalHeight, 2000)); };
+    im.onerror = () => { URL.revokeObjectURL(u); rej(new Error(`Trình duyệt chưa mở được ảnh ${f.name} (ảnh HEIC của iPhone: thầy cô chụp màn hình ảnh đó hoặc gửi ảnh JPG nhé).`)); }; im.src = u; }); }
+}
+async function upPdfTrang(ab, stt) {
+  const L = await upPdfLib(), doc = await L.getDocument({ data: ab, isEvalSupported: false }).promise, out = [];
+  if (doc.numPages > 40) throw new Error('File PDF quá 40 trang – thầy cô tách đề ra file nhỏ hơn nhé.');
+  for (let i = 1; i <= doc.numPages; i++) {
+    stt(`Đang tách trang ${i}/${doc.numPages}…`);
+    const p = await doc.getPage(i), v0 = p.getViewport({ scale: 1 }), sc = Math.min(2.4, 1700 / Math.max(v0.width, v0.height)), vp = p.getViewport({ scale: sc });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+    await p.render({ canvasContext: x, viewport: vp }).promise; out.push(c);
+  }
+  return out;
+}
+function upCat(cv, b) {                                       // cắt hình theo khung [ymin,xmin,ymax,xmax] thang 0–1000 → base64 PNG
+  if (!Array.isArray(b) || b.length !== 4) return '';
+  let [y0, x0, y1, x1] = b.map(Number); if ([y0, x0, y1, x1].some(v => isNaN(v))) return ''; if (y1 < y0) [y0, y1] = [y1, y0]; if (x1 < x0) [x0, x1] = [x1, x0];
+  const W = cv.width, H = cv.height, pd = 8;
+  const X = Math.max(0, Math.floor(x0 / 1000 * W) - pd), Y = Math.max(0, Math.floor(y0 / 1000 * H) - pd), X2 = Math.min(W, Math.ceil(x1 / 1000 * W) + pd), Y2 = Math.min(H, Math.ceil(y1 / 1000 * H) + pd);
+  if (X2 - X < 24 || Y2 - Y < 24) return '';
+  const c = document.createElement('canvas'); c.width = X2 - X; c.height = Y2 - Y; c.getContext('2d').drawImage(cv, X, Y, c.width, c.height, 0, 0, c.width, c.height);
+  return c.toDataURL('image/png').split(',')[1];
+}
+async function upDocAI(files) {
+  const st = h => { $('#upstat').innerHTML = h; };
+  if (!tlTk()) { st('<b style="color:#C00000">Đọc file ảnh / PDF bằng AI dành cho tài khoản thành viên.</b> Thầy cô bấm <b>Đăng nhập</b> (hoặc <b>Đăng ký</b> để được dùng thử 1 tuần miễn phí) rồi tải file lên lại nhé.'); return; }
+  try {
+    const trang = [];
+    for (const f of files) {
+      const d = upDuoi(f.name);
+      if (UP_ANH.test(d) || /^image\//.test(f.type)) { st(`<span class="busy"></span> Đang mở ảnh ${esc(f.name)}…`); trang.push(await upAnhFile(f)); continue; }
+      let ab = await f.arrayBuffer();
+      if (d !== 'pdf') {
+        if (ab.byteLength > 20 * 1048576) throw new Error(`File ${f.name} quá lớn (trên 20 MB).`);
+        st(`<span class="busy"></span> Đang chuyển ${esc(f.name)} sang PDF…`);
+        const j = await upPost({ a: 'chuyen_pdf', ten: f.name, f: upB64(new Uint8Array(ab)) });
+        if (!j || !j.ok) throw new Error((j && j.loi) || 'Chưa chuyển được file sang PDF.');
+        ab = Uint8Array.from(atob(j.pdf), ch => ch.charCodeAt(0)).buffer;
+      }
+      trang.push(...await upPdfTrang(ab, t => st(`<span class="busy"></span> ${esc(f.name)}: ${t}`)));
+    }
+    if (!trang.length) throw new Error('Không có trang nào để đọc.');
+    if (trang.length > 40) throw new Error('Nhiều hơn 40 trang – thầy cô tách đề ra nhé.');
+    const pre = 'GA' + Date.now().toString(36).slice(-5); HIMG.gvup = HIMG.gvup || {};
+    const ds = [], loiG = [], bang = [], key = (p, s) => (p || '') + '|' + s; let nc = { khu: 'de' }, ten = '', lop = '', nh = 0, con = null;
+    const tim = (p, s) => ds.find(q => q.so === s && (q.phan || '') === (p || '')) || (!p ? ds.find(q => q.so === s) : null);
+    const hinh = (cv, arr) => (Array.isArray(arr) ? arr : []).map(b => { const v = upCat(cv, b); if (!v) return ''; const id = pre + '_' + (++nh); HIMG.gvup[id] = v; return '⟦H:' + id + '⟧'; }).filter(Boolean).join('\n');
+    const ghep = (a, b) => [a, b].filter(x => String(x || '').trim()).join('\n');
+    for (let i = 0; i < trang.length; i++) {
+      st(`<span class="busy"></span> 🤖 AI đang đọc trang <b>${i + 1}/${trang.length}</b> (mỗi trang khoảng 20–40 giây)…`);
+      const cv = trang[i]; let j = null;
+      for (let lan = 0; lan < 2 && !(j && j.ok); lan++) { try { j = await upPost({ a: 'ai_doc', anh: cv.toDataURL('image/jpeg', .86), trang: i + 1, tong: trang.length, nc: JSON.stringify(nc), ten: files[0].name }); } catch (e) { j = { ok: false, loi: 'Mạng chậm' }; }
+        if (j && !j.ok && (j.het || /hôm nay/.test(j.loi || ''))) break; }
+      if (!j || !j.ok) throw new Error(`Trang ${i + 1}: ${(j && j.loi) || 'chưa đọc được'}`);
+      const o = j.kq || {}; con = j.con;
+      if (!ten && o.tieu_de) ten = String(o.tieu_de).trim(); if (!lop && /^(6|7|8|9|10|11|12)$/.test(String(o.lop || '').trim())) lop = String(o.lop).trim();
+      (o.cau || []).forEach(c => {
+        const h1 = hinh(cv, c.hinh), h2 = hinh(cv, c.hinh_lg), so = parseInt(c.so, 10), op = Array.isArray(c.op) ? c.op.map(x => String(x || '').trim()) : [];
+        const cu = c.tiep || isNaN(so) ? ds[ds.length - 1] : tim(c.phan, so);
+        if (cu && (c.tiep || isNaN(so) || cu)) {
+          if (c.tiep || isNaN(so)) { cu.nd = ghep(cu.nd, ghep(c.nd, h1)); if (op.length && cu.op.filter(Boolean).length < 4) cu.op = cu.op.filter(Boolean).concat(op).slice(0, 4); }
+          else { if (!cu.nd.trim()) cu.nd = ghep(c.nd, h1); if (op.length === 4 && cu.op.length !== 4) cu.op = op; }
+          cu.lg = ghep(cu.lg, ghep(c.lg, h2)); if (!cu.da && c.da) cu.da = String(c.da).trim(); return;
+        }
+        ds.push({ phan: String(c.phan || '').trim(), so, loai: c.loai, md: c.md, nd: ghep(c.nd, h1), op, da: String(c.da || '').trim(), lg: ghep(c.lg, h2) });
+      });
+      (o.loi_giai || []).forEach(x => loiG.push(Object.assign({}, x, { _h: hinh(cv, x.hinh_lg) })));
+      (o.bang_da || []).forEach(x => bang.push(x));
+      nc = { khu: o.khu_cuoi === 'lg' ? 'lg' : 'de', phan: o.phan_cuoi || (ds[ds.length - 1] || {}).phan || '', so: (ds[ds.length - 1] || {}).so || '' };
+    }
+    loiG.forEach(x => { const q = tim(String(x.phan || '').trim(), parseInt(x.so, 10)); if (!q) return; q.lg = ghep(q.lg, ghep(x.lg, x._h)); if (!q.da && x.da) q.da = String(x.da).trim(); });
+    bang.forEach(x => { const q = tim(String(x.phan || '').trim(), parseInt(x.so, 10)); if (q && !q.da && x.da) q.da = String(x.da).trim(); });
+    const PHAN = { I: 'TN', II: 'DS', III: 'TLN', IV: 'TL' };
+    UP.qs = ds.filter(q => String(q.nd || '').trim() || q.op.length).map((q, i) => {
+      let loai = /^(TN|DS|TLN|TL)$/.test(q.loai) ? q.loai : PHAN[q.phan] || (q.op.length === 4 ? 'TN' : 'TL');
+      if ((loai === 'TN' || loai === 'DS') && q.op.length !== 4) loai = 'TL';
+      let da = q.da; if (loai === 'TN') da = (da.toUpperCase().match(/^[A-D]/) || [''])[0];
+      if (loai === 'DS') { da = da.toUpperCase().replace(/ĐÚNG|D/g, 'Đ').replace(/SAI/g, 'S').replace(/[^ĐS]/g, ''); if (da.length !== 4) da = ''; }
+      if (loai === 'TLN') da = da.replace(/\$/g, '').trim(); if (loai === 'TL') da = '';
+      const warn = []; if (!da && loai !== 'TL') warn.push(loai === 'TN' ? 'File chưa có đáp án câu này – thầy cô chọn giúp.' : loai === 'DS' ? 'File chưa có Đúng/Sai 4 ý – thầy cô bấm chọn giúp.' : 'File chưa có đáp số – thầy cô nhập giúp.');
+      return { id: 'U' + i, ma: '', goc: '', loai, md: /^(NB|TH|VD|VDC)$/.test(q.md) ? q.md : loai === 'TLN' || loai === 'TL' ? 'VD' : 'TH', nd: String(q.nd || '').trim(), op: loai === 'TN' || loai === 'DS' ? q.op : [], da, lg: String(q.lg || '').trim(), warn, ed: '', c: 0, b: 0 };
+    });
+    if (!UP.qs.length) throw new Error('AI chưa thấy câu hỏi nào trong file – thầy cô kiểm tra file có đúng là đề / bài tập không nhé.');
+    UP.st = null; UP.warnDoc = []; UP.ma = ''; UP.fname = files.length === 1 ? files[0].name : files.length + ' ảnh';
+    UP.file = files.length === 1 && files[0].size < 15 * 1048576 ? new Uint8Array(await files[0].arrayBuffer()) : null;
+    UP.hash = UP.file ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', UP.file))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24) : '';
+    UP.ten = (ten || files[0].name.replace(/\.\w+$/, '')).trim(); UP.lop = lop || UP.lop || '';
+    $('#upten').value = UP.ten; if (UP.lop) $('#uplop').value = UP.lop;
+    const thieu = UP.qs.filter(q => q.warn.length).length;
+    st(`✓ AI đã đọc xong <b>${esc(UP.fname)}</b> (${trang.length} trang) – <b>${UP.qs.length}</b> câu${thieu ? `, <b style="color:#C00000">${thieu}</b> câu chưa có đáp án (báo đỏ bên dưới)` : ''}. Thầy cô xem lại nhanh từng câu trước khi trộn đề nhé.${con != null ? ` <span class="hint">(Hôm nay còn ${con} trang đọc bằng AI.)</span>` : ''}`);
+    upVe(); upGui();
+    window.DUNGTHU && window.DUNGTHU.used('AI đọc file đề: ' + UP.fname);
+    $('#upkq').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { console.error(e); st('<b style="color:#C00000">Chưa đọc được file:</b> ' + esc(e.message || e)); }
 }
 function upTron() {
   if (!UP.qs.length) return;
@@ -3232,11 +3350,11 @@ window.__upInit = () => {
   const lp = $('#uplop'); lp.innerHTML = ['6', '7', '8', '9', '10', '11', '12'].map(l => `<option value="${l}">Toán ${l}</option>`).join(''); lp.value = '12';
   const y = new Date().getFullYear(), m = new Date().getMonth(); $('#upnam').value = m >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
   ['ten', 'dv', 'sdt'].forEach(k => { $('#upg_' + k).value = GV[k] || ''; });
-  $('#upfile').addEventListener('change', e => { upDoc(e.target.files[0]); e.target.value = ''; });
+  $('#upfile').addEventListener('change', e => { upChonFile(e.target.files); e.target.value = ''; });
   const dz = $('#updrop');
   ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('on'); }));
   ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('on'); }));
-  dz.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) upDoc(f); });
+  dz.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files; if (f && f.length) upChonFile(f); });
   $('#uplist').addEventListener('click', e => {
     const d = e.target.closest('[data-ud]'), s = e.target.closest('[data-uds]'), x = e.target.closest('[data-ux]');
     if (d) { UP.qs[+d.dataset.ud].da = d.dataset.v; upVe(); }
