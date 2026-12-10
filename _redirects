@@ -12,6 +12,9 @@
 # Bản 154: công cụ dựng web (mã hoá kho App) – chỉ nằm trong zip của thầy, không cho người ngoài mở
 /_cong_cu/*   /   301
 
+# 10/12/2026: link ngắn mở thẳng bảng đăng ký Gói App Giáo viên + File Word
+/dang-ky-app   /?goi=word   302
+
 # Đổi link (301) – giữ nguyên từ bản cũ
 /bai-viet/tu-tien-pha-dao-toan-tro-choi-luyen-toan-mien-phi    /bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi/   301
 /bai-viet/tu-tien-pha-dao-toan-tro-choi-luyen-toan-mien-phi/   /bai-viet/van-gioi-toan-tien-tro-choi-luyen-toan-mien-phi/   301
