@@ -98,13 +98,16 @@ async function saveFile(name, blob) {
 /*ADMIN-156*/ const ADMIN_GM = 'nvpmaster0808@gmail.com';   // mục "Kho đề & tài liệu" chỉ hiện trên tài khoản thầy
 const laAdmin = () => { const t = store.get('tv', {}); return !!(t && t.tv && t.tk && String(t.email || '').trim().toLowerCase() === ADMIN_GM); };
 if (laAdmin()) $('#navkho').hidden = false;
-const VIEWS = (laAdmin() ? ['kho'] : []).concat(['xuat', 'dt', 'lt', 'cd', 'ga', 'tl', 'gv']);
+const VIEWS = (laAdmin() ? ['kho'] : []).concat(['xuat', 'up', 'dt', 'lt', 'cd', 'ga', 'tl', 'gv']);
+let XSX = null, UXS = null;   // bản 301: trạng thái thẻ Xuất đề / thẻ Dành riêng cho Thầy/cô
 const INITP = {}, initOnce = (k, f) => INITP[k] || (INITP[k] = f());   // bản 236: nhớ lời hứa khởi tạo từng thẻ (mở lại tài liệu cần chờ thẻ dựng xong)
 function show(v) {
   if (!VIEWS.includes(v)) v = VIEWS[0];
   VIEWS.forEach(x => { $('#' + x).hidden = x !== v; }); if (!VIEWS.includes('kho')) $('#kho').hidden = true;
   $$('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.v === v));
   if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  if (v === 'up') { if (XS && !XS.up) XSX = XS; if (UXS) XS = UXS; initOnce('up', () => window.__upInit && window.__upInit()); }
+  else if (XS && XS.up) XS = XSX;
   if (v === 'xuat') initOnce('xuat', initXuat);
   if (v === 'dt') initDT();
   if (v === 'gv') fillGV();
@@ -621,6 +624,7 @@ $('#mt').addEventListener('change', e => {
 });
 
 /* ---------- Bốc câu, trộn mã đề ---------- */
+const xi = k => (XS && XS.info && XS.info[k] != null) ? String(XS.info[k]) : String((document.getElementById('x' + k) || {}).value || '');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const MDR = { NB: 0, TH: 1, VD: 2, VDC: 3 };
 const gocOf = q => String(q.goc || q.ma || q.id);   // bản nhân (-B1…) cùng "gốc" với câu thật
@@ -658,7 +662,7 @@ function altStat() {
   return st;
 }
 function buildVariants() {
-  const n = Math.max(1, Math.min(12, +$('#xso').value || 1)), ma0 = +$('#xma').value || 101, tc = $('#xtc').checked, tp = $('#xtp').checked;
+  const I = XS.up ? XS.info : null, n = Math.max(1, Math.min(12, +(I ? I.so : $('#xso').value) || 1)), ma0 = +(I ? I.ma0 : $('#xma').value) || 101, tc = I ? !!I.tc : $('#xtc').checked, tp = I ? !!I.tp : $('#xtp').checked;
   XS.gen.vars = [];
   for (let v = 0; v < n; v++) {
     const parts = {};
@@ -668,7 +672,7 @@ function buildVariants() {
       let arr = src.filter(x => x.l === l); if (v > 0 && tc) arr = shuffle(arr);
       parts[l] = arr.map(x => {
         const it = { x };
-        if (l === 'TN') { const perm = tp ? shuffle([0, 1, 2, 3]) : [0, 1, 2, 3]; it.perm = perm; it.key = 'ABCD'[perm.indexOf('ABCD'.indexOf(x.q.da))]; }
+        if (l === 'TN') { const perm = tp ? shuffle([0, 1, 2, 3]) : [0, 1, 2, 3]; it.perm = perm; it.key = 'ABCD'[perm.indexOf('ABCD'.indexOf(x.q.da))] || ''; }
         else it.key = x.q.da;
         return it;
       });
@@ -717,8 +721,10 @@ const PHAN = {
   TL: n => `PHẦN IV. Tự luận. Thí sinh trình bày lời giải từ câu 1 đến câu ${n}.`
 };
 const plainLen = s => String(s).replace(/\\(dfrac|frac)/g, '').replace(/\\[a-zA-Z]+/g, 'x').replace(/[{}$\\^_ ]/g, '').length;
-const opLayout = ops => { const L = Math.max(...ops.map(plainLen)); return L <= 16 ? 4 : L <= 38 ? 2 : 1; };
-const tx = s => esc(s).replace(/\n/g, '<br>');
+const opLayout = ops => { const L = Math.max(...ops.map(plainLen)); return XS && XS.up ? (L <= 11 ? 4 : L <= 30 ? 2 : 1) : (L <= 16 ? 4 : L <= 38 ? 2 : 1); };   // bản 301: đề thầy cô tải lên chia cột chặt hơn (công thức dài không chồng nhau)
+/* Bản 301: ⟦H:mã⟧ trong nội dung câu = hình chèn đúng chỗ (file Word thầy cô tải lên) */
+const hTok = h => String(h).replace(/⟦H:([\w-]+)⟧/g, (m, id) => { const v = himg(id); return v ? `<img class="fig${v.startsWith('<svg') ? ' fsvg' : ''}" src="${himgSrc(id)}" alt="Hình">` : '<i>[hình]</i>'; });
+const tx = s => hTok(esc(s).replace(/\n/g, '<br>'));
 function solHTML(s, tail) {
   const L = String(s || '').split('\n'); let kli = -1; L.forEach((x, i) => { if (/^\s*Kết luận\s*[:.]/.test(x)) kli = i; });
   const tl = tail ? ` <span class="kl">${esc(tail)}</span>` : '';
@@ -728,7 +734,7 @@ function solHTML(s, tail) {
     m = line.match(/^(\s*Kết luận\s*[:.])(.*)$/); if (m) return `<div><span class="kl">${esc(m[1])}</span>${esc(m[2])}</div>`;
     m = line.match(/^(\s*(?:Phân tích chung|[a-d]\)\s*(?:Đúng|Sai))\s*[:.]?)(.*)$/); if (m) return `<div><b>${esc(m[1])}</b>${esc(m[2])}</div>`;
     return `<div>${esc(line)}</div>`;
-  }).join('') + (tail && kli < 0 ? `<div>${tl}</div>` : '');
+  }).join('').replace(/⟦H:[\w-]+⟧/g, m => hTok(m)) + (tail && kli < 0 ? `<div>${tl}</div>` : '');
 }
 function qHTML(it, i, l, opt) {
   const q = it.x.q; let h = `<div class="q"><span class="c">${opt.lab || `Câu ${i + 1}.`}</span> ${tx(q.nd)}`;
@@ -741,7 +747,7 @@ function qHTML(it, i, l, opt) {
   return h;
 }
 function headHTML(v) {
-  return `<img class="ban" alt="Banner giáo viên" src="${BANNER.hURL}">${GV.dv ? `<div class="md">${esc(GV.dv.toUpperCase())}</div>` : ''}<div class="tt">${esc($('#xten').value)}</div><div class="dv">${esc(dongVang())}</div><div class="ln">Môn: Toán ${XS.L} · Năm học ${esc($('#xnam').value)}<br>Thời gian làm bài: ${esc($('#xtg').value)} phút (không kể thời gian phát đề)</div>${v ? `<div class="md">Mã đề: ${esc(v.ma)}</div>` : ''}`;
+  return `<img class="ban" alt="Banner giáo viên" src="${BANNER.hURL}">${GV.dv ? `<div class="md">${esc(GV.dv.toUpperCase())}</div>` : ''}<div class="tt">${esc(xi('ten'))}</div><div class="dv">${esc(dongVang())}</div><div class="ln">Môn: Toán ${XS.L} · Năm học ${esc(xi('nam'))}<br>Thời gian làm bài: ${esc(xi('tg'))} phút (không kể thời gian phát đề)</div>${v ? `<div class="md">Mã đề: ${esc(v.ma)}</div>` : ''}`;
 }
 const diemOf = cnt => { const n = l => cnt[l] || 0; const d = { TN: .25, DS: 1, TLN: .5 }; const used = n('TN') * .25 + n('DS') + n('TLN') * .5; d.TL = n('TL') ? Math.max(.5, Math.round((10 - used) / n('TL') * 4) / 4) : 0; return d; };
 const diem = () => { const p = XS.gen.vars[0].parts; return diemOf(Object.fromEntries(LOAI.map(l => [l, p[l].length]))); };
@@ -763,7 +769,7 @@ function daHTML() {
     a.forEach((it, i) => { const q = it.x.q; h += `<div class="frame">${qHTML(it, i, l, {})}</div><div class="lg">Lời giải</div><div class="sol">${solHTML(q.lg, l === 'TN' ? `Chọn ${it.key}.` : '')}${l === 'TN' ? '' : l === 'DS' ? `<div><span class="kl">Đáp án: ${[...it.key].map((c, j) => 'abcd'[j] + ') ' + (c === 'Đ' ? 'Đúng' : 'Sai')).join(', ')}.</span></div>` : `<div><span class="kl">Đáp số: ${esc(it.key)}.</span></div>`}</div>`; }); }); });
   h += '<div class="pb">Bảng đáp án các mã đề</div><h4>Bảng đáp án</h4>' + XS.gen.vars.map(bangDA).join('');
   h += `<h4>Hướng dẫn chấm</h4><ul>${v0.parts.TN.length ? `<li>Phần I: mỗi câu đúng ${String(d.TN).replace('.', ',')} điểm.</li>` : ''}${v0.parts.DS.length ? '<li>Phần II: mỗi câu đúng 1 ý được 0,1 điểm; 2 ý 0,25 điểm; 3 ý 0,5 điểm; cả 4 ý 1 điểm.</li>' : ''}${v0.parts.TLN.length ? `<li>Phần III: mỗi câu đúng ${String(d.TLN).replace('.', ',')} điểm.</li>` : ''}${v0.parts.TL.length ? `<li>Phần IV: mỗi câu ${String(d.TL).replace('.', ',')} điểm, chấm theo các bước của lời giải.</li>` : ''}</ul>`;
-  return h + mtHTML(true);
+  return XS.up ? h : h + mtHTML(true);
 }
 /* =====================================================================
    MA TRẬN + BẢN ĐẶC TẢ THEO CÔNG VĂN 7991 (mẫu tổ Toán): Biết · Hiểu · Vận dụng
@@ -802,9 +808,9 @@ function mxModel(src) {
 const labTxt = (M, c, l) => { if (!c.n) return ''; if (M.src === 'gen' && l === 'DS') return c.lab.map((x, i) => x ? i + x.join(',') : '').filter(Boolean).join('; '); return String(c.n); };
 const pct = (x, T) => Math.round(x / (T || 1) * 1000) / 10;
 const chName = t => String(t || '').replace(/^Chương\s+([IVXLC]+)\.\s*/i, (a, r) => `Chương ${r}. `);
-const mtTitle = () => { const t = $('#xten').value.trim().toUpperCase(); return (/^ĐỀ\s/.test(t) ? 'MA TRẬN ' + t : 'MA TRẬN ĐỀ ' + t) + ' NĂM HỌC ' + $('#xnam').value; };
+const mtTitle = () => { const t = xi('ten').trim().toUpperCase(); return (/^ĐỀ\s/.test(t) ? 'MA TRẬN ' + t : 'MA TRẬN ĐỀ ' + t) + ' NĂM HỌC ' + xi('nam'); };
 const dtTitle = () => mtTitle().replace(/^MA TRẬN/, 'BẢN ĐẶC TẢ');
-const monLine = () => `MÔN: TOÁN – KHỐI: ${XS.L} – THỜI GIAN LÀM BÀI: ${$('#xtg').value} PHÚT`;
+const monLine = () => `MÔN: TOÁN – KHỐI: ${XS.L} – THỜI GIAN LÀM BÀI: ${xi('tg')} PHÚT`;
 /* Lưới bảng chung cho HTML và Word: mảng hàng, mỗi ô {t, span, rspan, b, left, red, gray, ycd} */
 function mxGrid(M) {
   const F = M.forms, tn = F.filter(l => l !== 'TL'), hasTL = F.includes('TL'), H = [];
@@ -873,10 +879,10 @@ function mtHTML(noHead, src = 'gen') {
   return '<div class="mxsec">' + h + '</div>';
 }
 async function renderPreview() {
-  const P = $('#paper'), g = XS.gen; if (!g) return;
+  const P = $(XS.up ? '#upaper' : '#paper'), g = XS.gen; if (!g) return;
   const chips = `<div class="row noprint" style="margin-bottom:10px;font-family:'Be Vietnam Pro'">${g.vars.map((v, i) => `<button class="chip" data-ma="${i}" aria-pressed="${i === XS.ma}">Mã ${esc(v.ma)}</button>`).join('')}</div>`;
   const v = g.vars[XS.ma];
-  if (XS.tab === 'de') P.innerHTML = chips + deHTML(v, { swap: XS.ma === 0 || g.mode === 'khac' });
+  if (XS.tab === 'de') P.innerHTML = chips + deHTML(v, { swap: !XS.up && (XS.ma === 0 || g.mode === 'khac') });
   else if (XS.tab === 'dd') P.innerHTML = chips + deHTML(v, { lines: true });
   else if (XS.tab === 'da') P.innerHTML = daHTML();
   else P.innerHTML = mtHTML(false);
@@ -951,6 +957,10 @@ function tocH(p, t, lv) { TOCE.push({ t: tocTxt(t), lv }); TOCSET.add(p); try { 
 let POS = [], RUNW = 0;           // POS: độ hạ ảnh hình vẽ (nửa point) theo thứ tự ảnh; RUNW: bề rộng ước lượng (px) để chọn cách xếp phương án
 const MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\$([^$]+?)\$|\\\(([\s\S]+?)\\\)/g;
 async function runs(str, ro = {}) {
+  if (/⟦H:[\w-]+⟧/.test(String(str || ''))) {       // bản 301: hình chèn giữa dòng
+    const out = []; for (const part of String(str).split(/(⟦H:[\w-]+⟧)/)) { const m = part.match(/^⟦H:([\w-]+)⟧$/); if (m) { const r = await figRun(m[1]); if (r) out.push(r); } else if (part) (await runs(part, ro)).forEach(x => out.push(x)); }
+    return out;
+  }
   const D = window.docx, out = []; let last = 0, m; str = String(str || ''); MATH_RE.lastIndex = 0;
   const pushT = t => { if (t) { out.push(new D.TextRun(Object.assign({ text: t }, ro))); RUNW += t.length * 7.6; } };
   while ((m = MATH_RE.exec(str))) {
@@ -998,12 +1008,21 @@ async function para(str, o = {}) {
   }
   const D = window.docx, lines = str.split('\n'), ps = [];
   for (let i = 0; i < lines.length; i++) {
+    const fm = lines[i].trim().match(/^⟦H:([\w-]+)⟧$/);
+    if (fm && !(i === 0 && o.pre)) { const f = await figPara(fm[1], { keepNext: !!o.keepNext && (i < lines.length - 1 || !!o.keepLast) }); if (f) { ps.push(f); continue; } }
     const ch = (i === 0 && o.pre ? o.pre : []).concat(await runs(lines[i], o.ro || {})).concat(i === lines.length - 1 && o.post ? o.post : []);
     ps.push(new D.Paragraph(Object.assign({ children: ch, alignment: o.align || D.AlignmentType.JUSTIFIED, spacing: { line: 312, lineRule: D.LineRuleType.AUTO, before: 0, after: o.after ?? 40 }, keepNext: !!o.keepNext && (i < lines.length - 1 || !!o.keepLast), keepLines: true }, o.indent ? { indent: o.indent } : {}, o.border ? { border: o.border, shading: o.shading } : {}, o.tabs ? { tabStops: o.tabs } : {}, i === 0 && o.pbb ? { pageBreakBefore: true } : {})));
   }
   return ps;
 }
 const FIGS = new Map();
+async function figRun(id) {     // bản 301: hình nhỏ nằm giữa dòng chữ
+  const D = window.docx; if (!/^[\w-]+$/.test(id)) return null;
+  if (!(await figPara(id, {}))) return null; POS.pop();
+  const f = FIGS.get(id); if (!f) return null;
+  const maxW = 8 / 2.54 * 96, maxH = 5 / 2.54 * 96, sc = Math.min(maxW / f.w, maxH / f.h, 1);
+  return new D.ImageRun({ type: 'png', data: f.data, transformation: { width: Math.round(f.w * sc), height: Math.round(f.h * sc) } });
+}
 async function figPara(id, o) {
   const D = window.docx; if (!/^[\w-]+$/.test(id)) return null;
   let f = FIGS.get(id);
@@ -1063,10 +1082,10 @@ function tbl(rows, head = 1, widths, mar) {
 async function headDocx(v, first) {
   const D = window.docx, ps = [];
   if (GV.dv) ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, pageBreakBefore: !first, children: [new D.TextRun({ text: GV.dv.toUpperCase(), bold: true })] }));
-  ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, pageBreakBefore: !first && !GV.dv, spacing: { before: 60, after: 40 }, children: [new D.TextRun({ text: $('#xten').value, bold: true, size: 32, color: C_NAVY })] }));
+  ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, pageBreakBefore: !first && !GV.dv, spacing: { before: 60, after: 40 }, children: [new D.TextRun({ text: xi('ten'), bold: true, size: 32, color: C_NAVY })] }));
   ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, spacing: { after: 60 }, children: [new D.TextRun({ text: dongVang(), bold: true, color: C_GOLDTXT })] }));
-  ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: `Môn: Toán ${XS.L} · Năm học ${$('#xnam').value}`, italics: true })] }));
-  ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: `Thời gian làm bài: ${$('#xtg').value} phút (không kể thời gian phát đề)`, italics: true })] }));
+  ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: `Môn: Toán ${XS.L} · Năm học ${xi('nam')}`, italics: true })] }));
+  ps.push(new D.Paragraph({ alignment: D.AlignmentType.CENTER, children: [new D.TextRun({ text: `Thời gian làm bài: ${xi('tg')} phút (không kể thời gian phát đề)`, italics: true })] }));
   if (v) { const p = new D.Paragraph(Object.assign({ alignment: D.AlignmentType.CENTER, spacing: { before: 60, after: 120 }, children: [new D.TextRun({ text: `Mã đề: ${v.ma}`, bold: true, color: C_RED })] }, TOCB > 0 ? { outlineLevel: 0 } : {})); ps.push(TOCB > 0 ? tocH(p, `Mã đề ${v.ma}`, 1) : p); }
   return ps;
 }
@@ -1103,7 +1122,7 @@ async function buildDoc(kind) {
     if (v0.parts.TLN.length) hd.push(`Phần III: mỗi câu đúng ${String(d.TLN).replace('.', ',')} điểm.`);
     if (v0.parts.TL.length) hd.push(`Phần IV: mỗi câu ${String(d.TL).replace('.', ',')} điểm, chấm theo các bước của lời giải.`);
     body.push(partHead(D, 'HƯỚNG DẪN CHẤM')); hd.forEach(t => body.push(new D.Paragraph({ bullet: { level: 0 }, children: [new D.TextRun(t)] })));
-    secs.push({ ch: body }); body = []; secs.push({ ch: await mtDocx('gen'), land: true });
+    secs.push({ ch: body }); body = []; if (!XS.up) secs.push({ ch: await mtDocx('gen'), land: true });
   } else if (kind === 'mt') { secs.push({ ch: await mtDocx('gen'), land: true }); }
   else if (kind === 'plan') { secs.push({ ch: await mtDocx('plan'), land: true }); }
   if (kind === 'dem') {
@@ -1195,7 +1214,7 @@ async function pack(secs, popt = {}) {
         new D.Paragraph({ spacing: { after: 120 }, children: [] }));
     }
   }
-  const doc = new D.Document({ creator: GV.ten, title: $('#xten').value, features: hasToc ? { updateFields: true } : undefined,
+  const doc = new D.Document({ creator: GV.ten, title: xi('ten'), features: hasToc ? { updateFields: true } : undefined,
     styles: { default: { document: { run: { font: 'Times New Roman', size: 26 }, paragraph: { spacing: { line: 312, lineRule: D.LineRuleType.AUTO } } } } },
     numbering: { config: [] },
     sections: secs.map(x => ({ properties: { page: Object.assign({ size: x.land ? { width: 11906, height: 16838, orientation: D.PageOrientation.LANDSCAPE } : { width: 11906, height: 16838 } }, { margin: popt.plain ? { top: cm(2), bottom: cm(2), left: cm(3), right: cm(2), header: cm(1), footer: cm(1) } : x.land ? { top: cm(1.7), bottom: cm(1.8), left: cm(2), right: cm(2), header: cm(0.1), footer: cm(0.17) } : { top: cm(1.7), bottom: cm(1.8), left: cm(3), right: cm(2), header: cm(0.1), footer: cm(0.17) } }) }, headers: { default: popt.plain ? new D.Header({ children: [new D.Paragraph({ children: [] })] }) : header(x.land) }, footers: { default: popt.plain ? plainFooter() : footer(x.land) }, children: x.ch.length ? x.ch : [new D.Paragraph({ children: [] })] })) });
@@ -1231,7 +1250,7 @@ const KIND = { de: 'De', da: 'Dap_an_chi_tiet', dd: 'Dan_dong', mt: 'Ma_tran_dac
 async function withBusy(btn, fn) { const t = btn.innerHTML; btn.disabled = true; btn.innerHTML = '<span class="busy"></span> Đang tạo…'; try { await fn(); } catch (e) { console.error(e); toast('Lỗi khi tạo file: ' + (e.message || e)); } finally { btn.disabled = false; btn.innerHTML = t; } }
 $('#dlword').addEventListener('click', e => withBusy(e.currentTarget, async () => {
   if (!window.docx) { toast('Thư viện Word chưa tải xong, thầy cô thử lại sau vài giây.'); return; }
-  const k = XS.tab, b = await buildDoc(k); await saveFile(`${KIND[k]}_${slug($('#xten').value)}_Toan${XS.L}.docx`, b);
+  const k = XS.tab, b = await buildDoc(k); await saveFile(`${KIND[k]}_${slug(xi('ten'))}_Toan${XS.L}.docx`, b);
 }));
 /* HTML từng loại file (đủ các mã đề) – dùng để dựng PDF */
 function htmlOfKind(k) {
@@ -1242,11 +1261,11 @@ function htmlOfKind(k) {
   return mtHTML(false);
 }
 $('#dlpdf').addEventListener('click', e => withBusy(e.currentTarget, async () => {
-  const k = XS.tab; await saveFile(`${KIND[k]}_${slug($('#xten').value)}_Toan${XS.L}.pdf`, await pdfFromHTML(htmlOfKind(k), { dd: k === 'dd', land: k === 'mt' }));
+  const k = XS.tab; await saveFile(`${KIND[k]}_${slug(xi('ten'))}_Toan${XS.L}.pdf`, await pdfFromHTML(htmlOfKind(k), { dd: k === 'dd', land: k === 'mt' }));
 }));
 async function deZip(kind) { // đúng 2 file nén: bộ Word riêng, bộ PDF riêng
   if (!window.JSZip || (kind === 'word' && !window.docx)) { toast('Thư viện chưa tải xong, thầy cô thử lại sau vài giây.'); return; }
-  const z = new JSZip(), n = slug($('#xten').value);
+  const z = new JSZip(), n = slug(xi('ten'));
   for (const k of ['de', 'da', 'dd', 'mt']) {
     toast(`Đang tạo ${KIND[k]} (${kind === 'word' ? 'Word' : 'PDF'})…`, 60000);
     if (kind === 'word') z.file(`${KIND[k]}_${n}_Toan${XS.L}.docx`, await buildDoc(k));
@@ -1629,14 +1648,14 @@ $('#xmode').addEventListener('keydown', e => { if (!['ArrowLeft', 'ArrowRight'].
 drawXmode();
 const needDocx = () => { if (!window.docx) { toast('Thư viện Word chưa tải xong, thầy cô thử lại sau vài giây.'); return false; } return true; };
 $('#xde').addEventListener('click', e => withBusy(e.currentTarget, async () => {
-  if (!needDocx()) return; const k = XMODE; await saveFile(`${KIND[k]}_${slug($('#xten').value)}_Toan${XS.L}.docx`, await buildDoc(k));
+  if (!needDocx()) return; const k = XMODE; await saveFile(`${KIND[k]}_${slug(xi('ten'))}_Toan${XS.L}.docx`, await buildDoc(k));
 }));
 $('#xmt').addEventListener('click', e => withBusy(e.currentTarget, async () => {
-  if (!needDocx()) return; await saveFile(`${KIND.mt}_${slug($('#xten').value)}_Toan${XS.L}.docx`, await buildDoc('mt'));
+  if (!needDocx()) return; await saveFile(`${KIND.mt}_${slug(xi('ten'))}_Toan${XS.L}.docx`, await buildDoc('mt'));
 }));
 $('#mtplan').addEventListener('click', e => withBusy(e.currentTarget, async () => {
   if (!needDocx()) return; if (!planCols().cols.length) { toast('Chưa có ma trận – thầy cô chọn phạm vi và cấu trúc đề trước.'); return; }
-  await saveFile(`${KIND.plan}_${slug($('#xten').value)}_Toan${XS.L}.docx`, await buildDoc('plan'));
+  await saveFile(`${KIND.plan}_${slug(xi('ten'))}_Toan${XS.L}.docx`, await buildDoc('plan'));
 }));
 
 /* =====================================================================
@@ -2596,7 +2615,7 @@ function deDangXem(v) {
     const g = XS && XS.gen; if (!g || !g.vars || !g.vars.length) return null;
     const ver = g.vars[XS.ma || 0] || g.vars[0], items = [];
     ['TN', 'DS', 'TLN', 'TL'].forEach(l => { const a = ver.parts[l] || []; if (!a.length) return; items.push({ h: 1, s: PHAN_ONL[l] }); a.forEach(it => items.push(itemOnl(Object.assign({ l }, it)))); });
-    return { t: ($('#xten').value || 'Đề kiểm tra').trim() + (g.vars.length > 1 ? ' – mã ' + ver.ma : ''), L: 'Toán ' + XS.L, tg: +($('#xtg') || {}).value || 0, items };
+    return { t: (xi('ten') || 'Đề kiểm tra').trim() + (g.vars.length > 1 ? ' – mã ' + ver.ma : ''), L: 'Toán ' + XS.L, tg: +($('#xtg') || {}).value || 0, items };
   }
   if (v === 'lt') {
     if (!LS || !LS.out) return null; const base = LS.tab.replace(/[dg]$/, '');
@@ -2893,8 +2912,8 @@ const tlOut = v => v === 'xuat' ? XS && XS.gen : v === 'lt' ? LS && LS.out : v =
 /* chụp tài liệu đang xem → {meta, data} */
 async function tlChup(v) {
   const O = tlOut(v); if (!O) return null; let st = {}, L = '', t = '', mo = '', n = 0, note = '';
-  if (v === 'xuat') { const g = XS.gen; L = XS.L; t = $('#xten').value.trim() || 'ĐỀ KIỂM TRA'; n = g.base.length; note = $('#gennote').textContent;
-    mo = `${g.vars.length} mã đề (${g.vars.map(x => x.ma).join(', ')}) · ${n} câu · ${$('#xtg').value} phút` + (g.mode === 'khac' && g.vars.length > 1 ? ' · mỗi mã một bộ câu' : '');
+  if (v === 'xuat') { const g = XS.gen; L = XS.L; t = xi('ten').trim() || 'ĐỀ KIỂM TRA'; n = g.base.length; note = $('#gennote').textContent;
+    mo = `${g.vars.length} mã đề (${g.vars.map(x => x.ma).join(', ')}) · ${n} câu · ${xi('tg')} phút` + (g.mode === 'khac' && g.vars.length > 1 ? ' · mỗi mã một bộ câu' : '');
     st = { scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, tab: XS.tab, ma: XS.ma, xmode: XMODE }; }
   if (v === 'lt') { L = LS.L; t = O.title; note = $('#ltnote').textContent; n = [...O.bais.flatMap(b => b.ds.flatMap(d => d.ex)), ...O.p1.flatMap(g => g.items), ...O.p2, ...O.p3, ...(O.mr ? [...O.mr.a, ...O.mr.b].flatMap(g => g.items) : [])].length;
     mo = note.replace(/^Đã tạo:\s*/, '').replace(/\.$/, ''); st = { sel: [...LS.sel], lv: LS.lv, tab: LS.tab }; }
@@ -3067,6 +3086,158 @@ $('#tlds').addEventListener('click', e => { const b = e.target.closest('[data-tl
   withBusy(b, async () => { try { await tlHanhDong(b.dataset.tla, r, b); } catch (er) { toast('Chưa làm được: ' + (er && er.message || er)); } }); });
 
 /* ---------- Khởi động ---------- */
+/* =====================================================================
+   BẢN 301 – 🧑‍🏫 DÀNH RIÊNG CHO THẦY/CÔ: tải file Word đề của mình → app tự đọc (MathType / Equation),
+   tách câu, nhận đáp án → trộn đề nhiều mã → xuất PDF chuẩn LaTeX + Word (Equation sửa được).
+   File gửi lên máy chủ vào mục "Tài liệu chờ up kho" – thầy Phùng duyệt, giải lại rồi mới đưa lên kho chung.
+   Đọc file chạy hoàn toàn trên máy thầy cô (doc-up.js), không dùng AI.
+   ===================================================================== */
+const UP = { qs: [], ten: '', lop: '', file: null, fname: '', ma: '', hash: '', st: null, warnDoc: [] };
+const UTOK = s => String(s || '').replace(/\u0003([\w-]+)\u0003/g, '⟦H:$1⟧');
+const upB64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+async function upPng(im) {     // mọi ảnh → PNG (Word / PDF của app dùng PNG)
+  if (im.ext === 'png') return upB64(im.b);
+  const bm = await createImageBitmap(new Blob([im.b], { type: 'image/' + (im.ext === 'jpg' ? 'jpeg' : im.ext) }));
+  const c = document.createElement('canvas'); c.width = bm.width; c.height = bm.height; c.getContext('2d').drawImage(bm, 0, 0);
+  return c.toDataURL('image/png').split(',')[1];
+}
+const upLoai = { TN: 'Trắc nghiệm', DS: 'Đúng sai', TLN: 'Trả lời ngắn', TL: 'Tự luận' };
+function upSum() {
+  const c = { TN: 0, DS: 0, TLN: 0, TL: 0 }, thieu = UP.qs.filter(q => (q.loai === 'TN' && !/^[A-D]$/.test(q.da)) || (q.loai === 'DS' && !/^[ĐS]{4}$/.test(q.da)) || (q.loai === 'TLN' && !String(q.da).trim())).length;
+  UP.qs.forEach(q => c[q.loai]++);
+  return { c, thieu, txt: LOAI.filter(l => c[l]).map(l => `${c[l]} câu ${upLoai[l].toLowerCase()}`).join(' · ') };
+}
+function upVe() {
+  const S = upSum(), st = UP.st || {};
+  $('#upkq').hidden = !UP.qs.length; $('#uptron').hidden = !UP.qs.length;
+  if (!UP.qs.length) return;
+  $('#upsum').innerHTML = `<b>${UP.qs.length} câu</b> – ${S.txt}.` + ` Công thức: ${st.mt || 0} MathType + ${st.om || 0} Equation đã chuyển chuẩn LaTeX` + (st.mtBad ? `, <b style="color:#C00000">${st.mtBad} công thức chưa đọc được</b> (giữ ảnh)` : '') + `. Hình: ${st.img || 0}` + (st.imgBad ? `, <b style="color:#C00000">${st.imgBad} hình dạng WMF/EMF chưa hiển thị được</b>` : '') + '.'
+    + (S.thieu ? `<br><b style="color:#C00000">⚠ ${S.thieu} câu chưa có đáp án</b> – thầy cô chọn giúp ở danh sách dưới (câu thiếu đáp án vẫn trộn được, bảng đáp án để trống).` : '<br><b style="color:#1B7F3B">✓ Mọi câu đã có đáp án.</b>')
+    + (UP.warnDoc.length ? '<br>' + UP.warnDoc.map(esc).join('<br>') : '');
+  $('#uplist').innerHTML = UP.qs.map((q, i) => {
+    const w = (q.warn || []).filter(x => !/đáp án|Đúng\/Sai|đáp số/i.test(x) || !q.da);
+    const sel = `<select data-ul="${i}" aria-label="Loại câu">${LOAI.map(l => `<option value="${l}"${q.loai === l ? ' selected' : ''}>${upLoai[l]}</option>`).join('')}</select>`;
+    let da = '';
+    if (q.loai === 'TN') da = `<span class="updas">${'ABCD'.split('').map(L => `<button type="button" class="chip" data-ud="${i}" data-v="${L}" aria-pressed="${q.da === L}">${L}</button>`).join('')}</span>`;
+    else if (q.loai === 'DS') da = `<span class="updas">${[0, 1, 2, 3].map(j => `<button type="button" class="chip" data-uds="${i}" data-j="${j}" aria-pressed="${(q.da || '')[j] === 'Đ'}">${'abcd'[j]}) ${(q.da || '')[j] === 'Đ' ? 'Đúng' : (q.da || '')[j] === 'S' ? 'Sai' : '?'}</button>`).join('')}</span>`;
+    else if (q.loai === 'TLN') da = `<input type="text" data-ut="${i}" value="${esc(q.da || '')}" placeholder="Đáp số" style="max-width:120px">`;
+    return `<div class="upq${w.length ? ' upw' : ''}"><div class="row" style="gap:8px;align-items:center"><b>Câu ${i + 1}</b>${sel}${da}<button type="button" class="btn ghost" data-ux="${i}" title="Bỏ câu này khỏi đề">✕ Bỏ câu</button></div>`
+      + (w.length ? `<div class="hint" style="color:#C00000">${w.map(esc).join(' ')}</div>` : '')
+      + `<div class="upnd">${tx(q.nd)}${q.op.length ? `<div class="upop">${q.op.map((o, j) => `<div><b>${q.loai === 'DS' ? 'abcd'[j] + ')' : 'ABCD'[j] + '.'}</b> ${tx(o)}</div>`).join('')}</div>` : ''}</div></div>`;
+  }).join('');
+  if (window.MathJax && MathJax.typesetPromise) MathJax.startup.promise.then(() => MathJax.typesetPromise([$('#uplist')])).catch(() => {});
+}
+async function upDoc(file) {
+  if (!file) return;
+  if (!/\.docx$/i.test(file.name)) { toast(/\.doc$/i.test(file.name) ? 'File .doc đời cũ: thầy cô mở bằng Word → Lưu thành (Save As) → Word Document (.docx) rồi tải lên nhé.' : 'Thầy cô chọn file Word (.docx) nhé.', 8000); return; }
+  if (file.size > 30 * 1048576) { toast('File quá lớn (trên 30 MB) – thầy cô tách đề ra file nhỏ hơn nhé.'); return; }
+  $('#upstat').innerHTML = '<span class="busy"></span> Đang đọc file Word, chuyển công thức sang chuẩn LaTeX…';
+  try {
+    if (!window.JSZip || !window.DOCUP) throw new Error('Thư viện chưa tải xong, thầy cô thử lại sau vài giây.');
+    const ab = await file.arrayBuffer(), pre = 'GU' + Date.now().toString(36).slice(-5);
+    const r = await window.DOCUP.parse(ab, { prefix: pre });
+    HIMG.gvup = HIMG.gvup || {};
+    for (const im of r.imgs) { if (im.bad) continue; try { HIMG.gvup[im.id] = await upPng(im); } catch (e) { } }
+    UP.qs = r.qs.filter(q => q.nd.trim() || q.op.length).map((q, i) => ({ id: 'U' + i, ma: '', goc: '', loai: q.loai, md: q.md || 'TH', nd: UTOK(q.nd), op: q.op.map(UTOK), da: q.da || '', lg: UTOK(q.lg), warn: q.warn, ed: '', c: 0, b: 0 }));
+    UP.st = r.st; UP.warnDoc = r.warnDoc || []; UP.file = new Uint8Array(ab); UP.fname = file.name; UP.ma = '';
+    UP.hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', ab))).map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 24);
+    UP.ten = (r.title || file.name.replace(/\.docx$/i, '')).trim(); UP.lop = r.lop || UP.lop || '';
+    $('#upten').value = UP.ten; if (UP.lop) $('#uplop').value = UP.lop;
+    if (!UP.qs.length) { $('#upstat').innerHTML = '<b style="color:#C00000">App chưa tìm thấy câu hỏi nào.</b> Thầy cô kiểm tra mỗi câu bắt đầu bằng "Câu 1.", "Câu 2."… (hoặc "Bài 1.") nhé.'; upVe(); return; }
+    $('#upstat').innerHTML = `✓ Đã đọc xong <b>${esc(file.name)}</b>.`;
+    upVe(); upGui();
+    window.DUNGTHU && window.DUNGTHU.used('Tạo đề trộn từ file Word: ' + file.name);
+    $('#upkq').scrollIntoView({ behavior: 'smooth' });
+  } catch (e) { console.error(e); $('#upstat').innerHTML = '<b style="color:#C00000">Chưa đọc được file:</b> ' + esc(e.message || e); }
+}
+function upTron() {
+  if (!UP.qs.length) return;
+  const L = $('#uplop').value || '12';
+  UP.ten = $('#upten').value.trim() || 'ĐỀ KIỂM TRA';
+  UXS = { up: true, L, tab: 'de', ma: 0, info: { ten: UP.ten, nam: $('#upnam').value.trim(), tg: $('#uptg').value, so: $('#upso').value, ma0: $('#upma').value, tc: $('#uptc').checked, tp: $('#uptp').checked } };
+  const base = []; LOAI.forEach(l => UP.qs.forEach(q => { if (q.loai === l) base.push({ q, l, m: q.md, k: 'up' }); }));
+  UXS.gen = { base, used: new Set(), miss: [], mode: 'cung', alt: [], uAll: new Set() };
+  XS = UXS; buildVariants();
+  $('#uppreview').hidden = false; $$('#uptabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.k === 'de'));
+  $('#upnote').textContent = `Đã trộn ${UXS.gen.vars.length} mã đề (${UXS.gen.vars.map(v => v.ma).join(', ')}), mỗi mã ${base.length} câu.`;
+  renderPreview().then(() => $('#uppreview').scrollIntoView({ behavior: 'smooth' }));
+}
+const upName = k => `${KIND[k]}_${slug(xi('ten'))}_Toan${XS.L}`;
+async function upZip(kind) {
+  if (!window.JSZip || (kind === 'word' && !window.docx)) { toast('Thư viện chưa tải xong, thầy cô thử lại sau vài giây.'); return; }
+  const z = new JSZip();
+  for (const k of ['de', 'da', 'dd']) {
+    toast(`Đang tạo ${KIND[k]} (${kind === 'word' ? 'Word' : 'PDF'})…`, 60000);
+    if (kind === 'word') z.file(upName(k) + '.docx', await buildDoc(k)); else z.file(upName(k) + '.pdf', await pdfFromHTML(htmlOfKind(k), { dd: k === 'dd' }));
+  }
+  toast('Đã tạo xong.'); await saveFile(`Bo_de_tron_${slug(xi('ten'))}_Toan${XS.L}_${kind === 'word' ? 'Word' : 'PDF'}.zip`, await z.generateAsync({ type: 'blob' }));
+}
+/* ---------- máy chủ: tài liệu chờ up kho ---------- */
+const upPost = o => fetch(API_ONL, { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign(o, tlTk() || {})) }).then(r => r.json());
+async function upGui() {
+  if (!UP.file) return;
+  if (!tlTk()) { $('#upguinote').innerHTML = 'Thầy cô <b>đăng nhập tài khoản thành viên</b> (hoặc đăng ký dùng thử) để tài liệu được lưu vào mục "Các tài liệu thầy cô đã đưa lên" – mở lại trên máy nào cũng được.'; return; }
+  if (UP.file.length > 15 * 1048576) { $('#upguinote').textContent = 'File trên 15 MB nên chưa lưu lên máy chủ được – thầy cô vẫn trộn đề, tải file bình thường.'; return; }
+  $('#upguinote').innerHTML = '<span class="busy"></span> Đang lưu tài liệu vào tài khoản…';
+  const S = upSum(), data = JSON.stringify({ v: 1, ten: UP.ten, lop: $('#uplop').value, qs: UP.qs, img: Object.fromEntries(Object.entries(HIMG.gvup || {}).filter(([k]) => UP.qs.some(q => (q.nd + q.op.join() + q.lg).includes('⟦H:' + k + '⟧')))) });
+  try {
+    const j = await upPost({ a: 'gvu_gui', ten: UP.ten, lop: $('#uplop').value, n: UP.qs.length, ct: S.txt, thieu: S.thieu, h: UP.hash, fn: UP.fname, f: upB64(UP.file), data: data.length < 4e6 ? data : '', gv: { ten: GV.ten, dv: GV.dv, sdt: GV.sdt } });
+    if (j && j.ok) { UP.ma = j.ma; $('#upguinote').innerHTML = `✓ Đã lưu vào tài khoản (mã <b>${esc(j.ma)}</b>)${j.cu ? ' – file này thầy cô đã gửi trước đây' : ''}. Tài liệu đang <b>chờ thầy Phùng giải lại</b> trước khi lên kho chung.`; upDs(); }
+    else $('#upguinote').textContent = (j && j.het) ? 'Phiên đăng nhập đã hết – thầy cô đăng nhập lại rồi tải file lên lần nữa nhé.' : 'Chưa lưu được lên máy chủ' + (j && j.loi ? ': ' + j.loi : '') + ' (trộn đề, tải file vẫn dùng bình thường).';
+  } catch (e) { $('#upguinote').textContent = 'Không kết nối được máy chủ – trộn đề, tải file vẫn dùng bình thường.'; }
+}
+const UPTT = ['Chờ giải lại', 'Đang giải lại', 'Đã lên kho', 'Bỏ qua'];
+async function upDs() {
+  const el = $('#upds'); if (!el) return;
+  if (!tlTk()) { el.innerHTML = '<p class="hint">Thầy cô đăng nhập tài khoản thành viên để xem các tài liệu đã đưa lên.</p>'; return; }
+  el.innerHTML = '<p class="hint"><span class="busy"></span> Đang tải danh sách…</p>';
+  try {
+    const j = await upPost({ a: 'gvu_ds' }); if (!j || !j.ok) { el.innerHTML = `<p class="hint">${esc((j && j.loi) || 'Chưa tải được danh sách.')}</p>`; return; }
+    const ad = !!j.admin;
+    el.innerHTML = !j.ds.length ? '<p class="hint">Chưa có tài liệu nào.</p>' : `<div class="scroll"><table class="upds"><tr><th>Ngày gửi</th>${ad ? '<th>Giáo viên</th>' : ''}<th>Lớp</th><th>Tài liệu</th><th>Số câu</th><th>Trạng thái</th><th></th></tr>${j.ds.map(x => `<tr><td>${x.t ? new Date(x.t).toLocaleString('vi') : ''}</td>${ad ? `<td>${esc(x.ten || '')}<br><span class="hint">${esc(x.g)}${x.sdt ? ' · ' + esc(x.sdt) : ''}${x.dv ? '<br>' + esc(x.dv) : ''}</span></td>` : ''}<td>Toán ${esc(x.lop || '?')}</td><td><b>${esc(x.tl)}</b><br><span class="hint">${esc(x.fn || '')}</span></td><td>${x.n}<br><span class="hint">${esc(x.ct || '')}</span></td><td>${ad ? `<select data-utt="${esc(x.ma)}">${UPTT.map(t => `<option${t === x.tt ? ' selected' : ''}>${t}</option>`).join('')}</select>` : `<span class="tt${/lên kho/i.test(x.tt) ? ' x' : ''}">${esc(x.tt)}</span>`}${x.ghi ? `<br><span class="hint">${esc(x.ghi)}</span>` : ''}</td><td style="white-space:nowrap">${x.du ? `<button class="btn ghost" data-umo="${esc(x.ma)}">Mở lại để trộn</button>` : ''}${ad && x.url ? ` <a class="btn ghost" href="${esc(x.url)}" target="_blank" rel="noopener">File Word</a>` : ''}</td></tr>`).join('')}</table></div>` + (ad ? '<p class="hint">Tài khoản admin thấy tài liệu của mọi giáo viên. Thầy nhắn Claude "Giải tài liệu giáo viên gửi" (kèm mã nếu chỉ muốn giải vài tài liệu) – em giải lại toàn bộ rồi mới đưa lên kho chung + App Giáo viên + game.</p>' : '');
+  } catch (e) { el.innerHTML = '<p class="hint">Không kết nối được máy chủ – thầy cô thử lại sau.</p>'; }
+}
+async function upMoLai(ma) {
+  const j = await upPost({ a: 'gvu_lay', ma }); if (!j || !j.ok) { toast((j && j.loi) || 'Không mở được tài liệu.'); return; }
+  const D = JSON.parse(j.data); HIMG.gvup = Object.assign(HIMG.gvup || {}, D.img || {});
+  UP.qs = D.qs || []; UP.ten = D.ten || ''; UP.lop = D.lop || ''; UP.file = null; UP.ma = ma; UP.st = null; UP.warnDoc = [];
+  $('#upten').value = UP.ten; if (UP.lop) $('#uplop').value = UP.lop; $('#upstat').innerHTML = `✓ Đã mở lại tài liệu <b>${esc(UP.ten)}</b>.`; $('#upguinote').textContent = '';
+  upVe(); $('#upkq').scrollIntoView({ behavior: 'smooth' });
+}
+window.__upInit = () => {
+  const lp = $('#uplop'); lp.innerHTML = ['6', '7', '8', '9', '10', '11', '12'].map(l => `<option value="${l}">Toán ${l}</option>`).join(''); lp.value = '12';
+  const y = new Date().getFullYear(), m = new Date().getMonth(); $('#upnam').value = m >= 7 ? `${y}-${y + 1}` : `${y - 1}-${y}`;
+  ['ten', 'dv', 'sdt'].forEach(k => { $('#upg_' + k).value = GV[k] || ''; });
+  $('#upfile').addEventListener('change', e => { upDoc(e.target.files[0]); e.target.value = ''; });
+  const dz = $('#updrop');
+  ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('on'); }));
+  ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('on'); }));
+  dz.addEventListener('drop', e => { const f = e.dataTransfer && e.dataTransfer.files[0]; if (f) upDoc(f); });
+  $('#uplist').addEventListener('click', e => {
+    const d = e.target.closest('[data-ud]'), s = e.target.closest('[data-uds]'), x = e.target.closest('[data-ux]');
+    if (d) { UP.qs[+d.dataset.ud].da = d.dataset.v; upVe(); }
+    if (s) { const q = UP.qs[+s.dataset.uds], a = (q.da && q.da.length === 4 ? q.da : '????').split(''), j = +s.dataset.j; a[j] = a[j] === 'Đ' ? 'S' : 'Đ'; q.da = a.join(''); upVe(); }
+    if (x && confirm(`Bỏ câu ${+x.dataset.ux + 1} khỏi đề?`)) { UP.qs.splice(+x.dataset.ux, 1); upVe(); }
+  });
+  $('#uplist').addEventListener('change', e => {
+    const l = e.target.closest('[data-ul]'), t = e.target.closest('[data-ut]');
+    if (l) { const q = UP.qs[+l.dataset.ul]; q.loai = l.value; if (q.loai === 'TN' && q.op.length !== 4) { toast('Câu này không có đủ 4 phương án A, B, C, D.'); q.loai = q.op.length === 4 ? 'TN' : 'TL'; } if (q.loai === 'DS' && q.op.length !== 4) { toast('Câu này không có đủ 4 ý a), b), c), d).'); q.loai = 'TL'; } if ((q.loai === 'TLN' || q.loai === 'TL') && q.op.length) { q.nd = q.nd + '\n' + q.op.map((o, j) => 'ABCD'[j] + '. ' + o).join('\n'); q.op = []; } q.da = ''; upVe(); }
+    if (t) UP.qs[+t.dataset.ut].da = t.value.trim();
+  });
+  $('#upgluu').addEventListener('click', () => { ['ten', 'dv', 'sdt'].forEach(k => { GV[k] = $('#upg_' + k).value.trim(); }); store.set('gv', GV); fillGV(); renderBanners(); toast('Đã lưu thông tin giáo viên – banner đề mang tên thầy cô.'); });
+  $('#upgo').addEventListener('click', upTron);
+  $('#uptabs').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b || !XS || !XS.up) return; XS.tab = b.dataset.k; $$('#uptabs button').forEach(x => x.setAttribute('aria-selected', x === b)); renderPreview(); });
+  $('#upaper').addEventListener('click', e => { const m = e.target.closest('[data-ma]'); if (m && XS && XS.up) { XS.ma = +m.dataset.ma; renderPreview(); } });
+  $('#updlpdf').addEventListener('click', e => withBusy(e.currentTarget, async () => { const k = XS.tab; await saveFile(upName(k) + '.pdf', await pdfFromHTML(htmlOfKind(k), { dd: k === 'dd' })); }));
+  $('#updlword').addEventListener('click', e => withBusy(e.currentTarget, async () => { if (!window.docx) { toast('Thư viện Word chưa tải xong, thầy cô thử lại sau vài giây.'); return; } const k = XS.tab; await saveFile(upName(k) + '.docx', await buildDoc(k)); }));
+  $('#upzipp').addEventListener('click', e => withBusy(e.currentTarget, () => upZip('pdf')));
+  $('#upzipw').addEventListener('click', e => withBusy(e.currentTarget, () => upZip('word')));
+  $('#upds').addEventListener('click', e => { const b = e.target.closest('[data-umo]'); if (b) withBusy(b, () => upMoLai(b.dataset.umo)); });
+  $('#upds').addEventListener('change', async e => { const s = e.target.closest('[data-utt]'); if (!s) return; try { const j = await upPost({ a: 'gvu_tt', ma: s.dataset.utt, tt: s.value }); toast(j && j.ok ? 'Đã cập nhật trạng thái.' : (j && j.loi) || 'Chưa cập nhật được.'); } catch (er) { toast('Không kết nối được máy chủ.'); } });
+  $('#updstai').addEventListener('click', upDs);
+  upDs();
+};
+
 renderBanners();
 loadKho();
 show(location.hash.slice(1) || VIEWS[0]);

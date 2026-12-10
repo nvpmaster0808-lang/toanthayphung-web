@@ -214,7 +214,7 @@ const EMAIL_NHAN = "";          // để trống = gửi về Gmail chủ Sheet 
 const GIO_GUI = 7;              // 7h sáng gửi báo cáo ngày hôm qua
 const H_LOG = ["thoi_gian", "ma_may", "gmail_thanh_vien", "ho_ten", "sdt", "don_vi", "viec", "chi_tiet", "muc", "thiet_bi"];
 const LOAI_VIEC = { "Mở app": 1, "Tạo": 1, "Tải": 1, "Kho": 1 };
-const MUC_APP = { kho: "Kho đề có sẵn", xuat: "Xuất đề theo ma trận", dt: "Đề trộn", lt: "Lý thuyết + BTVN", cd: "Chuyên đề", ga: "Giáo án", gv: "Thông tin GV" };
+const MUC_APP = { kho: "Kho đề có sẵn", xuat: "Xuất đề theo ma trận", up: "Dành riêng cho Thầy/cô", dt: "Đề trộn", lt: "Lý thuyết + BTVN", cd: "Chuyên đề", ga: "Giáo án", gv: "Thông tin GV" };
 
 /* ---------- app gửi nhật ký (POST text/plain) ---------- */
 function doPost(e) {
@@ -228,6 +228,7 @@ function doPost(e) {
         : d.a === "sb_kt" ? (sbOk_(d.ma) ? { ok: true } : { ok: false, loi: "Mã thầy không đúng." }) : d.a === "sb_gui" ? sbGui_(d) : d.a === "sb_ds" ? sbDs_(d) : d.a === "sb_xoa" ? sbXoa_(d)
         : d.a === "tv_mk" ? tvQuenMk_(d) : d.a === "tv_dn" ? tvDangNhap_(d) : d.a === "tv_kt" ? tvKiemTra_(d) : d.a === "tv_word" ? tvTaiWord_(d) : d.a === "tv_word_bo" ? tvTaiBo_(d)
         : d.a === "tl_ds" ? tlDs_(d) : d.a === "tl_luu" ? tlLuu_(d) : d.a === "tl_lay" ? tlLay_(d) : d.a === "tl_xoa" ? tlXoa_(d) : d.a === "tl_ten" ? tlTen_(d)
+        : d.a === "gvu_gui" ? gvuGui_(d) : d.a === "gvu_ds" ? gvuDs_(d) : d.a === "gvu_lay" ? gvuLay_(d) : d.a === "gvu_tt" ? gvuTt_(d)
         : d.a === "ai_giai" ? aiGiai_(d) : d.a === "gv_dk" ? gvDangKy_(d) : d.a === "gv_tt" ? gvTt_(d) : d.a === "gv_dung" ? gvDung_(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
     }
   } catch (err) { out = { ok: false, loi: String(err && err.message || err) }; }
@@ -1373,3 +1374,72 @@ function thuTaiLieuDaTao() {                              // chạy 1 lần nế
   Logger.log("Thư mục dữ liệu Tài liệu đã tạo: " + f.getUrl());
 }
 
+
+
+/* =====================================================================
+   BẢN 301 – 🧑‍🏫 DÀNH RIÊNG CHO THẦY/CÔ: TÀI LIỆU GIÁO VIÊN GỬI – CHỜ UP KHO
+   • App Giáo viên → "Dành riêng cho Thầy/cô": thầy cô tải file Word đề lên, app đọc + trộn đề ngay trên máy;
+     đồng thời (nếu đã đăng nhập thành viên) gửi file Word gốc + dữ liệu đã đọc về máy chủ:
+       – file Word gốc + dữ liệu (để mở lại trộn tiếp) → thư mục Drive "TÀI LIỆU GIÁO VIÊN GỬI – CHỜ UP KHO"
+       – mỗi tài liệu 1 dòng ở tab "TaiLieuGVGui" (ngày, Gmail, họ tên, SĐT, đơn vị, lớp, tên, số câu, trạng thái…).
+   • Mọi tài liệu ở trạng thái "Chờ giải lại": KHÔNG tự lên kho. Thầy Phùng nhắn Claude "Giải tài liệu giáo viên gửi" →
+     Claude giải lại toàn bộ, nạp kho chung + App Giáo viên + game, đổi trạng thái "Đã lên kho".
+   • Giáo viên chỉ thấy tài liệu của mình; tài khoản admin (thầy) thấy tất cả và đổi được trạng thái ngay trong App.
+   ===================================================================== */
+const H_GVU = ["ma", "thoi_gian", "gmail", "ho_ten", "sdt", "don_vi", "lop", "ten_tai_lieu", "so_cau", "chi_tiet", "thieu_dap_an", "file_word", "file_du_lieu", "link_word", "trang_thai", "ghi_chu", "ma_file", "ten_file", "cap_nhat"];
+const GVU_TT = ["Chờ giải lại", "Đang giải lại", "Đã lên kho", "Bỏ qua"];
+function gvuThuMuc_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty("GVU_FOLDER");
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const f = DriveApp.createFolder("TÀI LIỆU GIÁO VIÊN GỬI – CHỜ UP KHO (App Giáo viên)"); p.setProperty("GVU_FOLDER", f.getId()); return f;
+}
+function gvuSh_() { const s = hdr_(sh_("TaiLieuGVGui", H_GVU), H_GVU); return s; }
+function gvuGui_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const f64 = String(d.f || ""); if (!f64) return { ok: false, loi: "Thiếu file Word." };
+  if (f64.length > 21e6) return { ok: false, loi: "File quá lớn (tối đa 15 MB)." };
+  const h = String(d.h || "").replace(/[^0-9a-f]/gi, "").slice(0, 32), data = String(d.data || "");
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const s = gvuSh_(), all = rows_(s, H_GVU.length);
+    const cu = h ? all.findIndex(r => gmail_(r[2]) === g && String(r[16]) === h) : -1;
+    if (cu >= 0) return { ok: true, ma: String(all[cu][0]), cu: true };
+    if (all.filter(r => gmail_(r[2]) === g && r[1] instanceof Date && Date.now() - r[1].getTime() < 864e5).length >= 30) return { ok: false, loi: "Mỗi ngày mỗi tài khoản gửi tối đa 30 file – thầy cô gửi tiếp vào ngày mai nhé." };
+    const ids = all.map(r => String(r[0])); let ma = "GV" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "GV" + maNgauNhien_(5);
+    const dir = gvuThuMuc_(), ten = chu_(d.ten, 160) || "Tài liệu", lop = chu_(d.lop, 6), fn = chu_(d.fn, 120) || "de.docx";
+    const fw = dir.createFile(Utilities.newBlob(Utilities.base64Decode(f64), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ma + " – Toán " + lop + " – " + fn));
+    let fd = "";
+    if (data && data.length < 4.5e6 && /^\{/.test(data)) fd = dir.createFile(ma + " – du-lieu.json.txt", data, MimeType.PLAIN_TEXT).getId();
+    const gv = d.gv || {}, sdtRaw = chu_(gv.sdt, 20);
+    const row = [ma, new Date(), g, chu_(gv.ten, 80), sdtRaw ? "'" + sdtRaw.replace(/^'/, "") : "", chu_(gv.dv, 120), lop, ten, Math.max(0, Math.min(999, Number(d.n) || 0)), chu_(d.ct, 200), Math.max(0, Number(d.thieu) || 0), fw.getId(), fd, fw.getUrl(), GVU_TT[0], "", h, fn, new Date()];
+    const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_GVU.length).setValues([row]);
+    s.getRange(r0, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 19).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 7).setNumberFormat("@").setValue(lop);
+    return { ok: true, ma };
+  } finally { lock.releaseLock(); }
+}
+function gvuDs_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const ad = g === ADMIN_GM;
+  const ds = rows_(gvuSh_(), H_GVU.length).filter(r => r[0] && (ad || gmail_(r[2]) === g)).map(r => ({
+    ma: String(r[0]), t: tlMs_(r[1]), g: ad ? String(r[2]) : "", ten: ad ? String(r[3]) : "", sdt: ad ? String(r[4]).replace(/^'/, "") : "", dv: ad ? String(r[5]) : "",
+    lop: String(r[6]), tl: String(r[7]), n: Number(r[8]) || 0, ct: String(r[9]), tt: String(r[14] || GVU_TT[0]), ghi: String(r[15] || ""), du: !!String(r[12] || ""), url: ad ? String(r[13] || "") : "", fn: String(r[17] || "") }));
+  ds.sort((a, b) => b.t - a.t);
+  return { ok: true, admin: ad, ds: ds.slice(0, ad ? 500 : 200) };
+}
+function gvuLay_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const ma = String(d.ma || "").replace(/[^0-9A-Z]/gi, "").slice(0, 12).toUpperCase();
+  const r = rows_(gvuSh_(), H_GVU.length).find(x => String(x[0]) === ma);
+  if (!r || (gmail_(r[2]) !== g && g !== ADMIN_GM)) return { ok: false, loi: "Không tìm thấy tài liệu này trong tài khoản." };
+  if (!String(r[12] || "")) return { ok: false, loi: "Tài liệu này không lưu dữ liệu để mở lại (file lớn) – thầy cô tải lại file Word nhé." };
+  try { return { ok: true, data: DriveApp.getFileById(String(r[12])).getBlob().getDataAsString() }; }
+  catch (e) { return { ok: false, loi: "Không đọc được dữ liệu tài liệu (file dữ liệu có thể đã bị xoá khỏi Drive)." }; }
+}
+function gvuTt_(d) {
+  const g = tlGmail_(d); if (g !== ADMIN_GM) return { ok: false, loi: "Chỉ tài khoản admin được đổi trạng thái." };
+  const ma = String(d.ma || "").replace(/[^0-9A-Z]/gi, "").slice(0, 12).toUpperCase(), tt = GVU_TT.indexOf(d.tt) >= 0 ? d.tt : "";
+  if (!tt) return { ok: false, loi: "Trạng thái không hợp lệ." };
+  const s = gvuSh_(), r = rows_(s, 1).map(x => String(x[0])), i = r.indexOf(ma); if (i < 0) return { ok: false, loi: "Không tìm thấy " + ma };
+  s.getRange(i + 2, 15).setValue(tt); s.getRange(i + 2, 19).setValue(new Date()).setNumberFormat("dd/MM/yyyy HH:mm");
+  return { ok: true };
+}

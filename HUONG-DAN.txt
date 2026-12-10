@@ -1,3 +1,19 @@
+BẢN 301 (10/12/2026): APP GIÁO VIÊN – MỤC MỚI "DÀNH RIÊNG CHO THẦY/CÔ" (TẢI FILE WORD ĐỀ → TRỘN ĐỀ → PDF CHUẨN LATEX) + MỤC "TÀI LIỆU CHỜ UP KHO"
+  1) Thầy cô tải file Word (.docx) đề của mình lên: app đọc NGAY TRÊN MÁY (không dùng AI, không tốn token):
+     công thức MathType (OLE, MTEF – kể cả DSMT4/6/7), Equation của Word, hay lẫn cả hai → tự chuyển sang chuẩn LaTeX (app/doc-up.js);
+     tách câu (Câu n / Bài n, đánh số tự động), PHẦN I–IV, A. B. C. D. (cùng dòng, từng dòng, trong bảng), a) b) c) d) (kể cả bảng Đ/S),
+     lời giải (sau "Lời giải" hoặc phần HƯỚNG DẪN GIẢI cuối file), đáp án (gạch chân / tô đỏ / tô nền, "Chọn B", "Đáp án: …", bảng đáp án),
+     bảng số liệu → bảng kẻ khung; ảnh PNG/JPG giữ nguyên. Câu thiếu đáp án báo đỏ để thầy cô chọn ngay trên màn hình.
+     Đã thử với file MathType thật của các nhóm (408/408 và 192/192 công thức đọc đúng) và file Equation (309 công thức).
+  2) Trộn đề: số mã đề, mã đầu, trộn câu trong từng phần, trộn phương án; sửa nhanh thông tin giáo viên trên banner.
+     Xuất Đề / Đáp án chi tiết (lời giải bỏ dòng "Chọn B" cũ, app tự ghi lại đáp án đúng theo mã) / Dãn dòng: PDF chuẩn LaTeX, Word (Equation sửa được).
+  3) "Các tài liệu thầy cô đã đưa lên": file Word gốc + dữ liệu đã đọc lưu vào tài khoản thành viên (mở lại trộn tiếp ở máy nào cũng được)
+     và vào hàng chờ up kho – tab "TaiLieuGVGui" + thư mục Drive "TÀI LIỆU GIÁO VIÊN GỬI – CHỜ UP KHO (App Giáo viên)", trạng thái "Chờ giải lại".
+     Tài khoản admin thấy tài liệu của mọi giáo viên (ngày, giáo viên, SĐT, đơn vị, lớp, số câu, link file Word) và đổi trạng thái ngay trong App.
+     KHÔNG tài liệu nào tự lên kho: thầy nhắn Claude "Giải tài liệu giáo viên gửi" → giải lại toàn bộ → kho chung + App Giáo viên + game.
+  Máy chủ: AppsScript_DungThuApp.gs thêm gvu_gui / gvu_ds / gvu_lay / gvu_tt (tự cập nhật qua GitHub Actions). app.js?v=301, doc-up.js?v=301.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 300 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 07. QUAN HỆ VUÔNG GÓC TRONG KHÔNG GIAN – PHẦN C (THƯ MỤC DRIVE "PHÁT TRIỂN ĐỀ BỘ GD 2026") – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 47 câu gốc trả lời ngắn, không nhân bản: L11-003828 → L11-003872 (45 câu lớp 11 Chương VII Bài 24–27)
      + L12-005359, L12-005360 (Câu 49, 50 – lớp 12 Bài 13 ứng dụng tích phân: quả cầu khoan lõi, chân đế khoét chỏm cầu).
