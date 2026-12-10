@@ -1,3 +1,10 @@
+BẢN 322 (11/12/2026): ÔN HSG TOÁN 10 (13 ĐỀ THẦY GỬI) – ĐỢT 1: ĐỀ SỐ 1–4 – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 248 câu lớp 10 (85 câu gốc L10-002823 → L10-002907 + 163 bản nhân) vào kho mã hoá bank10; 33 hình đề SVG vào hinh10;
+     dạng mới 10.4.4.2, 10.18.5, 10.11.8.2, 10.6.4.1, 10.103.9 + đưa 4 dạng đã có trong Sheet kho lên app; dem.json cập nhật; app.js?v=322.
+  2) Game Vạn Giới Toán Tiên: 83 mẫu lớp 10 (assets/vgtt/10.js), mỗi mẫu bốc 1 trong các bản đã kiểm, lời giải 2 tầng ⟦Xem chi tiết⟧;
+     câu đúng/sai bốc ngẫu nhiên 1 ý; NB→cảnh giới 3, TH→5, VD→8, VDC→10. VER 73, tro-choi.js?v=322.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 321 (10/12/2026): BÀI HÌNH LỚP 8 – HÌNH CHỮ NHẬT TỪ TRUNG ĐIỂM CẠNH HUYỀN, AM LÀ PHÂN GIÁC ∠NAB – LÊN LÀ LÊN HẾT (APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 7 câu lớp 8 vào kho mã hoá (L8-000670 tự luận chứng minh a–b–c; L8-000671 trả lời ngắn tính góc + 5 bản nhân), hình đề SVG vào hinh8; dạng mới 8.16.12 "Hình chữ nhật từ trung điểm cạnh huyền và đường trung bình: chứng minh tia phân giác, tam giác cân" (Chương IV, Bài 16); dem.json cập nhật; app.js?v=321.
   2) Game Vạn Giới Toán Tiên: mẫu HCNPG (lớp 8 – Chương IV – cảnh giới 10, VDC): cho ∠ABC, tính ∠NAB / ∠ANM / ∠NAC; hình SVG vẽ theo số liệu, nhãn đặt tự động; lời giải 2 tầng ⟦Xem chi tiết⟧. VER 72, tro-choi.js?v=321.
