@@ -591,7 +591,7 @@ function vipEx(d){
 }
 async function vipLoad(){
   const u=vipUrl(); if(!u) return;
-  let j=null; try{ j=await (await fetchTO(u+(u.includes("?")?"&":"?")+"vip=ds",9000)).json(); }catch(err){ return; }
+  let j=null; try{ j=await (await fetchTO(u+(u.includes("?")?"&":"?")+"vip=ds",45000)).json(); }catch(err){ try{ j=await (await fetchTO(u+(u.includes("?")?"&":"?")+"vip=ds",45000)).json(); }catch(e2){ return; } }   // bản 321: máy chủ chậm thì chờ lâu hơn + thử lại 1 lần
   if(!j||!j.ok||!Array.isArray(j.de)) return;
   const old=new Map(EXAMS.filter(isVip).map(e=>[e.ma,e]));
   EXAMS=EXAMS.filter(e=>!isVip(e));

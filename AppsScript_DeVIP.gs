@@ -103,7 +103,7 @@ function vipTab_() {
 }
 function vipAll_(force) {
   var C = vipC_();
-  if (!force) { var c = C.get("vip_all_v1"); if (c) { try { return JSON.parse(c); } catch (err) { } } }
+  if (!force) { var c = vipCacheGet_(C, "vip_all_v1"); if (c) { try { return JSON.parse(c); } catch (err) { } } }
   var sh = vipTab_(), v = sh.getDataRange().getDisplayValues(), map = {}, order = [];
   for (var i = 1; i < v.length; i++) {
     var c2 = v[i].map(function (x) { return String(x == null ? "" : x).trim(); });
@@ -138,8 +138,30 @@ function vipAll_(force) {
     e.henT = vipParseTime_(e.hen);
     out[ma] = e;
   });
-  try { var s = JSON.stringify(out); if (s.length < 95000) C.put("vip_all_v1", s, 60); } catch (err) { }
+  try { vipCachePut_(C, "vip_all_v1", JSON.stringify(out), 300); } catch (err) { console.warn(err); }
   return out;
+}
+/* bản 321 (sửa khẩn 10/12/2026): trước đây chỉ lưu tạm khi dữ liệu < 95.000 ký tự → 22 đề VIP kèm lời giải vượt ngưỡng,
+   KHÔNG lưu tạm được → mỗi lần mở web máy chủ đọc lại cả Sheet 14–37 giây → web bỏ chờ, học sinh không thấy đề VIP.
+   Nay chia nhỏ thành nhiều mảnh 25.000 ký tự (an toàn giới hạn 100KB/mảnh của CacheService, kể cả chữ tiếng Việt 3 byte).
+   Khoá "vip_all_v1" giữ dấu "#n:<số mảnh>:<tem>" → các chỗ cũ C.remove("vip_all_v1") vẫn xoá được bộ nhớ tạm như trước. */
+var VIP_MANH = 25000;
+function vipCacheGet_(C, k) {
+  var h = C.get(k); if (!h) return null;
+  if (h.charAt(0) !== "#") return h;                           // dạng cũ (1 mảnh)
+  var m = h.split(":"), n = +m[1] || 0, tem = m[2] || ""; if (!n) return null;
+  var keys = []; for (var i = 0; i < n; i++) keys.push(k + "_" + tem + "_" + i);
+  var got = C.getAll(keys), s = "";
+  for (var j = 0; j < n; j++) { var x = got[keys[j]]; if (x == null) return null; s += x; }
+  return s;
+}
+function vipCachePut_(C, k, s, ttl) {
+  var n = Math.ceil(s.length / VIP_MANH); if (!n || n > 400) return;
+  var tem = String(Date.now() % 1e9), o = {};
+  for (var i = 0; i < n; i++) o[k + "_" + tem + "_" + i] = s.substr(i * VIP_MANH, VIP_MANH);
+  var ks = Object.keys(o);
+  for (var a = 0; a < ks.length; a += 50) { var b = {}; ks.slice(a, a + 50).forEach(function (x) { b[x] = o[x]; }); C.putAll(b, ttl + 30); }
+  C.put(k, "#n:" + n + ":" + tem, ttl);
 }
 function vipDaMo_(e) { return vipNorm_(e.da) === "mo" || !!(e.henT && Date.now() >= e.henT); }
 /* bản 210: ô "Mã số" bị Google Sheet tự đổi thành NGÀY (09-0414 → tháng 9 năm 414, hiện "-542505"; 11-0000 → "11-2000")
@@ -409,6 +431,13 @@ function vipPost_(e) {
 
 /* ---------- danh sách đề VIP hiện trên web (không có đáp án, không có câu hỏi) ---------- */
 function vipDs_() {
+  var C = vipC_(), tem = C.get("vip_all_v1") || "";
+  if (tem) { var c = C.get("vip_ds_v1"); if (c) { try { var o = JSON.parse(c); if (o.tem === tem) return o.r; } catch (err) { } } }
+  var r = vipDs0_(); tem = C.get("vip_all_v1") || "";
+  try { var s = JSON.stringify({ tem: tem, r: r }); if (tem && s.length < 90000) C.put("vip_ds_v1", s, 300); } catch (err) { }
+  return r;
+}
+function vipDs0_() {
   var all = vipAll_(), de = Object.keys(all).map(function (ma) {
     var e = all[ma];
     return { ma: e.ma, ten: e.ten, lop: e.lop, ct: e.ct, tg: e.tg, date: e.date, note: e.note, muc: e.muc, cnt: e.cnt,

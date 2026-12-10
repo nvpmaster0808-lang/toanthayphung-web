@@ -237,7 +237,7 @@
     try {
       const a = S.acc;
       const p1 = post(HS_URL, { a: "hs_dn", ma: a.ma, tok: a.tok }).then(j => { if (j && j.khong) { biThoat(j); ok = false; return; } if (j && j.ok) { hienTam(j); S.bai = j.bai || []; if (j.hs) lsSet(TK, Object.assign({}, a, { ten: j.hs.ten, loai: j.hs.loai || a.loai })); } else ok = false; });
-      const p2 = getJ(VIP_URL + "?vip=ds").then(j => { if (j && j.ok) S.vip = j.de || []; else ok = false; });
+      const p2 = getJ(VIP_URL + "?vip=ds", 45000).then(j => { if (j && j.ok) S.vip = j.de || []; else ok = false; });
       const p3 = ["btvn", "da", "bc", "kp"].includes(S.view) ? taiBo(true).catch(() => { }) : null;
       await Promise.all([p1.catch(() => { ok = false; }), p2.catch(() => { ok = false; }), p3]);
       if (S.acc && S.view !== "game" && S.view !== "ct") { const y = window.scrollY; chon(S.view); setTimeout(() => window.scrollTo(0, y), 60); }
@@ -273,7 +273,7 @@
   async function xemVip() {
     khung("👑 Làm đề thi VIP", `Các đề VIP ${S.lop ? "lớp " + S.lop : ""} của thầy – đề mới nhất luôn ở trên cùng. Bấm <b>Vào làm</b>, nhập pass thầy cấp là làm bài. Làm xong phần nào, cột <b>Điểm</b> hiện ngay điểm phần đó; xong đủ các phần hiện <b>Điểm cả bài</b>.`);
     if (!S.vip) {
-      try { const j = await getJ(VIP_URL + "?vip=ds"); if (!j || !j.ok) throw new Error((j && j.error) || "Máy chủ chưa trả lời"); S.vip = j.de || []; }
+      try { const j = await getJ(VIP_URL + "?vip=ds", 45000); if (!j || !j.ok) throw new Error((j && j.error) || "Máy chủ chưa trả lời"); S.vip = j.de || []; }
       catch (e) { if (S.view === "vip") $("#vv").innerHTML = `<div class="empty">📡 Chưa tải được danh sách đề VIP (${esc(e.message)}). <button class="btn" type="button" data-v="vip">Thử lại</button></div>`; return; }
     }
     if (S.view === "vip") veVip();
@@ -474,7 +474,7 @@
       bc ? "Báo cáo chi tiết từng bài VIP em đã làm: điểm, từng câu đúng / sai, lời giải và phân tích. Bài mới nhất ở trên cùng."
          : "Làm lại các câu em làm sai ở từng bài VIP – máy chỉ báo Đúng / Sai, làm đúng hết là em đã khắc phục xong. Điểm bài thi không đổi.");
     try {
-      const vc = S.vip ? null : getJ(VIP_URL + "?vip=ds").then(j => { if (j && j.ok) S.vip = j.de || []; });
+      const vc = S.vip ? null : getJ(VIP_URL + "?vip=ds", 45000).then(j => { if (j && j.ok) S.vip = j.de || []; });
       const bo = S.bo ? null : taiBo().catch(() => { S.bo = S.bo || []; });
       await Promise.all([vc, bo]);
     } catch (e) { }
@@ -550,7 +550,7 @@
         out.filter(e => !coTuLuan(e) || e.cnt.IV).forEach(e => exams.push(e));
       }
       /* bản 203: đề VIP cũng nằm trong các mục (như trang web) – VIP3–8 "kiểm tra toàn diện chương" vào Đề tổng ôn, VIP16–18 vào Đề HK1… */
-      try { const v = S.vip ? { ok: true, de: S.vip } : await getJ(VIP_URL + "?vip=ds", 12000); if (v && v.ok && Array.isArray(v.de)) { if (!S.vip) S.vip = v.de;
+      try { const v = S.vip ? { ok: true, de: S.vip } : await getJ(VIP_URL + "?vip=ds", 45000); if (v && v.ok && Array.isArray(v.de)) { if (!S.vip) S.vip = v.de;
         v.de.forEach((d, i) => { if (!/^VIP\d/i.test(d.ma || "")) return; const cnt = { I: 0, II: 0, III: 0, IV: 0 }; (d.parts || []).forEach(x => { if (cnt[x] != null) cnt[x]++; });
           exams.push({ ma: d.ma, ten: d.ten || d.ma, lop: String(d.lop || ""), tg: +d.tg || 90, date: parseDate(d.date), cnt, n: (d.parts || []).length, idx: -1 - i, vip: true, lam: !!d.lam, mucK: window.phanMucDe ? window.phanMucDe(d.ten || d.ma, d.ma, d.muc || "", String(d.lop || "")) : "khac" }); }); } } catch (e) { }
       if (!docs.length && !exams.length) throw new Error("Chưa đọc được danh sách đề và tài liệu");
