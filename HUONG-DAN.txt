@@ -1,3 +1,15 @@
+BẢN 308 (10/12/2026): APP GIÁO VIÊN – QUY HOẠCH LẠI GIAO DIỆN CHO ÍT NÚT, GIÁO VIÊN KHÔNG RỐI (app/quy-hoach.js)
+  1) Thanh mục 13 nút → 5 nhóm: SOẠN ĐỀ (Từ kho của app · Từ file của thầy cô) · SOẠN BÀI DẠY (Lý thuyết + BTVN · Chuyên đề · Giáo án · Công cụ giảng)
+     · LỚP HỌC (trang chọn: Lớp học của tôi · Trợ giảng) · KHO CỦA TÔI (Tài liệu đã tạo · Dạng toán · Kho đề web – chỉ tài khoản thầy) · TÀI KHOẢN (thông tin & banner).
+     Mỗi nhóm có thanh mục con ở đầu trang; app nhớ mục con dùng gần nhất của từng nhóm. Điện thoại: thanh dưới còn đúng 5 nút, hết chữ đè nhau.
+  2) Khung xem trước (Xuất đề, Dành riêng cho thầy cô, Lý thuyết + BTVN, Chuyên đề): 4–8 nút tải gộp thành 1 nút "⬇ Tải về"
+     (Word / PDF bản đang xem · Bộ Word / Bộ PDF .zip · Xuất đề: gộp 1 file Word các mã đề, kèm ma trận hoặc chỉ ma trận); còn "Thành đề online" và "💾 Lưu".
+  3) Lý thuyết + BTVN: 9 tab thành 2 hàng chọn Phiếu (Lý thuyết · Mở rộng · BTVN) × Bản (Đề bài · Dãn dòng · Đáp án).
+  4) Gọn thêm: ô dùng thử bỏ dòng quảng cáo dài; "Trang web", "Công cụ giảng" thành 2 liên kết nhỏ cuối thanh; bỏ thẻ "📁 Mở các tài liệu đã tạo"
+     lặp ở cuối mỗi mục; Dạng toán: 4 nút sao lưu gom vào "⋯ Sao lưu · khôi phục"; thẻ "Thầy tải file lên – em soạn đúng chuẩn skill" chỉ hiện trên tài khoản thầy.
+  Mọi chức năng cũ giữ nguyên (nút cũ vẫn trong #nav, nhóm mới bấm hộ) – khoá chế độ trợ giảng, mục admin chạy như trước.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 304 (10/12/2026): 60 BÀI TOÁN VDC THỰC TẾ HÀM SỐ (FILE PDF THẦY GỬI) – LÊN KHO + APP GIÁO VIÊN + GAME, KHÔNG NHÂN BẢN
   1) Kho chung + App Giáo viên: 60 câu gốc L12-005361 → L12-005420 (trả lời ngắn, 39 VD + 21 VDC, 33 câu có hình),
      Lớp 12 Chương I Bài 5; 25 tiểu dạng mới 12.5.1.27–33, 12.5.2.12–16, 12.5.4.4–6, 12.5.5.2–4, 12.5.6.8–12, 12.5.10.2, 12.5.12.3
