@@ -1,3 +1,9 @@
+BẢN 320 (10/12/2026): ĐỀ KSCL TOÁN THPT 2027 LẦN 8 (TƯ DUY MỞ) – LÊN LÀ LÊN HẾT (APP GIÁO VIÊN + GAME)
+  1) App Giáo viên: thêm 66 câu vào kho mã hoá (22 câu gốc + 44 bản nhân; lớp 12: 36, lớp 11: 24, lớp 10: 6; 36 hình đề) + 9 dạng mới (11.21.2.2, 12.2.4.2, 12.5.2.17, 12.5.2.18, 12.6.6.12, 12.5.1.34, 11.25.3.1, 12.8.7.27, 10.23.7.6); dem.json cập nhật; app.js?v=320.
+  2) Game Vạn Giới Toán Tiên: 22 mẫu (lớp 12: 12, lớp 11: 8, lớp 10: 2), mỗi mẫu bốc 1 trong 3 bản đã kiểm, lời giải 2 tầng ⟦Xem chi tiết⟧; hình ở assets/vgtt/img/tdm08/; NB→cảnh giới 3, TH→5, VD→8, VDC→10. VER 71, tro-choi.js?v=320.
+  3) Web: đề thi thử số 18, 19 (phát triển từ đề KSCL lần 8) đăng mục ĐỀ THI THỬ Toán 12 (PDF + làm online) qua Sheet – không cần sửa code.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 319 (10/12/2026): AI ĐỌC FILE ĐỀ – NHẬT KÝ TỪNG LẦN GỌI GEMINI + BÁO RÕ KHI HẾT LƯỢT NGÀY
   1) Máy chủ ghi tab "NhatKyAI" (Sheet Dùng thử App Giáo viên): mỗi trang 1 dòng – mẫu Gemini, mã trả về, số giây, kết quả – để biết chính xác chậm ở đâu.
   2) Gemini báo hết lượt TRONG NGÀY (gói miễn phí) → mẫu đó nghỉ 3 giờ; hết sạch mẫu thì app dừng ngay và báo rõ, không chờ mãi.
