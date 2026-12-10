@@ -1,6 +1,12 @@
 /* =====================================================================
-   TRỢ GIẢNG + TẢI NHANH KHU VỰC GIÁO VIÊN – toanthayphung.vn (bản 101, 27/11/2026)
+   TRỢ GIẢNG + TẢI NHANH KHU VỰC GIÁO VIÊN – toanthayphung.vn (bản 101, 27/11/2026 · bản 309: APP TRỢ GIẢNG 10/12/2026)
    ---------------------------------------------------------------------
+   BẢN 309 – APP TRỢ GIẢNG (toanthayphung.vn/tro-giang/):
+   • Mỗi trợ giảng 1 tài khoản riêng: tự đăng ký (Họ tên, Gmail, SĐT, hình thức) → tab "Danh sách trợ giảng"
+     (trạng thái Chờ duyệt) → thầy duyệt / khoá / đổi hình thức ngay trong app (mục Thầy quản lý, mật khẩu của thầy)
+     hoặc sửa thẳng trên tab. Đăng nhập: Gmail + mật khẩu = số điện thoại.
+   • Hình thức: Hành chính (đề VIP như khu vực giáo viên, theo lớp) · Chuyên môn (Sheet đề + đáp án BTVN + báo cáo) · Cả hai.
+   • Mật khẩu trợ giảng dùng chung (MAT_KHAU_TRO_GIANG) thôi dùng – thay bằng tài khoản riêng từng người.
    Tệp MỚI, dán thêm vào dự án Apps Script chấm bài (dự án có Code.gs và DeVIP.gs).
    KHÔNG sửa Code.gs / DeVIP.gs đang chạy, chỉ thêm 2 dòng gọi (xem bước 3).
 
@@ -38,7 +44,110 @@ function trgQuyen_(key) {   // "admin" = thầy · "tg" = trợ giảng · "" = 
   const mk = trgMk_(), tg = String(MAT_KHAU_TRO_GIANG || "");
   if (mk && mk !== "DOI_MAT_KHAU_NAY" && key === mk) return "admin";
   if (tg && tg !== "DOI_MAT_KHAU_TRO_GIANG" && tg !== mk && tg.length >= 4 && key === tg) return "tg";
+  if (trgTk_(key)) return "tg";                                   // bản 309: tài khoản trợ giảng riêng (App trợ giảng)
   return "";
+}
+
+/* =====================================================================
+   BẢN 309 – APP TRỢ GIẢNG: danh sách trợ giảng (tab "Danh sách trợ giảng"), đăng ký, đăng nhập, thầy quản lý.
+   Khoá phiên của trợ giảng: "TG1:<gmail>:<số điện thoại>" – máy chủ kiểm với danh sách mỗi lần gọi (thầy khoá là mất quyền ngay).
+   ===================================================================== */
+const TRG_DS_TAB = "Danh sách trợ giảng";
+const TRG_DS_COT = ["Thời gian đăng ký", "Họ và tên", "Gmail", "Số điện thoại", "Hình thức", "Trạng thái", "Đăng nhập gần nhất", "Ghi chú"];
+const TRG_HT = ["Hành chính", "Chuyên môn", "Cả hai"];
+function trgGmail_(s) { return String(s || "").trim().toLowerCase(); }
+function trgSdt_(s) { let d = String(s || "").replace(/\D/g, ""); if (/^84\d{9}$/.test(d)) d = "0" + d.slice(2); if (/^\d{9}$/.test(d)) d = "0" + d; return d; }
+function trgDuyet_(tt) { return /đã duyệt|hoạt động|duyet/i.test(String(tt || "")); }
+function trgHtChuan_(h) { h = String(h || ""); return /cả|ca hai|hai/i.test(h) ? "Cả hai" : /chuyên|chuyen/i.test(h) ? "Chuyên môn" : /hành|hanh/i.test(h) ? "Hành chính" : "Cả hai"; }
+function trgDsTab_() {
+  const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName(TRG_DS_TAB);
+  if (!sh) {
+    sh = ss.insertSheet(TRG_DS_TAB); sh.getRange(1, 1, 1, TRG_DS_COT.length).setValues([TRG_DS_COT]).setFontWeight("bold").setBackground("#0b1f3a").setFontColor("#f1d27a");
+    sh.setFrozenRows(1); sh.getRange("D:D").setNumberFormat("@"); sh.setColumnWidths(1, 8, 150);
+  }
+  return sh;
+}
+function trgDsDoc_() {   // [{dong, t, ten, gmail, sdt, ht, tt, dn, gc}]
+  const sh = trgDsTab_(), n = sh.getLastRow() - 1; if (n < 1) return [];
+  return sh.getRange(2, 1, n, 8).getDisplayValues().map(function (r, i) {
+    return { dong: i + 2, t: r[0], ten: r[1], gmail: trgGmail_(r[2]), sdt: trgSdt_(r[3]), ht: trgHtChuan_(r[4]), tt: r[5] || "Chờ duyệt", dn: r[6], gc: r[7] };
+  }).filter(function (o) { return o.gmail; });
+}
+function trgDsMap_() {
+  const c = CacheService.getScriptCache(), hit = c.get("tg_ds_v1");
+  if (hit) { try { return JSON.parse(hit); } catch (err) { } }
+  const m = {}; trgDsDoc_().forEach(function (o) { m[o.gmail] = { ten: o.ten, sdt: o.sdt, ht: o.ht, tt: o.tt }; });
+  try { c.put("tg_ds_v1", JSON.stringify(m), 120); } catch (err) { }
+  return m;
+}
+function trgDsXoaCache_() { try { CacheService.getScriptCache().remove("tg_ds_v1"); } catch (err) { } }
+function trgTk_(key) {    // tài khoản trợ giảng đang hoạt động ứng với khoá phiên, hoặc null
+  key = String(key == null ? "" : key); if (key.indexOf("TG1:") !== 0) return null;
+  const i = key.lastIndexOf(":"); if (i < 5) return null;
+  const g = trgGmail_(key.slice(4, i)), s = trgSdt_(key.slice(i + 1)); if (!g || s.length < 9) return null;
+  let r; try { r = trgDsMap_()[g]; } catch (err) { return null; }
+  if (!r || r.sdt !== s || !trgDuyet_(r.tt)) return null;
+  return { gmail: g, ten: r.ten, ht: r.ht, tt: r.tt };
+}
+function trgDem_(k, ttl) { const c = CacheService.getScriptCache(), n = (+c.get(k) || 0) + 1; c.put(k, String(n), ttl || 900); return n; }
+function trgApp_(p) {
+  const a = String(p.a || ""), c = CacheService.getScriptCache();
+  if (a === "tgapp_dk") {                                        // trợ giảng tự đăng ký
+    const ten = String(p.ten || "").replace(/\s+/g, " ").trim().slice(0, 60), g = trgGmail_(p.gmail), s = trgSdt_(p.sdt), ht = trgHtChuan_(p.ht);
+    if (ten.length < 4) return { ok: false, error: "Em ghi đầy đủ họ và tên nhé." };
+    if (!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(g)) return { ok: false, error: "Gmail chưa đúng (VD: tentrogiang@gmail.com)." };
+    if (!/^0\d{9,10}$/.test(s)) return { ok: false, error: "Số điện thoại chưa đúng (10 số, VD 0912345678)." };
+    if (trgDem_("tg_dk_" + Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "yyyyMMddHH"), 3700) > 40) return { ok: false, error: "Đang có nhiều lượt đăng ký – em thử lại sau ít phút." };
+    const L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { ok: false, busy: true, error: "Máy chủ đang bận, em bấm lại nhé." };
+    try {
+      const cu = trgDsDoc_().filter(function (o) { return o.gmail === g; })[0];
+      if (cu) {
+        if (cu.sdt !== s) return { ok: false, error: "Gmail này đã đăng ký với số điện thoại khác – em nhắn thầy Phùng để sửa." };
+        return { ok: true, daCo: true, tt: cu.tt, ten: cu.ten };
+      }
+      const sh = trgDsTab_();
+      sh.appendRow([Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm"), ten, g, "'" + s, ht, "Chờ duyệt", "", ""]);
+      trgDsXoaCache_();
+      return { ok: true, tt: "Chờ duyệt", ten: ten };
+    } finally { L.releaseLock(); }
+  }
+  if (a === "tgapp_dn") {                                        // đăng nhập: Gmail + số điện thoại
+    const g = trgGmail_(p.gmail), s = trgSdt_(p.sdt), ks = "tg_sai_" + trgHash_(g).slice(0, 12);
+    if ((+c.get(ks) || 0) >= 6) return { ok: false, error: "Sai nhiều lần – tài khoản tạm khoá 15 phút." };
+    trgDsXoaCache_();
+    const r = trgDsMap_()[g];
+    if (!r || r.sdt !== s) { trgDem_(ks, 900); Utilities.sleep(600); return { ok: false, error: "Gmail hoặc số điện thoại chưa đúng (hoặc em chưa đăng ký)." }; }
+    if (/khoá|khoa/i.test(r.tt)) return { ok: false, error: "Tài khoản đang bị khoá – em liên hệ thầy Phùng." };
+    if (!trgDuyet_(r.tt)) return { ok: false, cho: true, error: "Thầy Phùng chưa duyệt tài khoản – em đợi thầy duyệt rồi đăng nhập lại nhé." };
+    c.remove(ks);
+    try { const o = trgDsDoc_().filter(function (x) { return x.gmail === g; })[0]; if (o) trgDsTab_().getRange(o.dong, 7).setValue(Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm")); } catch (err) { }
+    return { ok: true, tok: "TG1:" + g + ":" + s, ten: r.ten, ht: r.ht, gmail: g };
+  }
+  if (a === "tgapp_toi") {                                       // kiểm khoá phiên còn dùng được (mở lại app)
+    const t = trgTk_(p.key); return t ? { ok: true, ten: t.ten, ht: t.ht, gmail: t.gmail } : { ok: false, error: "Phiên đăng nhập hết hạn hoặc tài khoản đã bị khoá." };
+  }
+  if (a === "tgapp_ql") {                                        // thầy quản lý (mật khẩu của thầy)
+    if (trgKhoa_()) return { ok: false, error: "Nhập sai mật khẩu quá nhiều – đợi 15 phút." };
+    const mk = trgMk_();
+    if (!mk || mk === "DOI_MAT_KHAU_NAY" || String(p.key || "") !== mk) { trgDem_("sai_mk", 900); Utilities.sleep(800); return { ok: false, error: "Mật khẩu của thầy chưa đúng." }; }
+    const lenh = String(p.lenh || "ds");
+    if (lenh !== "ds") {
+      const L = LockService.getScriptLock(); if (!L.tryLock(20000)) return { ok: false, busy: true, error: "Máy chủ đang bận, thầy bấm lại nhé." };
+      try {
+        const g = trgGmail_(p.gmail), o = trgDsDoc_().filter(function (x) { return x.gmail === g; })[0];
+        if (!o) return { ok: false, error: "Không thấy trợ giảng " + g };
+        const sh = trgDsTab_();
+        if (lenh === "xoa") sh.deleteRow(o.dong);
+        else {
+          if (p.tt) sh.getRange(o.dong, 6).setValue(/^đã duyệt$/i.test(String(p.tt).trim()) ? "Đã duyệt" : /^kho[áa]$/i.test(String(p.tt).trim()) ? "Khoá" : "Chờ duyệt");
+          if (p.ht) sh.getRange(o.dong, 5).setValue(trgHtChuan_(p.ht));
+        }
+        trgDsXoaCache_();
+      } finally { L.releaseLock(); }
+    }
+    return { ok: true, ds: trgDsDoc_().map(function (o) { return { t: o.t, ten: o.ten, gmail: o.gmail, sdt: o.sdt, ht: o.ht, tt: o.tt, dn: o.dn, gc: o.gc }; }) };
+  }
+  return { ok: false, error: "Lệnh không đúng." };
 }
 function trgKhoa_() { return (+CacheService.getScriptCache().get("sai_mk") || 0) >= TRG_SAI_TOI_DA; }
 function trgOut_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -107,10 +216,16 @@ function trgLoTrinh_(u) {
    Mật khẩu thầy / học sinh / sai mật khẩu → trả null, DeVIP.gs xử lý như cũ. */
 function trgPost_(e) {
   const body = e && e.postData && e.postData.contents || "";
+  if (body && body.charAt(0) === "{" && body.indexOf('"tgapp_') > 0) {           // bản 309: App trợ giảng
+    let q; try { q = JSON.parse(body); } catch (err) { q = null; }
+    if (q && String(q.a || "").indexOf("tgapp_") === 0) { try { return trgOut_(trgApp_(q)); } catch (err) { return trgOut_({ ok: false, error: "Máy chủ lỗi: " + String(err.message || err).slice(0, 160) }); } }
+  }
   if (!body || body.charAt(0) !== "{" || body.indexOf('"gv_vip') < 0) return null;
   let p; try { p = JSON.parse(body); } catch (err) { return null; }
   const a = String(p.a || ""); if (a.indexOf("gv_vip") !== 0) return null;
   if (trgKhoa_() || trgQuyen_(p.key) !== "tg") return null;
+  const tk = trgTk_(p.key);                                     // bản 309: trợ giảng CHUYÊN MÔN không đổi cài đặt / gửi thư / xoá bài đề VIP
+  if (tk && tk.ht === "Chuyên môn" && /^gv_vip_(set|mail|xoa)$/.test(a)) return trgOut_({ ok: false, error: "Tài khoản trợ giảng chuyên môn chỉ xem – việc này dành cho trợ giảng hành chính." });
   if (typeof vipPost_ !== "function") return trgOut_({ ok: false, error: "Dự án chưa có tệp DeVIP.gs." });
   if (a !== "gv_vip") trgGhi_(p);
   p.key = trgMk_();
@@ -119,10 +234,12 @@ function trgPost_(e) {
 function trgGhi_(p) {   // nhật ký thao tác của trợ giảng (thầy mở tab "Nhật ký trợ giảng" để xem)
   try {
     const ss = SpreadsheetApp.getActive(); let sh = ss.getSheetByName("Nhật ký trợ giảng");
-    if (!sh) { sh = ss.insertSheet("Nhật ký trợ giảng"); sh.appendRow(["Thời gian", "Việc", "Mã đề", "Chi tiết"]); sh.setFrozenRows(1); }
+    if (!sh) { sh = ss.insertSheet("Nhật ký trợ giảng"); sh.appendRow(["Thời gian", "Việc", "Mã đề", "Chi tiết", "Trợ giảng"]); sh.setFrozenRows(1); }
+    else if (!sh.getRange(1, 5).getValue()) sh.getRange(1, 5).setValue("Trợ giảng");
+    const tk = trgTk_(p.key), ai = tk ? tk.ten + " (" + tk.gmail + ")" : "Mật khẩu trợ giảng chung";
     const viec = { gv_vip_set: "Đổi cài đặt đề VIP", gv_vip_mail: "Gửi Gmail báo cáo", gv_vip_xoa: "Xoá bài làm" }[p.a] || p.a;
     const ct = []; ["pass", "lam", "da", "hen", "lamLai", "mailXong", "id", "lai"].forEach(function (k) { if (p[k] !== undefined && p[k] !== "") ct.push(k + "=" + String(p[k]).slice(0, 40)); });
-    sh.appendRow([Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss"), viec, String(p.made || ""), "'" + ct.join(" · ")]);
+    sh.appendRow([Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss"), viec, String(p.made || ""), "'" + ct.join(" · "), ai]);
   } catch (err) { }
 }
 

@@ -1,3 +1,17 @@
+BẢN 309 (10/12/2026): APP TRỢ GIẢNG RIÊNG (toanthayphung.vn/tro-giang/) – MỖI TRỢ GIẢNG 1 TÀI KHOẢN, THẦY QUẢN LÝ DANH SÁCH
+  1) Nút "👥 App trợ giảng" ở cuối mọi trang web (ngay trên "💹 Đầu tư") → app có LINK GỬI TRỢ GIẢNG (Sao chép / Gửi Zalo):
+     https://toanthayphung.vn/tro-giang/?dk=1 – trợ giảng tự ghi: Họ và tên · Gmail · Số điện thoại · Hình thức (Hành chính / Chuyên môn / Cả hai).
+  2) Đăng ký vào tab "Danh sách trợ giảng" (Sheet kết quả, tự tạo) ở trạng thái Chờ duyệt. Thầy bấm "Mở danh sách trợ giảng" (mật khẩu khu vực
+     giáo viên) → ✔ Duyệt · ⛔ Khoá · đổi Hình thức · 🗑 Xoá. Đăng nhập: Gmail + mật khẩu = số điện thoại. Khoá là mất quyền ngay.
+  3) Sau đăng nhập có 2 nút:
+     • TRỢ GIẢNG HÀNH CHÍNH: chọn Lớp 12 → 6 → đề VIP của lớp đó, làm việc như khu vực giáo viên (pass, mở/khoá, đáp án, hẹn giờ,
+       cấp quyền làm lại, Gmail báo cáo, BTVN, tin Zalo, thống kê) – trang /giao-vien?tglop=<lớp> mở trong app.
+     • TRỢ GIẢNG CHUYÊN MÔN: như mục Trợ giảng cũ của App Giáo viên (lớp → đề VIP → Sheet đề + đáp án BTVN + báo cáo cả lớp, tự ghép đáp án thiếu).
+     Tài khoản chỉ "Chuyên môn" không đổi được cài đặt / gửi thư / xoá bài đề VIP. Nhật ký trợ giảng có thêm cột tên trợ giảng.
+  4) Đã XOÁ mục Trợ giảng trong App Giáo viên (app/tro-giang.js; nhóm Lớp học chỉ còn "Lớp học của tôi").
+  5) Máy chủ: AppsScript_TroGiang.gs (lệnh tgapp_dk / tgapp_dn / tgapp_toi / tgapp_ql) – tự cập nhật qua GitHub. Mật khẩu trợ giảng dùng chung cũ thôi dùng.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare + Apps Script – thầy không cần kéo thả.
+
 BẢN 308 (10/12/2026): APP GIÁO VIÊN – QUY HOẠCH LẠI GIAO DIỆN CHO ÍT NÚT, GIÁO VIÊN KHÔNG RỐI (app/quy-hoach.js)
   1) Thanh mục 13 nút → 5 nhóm: SOẠN ĐỀ (Từ kho của app · Từ file của thầy cô) · SOẠN BÀI DẠY (Lý thuyết + BTVN · Chuyên đề · Giáo án · Công cụ giảng)
      · LỚP HỌC (trang chọn: Lớp học của tôi · Trợ giảng) · KHO CỦA TÔI (Tài liệu đã tạo · Dạng toán · Kho đề web – chỉ tài khoản thầy) · TÀI KHOẢN (thông tin & banner).

@@ -485,7 +485,7 @@ window.CAU_HINH_GV = Object.assign({
   const vipList = ma => (G.vip.list[ma] || []).slice();
   const vipSent = r => /^Đã gửi/.test(r.mail || "");
   function vipBlock() {
-    const open = !!G.open.vip, de = G.vip.de;
+    const open = !!G.open.vip, de = G.tgLop ? G.vip.de.filter(d => String(d.lop || "").replace(/\D/g, "") === G.tgLop) : G.vip.de;   // bản 309: App trợ giảng – chỉ đề VIP của lớp đã chọn
     let body = "";
     if (G.demo) body = `<div class="gv2-empty">Dữ liệu mẫu không có đề VIP. Thầy đăng nhập bằng mật khẩu để xem đề VIP thật.</div>`;
     else if (G.vip.loading && !de.length) body = `<div class="gv2-empty">⏳ Đang tải đề VIP…</div>`;
@@ -1120,6 +1120,7 @@ window.CAU_HINH_GV = Object.assign({
     return `<div class="gv2-cat ${open ? "open" : ""}"><button type="button" data-g2t="${id}">🔐 Đề cá nhân hoá <small>(${lts.length} lộ trình · ${nDe} đề có bài làm)</small><i>▾</i></button><div class="ls">${body}</div></div>`;
   }
   function renderHome() {
+    if (G.tgLop) return renderTgLop();
     G.view = "home"; setUrl("/giao-vien");
     gvShell(`<div class="gv2-top"><div class="info">${G.demo ? "<b>DỮ LIỆU MẪU</b> (học sinh giả lập) · " : ""}${isTG() ? `<span class="gv2-role">👤 TRỢ GIẢNG</span> ` : ""}Đã tải <b>${G.all.length + G.lt.reduce((s, x) => s + x.n, 0) + vipBaiN()}</b> bài làm${G.loadedAt ? " · lúc " + G.loadedAt.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" }) : ""}${G.sync || G.vip.loading || G.ltLoading ? ` <span class="gv2-sync">⏳ đang cập nhật…</span>` : ""}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label><input type="checkbox" id="gv2First" ${G.first ? "checked" : ""}> Chỉ tính lần làm đầu tiên của mỗi học sinh</label><button class="btn btn-gold" type="button" id="gv2XlsAll" style="padding:7px 12px;font-size:13.5px">📗 Excel tổng hợp</button>${G.demo ? "" : `<button class="btn btn-line" type="button" id="gv2Reload" style="padding:7px 12px;font-size:13.5px">↻ Tải lại</button><button class="btn btn-line" type="button" id="gv2Out" style="padding:7px 12px;font-size:13.5px" title="Thoát và xoá dữ liệu đã lưu trên máy này">⎋ Đăng xuất</button>`}</div></div>
@@ -1394,6 +1395,7 @@ body.tgbc-mo{overflow:hidden!important}body.tgbc-mo #toast{z-index:10001}`;
       let k = "";
       try { const o = JSON.parse(localStorage.getItem("gv_tg_bc") || "null"); localStorage.removeItem("gv_tg_bc"); if (o && o.k && Date.now() - (+o.t || 0) < 120000) k = String(o.k); } catch (e) { }
       if (!k) { try { k = sessionStorage.getItem("gv_pass") || ""; } catch (e) { } }
+      if (!k) { try { const o = JSON.parse(localStorage.getItem("tg_app_k") || "null"); if (o && o.k) k = String(o.k); } catch (e) { } }   // bản 309: trợ giảng đã đăng nhập App trợ giảng
       return k;
     }
     function hoiApp() {                       // xin dữ liệu App Giáo viên đã tải sẵn (đỡ phải tải lại vài MB)
@@ -1476,6 +1478,40 @@ body.tgbc-mo{overflow:hidden!important}body.tgbc-mo #toast{z-index:10001}`;
       taiVe(blob); toast("Máy chưa chia sẻ trực tiếp được – đã tải PDF, thầy/cô gửi file qua Zalo nhé");
     });
     setTimeout(() => chay(layKey(), false), 300);
+  })();
+  /* =========================================================
+     BẢN 309 (10/12/2026): APP TRỢ GIẢNG – TRỢ GIẢNG HÀNH CHÍNH
+     App trợ giảng (/tro-giang/) mở trang này trong khung với ?tglop=<lớp>: chỉ hiện ĐỀ VIP của lớp đó, làm việc y như
+     khu vực giáo viên (pass, mở/khoá, đáp án, hẹn giờ, làm lại, Gmail báo cáo, BTVN, Zalo, thống kê). Không tải tab "Kết quả".
+     Khoá phiên trợ giảng (TG1:gmail:sđt) do app chuyển sang; máy chủ kiểm với "Danh sách trợ giảng" mỗi lần gọi.
+     ========================================================= */
+  function renderTgLop() {
+    G.view = "home";
+    const de = G.vip.de.filter(d => String(d.lop || "").replace(/\D/g, "") === G.tgLop);
+    gvShell(`<div class="gv2-top"><div class="info"><span class="gv2-role">👤 TRỢ GIẢNG HÀNH CHÍNH</span> Đề VIP <b>lớp ${esc(G.tgLop)}</b> · ${de.length} đề${G.vip.luc ? " · dữ liệu lúc " + esc(G.vip.luc) : ""}${G.vip.loading ? ` <span class="gv2-sync">⏳ đang tải…</span>` : ""}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn btn-line" type="button" id="tgLopReload" style="padding:7px 12px;font-size:13.5px">↻ Tải lại</button></div></div>
+      ${vipBlock()}`);
+    const b = $("#tgLopReload"); if (b) b.onclick = async () => { if (G.vip.loading) return; G.vip.loading = true; renderTgLop(); await vipLoad(G.pass); renderTgLop(); };
+  }
+  (function tgLopMode() {
+    let Q; try { Q = new URLSearchParams(location.search); } catch (e) { return; }
+    const l = String(Q.get("tglop") || "").replace(/\D/g, ""); if (!/^(6|7|8|9|10|11|12)$/.test(l)) return;
+    let k = "";
+    try { const o = JSON.parse(localStorage.getItem("tg_app_k") || "null"); if (o && o.k) k = String(o.k); } catch (e) { }
+    if (!k) { try { k = sessionStorage.getItem("gv_pass") || ""; } catch (e) { } }
+    G.tgLop = l; G.open.vip = true;
+    const st = document.createElement("style");
+    st.textContent = `body.tglop-mo #gvClose{display:none!important}body.tglop-mo #gv .ex-bar{display:none}body.tglop-mo #gv{inset:0!important}`;
+    document.head.appendChild(st);
+    const go = async () => {
+      document.body.classList.add("tglop-mo"); $("#gv").classList.add("open"); document.body.style.overflow = "hidden";
+      if (!k) { gvShell(`<div class="gv2-empty">🔑 Phiên trợ giảng đã hết – thầy/cô quay lại App trợ giảng đăng nhập lại nhé.</div>`); return; }
+      G.pass = k; G.role = "tg"; G.demo = false; G.loadedAt = new Date(); G.all = []; G.lt = [];
+      G.vip.loading = true; renderTgLop();
+      await vipLoad(k);
+      if (G.view === "home") renderTgLop(); else if (G.view === "vip" && G.vipMa) renderVip(G.vipMa);
+    };
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(go, 0)); else setTimeout(go, 0);
   })();
 })();
 /* báo cho trang chính biết file này đã nạp xong */

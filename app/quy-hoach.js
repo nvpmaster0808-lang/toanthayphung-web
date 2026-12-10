@@ -95,8 +95,7 @@
       { href: '/cong-cu/', ten: 'Công cụ giảng ↗', mo: 'Bài giảng từng bước có hình động' }] },
     { k: 'lop', ten: 'Lớp học', mo: 'Học sinh · điểm · báo cáo', sub: [
       { v: 'lh', ten: 'Lớp học', mo: 'Chọn việc cần làm' },
-      { href: '/app/lop/', ten: 'Lớp học của tôi ↗', mo: 'Mã học sinh, bảng điểm, báo cáo' },
-      { v: 'tg', ten: 'Trợ giảng', mo: 'Bảng đề + đáp án BTVN đề VIP' }] },
+      { href: '/app/lop/', ten: 'Lớp học của tôi ↗', mo: 'Mã học sinh, bảng điểm, báo cáo' }] },   // bản 309: bỏ mục Trợ giảng (chuyển sang App trợ giảng /tro-giang/)
     { k: 'kho', ten: 'Kho của tôi', mo: 'Tài liệu đã tạo · dạng toán', sub: [
       { v: 'tl', ten: 'Tài liệu đã tạo', mo: 'Mở lại, tải lại, xoá' },
       { v: 'dt', ten: 'Dạng toán', mo: 'Thêm, sửa dạng và từ khoá' },
@@ -112,7 +111,6 @@
     <p class="sub">Quản lý học sinh, đề online, bảng điểm và báo cáo gửi phụ huynh.</p>
     <div class="qhhub">
       <a href="/app/lop/"><b>🏫 Lớp học của tôi</b><span>Tạo lớp và mã học sinh, giao đề online, xem bảng điểm, báo cáo từng em, thư tự động cho phụ huynh.</span></a>
-      <button type="button" data-qhv="tg"><b>👥 Trợ giảng</b><span>Dành cho trợ giảng của thầy Phùng: chọn lớp → đề VIP → mở Sheet đề + đáp án BTVN + báo cáo cả lớp.</span></button>
     </div></section>`);
   if (!VIEWS.includes('lh')) VIEWS.push('lh');
 
