@@ -1,3 +1,14 @@
+BẢN 298 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 06. QUAN HỆ SONG SONG TRONG KHÔNG GIAN (THƯ MỤC DRIVE "PHÁT TRIỂN ĐỀ BỘ GD 2026") – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 37 câu gốc L11-003791 → L11-003827 (17 TN, 10 đúng/sai, 10 trả lời ngắn), không nhân bản; lớp 11 Chương IV Bài 10–14.
+     Bỏ 3 câu trùng kho: Câu 10 (= L11-002628), Câu 18 (= L11-000649), Câu 20 (= L11-000573).
+     26 tiểu dạng mới 11.10.3.2, 11.11.1.1, 11.11.2.1, 11.11.3.1–11.11.3.2, 11.12.1.3–11.12.1.4, 11.12.2.3, 11.12.3.3, 11.12.4.1,
+     11.13.1.1–11.13.1.2, 11.13.2.1, 11.13.3.2–11.13.3.3, 11.13.4.1–11.13.4.3, 11.13.5.1–11.13.5.2, 11.13.6.1–11.13.6.2, 11.14.1.1, 11.14.2.1, 11.14.3.1–11.14.3.2
+     (sheet dạng toán: LỚP 11 Dạng 19–44 chương Quan hệ song song, LTĐH Chuyên đề 8 Dạng 13–14; tab Dạng toán của kho; dang.json – thêm cả dòng 11.12.8.2 còn thiếu).
+     36 hình TikZ vẽ lại (hinh11_3); bank11_3 (lớp 11: 7 559 câu); dem.json; mã hoá lại app/d/*.bin; app.js?v=298.
+  2) Game Vạn Giới Toán Tiên: 37 mẫu lớp 11 Chương IV (NB → cảnh giới 2, TH → 4, VD → 8, VDC → 10), câu đúng/sai bốc 1 ý,
+     lời giải 2 tầng ⟦…⟧; hình PNG assets/vgtt/img/nbv06/. VER 65, tro-choi.js?v=298.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 297 (10/12/2026): CHUYÊN ĐỀ VDC SỐ 10 – PHÁT TRIỂN BÀI TOÁN GỐC: TÂM HÌNH LẬP PHƯƠNG QUAY QUANH TRỤC (LỚP 12) – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 29 câu gốc L12-005330 → L12-005358 (12 ví dụ + 17 bài tự luyện) + 105 bản nhân (21 câu VD–VDC × 5, hàm sinh, kiểm độc lập 0 lỗi).
      4 dạng mới: 12.8.7.25 (khối quay quanh trục – tâm chạy trên đường tròn), 12.8.7.26 (điểm chạy trên đường tròn), 12.7.1.1 (toạ độ đỉnh lập phương), 12.8.8.8 (dây chun – bàn xoay)
