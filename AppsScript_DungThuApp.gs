@@ -1730,6 +1730,7 @@ function lpLenh_(d) {
 
 /* =====================================================================
    BẢN 306 – ĐỌC ĐỀ BẤT KỲ (ảnh chụp, PDF, Word không chuẩn…) BẰNG GEMINI → câu hỏi có cấu trúc cho thẻ "Dành riêng cho Thầy/cô"
+   Bản 314: tắt "suy nghĩ" của Gemini khi chép trang + app gửi nhiều trang cùng lúc → nhanh gấp nhiều lần.
    • App gửi TỪNG TRANG (ảnh JPEG) + ngữ cảnh trang trước; Gemini trả JSON: câu hỏi (LaTeX $…$), phương án, đáp án có sẵn trong đề,
      lời giải, khung hình vẽ (toạ độ 0–1000) để app cắt hình đúng chỗ.
    • Thành viên App (kể cả dùng thử 1 tuần); mỗi Gmail tối đa AIDOC_NGAY trang / ngày (admin không giới hạn).
@@ -1762,14 +1763,26 @@ function aiDoc_(d) {
   if (anh.length < 500) return { ok: false, loi: "Trang trống." }; if (anh.length > 9e6) return { ok: false, loi: "Trang quá lớn." };
   const c = CacheService.getScriptCache(), kn = "aidoc_" + Utilities.formatDate(new Date(), TZ, "yyyyMMdd") + "_" + g, dem = Number(c.get(kn) || 0);
   if (g !== ADMIN_GM && dem >= AIDOC_NGAY) return { ok: false, loi: "Hôm nay tài khoản này đã đọc " + AIDOC_NGAY + " trang bằng AI – mai thầy cô dùng tiếp nhé." };
-  const body = JSON.stringify({ contents: [{ role: "user", parts: [{ text: aiDocNhac_(d) }, { inline_data: { mime_type: /^iVBOR/.test(anh) ? "image/png" : "image/jpeg", data: anh } }] }],
-    generationConfig: { temperature: 0.1, responseMimeType: "application/json", maxOutputTokens: 32768 } });
+  const noiDung = [{ role: "user", parts: [{ text: aiDocNhac_(d) }, { inline_data: { mime_type: /^iVBOR/.test(anh) ? "image/png" : "image/jpeg", data: anh } }] }];
+  // bản 314: TẮT / GIẢM "suy nghĩ" của Gemini khi chép đề (việc chép không cần suy luận) → mỗi trang nhanh gấp 3–5 lần.
+  // Gemini 2.5: thinkingBudget 0 · Gemini 3 trở lên: thinkingLevel "minimal" (mẫu không nhận thì tự thử "low", rồi bỏ hẳn tuỳ chọn).
+  const bodyCua = (m, muc) => {
+    const gc = { temperature: 0.1, responseMimeType: "application/json", maxOutputTokens: 32768 };
+    if (muc < 2) { const v = (/gemini-(\d+)/.exec(m) || [])[1]; if (/gemini-2\.5/.test(m)) gc.thinkingConfig = { thinkingBudget: 0 };
+      else if (+v >= 3 || /latest/.test(m)) gc.thinkingConfig = { thinkingLevel: muc ? "low" : "minimal" }; }
+    return JSON.stringify({ contents: noiDung, generationConfig: gc });
+  };
   let loiCuoi = "", ds = aiMau_(key);
   for (let lan = 0; lan < 2; lan++) {
     for (const m of ds) {
-      let r; try { r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, payload: body, muteHttpExceptions: true }); }
-      catch (e) { loiCuoi = String(e.message || e); continue; }
-      const code = r.getResponseCode(), txt = r.getContentText();
+      let r, code = 0, txt = "";
+      for (let muc = 0; muc < 3; muc++) {
+        try { r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, payload: bodyCua(m, muc), muteHttpExceptions: true }); }
+        catch (e) { r = null; loiCuoi = String(e.message || e); break; }
+        code = r.getResponseCode(); txt = r.getContentText();
+        if (!(code === 400 && /thinking/i.test(txt))) break;          // mẫu không hỗ trợ mức suy nghĩ này → thử mức kế tiếp
+      }
+      if (!r) continue;
       if (code === 200) {
         let s = ""; try { const j = JSON.parse(txt); s = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join(""); } catch (e) { }
         s = s.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
@@ -1779,13 +1792,13 @@ function aiDoc_(d) {
         if (Number(d.trang) === 1) try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "AI đọc file đề", chu_(String(d.ten || ""), 150) + " (" + (Number(d.tong) || 1) + " trang)", "Dành riêng cho Thầy/cô", "web"]); } catch (e) { }
         return { ok: true, mau: m, kq: o, con: g === ADMIN_GM ? null : AIDOC_NGAY - dem - 1 };
       }
-      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; Utilities.sleep(4000); continue; }
+      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; Utilities.sleep(2500); continue; }
       if (code === 401 || code === 403) { loiCuoi = "Khoá Gemini chưa dùng được (mã " + code + ")"; if (/API_KEY_INVALID|PERMISSION_DENIED|SERVICE_DISABLED/.test(txt)) break; continue; }
       loiCuoi = "Mẫu " + m + " lỗi " + code + ": " + txt.slice(0, 160);
     }
     ds = aiMau_(key, true);
   }
-  return { ok: false, loi: /429/.test(loiCuoi) ? "AI đang quá nhiều người dùng – thầy cô đợi 1 phút rồi bấm đọc lại nhé." : "Chưa đọc được trang này. " + loiCuoi };
+  return { ok: false, quaTai: /429/.test(loiCuoi), loi: /429/.test(loiCuoi) ? "AI đang quá nhiều người dùng – thầy cô đợi 1 phút rồi bấm đọc lại nhé." : "Chưa đọc được trang này. " + loiCuoi };
 }
 /* .doc / .rtf / .odt / .ppt / .pptx / .odp … → PDF qua Google Drive (file tạm, xoá ngay) */
 function chuyenPdf_(d) {

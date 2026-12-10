@@ -3606,12 +3606,27 @@ async function upDocAI(files) {
     const tim = (p, s) => ds.find(q => q.so === s && (q.phan || '') === (p || '')) || (!p ? ds.find(q => q.so === s) : null);
     const hinh = (cv, arr) => (Array.isArray(arr) ? arr : []).map(b => { const v = upCat(cv, b); if (!v) return ''; const id = pre + '_' + (++nh); HIMG.gvup[id] = v; return '⟦H:' + id + '⟧'; }).filter(Boolean).join('\n');
     const ghep = (a, b) => [a, b].filter(x => String(x || '').trim()).join('\n');
-    for (let i = 0; i < trang.length; i++) {
-      st(`<span class="busy"></span> 🤖 AI đang đọc trang <b>${i + 1}/${trang.length}</b> (mỗi trang khoảng 20–40 giây)…`);
-      const cv = trang[i]; let j = null;
-      for (let lan = 0; lan < 2 && !(j && j.ok); lan++) { try { j = await upPost({ a: 'ai_doc', anh: cv.toDataURL('image/jpeg', .86), trang: i + 1, tong: trang.length, nc: JSON.stringify(nc), ten: files[0].name }); } catch (e) { j = { ok: false, loi: 'Mạng chậm' }; }
-        if (j && !j.ok && (j.het || /hôm nay/.test(j.loi || ''))) break; }
+    // bản 314: đọc NHIỀU TRANG CÙNG LÚC (4 luồng; Gemini báo quá tải thì tự giảm còn 2 → 1 và chờ) rồi ghép theo đúng thứ tự trang.
+    const KQ = new Array(trang.length), t0 = Date.now(); let xong = 0, luong = Math.min(4, trang.length), dung = null, hang = trang.map((_, i) => i);
+    const tien = () => { const tb = xong ? (Date.now() - t0) / xong : 0, con2 = tb ? Math.ceil(tb * (trang.length - xong) / 1000) : 0;
+      st(`<span class="busy"></span> 🤖 AI đang đọc <b>${luong} trang cùng lúc</b> · đã xong <b>${xong}/${trang.length}</b> trang${con2 ? ` · còn khoảng <b>${con2 > 90 ? Math.ceil(con2 / 60) + ' phút' : con2 + ' giây'}</b>` : ''}…`); };
+    const docTrang = async i => {
+      const anh = trang[i].toDataURL('image/jpeg', .85); let j = null;
+      for (let lan = 0; lan < 5 && !(j && j.ok) && !dung; lan++) {
+        try { j = await upPost({ a: 'ai_doc', anh, trang: i + 1, tong: trang.length, nc: '{}', ten: files[0].name }); } catch (e) { j = { ok: false, loi: 'Mạng chậm' }; }
+        if (j && j.ok) break;
+        if (j && (j.het || /hôm nay/.test(j.loi || ''))) { dung = j; break; }
+        if (j && (j.quaTai || /quá nhiều người|quá tải/.test(j.loi || ''))) { luong = Math.max(1, Math.floor(luong / 2)); tien(); await new Promise(r => setTimeout(r, 6000 * (lan + 1))); }
+        else await new Promise(r => setTimeout(r, 1500 * (lan + 1)));
+      }
+      if (dung) throw new Error(dung.loi || 'Đã hết lượt đọc hôm nay.');
       if (!j || !j.ok) throw new Error(`Trang ${i + 1}: ${(j && j.loi) || 'chưa đọc được'}`);
+      KQ[i] = j; xong++; tien();
+    };
+    tien();
+    await Promise.all(Array.from({ length: luong }, async (_, w) => { while (hang.length) { if (w >= luong) { await new Promise(r => setTimeout(r, 1500)); if (w >= luong) continue; } const i = hang.shift(); if (i == null) break; try { await docTrang(i); } catch (e) { hang.length = 0; throw e; } } }));
+    for (let i = 0; i < trang.length; i++) {
+      const cv = trang[i], j = KQ[i];
       const o = j.kq || {}; con = j.con;
       if (!ten && o.tieu_de) ten = String(o.tieu_de).trim(); if (!lop && /^(6|7|8|9|10|11|12)$/.test(String(o.lop || '').trim())) lop = String(o.lop).trim();
       (o.cau || []).forEach(c => {

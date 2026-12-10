@@ -1,3 +1,10 @@
+BẢN 314 (10/12/2026): APP GIÁO VIÊN – "DÀNH RIÊNG CHO THẦY/CÔ": AI ĐỌC FILE ĐỀ NHANH GẤP NHIỀU LẦN
+  1) Máy chủ (AppsScript_DungThuApp.gs, tự cập nhật): khi chép trang đề, tắt chế độ "suy nghĩ" của Gemini (Gemini 2.5: thinkingBudget 0;
+     Gemini 3+: thinkingLevel minimal → low → bỏ, tự lùi nếu mẫu không nhận) – chép đề không cần suy luận, mỗi trang nhanh gấp 3–5 lần.
+  2) App: đọc 4 TRANG CÙNG LÚC rồi ghép đúng thứ tự (trước đây đọc lần lượt từng trang 20–40 giây); Gemini báo quá tải thì tự giảm 2 → 1 luồng,
+     chờ rồi đọc tiếp, không báo lỗi. Thanh trạng thái hiện số trang đã xong + thời gian còn lại ước tính.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare + Apps Script – thầy không cần kéo thả.
+
 BẢN 313 (10/12/2026): KIỂM THỬ KỸ MỤC "DÀNH RIÊNG CHO THẦY/CÔ" (TẢI FILE ĐỀ → TRỘN ĐỀ) + SỬA LỖI TÌM ĐƯỢC
   Đã thử: 32 công thức MathType thật (OLE "Equation Native") – đọc đúng hết, so hình với MathML chuẩn; 6 file Word dựng theo kiểu thầy cô hay soạn
   (MathType; Equation; đánh số tự động "Câu %1."; phương án trong bảng 2×2; đáp án gạch chân / tô đỏ / tô nền / "Chọn B" / bảng đáp án cuối;
