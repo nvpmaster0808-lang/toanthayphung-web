@@ -1,3 +1,8 @@
+BẢN 319 (10/12/2026): AI ĐỌC FILE ĐỀ – NHẬT KÝ TỪNG LẦN GỌI GEMINI + BÁO RÕ KHI HẾT LƯỢT NGÀY
+  1) Máy chủ ghi tab "NhatKyAI" (Sheet Dùng thử App Giáo viên): mỗi trang 1 dòng – mẫu Gemini, mã trả về, số giây, kết quả – để biết chính xác chậm ở đâu.
+  2) Gemini báo hết lượt TRONG NGÀY (gói miễn phí) → mẫu đó nghỉ 3 giờ; hết sạch mẫu thì app dừng ngay và báo rõ, không chờ mãi.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare + Apps Script – thầy không cần kéo thả.
+
 BẢN 318 (10/12/2026): ĐỀ HSG TỈNH TOÁN THPT THANH HÓA 2026-2027 – LÊN LÀ LÊN HẾT (kho + App Giáo viên + game)
   1) App Giáo viên: thêm 96 câu (32 câu gốc + 64 bản nhân, mỗi câu 2 bản) vào bank10/bank11_3/bank12_4 (L10-002811…2814, L11-003878…3890, L12-005421…5435), hình đề vào hinh10/hinh12_5; dạng mới 10.24.8 "Chọn các phần tử không kề nhau (trên một hàng, trên đường tròn)". Đã mã hoá lại kho (app/d/*.bin), app.js?v=318.
   2) Game Vạn Giới Toán Tiên: thêm 32 mẫu (lớp 10: 4, lớp 11: 13, lớp 12: 15) vào assets/vgtt/10.js, 11.js, 12.js; mỗi mẫu bốc 1 trong 3 bản đã kiểm; NB/TH → cảnh giới 3/5, VD → 8, VDC → 10; hình đề ở assets/vgtt/img/hsgth12/. VER game 70, tro-choi.js?v=318.

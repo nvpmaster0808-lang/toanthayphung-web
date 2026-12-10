@@ -3615,7 +3615,7 @@ async function upDocAI(files) {
       for (let lan = 0; lan < 5 && !(j && j.ok) && !dung; lan++) {
         try { j = await upPost({ a: 'ai_doc', anh, trang: i + 1, tong: trang.length, nc: '{}', ten: files[0].name }); } catch (e) { j = { ok: false, loi: 'Mạng chậm' }; }
         if (j && j.ok) break;
-        if (j && (j.het || /hôm nay/.test(j.loi || ''))) { dung = j; break; }
+        if (j && (j.het || j.hetNgay || /hôm nay/.test(j.loi || ''))) { dung = j; break; }
         if (j && (j.quaTai || /quá nhiều người|quá tải/.test(j.loi || ''))) { lienOk = 0; cham = true; luong = Math.max(2, Math.floor(luong / 2)); tien(); await new Promise(r => setTimeout(r, 4000 * (lan + 1))); }
         else await new Promise(r => setTimeout(r, 1500 * (lan + 1)));
       }

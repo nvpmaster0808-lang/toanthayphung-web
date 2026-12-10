@@ -1853,18 +1853,25 @@ function aiDoc_(d) {
   // mẫu vừa báo hết lượt (429) được "để nguội" 40 giây, các trang khác bỏ qua mẫu đó ngay, không chờ.
   const xoay = a => { const k = ((Number(d.trang) || 1) - 1) % (a.length || 1); return a.slice(k).concat(a.slice(0, k)); };
   const nguoi = m => c.get("ai_nong_" + m.replace(/[^\w.-]/g, "")), datNong = m => c.put("ai_nong_" + m.replace(/[^\w.-]/g, ""), "1", 40);
-  let loiCuoi = "", ds = aiMau_(key);
+  // bản 319: NHẬT KÝ từng lần gọi (tab "NhatKyAI": mẫu, mã trả về, số giây) để biết chính xác chậm ở đâu;
+  // 429 vì HẾT LƯỢT TRONG NGÀY (gói miễn phí) → để nguội mẫu đó 3 giờ và báo rõ, không để app chờ mãi.
+  const t0 = Date.now(), vet = [];
+  const ghiNk = (kq, mau) => { try { const sh = sh_("NhatKyAI", ["thoi_gian", "gmail", "trang", "tong", "mau_dung", "giay", "ket_qua", "chi_tiet", "kb_anh"]);
+    sh.appendRow([new Date(), g, Number(d.trang) || 0, Number(d.tong) || 0, mau || "", Math.round((Date.now() - t0) / 100) / 10, kq, vet.join(" · ").slice(0, 1500), Math.round(anh.length * 0.75 / 1024)]); } catch (e) { } };
+  const datNgay = m => c.put("ai_nong_" + m.replace(/[^\w.-]/g, ""), "1", 10800);
+  let loiCuoi = "", ds = aiMau_(key), hetNgay = 0;
   for (let lan = 0; lan < 2; lan++) {
     const ds2 = xoay(ds.filter(m => !nguoi(m))); if (!ds2.length) { loiCuoi = "Gemini đang quá tải lượt (429)"; break; }
     for (const m of ds2) {
-      let r, code = 0, txt = "";
+      let r, code = 0, txt = ""; const t1 = Date.now();
       for (let muc = 0; muc < 3; muc++) {
         try { r = UrlFetchApp.fetch(AI_GOC + "models/" + m + ":generateContent", { method: "post", contentType: "application/json", headers: { "x-goog-api-key": key }, payload: bodyCua(m, muc), muteHttpExceptions: true }); }
         catch (e) { r = null; loiCuoi = String(e.message || e); break; }
         code = r.getResponseCode(); txt = r.getContentText();
         if (!(code === 400 && /thinking/i.test(txt))) break;          // mẫu không hỗ trợ mức suy nghĩ này → thử mức kế tiếp
       }
-      if (!r) continue;
+      if (!r) { vet.push(m + ":lỗi mạng"); continue; }
+      vet.push(m + ":" + code + "(" + Math.round((Date.now() - t1) / 100) / 10 + "s)" + (code !== 200 ? " " + txt.replace(/\s+/g, " ").slice(0, 140) : ""));
       if (code === 200) {
         let s = ""; try { const j = JSON.parse(txt); s = ((((j.candidates || [])[0] || {}).content || {}).parts || []).filter(p => !p.thought).map(p => p.text || "").join(""); } catch (e) { }
         s = s.replace(/^\s*```(?:json)?/i, "").replace(/```\s*$/, "").trim();
@@ -1872,14 +1879,17 @@ function aiDoc_(d) {
         if (!o) { loiCuoi = "AI trả về chưa đúng dạng"; continue; }
         c.put(kn, String(dem + 1), 86400);
         if (Number(d.trang) === 1) try { sh_("NhatKyApp", H_LOG).appendRow([new Date(), /^M[A-Z0-9]{6,10}$/.test(String(d.may || "")) ? String(d.may) : "?", g, "", "", "", "AI đọc file đề", chu_(String(d.ten || ""), 150) + " (" + (Number(d.tong) || 1) + " trang)", "Dành riêng cho Thầy/cô", "web"]); } catch (e) { }
-        return { ok: true, mau: m, kq: o, con: g === ADMIN_GM ? null : AIDOC_NGAY - dem - 1 };
+        ghiNk("OK", m);
+        return { ok: true, mau: m, giay: Math.round((Date.now() - t0) / 100) / 10, kq: o, con: g === ADMIN_GM ? null : AIDOC_NGAY - dem - 1 };
       }
-      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; datNong(m); continue; }
+      if (code === 429) { loiCuoi = "Gemini đang quá tải lượt (429)"; if (/per ?day|PerDay|daily/i.test(txt)) { datNgay(m); hetNgay++; } else datNong(m); continue; }
       if (code === 401 || code === 403) { loiCuoi = "Khoá Gemini chưa dùng được (mã " + code + ")"; if (/API_KEY_INVALID|PERMISSION_DENIED|SERVICE_DISABLED/.test(txt)) break; continue; }
       loiCuoi = "Mẫu " + m + " lỗi " + code + ": " + txt.slice(0, 160);
     }
     ds = aiMau_(key, true);
   }
+  ghiNk(hetNgay ? "HẾT LƯỢT NGÀY" : /429/.test(loiCuoi) ? "QUÁ TẢI" : "LỖI", "");
+  if (hetNgay && !ds.some(m => !nguoi(m))) return { ok: false, hetNgay: true, loi: "Khoá Gemini (gói miễn phí) đã hết lượt đọc hôm nay. Thầy Phùng bật thanh toán cho khoá Gemini là đọc ngay, không giới hạn." };
   return { ok: false, quaTai: /429/.test(loiCuoi), loi: /429/.test(loiCuoi) ? "AI đang quá nhiều người dùng – thầy cô đợi 1 phút rồi bấm đọc lại nhé." : "Chưa đọc được trang này. " + loiCuoi };
 }
 /* .doc / .rtf / .odt / .ppt / .pptx / .odp … → PDF qua Google Drive (file tạm, xoá ngay) */
