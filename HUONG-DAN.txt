@@ -1,3 +1,11 @@
+BẢN 297 (10/12/2026): CHUYÊN ĐỀ VDC SỐ 10 – PHÁT TRIỂN BÀI TOÁN GỐC: TÂM HÌNH LẬP PHƯƠNG QUAY QUANH TRỤC (LỚP 12) – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 29 câu gốc L12-005330 → L12-005358 (12 ví dụ + 17 bài tự luyện) + 105 bản nhân (21 câu VD–VDC × 5, hàm sinh, kiểm độc lập 0 lỗi).
+     4 dạng mới: 12.8.7.25 (khối quay quanh trục – tâm chạy trên đường tròn), 12.8.7.26 (điểm chạy trên đường tròn), 12.7.1.1 (toạ độ đỉnh lập phương), 12.8.8.8 (dây chun – bàn xoay)
+     – đã thêm ở sheet dạng toán (LỚP 12 Dạng 37–40), tab Dạng toán của kho, dang.json; bank12_4 (503 câu); dem.json; app.js?v=297.
+  2) Game Vạn Giới Toán Tiên: 4 mẫu HÀM SINH lớp 12 Chương II – trả lời ngắn, trắc nghiệm, đúng/sai (cảnh giới 8), VDC (đếm giá trị nguyên, lực đàn hồi, cạnh thay đổi, bài toán ngược – cảnh giới 10). VER 64, tro-choi.js?v=297.
+  3) Web: bài "CHUYÊN ĐỀ VDC SỐ 10 – …" (Toán 12 › Vận dụng cao), PDF công khai (đề, đáp án, dãn dòng).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 296 (10/12/2026): MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 10 (BÀI 46–50) – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 4 câu gốc + 20 bản nhân (mỗi câu VD–VDC 5 bản, sinh bằng hàm sinh, kiểm độc lập 0 lỗi):
      L12-005318 (Bài 46, lớp 12 Bài 12 – 12.12.1.6), L10-002809 (Bài 47, lớp 10 Bài 23 – 10.23.5.10),

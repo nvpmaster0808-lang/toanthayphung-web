@@ -5171,3 +5171,215 @@ const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_
 function reg(T,x){const g=r=>{const o=T(r);return{t:o.t,q:o.q,a:o.a,lg:o.lg,gy:o.gy,fig:o.fig,tag:x.tag};};g.tag=x.tag;const c=x.c;if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});}
 reg(T46,{"c": 3, "lv": 7, "tag": "12|Chương IV. Nguyên hàm và tích phân|Bài 12. Tích phân|12.12.1.6 Hàm số chứa tích phân hằng số: đặt c = ∫ f(t)dt rồi lấy tích phân hai vế|VD|cảnh giới 8|Trích đề thi HSG tỉnh Phú Thọ"});
 })();
+
+/* ==== Bản 297 (10/12/2026): CHUYÊN ĐỀ VDC SỐ 10 – TÂM HÌNH LẬP PHƯƠNG QUAY QUANH TRỤC – 4 mẫu HÀM SINH lớp 12 Chương II (trả lời ngắn, trắc nghiệm, đúng/sai bốc 1 ý, VDC), lời giải 2 tầng ⟦…⟧ ==== */
+(function(){"use strict";
+/* Hàm sinh CHUYÊN ĐỀ VDC SỐ 10 – khối lập phương / hộp quay quanh Oz, gộp vectơ về tâm chạy trên đường tròn (lớp 12, Bài 8) */
+const U = {
+  pick: (r, a) => a[Math.floor(r() * a.length) % a.length],
+  ri: (r, lo, hi) => lo + Math.floor(r() * (hi - lo + 1)),
+  gcd: (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; },
+  n: x => { const s = (Math.round(x * 1e6) / 1e6).toString(); return s.replace(".", "{,}"); },   // số trong công thức
+  t: x => (Math.round(x * 1e6) / 1e6).toString().replace(".", ","),                              // số trong đáp án
+  r1: x => (Math.round(x * 10 + 1e-9) / 10).toString().replace(".", ","),
+  r2: x => (Math.round(x * 100 + 1e-9) / 100).toString().replace(".", ","),
+  lg: (pt, st, kl) => "Phân tích: " + pt + "\n" + st.map((s, i) => "Bước " + (i + 1) + ": " + s[0] + (s[1] ? " ⟦" + s[1] + "⟧" : "")).join("\n") + "\nKết luận: " + kl,
+  sq: v => { // biểu diễn căn của số nguyên v: k√m
+    let k = 1, m = v; for (let p = 2; p * p <= m; p++) while (m % (p * p) === 0) { m /= p * p; k *= p; }
+    return m === 1 ? String(k) : (k === 1 ? "" : k) + "\\sqrt{" + m + "}";
+  }
+};
+const SETS = {
+  cheo: [["A", "B", "C'", "D'"], ["A'", "B'", "C", "D"], ["A", "D", "C'", "B'"], ["A'", "D'", "C", "B"]],
+  khoi: [["A'", "C", "B", "D'"], ["A", "C'", "B'", "D"], ["A", "C'", "D", "B'"]]
+};
+const vec = (s, w) => s.map((X, i) => (w && w[i] !== 1 ? w[i] : "") + "\\overrightarrow{E" + X + "}").join("+");
+/* tham số hình: a (cạnh) hoặc hộp p,q,h; kind quyết định tâm gộp X: k (hệ số), c (cao độ), R (bán kính), Rt (LaTeX) */
+function hinhTam(kind, a, hop) {
+  const s2 = Math.SQRT2;
+  const Rc = a % 2 === 0 ? (a / 2 === 1 ? "\\sqrt2" : (a / 2) + "\\sqrt2") : "\\dfrac{" + a + "\\sqrt2}{2}";
+  switch (kind) {
+    case "cheo": case "khoi": return { k: 4, c: a / 2, R: a * s2 / 2, Rt: Rc, ten: "tâm $I$ của hình lập phương", X: "I" };
+    case "cheo2": return { k: 2, c: a / 2, R: a * s2 / 2, Rt: Rc, ten: "tâm $I$ của hình lập phương", X: "I" };
+    case "day": case "vuong": return { k: 4, c: 0, R: a * s2 / 2, Rt: Rc, ten: "tâm $K$ của mặt đáy", X: "K" };
+    case "tren": return { k: 4, c: a, R: a * s2 / 2, Rt: Rc, ten: "tâm $K$ của mặt trên $ABCD$", X: "K" };
+    case "hop8": { const [p, q, h] = hop; const R = Math.hypot(p, q) / 2; return { k: 8, c: h / 2, R, Rt: U.n(R), ten: "tâm $I$ của hình hộp", X: "I" }; }
+    case "w112": return { k: 4, c: a / 2, R: a * Math.sqrt(13) / 4, Rt: (a / 4 === 1 ? "" : a / 4) + "\\sqrt{13}", ten: "điểm $K$ thỏa $\\overrightarrow{KA}+\\overrightarrow{KB}+2\\overrightarrow{KC'}=\\vec0$", X: "K" };
+    case "w31": return { k: 4, c: a / 4, R: a * s2 / 4, Rt: "\\dfrac{" + a + "\\sqrt2}{4}", ten: "điểm $K$ thỏa $3\\overrightarrow{KA'}+\\overrightarrow{KC}=\\vec0$", X: "K" };
+  }
+}
+function sumTex(kind, r, setIdx) {
+  if (kind === "cheo") { const s = SETS.cheo[setIdx % 4]; return { tex: vec(s), why: `$${s.join("")}$ là một mặt chéo (hình chữ nhật) của hình lập phương, có tâm là tâm $I$ của khối`, s }; }
+  if (kind === "khoi") { const s = SETS.khoi[setIdx % 3]; return { tex: vec(s), why: `$${s[0]}${s[1]}$ và $${s[2]}${s[3]}$ là hai đường chéo khối, cùng trung điểm là tâm $I$`, s }; }
+  if (kind === "cheo2") return { tex: vec(["A", "C'"]), why: "$AC'$ là đường chéo khối, trung điểm là tâm $I$", s: ["A", "C'"] };
+  if (kind === "vuong") return { tex: vec(["O", "B", "C", "D"]), why: "$OBCD$ là hình vuông tâm $K$", s: [] };
+  if (kind === "day") return { tex: vec(["A'", "B'", "C'", "D'"]), why: "$A'B'C'D'$ là hình vuông tâm $K$", s: [] };
+  if (kind === "tren") return { tex: vec(["A", "B", "C", "D"]), why: "$ABCD$ là hình vuông tâm $K$", s: [] };
+  if (kind === "hop8") return { tex: "\\overrightarrow{EA}+\\overrightarrow{EB}+\\dots+\\overrightarrow{ED'}", why: "tổng tám vectơ từ $E$ đến tám đỉnh bằng $8\\overrightarrow{EI}$ ($I$ là tâm hình hộp)", s: [] };
+  if (kind === "w112") return { tex: vec(["A", "B", "C'"], [1, 1, 2]), why: "điểm $K=\\dfrac{A+B+2C'}{4}$ thỏa $\\overrightarrow{KA}+\\overrightarrow{KB}+2\\overrightarrow{KC'}=\\vec0$ nên tổng bằng $4\\overrightarrow{EK}$", s: [] };
+  if (kind === "w31") return { tex: vec(["A'", "C"], [3, 1]), why: "điểm $K=\\dfrac{3A'+C}{4}$ thỏa $3\\overrightarrow{KA'}+\\overrightarrow{KC}=\\vec0$ nên tổng bằng $4\\overrightarrow{EK}$", s: [] };
+}
+function chonE(r, c, R, wantInside) {
+  for (let t = 0; t < 200; t++) {
+    const [x0, y0] = U.pick(r, [[1, 0], [2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0], [8, 0], [0, 3], [0, 5], [0, 6], [3, 4], [4, 3], [0, 8], [6, 8], [1, 1]]);
+    const d = Math.hypot(x0, y0); const z0 = Math.round(c + U.pick(r, [-5, -4, -3, -2, 2, 3, 4, 5, 6]));
+    const inside = d < R;
+    if (Math.abs(d - R) < 0.3) continue;
+    if (wantInside === true && !inside) continue;
+    if (wantInside === false && inside) continue;
+    return { x0, y0, z0, d };
+  }
+  return null;
+}
+const dTex = (x0, y0) => (x0 && y0) ? U.sq(x0 * x0 + y0 * y0) : String(Math.abs(x0 || y0));
+function deBai(kind, a, hop, setIdx, E, phat) {
+  const S = sumTex(kind, null, setIdx);
+  let mo;
+  if (kind === "hop8") mo = `cho hình hộp chữ nhật $ABCD.A'B'C'D'$ có $A'B'=${hop[0]}$, $A'D'=${hop[1]}$, $AA'=${hop[2]}$`;
+  else if (kind === "vuong") mo = `cho hình vuông $OBCD$ cạnh $${a}$ nằm trong mặt phẳng $(Oxy)$, có thể quay quanh gốc $O$`;
+  else mo = U.pick(phat.r, [`cho hình lập phương $ABCD.A'B'C'D'$ có thể tích $${a ** 3}$`, `cho hình lập phương $ABCD.A'B'C'D'$ cạnh $${a}$`]);
+  const vt = kind === "vuong" ? "" : `, $A'\\equiv O$, các điểm $B'$, $C'$ thuộc mặt phẳng $(Oxy)$, điểm $A$ thuộc tia $Oz$`;
+  const tex = kind === "vuong" ? vec(["O", "B", "C", "D"]) : S.tex;
+  return { mo: `Trong không gian $Oxyz$, ${mo}${vt} và điểm $E(${E.x0};${E.y0};${E.z0})$.`, tex, S };
+}
+/* ===== mẫu chính: GTNN / GTLN, DIEN | ABCD | DS ===== */
+function TLP(r, P) {
+  P = P || {};
+  for (let lan = 0; lan < 400; lan++) {
+    const kind = P.kind || U.pick(r, ["cheo", "cheo", "khoi", "cheo2", "day", "tren", "hop8", "w112", "w31", "vuong"]);
+    const ask = P.ask || U.pick(r, ["min", "min", "max"]);
+    const fmt = P.fmt || "DIEN";
+    const hop = kind === "hop8" ? U.pick(r, [[3, 4, 2], [3, 4, 4], [3, 4, 6], [6, 8, 4], [6, 8, 2], [4, 3, 6]]) : null;
+    let a = U.pick(r, fmt === "ABCD" || fmt === "DS" ? [2, 4, 6, 8] : [2, 3, 4, 5, 6, 8]);
+    if (kind === "w31") a = U.pick(r, [4, 8]);
+    if (kind === "w112") a = U.pick(r, [4, 8]);
+    const T = hinhTam(kind, a, hop);
+    const E = chonE(r, T.c, T.R, P.inside);
+    if (!E) continue;
+    const EH = Math.abs(E.z0 - T.c);
+    const hd = ask === "min" ? Math.abs(E.d - T.R) : E.d + T.R;
+    const dist = Math.sqrt(EH * EH + hd * hd), val = T.k * dist;
+    if (fmt === "DIEN" && (val >= 99.95 || val < 1)) continue;
+    const setIdx = U.ri(r, 0, 5);
+    const D = deBai(kind, a, hop, setIdx, E, { r });
+    const ve = kind === "vuong" ? vec(["O", "B", "C", "D"]) : D.tex;
+    const hoi = (ask === "min" ? "giá trị nhỏ nhất" : "giá trị lớn nhất") + ` của $P=\\bigl|${ve}\\bigr|$`;
+    const c = T.c, cT = U.n(c);
+    const inside = E.d < T.R;
+    const hdT = ask === "max" ? `${dTex(E.x0, E.y0)}+${T.Rt}` : (inside ? `${T.Rt}-${dTex(E.x0, E.y0)}` : `${dTex(E.x0, E.y0)}-${T.Rt}`);
+    const pt = `Gộp tổng vectơ về một điểm ${T.X}; khi khối quay quanh $Oz$, ${T.X} chạy trên một đường tròn nên ${ask === "min" ? "GTNN" : "GTLN"} của $E${T.X}$ tìm bằng hình chiếu của $E$ và định lí Pythagore.`;
+    const st = [
+      [`${kind === "vuong" ? "Gọi $K$ là tâm hình vuông thì tổng bằng $4\\overrightarrow{EK}$" : D.S.why + `, nên tổng bằng $${T.k}\\overrightarrow{E${T.X}}$`}; $P=${T.k}E${T.X}$.`,
+        `Công thức dùng: $X$ là tâm hình bình hành $ABCD$ thì $\\overrightarrow{EA}+\\overrightarrow{EB}+\\overrightarrow{EC}+\\overrightarrow{ED}=4\\overrightarrow{EX}$; $X$ là trung điểm $AB$ thì $\\overrightarrow{EA}+\\overrightarrow{EB}=2\\overrightarrow{EX}$.\nDùng thế nào: chèn điểm $${T.X}$ vào từng vectơ rồi cộng, các vectơ từ $${T.X}$ đến các đỉnh triệt tiêu.`],
+      [`$${T.X}$ có cao độ $${cT}$ và cách trục $Oz$ một khoảng $${T.Rt}$ (không đổi), nên $${T.X}$ chạy trên đường tròn tâm $J(0;0;${cT})$, bán kính $R=${T.Rt}$ trong mặt phẳng $z=${cT}$.`,
+        `Làm chi tiết:\n• Hình chiếu của $${T.X}$ xuống $(Oxy)$ cách $O$ một khoảng bằng $${T.Rt}$ dù khối quay thế nào (chỉ phụ thuộc kích thước khối).\nLỗi hay gặp: cố định khối ở một vị trí (cạnh nằm trên trục) – chỉ được một giá trị của $P$.`],
+      [`Hình chiếu của $E$ lên mặt phẳng $z=${cT}$ là $H(${E.x0};${E.y0};${cT})$: $EH=${U.n(EH)}$, $HJ=${dTex(E.x0, E.y0)}$${ask === "min" ? (inside ? ` nhỏ hơn $R$ ($H$ nằm trong đường tròn) nên $H${T.X}\\ge R-HJ$` : ` lớn hơn $R$ nên $H${T.X}\\ge HJ-R$`) : ` nên $H${T.X}\\le HJ+R$`}.`,
+        `Công thức dùng: $E${T.X}^2=EH^2+H${T.X}^2$ (tam giác $EH${T.X}$ vuông tại $H$).\nLàm chi tiết:\n• $H${T.X}$ ${ask === "min" ? "nhỏ nhất" : "lớn nhất"} khi $${T.X}$ là giao điểm của đường thẳng $HJ$ với đường tròn${ask === "min" ? ", nằm cùng phía với $H$ so với $J$" : ", nằm khác phía với $H$ so với $J$"}.`],
+      [`$E${T.X}_{${ask === "min" ? "\\min" : "\\max"}}=\\sqrt{${U.n(EH)}^2+\\left(${hdT}\\right)^2}\\approx${U.n(Math.round(dist * 1000) / 1000)}$, nên $P_{${ask === "min" ? "\\min" : "\\max"}}=${T.k}E${T.X}_{${ask === "min" ? "\\min" : "\\max"}}\\approx${U.n(Math.round(val * 100) / 100)}$.`, ""]
+    ];
+    const ex = { kind, ask, a, hop, E, val, dist, T, EH, hd };
+    if (fmt === "DIEN") {
+      const q = D.mo + " Tìm " + hoi + " (làm tròn đến hàng phần mười).";
+      return Object.assign(ex, { t: "num", q, a_: U.r1(val), lg: U.lg(pt, st, `$P_{${ask === "min" ? "\\min" : "\\max"}}\\approx${U.n(U.r1(val).replace(",", "."))}$.`), gy: "Gộp tổng vectơ về tâm rồi xét tâm chạy trên đường tròn.", key: [kind, ask, a, hop, E.x0, E.y0, E.z0, setIdx].join(",") });
+    }
+    // dạng chính xác: dist^2 = EH^2 + d^2 + R^2 -+ 2dR  (cần R = m*sqrt2 với m nguyên/2 và d nguyên)
+    if (!["cheo", "khoi", "day", "tren", "vuong", "cheo2"].includes(kind) || E.y0 && E.x0) continue;
+    const A2 = EH * EH + E.d * E.d + a * a / 2, B2 = E.d * a; // R^2 = a^2/2, 2dR = d*a*sqrt2
+    if (A2 % 1 || B2 % 1) continue;
+    const sg = ask === "min" ? "-" : "+", sgx = ask === "min" ? "+" : "-";
+    const ex1 = `${T.k}\\sqrt{${A2}${sg}${B2}\\sqrt2}`;
+    if (fmt === "ABCD") {
+      const dd = [`${T.k}\\sqrt{${A2}${sgx}${B2}\\sqrt2}`, `${T.k / 2 === 1 ? "" : T.k / 2}\\sqrt{${A2}${sg}${B2}\\sqrt2}`, `${T.k * 2}\\sqrt{${A2}${sg}${B2}\\sqrt2}`];
+      const q = D.mo + " " + hoi.charAt(0).toUpperCase() + hoi.slice(1) + " là";
+      return Object.assign(ex, { t: "mc", q, a_: "$" + ex1 + "$", d: dd.map(x => "$" + x + "$"), lg: U.lg(pt, st.slice(0, 3).concat([[`$E${T.X}^2=${A2}${sg}${B2}\\sqrt2$, nên giá trị cần tìm là $${ex1}$.`, `Làm chi tiết:\n• $${U.n(EH)}^2+\\left(${hdT}\\right)^2=${A2}${sg}${B2}\\sqrt2$.`]]), `Chọn $${ex1}$.`), gy: "Gộp về tâm, tâm chạy trên đường tròn.", key: [kind, ask, a, E.x0, E.y0, E.z0, setIdx, "abcd"].join(",") });
+    }
+    if (fmt === "DS") {
+      const tr = [U.ri(r, 0, 1), U.ri(r, 0, 1), U.ri(r, 0, 1), U.ri(r, 0, 1)];
+      if (tr.every(x => x) || tr.every(x => !x)) tr[U.ri(r, 0, 3)] ^= 1;
+      const Rsai = `${a}\\sqrt2`;
+      const EHsai = Math.abs(E.z0) === EH ? EH + 2 : Math.abs(E.z0);
+      const y = [
+        `$${T.X}$ luôn thuộc mặt phẳng $z=${U.n(tr[0] ? c : c + 1)}$.`,
+        `$${T.X}$ luôn cách trục $Oz$ một khoảng $${tr[1] ? T.Rt : Rsai}$.`,
+        `Khoảng cách từ $E$ đến mặt phẳng chứa đường tròn mà $${T.X}$ chạy trên đó bằng $${U.n(tr[2] ? EH : EHsai)}$.`,
+        `${ask === "min" ? "Giá trị nhỏ nhất" : "Giá trị lớn nhất"} của $P$ bằng $${tr[3] ? ex1 : `${T.k}\\sqrt{${A2}${sgx}${B2}\\sqrt2}`}$.`
+      ];
+      const dap = tr.map(x => x ? "Đ" : "S").join("");
+      const q = D.mo + ` Đặt $P=\\bigl|${ve}\\bigr|$, gọi $${T.X}$ là ${T.ten}.`;
+      const ly = [
+        `a) $${T.X}$ có cao độ $${cT}$, thuộc mặt phẳng $z=${cT}$. ${tr[0] ? "Đúng" : "Sai"}.`,
+        `b) $${T.X}$ cách $Oz$ một khoảng $${T.Rt}$. ${tr[1] ? "Đúng" : "Sai"}.`,
+        `c) $EH=|${E.z0}-${cT}|=${U.n(EH)}$. ${tr[2] ? "Đúng" : "Sai"}.`,
+        `d) $E${T.X}^2=${U.n(EH)}^2+\\left(${hdT}\\right)^2=${A2}${sg}${B2}\\sqrt2$, nên ${ask === "min" ? "GTNN" : "GTLN"} của $P$ là $${ex1}$. ${tr[3] ? "Đúng" : "Sai"}.`];
+      return Object.assign(ex, { t: "ds", q, y, dap, a_: dap, lg: "Phân tích chung: " + D.S.why + `; $P=${T.k}E${T.X}$, $${T.X}$ chạy trên đường tròn tâm $J(0;0;${cT})$, bán kính $${T.Rt}$ trong mặt phẳng $z=${cT}$; hình chiếu của $E$ là $H(${E.x0};${E.y0};${cT})$.\n` + ly.join("\n") + `\nKết luận: ${dap.split("").map((x, i) => "abcd"[i] + ") " + (x === "Đ" ? "Đúng" : "Sai")).join("; ")}.`, gy: "Xác định mặt phẳng và bán kính đường tròn mà tâm chạy trên đó.", key: [kind, ask, a, E.x0, E.y0, E.z0, dap].join(",") });
+    }
+  }
+  throw new Error("TLP không sinh được");
+}
+/* ===== mẫu VDC: đếm giá trị nguyên | lực đàn hồi | cạnh thay đổi | bài toán ngược ===== */
+function TLPX(r, P) {
+  P = P || {};
+  const v = P.v || U.pick(r, ["dem", "luc", "canh", "nguoc"]);
+  for (let lan = 0; lan < 400; lan++) {
+    if (v === "dem" || v === "luc") {
+      const a = U.pick(r, [2, 4, 6, 8]); const T = hinhTam(v === "luc" ? U.pick(r, ["cheo", "tren"]) : "cheo", a);
+      const E = chonE(r, T.c, T.R, false); if (!E) continue;
+      const EH = Math.abs(E.z0 - T.c), mn = Math.hypot(EH, E.d - T.R), mx = Math.hypot(EH, E.d + T.R);
+      if (v === "dem") {
+        const lo = 4 * mn, hi = 4 * mx; if (Math.abs(lo - Math.round(lo)) < 1e-6 || Math.abs(hi - Math.round(hi)) < 1e-6) continue;
+        const n = Math.floor(hi) - Math.ceil(lo) + 1; if (n < 2 || n > 999) continue;
+        const q = `Trong không gian $Oxyz$, cho hình lập phương $ABCD.A'B'C'D'$ cạnh $${a}$, $A'\\equiv O$, các điểm $B'$, $C'$ thuộc $(Oxy)$, $A$ thuộc tia $Oz$ và điểm $E(${E.x0};${E.y0};${E.z0})$. Có bao nhiêu giá trị nguyên mà $P=\\bigl|\\overrightarrow{EA}+\\overrightarrow{EB}+\\overrightarrow{EC'}+\\overrightarrow{ED'}\\bigr|$ có thể nhận được?`;
+        const lg = U.lg("Tìm cả GTNN và GTLN của $P$; $P$ thay đổi liên tục khi khối quay nên nhận mọi giá trị ở giữa.", [
+          [`$P=4EI$; $I$ chạy trên đường tròn tâm $J(0;0;${U.n(T.c)})$, bán kính $${T.Rt}$.`, `Công thức dùng: $ABC'D'$ là mặt chéo, tâm là tâm khối $I$.`],
+          [`$H(${E.x0};${E.y0};${U.n(T.c)})$, $EH=${U.n(EH)}$, $HJ=${dTex(E.x0, E.y0)}$: $EI\\in\\left[\\sqrt{${U.n(EH)}^2+\\left(${dTex(E.x0, E.y0)}-${T.Rt}\\right)^2};\\sqrt{${U.n(EH)}^2+\\left(${dTex(E.x0, E.y0)}+${T.Rt}\\right)^2}\\right]$.`, `Làm chi tiết:\n• $HI$ nhỏ nhất bằng $HJ-R$, lớn nhất bằng $HJ+R$.`],
+          [`$P\\in[${U.n(Math.round(lo * 100) / 100)};${U.n(Math.round(hi * 100) / 100)}]$ (xấp xỉ), các số nguyên từ $${Math.ceil(lo)}$ đến $${Math.floor(hi)}$.`, `Làm chi tiết:\n• Số các số nguyên: $${Math.floor(hi)}-${Math.ceil(lo)}+1=${n}$.`]
+        ], `Có $${n}$ giá trị nguyên.`);
+        return { t: "num", q, a_: String(n), lg, gy: "Tìm GTNN và GTLN của $P$ rồi đếm số nguyên ở giữa.", key: [v, a, E.x0, E.y0, E.z0].join(",") };
+      }
+      const k0 = U.pick(r, [0.5, 1, 2]); const ask = U.pick(r, ["min", "max"]); const val = 4 * k0 * (ask === "min" ? mn : mx);
+      if (val >= 99.95) continue;
+      const tren = T.X === "K"; const dinh = tren ? "$A$, $B$, $C$, $D$ của mặt trên" : "$A$, $B$, $C'$, $D'$";
+      const q = `Một khối gỗ hình lập phương cạnh $${a}$ dm đặt trên mặt bàn xoay (quay quanh trục thẳng đứng đi qua đỉnh $A'$ của đáy). Chọn hệ trục $Oxyz$ (đơn vị dm) với $O\\equiv A'$, mặt bàn là $(Oxy)$, $A$ thuộc tia $Oz$. Một móc cố định tại $E(${E.x0};${E.y0};${E.z0})$ được nối với bốn đỉnh ${dinh} bằng bốn sợi dây chun giống nhau; mỗi sợi tác dụng lên móc một lực hướng dọc theo dây, có độ lớn bằng $${U.n(k0)}$ N cho mỗi dm chiều dài dây. Khi bàn xoay, độ lớn hợp lực bốn sợi dây tác dụng lên móc ${ask === "min" ? "nhỏ nhất" : "lớn nhất"} bằng bao nhiêu niutơn (làm tròn đến hàng phần mười)?`;
+      const lg = U.lg("Lực tỉ lệ với vectơ dây nên hợp lực tỉ lệ với tổng vectơ – gộp về tâm.", [
+        [`Hợp lực $\\vec F=${U.n(k0)}\\cdot4\\overrightarrow{E${T.X}}=${U.n(4 * k0)}\\overrightarrow{E${T.X}}$ (${T.ten}).`, `Công thức dùng: lực của dây nối $E$ với $X$ là $${U.n(k0)}\\overrightarrow{EX}$; tổng bốn vectơ đến bốn đỉnh một hình vuông (hình chữ nhật) bằng $4$ lần vectơ đến tâm.`],
+        [`$${T.X}$ chạy trên đường tròn tâm $J(0;0;${U.n(T.c)})$, bán kính $${T.Rt}$; $H(${E.x0};${E.y0};${U.n(T.c)})$, $EH=${U.n(EH)}$, $HJ=${dTex(E.x0, E.y0)}$.`, ""],
+        [`$E${T.X}_{${ask === "min" ? "\\min" : "\\max"}}=\\sqrt{${U.n(EH)}^2+\\left(${dTex(E.x0, E.y0)}${ask === "min" ? "-" : "+"}${T.Rt}\\right)^2}$, $F_{${ask === "min" ? "\\min" : "\\max"}}\\approx${U.n(Math.round(val * 100) / 100)}$ N.`, ""]
+      ], `Hợp lực ${ask === "min" ? "nhỏ nhất" : "lớn nhất"} khoảng $${U.n(U.r1(val).replace(",", "."))}$ N.`);
+      return { t: "num", q, a_: U.r1(val), lg, gy: "Hợp lực bằng hằng số nhân vectơ từ $E$ đến tâm.", key: [v, a, tren, k0, ask, E.x0, E.y0, E.z0].join(",") };
+    }
+    if (v === "canh") {
+      const d = U.ri(r, 2, 8), z0 = U.ri(r, 3, 10), amax = U.pick(r, [10, 12, 15]);
+      const a0 = 2 * (Math.SQRT2 * d + z0) / 3; if (a0 > amax || a0 <= 0) continue;
+      const dmin = Math.abs(d - Math.SQRT2 * z0) / Math.sqrt(3), val = 4 * dmin; if (val < 1 || val >= 99.95) continue;
+      const q = `Trong không gian $Oxyz$, xét các hình lập phương $ABCD.A'B'C'D'$ có cạnh không quá $${amax}$, $A'\\equiv O$, các điểm $B'$, $C'$ thuộc $(Oxy)$, $A$ thuộc tia $Oz$; cho $E(${d};0;${z0})$. Tìm giá trị nhỏ nhất của $P=\\bigl|\\overrightarrow{EA}+\\overrightarrow{EB}+\\overrightarrow{EC'}+\\overrightarrow{ED'}\\bigr|$ (làm tròn đến hàng phần mười).`;
+      const lg = U.lg("Tối ưu hai lần: theo góc quay (hình chiếu + Pythagore) rồi theo cạnh $a$ (tam thức bậc hai).", [
+        [`Với cạnh $a$: $P=4EI$, $I$ có cao độ $\\dfrac a2$, cách $Oz$ một khoảng $\\dfrac{a\\sqrt2}{2}$; quay quanh $Oz$: $EI_{\\min}^2=f(a)=\\left(${d}-\\dfrac a{\\sqrt2}\\right)^2+\\left(${z0}-\\dfrac a2\\right)^2$.`, ""],
+        [`$f(a)=\\dfrac34a^2-(${d}\\sqrt2+${z0})a+${d * d + z0 * z0}$ nhỏ nhất tại $a_0=\\dfrac{2(${d}\\sqrt2+${z0})}{3}\\approx${U.n(Math.round(a0 * 100) / 100)}\\in(0;${amax}]$.`, `Công thức dùng: tam thức $\\alpha a^2+\\beta a+\\gamma$ ($\\alpha>0$) nhỏ nhất tại $a=-\\dfrac{\\beta}{2\\alpha}$.`],
+        [`$f(a_0)=\\dfrac{(${z0}\\sqrt2-${d})^2}{3}$, nên $P_{\\min}=\\dfrac{4|${z0}\\sqrt2-${d}|}{\\sqrt3}\\approx${U.n(Math.round(val * 100) / 100)}$.`, ""]
+      ], `$P_{\\min}\\approx${U.n(U.r1(val).replace(",", "."))}$.`);
+      return { t: "num", q, a_: U.r1(val), lg, gy: "Viết $EI_{\\min}^2$ theo cạnh $a$ rồi tìm GTNN của tam thức bậc hai.", key: [v, d, z0, amax].join(",") };
+    }
+    // nguoc
+    const a = U.pick(r, [4, 6, 8, 10]), R = a * Math.SQRT2 / 2;
+    const [EH, dl, w] = U.pick(r, [[3, 4, 5], [4, 3, 5], [6, 8, 10], [8, 6, 10], [5, 12, 13], [12, 5, 13]]);
+    const z0 = a / 2 + EH, Tq = 4 * w;
+    const ms = [R + dl, R - dl].filter(m => m > 0), sum = ms.reduce((s, x) => s + x, 0);
+    if (U.r2(sum).length > 4) continue;
+    const q = `Trong không gian $Oxyz$, cho hình lập phương $ABCD.A'B'C'D'$ cạnh $${a}$, $A'\\equiv O$, các điểm $B'$, $C'$ thuộc $(Oxy)$, $A$ thuộc tia $Oz$ và điểm $E(m;0;${z0})$ với $m>0$. Biết giá trị nhỏ nhất của $P=\\bigl|\\overrightarrow{EA}+\\overrightarrow{EB}+\\overrightarrow{EC'}+\\overrightarrow{ED'}\\bigr|$ bằng $${Tq}$. Tính tổng các giá trị của $m$ (làm tròn đến hàng phần trăm).`;
+    const lg = U.lg("Viết $P_{\\min}$ theo $m$ rồi giải phương trình.", [
+      [`$P=4EI$; $I$ chạy trên đường tròn tâm $J(0;0;${a / 2})$, $R=${a / 2}\\sqrt2$; $H(m;0;${a / 2})$, $EH=${EH}$, $HJ=m$.`, ""],
+      [`$P_{\\min}=4\\sqrt{${EH * EH}+(m-${a / 2}\\sqrt2)^2}=${Tq}\\Leftrightarrow(m-${a / 2}\\sqrt2)^2=${dl * dl}\\Leftrightarrow m=${a / 2}\\sqrt2\\pm${dl}$.`, `Làm chi tiết:\n• $\\dfrac{${Tq}^2}{16}-${EH * EH}=${w * w}-${EH * EH}=${dl * dl}$.`],
+      [`Giá trị dương: ${ms.map(x => "$" + U.n(Math.round(x * 1000) / 1000) + "$").join(" và ")}; tổng $\\approx${U.n(Math.round(sum * 1000) / 1000)}$.`, ""]
+    ], `Tổng các giá trị của $m$ là $${U.n(U.r2(sum).replace(",", "."))}$.`);
+    return { t: "num", q, a_: U.r2(sum), lg, gy: "Lập phương trình $P_{\\min}(m)$ bằng giá trị đã cho.", key: [v, a, EH, dl].join(",") };
+  }
+  throw new Error("TLPX không sinh được");
+}
+const G=window.GAME_DE=window.GAME_DE||{};const CHO=window.VGTT_CHO=window.VGTT_CHO||{};const K="12";const DSL=['a','b','c','d'];
+function reg(f,lv,tg){const g=r=>f(r);g.tag=tg;const c=1;if(G[K]&&G[K][c])G[K][c].lv[lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv,g});}
+const num=o=>({t:'num',q:o.q,a:o.a_,lg:o.lg,gy:o.gy,fig:''});
+reg(r=>Object.assign(num(TLP(r,{fmt:'DIEN'})),{tag:"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VD|cảnh giới 8|Chuyên đề VDC số 10 – toanthayphung.vn"}),7,"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VD|cảnh giới 8|Chuyên đề VDC số 10 – toanthayphung.vn");
+reg(r=>{const o=TLP(r,{fmt:'ABCD'});return{t:'mc',q:o.q,a:o.a_,d:o.d.slice(),lg:o.lg,gy:o.gy,fig:'',tag:"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VD|cảnh giới 8|Chuyên đề VDC số 10 – toanthayphung.vn"};},7,"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VD|cảnh giới 8|Chuyên đề VDC số 10 – toanthayphung.vn");
+reg(r=>{const o=TLP(r,{fmt:'DS'});const i=Math.floor(r()*4)%4,ok=o.dap[i]==='Đ';return{t:'tf',q:o.q+'\nKhẳng định: '+DSL[i]+') '+o.y[i],a:ok,lg:o.lg,gy:o.gy,fig:'',tag:"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VD|cảnh giới 8|Chuyên đề VDC số 10 – toanthayphung.vn"};},7,"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VD|cảnh giới 8|Chuyên đề VDC số 10 – toanthayphung.vn");
+reg(r=>Object.assign(num(TLPX(r,{})),{tag:"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VDC|cảnh giới 10|Chuyên đề VDC số 10 – toanthayphung.vn"}),9,"12|Chương II. Vectơ và hệ trục tọa độ trong không gian|Bài 8. Biểu thức tọa độ của các phép toán vectơ|12.8.7.25 Khối quay quanh trục: tâm chạy trên đường tròn|VDC|cảnh giới 10|Chuyên đề VDC số 10 – toanthayphung.vn");
+})();
