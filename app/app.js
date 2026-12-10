@@ -300,6 +300,88 @@ async function loadKho() {
   }).catch(() => {});
   $('#lops').innerHTML = '<span class="hint">Lớp:</span>' + ['', ...LOPS].map(l => `<button class="chip" data-l="${l}" aria-pressed="${l === KS.lop}">${l ? 'Toán ' + l : 'Tất cả'}</button>`).join('');
   renderMuc(); search();
+  khoTrucTiep();
+}
+/* BẢN 307 (10/12/2026): kho.json chỉ là ảnh chụp cũ (27/11) → mục "Kho đề & tài liệu" không thấy đề mới.
+   Nay App đọc THẲNG Google Sheet giống thanh menu trên web (cùng 2 link CSV, cùng luật xếp mục của assets/menu-lop.js),
+   nên vừa thêm đề/tài liệu lên web là App thấy ngay, số đề từng mục khớp menu web. Lỗi mạng → giữ kho.json làm dự phòng. */
+const KHO_CSV_TL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTikk0oofdaqrqS-v-kE19ThuEVdOo2WpFy_2HPib5nG-uth0nRVKgmuohkznW-hGytQNvpxcKbBJEh/pub?gid=778906149&single=true&output=csv';
+const KHO_CSV_LD = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vTikk0oofdaqrqS-v-kE19ThuEVdOo2WpFy_2HPib5nG-uth0nRVKgmuohkznW-hGytQNvpxcKbBJEh/pub?gid=1306420250&single=true&output=csv';
+function khoCSV(text) { const rows = []; let row = [], cur = '', q = false; for (let i = 0; i < text.length; i++) { const c = text[i]; if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; } else if (c === '"') q = true; else if (c === ',') { row.push(cur); cur = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; } else cur += c; } if (cur !== '' || row.length) { row.push(cur); rows.push(row); } return rows; }
+const khoNgay = s => { s = String(s || '').trim(); let m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); if (m) return [+m[1], +m[2], +m[3]]; m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return [+m[3], +m[2], +m[1]];
+  if (/^\d{5}(\.\d+)?$/.test(s)) { const d = new Date(1899, 11, 30); d.setDate(d.getDate() + Math.floor(+s)); return [d.getDate(), d.getMonth() + 1, d.getFullYear()]; } return null; };
+const khoD = a => a ? String(a[0]).padStart(2, '0') + '/' + String(a[1]).padStart(2, '0') + '/' + a[2] : '';
+const khoSlug = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'tai-lieu';
+// Lấy các hàm xếp mục của menu web (khối đầu của assets/menu-lop.js) trong "hộp cát" – không dựng thanh menu nào trong App
+async function khoHamMenu() {
+  const src = await (await fetch('/assets/menu-lop.js?app=' + DV, { cache: 'no-cache' })).text();
+  const i = src.indexOf('\n})();'); if (i < 0) throw new Error('menu-lop');
+  const W = {}, D = { readyState: 'loading', addEventListener() {}, querySelector() { return null; }, querySelectorAll() { return []; } };
+  new Function('window', 'document', src.slice(0, i + 6))(W, D);
+  if (!W.phanMucTaiLieu || !W.phanMucDe || !W.MENU_LOP) throw new Error('menu-lop');
+  return W;
+}
+async function khoTrucTiep() {
+  try {
+    const [W, a, b] = await Promise.all([khoHamMenu(), fetch(KHO_CSV_TL, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }), fetch(KHO_CSV_LD, { cache: 'no-store' }).then(r => r.ok ? r.text() : '').catch(() => '')]);
+    if (/^\s*</.test(a)) throw new Error('csv');
+    const lopSo = x => String(x || '').replace(/[^0-9]/g, '');
+    // Word cũ (id file Word theo bài) giữ lại từ kho.json
+    const W0 = {}; (KHO.docs || []).forEach(x => { if (x.w) { W0[x.u] = x.w; W0['t:' + kd(x.t)] = x.w; } });
+    // --- Tài liệu (Đề offline, chuyên đề…): cột Tên | Lớp | Chuyên đề | Loại | Link | Ngày đăng | Mô tả
+    const ra = khoCSV(a), sa = ra.length && kd(ra[0][0]).includes('ten') ? 1 : 0, used = {}, docs = [];
+    ra.slice(sa).forEach(r => {
+      const c = r.map(x => String(x ?? '').trim()); if (!c[0]) return;
+      let sb = khoSlug(c[0]), k = sb, j = 2; while (used[k]) k = sb + '-' + (j++); used[k] = 1;
+      const kl = kd(c[3]), lo = /^de (thi|kiem tra|on tap|offline)$/.test(kl) ? 'Đề ôn tập' : c[3];
+      const it = { k: 'tl', t: c[0], l: lopSo(c[1]), cd: c[2], lo, m: W.phanMucTaiLieu(c[0], c[2], c[3], c[1]) || [], u: 'https://toanthayphung.vn/tai-lieu/' + k, d: khoD(khoNgay(c[5])) };
+      // cột H "Word thành viên (tự động)": mỗi dòng "nhãn|id file Word" (Apps Script Gói Word tự ghi)
+      const w = {}; String(c[7] || '').split(/\n+/).forEach(s => { const [n, id] = s.split('|').map(x => (x || '').trim()); if (!id || !/^[\w-]{10,}$/.test(id)) return; const t = kd(n);
+        const kk = /dap an|loi giai/.test(t) ? 'Dap_an' : /dan dong/.test(t) ? 'Dan_dong' : /(^| )de( |$)|de bai|de thi/.test(t) ? 'De' : ''; if (kk && !w[kk]) w[kk] = id; });
+      const w0 = W0[it.u] || W0['t:' + kd(it.t)]; if (Object.keys(w).length) it.w = w; else if (w0) it.w = w0;
+      docs.push(it);
+    });
+    // --- Đề online: tab "Luyện đề (web)", mỗi câu 1 dòng (cột Mã đề | Tên | Lớp | Cấu trúc | … | Phần | Câu … | Ghi chú(22) | Mục(23))
+    const ex = new Map(), ds = [];
+    if (b && !/^\s*</.test(b)) khoCSV(b).slice(1).forEach(r => {
+      const c = r.map(x => String(x ?? '').trim()), ma = c[0]; if (!ma) return;
+      let e = ex.get(ma); if (!e) { e = { ma, ten: '', lop: '', ct: '', note: '', muc: '', ngay: null, n: 0, iv: 0 }; ex.set(ma, e); ds.push(e); }
+      if (c[1] && !e.ten) e.ten = c[1]; if (c[2] && !e.lop) e.lop = lopSo(c[2]); if (c[3] && !e.ct) e.ct = c[3]; if (c[6] && !e.ngay) e.ngay = khoNgay(c[6]);
+      if (c[22] && !e.note) e.note = c[22]; if (c[23] && !e.muc) e.muc = c[23];
+      if (c[7]) { e.n++; if (/^(iv|4)$/i.test(c[7].replace(/^phan\s*/i, '').trim())) e.iv = 1; }
+    });
+    const tuLuan = e => / tu luan | phan iv | gom 4 phan | tren giay | bai tu luan /.test(' ' + kd(e.note + ' ' + e.ten + ' ' + e.ct) + ' ');
+    const usedE = {}, onl = [];
+    ds.filter(e => e.n).forEach(e => {
+      e.ten = e.ten || ('Đề ' + e.ma); let sb = khoSlug(e.ten), k = sb, j = 2; while (usedE[k]) k = sb + '-' + (j++); usedE[k] = 1;
+      if (tuLuan(e) && !e.iv) return;
+      const L = e.lop, x = W.phanMucDe(e.ten, e.ma, e.muc, L), m = new Set([x]);
+      const cap = x === 'hsg' && W.capHSG ? W.capHSG(e.ten + ' ' + e.ma, L) : '', ch = W.phanChuong ? (W.phanChuong(e.ten + ' ' + e.ma, L).ch || []) : [];
+      // gắn vào đúng mục menu (như cách menu web đếm): mục có ld = mục của đề; HSG theo cấp; tổng ôn theo chương
+      (W.MENU_LOP[L] || []).flatMap(it => it.grp ? [it, ...it.grp] : [it]).forEach(it => {
+        if (!it.de || it.ld !== x) return; it.muc.split(',').forEach(v => m.add(v));
+        (it.sub || []).forEach(s => { if (s.cap === cap) m.add(s.muc); });
+        if (it.chuong === 'to') ch.forEach(cc => m.add('to:c' + cc));
+      });
+      onl.push({ k: 'ld', t: e.ten, l: L, ma: e.ma, m: [...m], u: 'https://toanthayphung.vn/luyen-de/' + k, n: e.n, d: khoD(e.ngay) });
+    });
+    if (!docs.length) throw new Error('rỗng');
+    // Mục theo menu web hiện tại (lớp 4, ĐGNL lớp 10–11… mới thêm sau 27/11 cũng có)
+    const lab = {}; Object.keys(W.MENU_LOP).forEach(L => { lab[L] = W.MENU_LOP[L].map(it => { const o = { t: it.t, muc: it.muc }; if (it.grp) o.grp = it.grp.map(s => ({ t: s.t, muc: s.muc })); if (it.sub) o.sub = it.sub.map(s => ({ t: s.t, muc: s.muc })); if (it.subTL) o.sub = it.subTL.map(s => ({ t: s.t, muc: s.muc })); if (it.chuong) o.chuong = it.chuong; return o; }); });
+    const nay = new Date();
+    KHO.docs = docs; KHO.onl = onl; KHO.labels = Object.assign({}, KHO.labels, lab);
+    KHO.ngay = String(nay.getHours()).padStart(2, '0') + ':' + String(nay.getMinutes()).padStart(2, '0') + ' ' + khoD([nay.getDate(), nay.getMonth() + 1, nay.getFullYear()]) + ' – đọc trực tiếp từ web';
+    ALL = KHO.docs.concat(KHO.onl).map(it => {
+      const al = (it.m || []).map(k => ALIAS[k.split(':')[0]] || '').join(' ');
+      let s = kd(it.t + ' ' + (it.cd || '') + ' ' + al + ' lop ' + it.l + ' toan ' + it.l + ' ' + (it.k === 'ld' ? 'online truc tuyen' : 'offline'));
+      if (/\bha noi\b/.test(s)) s += ' hn'; if (/\bho chi minh\b|\bhcm\b/.test(s)) s += ' tphcm hcm';
+      it._s = ' ' + s + ' '; it._w = s.split(' '); it._t = kd(it.t); it._d = dnum(it.d);
+      return it;
+    });
+    const sub = $('#khosub'), dk = sub.querySelector('.demkho');
+    sub.innerHTML = `${KHO.docs.length} tài liệu và ${KHO.onl.length} đề online đang có trên toanthayphung.vn (cập nhật ${esc(KHO.ngay)})` + (dk ? ` · ${dk.outerHTML}` + sub.innerHTML.split(dk.outerHTML)[1] : ' – tìm theo tên, hoặc chọn lớp và mục như trên web.');
+    renderMuc(); const pg = KS.page; search(); if (pg > 1) { KS.page = pg; drawRes(); }
+  } catch (e) { console.warn('Kho trực tiếp lỗi – dùng kho.json', e); }
 }
 function parseQ(q) {
   let s = kd(q), lop = '';
