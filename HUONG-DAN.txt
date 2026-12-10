@@ -1,3 +1,13 @@
+BẢN 295 (10/12/2026): BÀI BỂ CÁ 2 NGĂN KHÔNG NẮP (CÔ-SI 3 SỐ) – LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung + App Giáo viên: 1 câu gốc L12-005317 + 2 bản nhân B1, B2 (thầy dặn nhân 2), trả lời ngắn, mức VD, có hình:
+     Lớp 12 Chương I Bài 5, tiểu dạng có sẵn 12.5.1.19 (bể không nắp có vách ngăn, tốn ít vật liệu nhất – AM–GM).
+     Gốc: bể 2 ngăn V = 1,296 m³, T = 2a + 3b + 5c = 10,2; B1: bể 3 ngăn V = 3,375 m³, T = a + 2b + 4c = 9; B2: kính đáy giá gấp đôi, chi phí ít nhất 2304 nghìn đồng.
+     Sửa luôn số liệu bản L12-004015-B2 (V = 0,51 → 0,512 m³ cho khớp đáp án).
+     bank12_4 (363 câu), hinh12_4 (+2 hình), dem.json (lớp 12: 8843 câu); mã hoá lại app/d/*.bin; app.js?v=295.
+  2) Game Vạn Giới Toán Tiên: 1 mẫu (3 biến thể) cuối assets/vgtt/12.js – Lớp 12 Chương I, cảnh giới 8; lời giải 2 tầng ⟦…⟧;
+     hình PNG assets/vgtt/img/beca1012/. VER 62, tro-choi.js?v=295.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 294 (10/12/2026): PHÁT TRIỂN ĐỀ TN THPT 2026 – CHỦ ĐỀ 05. CẤP SỐ NHÂN – LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung + App Giáo viên: 42 câu gốc L11-003748 → L11-003789 (22 TN, 10 đúng/sai, 10 trả lời ngắn; không nhân bản theo lời thầy):
      Lớp 11 Chương II Bài 7 Cấp số nhân (37 câu) + Chương V Bài 15 Giới hạn của dãy số (5 câu: tổng cấp số nhân lùi vô hạn, số thập phân tuần hoàn,
