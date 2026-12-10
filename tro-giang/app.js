@@ -1,5 +1,5 @@
 /* =====================================================================
-   APP TRỢ GIẢNG – toanthayphung.vn/tro-giang/ (bản 309, 10/12/2026)
+   APP TRỢ GIẢNG – toanthayphung.vn/tro-giang/ (bản 309, 10/12/2026 · bản 310: nhớ đăng nhập mãi, nút Đăng nhập / Thoát, cài app)
    • Thầy bấm nút "👥 App trợ giảng" ở cuối trang web → app này: link gửi trợ giảng (sao chép / Zalo),
      đăng nhập, đăng ký, và mục "Thầy quản lý" (mật khẩu của thầy) để duyệt / khoá / đổi hình thức / xoá trợ giảng.
    • Trợ giảng tự đăng ký: Họ và tên, Gmail, Số điện thoại, hình thức (Hành chính / Chuyên môn / Cả hai)
@@ -24,16 +24,26 @@
   const SS = { get(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }, set(k, v) { try { v ? sessionStorage.setItem(k, v) : sessionStorage.removeItem(k); } catch (e) { } } };
   // phiên trợ giảng (giữ trên máy đến khi bấm Đăng xuất) – trang /giao-vien?tglop=… và link báo cáo trong Sheet đọc cùng khoá này
   const KK = 'tg_app_k';
-  const phien = () => { const o = LS.get(KK); return o && o.k ? o : null; };
-  const datPhien = o => { LS.set(KK, o); SS.set('gv_pass', o ? o.k : ''); };
+  // bản 310: đăng nhập 1 lần là máy nhớ MÃI (localStorage + cookie 400 ngày + IndexedDB dự phòng), chỉ mất khi bấm 🚪 Thoát
+  const CK = 'tgk';
+  const ckGet = () => { try { const m = document.cookie.match(/(?:^|;\s*)tgk=([^;]+)/); return m ? JSON.parse(decodeURIComponent(m[1])) : null; } catch (e) { return null; } };
+  const ckSet = o => { try { document.cookie = CK + '=' + (o ? encodeURIComponent(JSON.stringify(o)) + ';max-age=34560000' : ';max-age=0') + ';path=/;SameSite=Lax;Secure'; } catch (e) { } };
+  const idbP = () => new Promise((ok, no) => { try { const r = indexedDB.open('tg_app', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); } catch (e) { no(e); } });
+  const idbSet = o => idbP().then(db => { const t = db.transaction('kv', 'readwrite'); o ? t.objectStore('kv').put(o, 'phien') : t.objectStore('kv').delete('phien'); }).catch(() => { });
+  const idbGet = () => idbP().then(db => new Promise(ok => { const q = db.transaction('kv').objectStore('kv').get('phien'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); })).catch(() => null);
+  const phien = () => { let o = LS.get(KK); if (!(o && o.k)) { o = ckGet(); if (o && o.k) LS.set(KK, o); } return o && o.k ? o : null; };
+  const datPhien = o => { LS.set(KK, o); ckSet(o); idbSet(o); SS.set('gv_pass', o ? o.k : ''); };
+  const thoat = () => { if (!confirm('Thoát tài khoản trợ giảng trên máy này?\nLần sau em phải đăng nhập lại bằng Gmail + số điện thoại.')) return; const p0 = phien(); if (p0 && p0.gmail) LS.set('tg_app_gmail', p0.gmail); datPhien(null); S.lop = ''; S.tab = 'dn'; veDau(); toast('🚪 Đã thoát tài khoản'); };
+  const moDn = () => { S.tab = 'dn'; veDau(); setTimeout(() => { const i = $('#dnG'); if (i) { i.scrollIntoView({ behavior: 'smooth', block: 'center' }); (i.value ? $('#dnP') : i).focus(); } }, 50); };
   const coHC = p => p && p.ht !== 'Chuyên môn', coCM = p => p && p.ht !== 'Hành chính';
   const Q = (() => { try { return new URLSearchParams(location.search); } catch (e) { return new URLSearchParams(''); } })();
   const S = { tab: Q.has('dk') ? 'dk' : 'dn', ds: null, bo: {}, lop: '', busy: false, phieu: {} };
 
   function veTop() {
     const p = phien();
-    $('#topU').innerHTML = p ? `<span class="chip">👤 ${E(p.ten)}</span><button class="btn sm" id="tOut" type="button">Đăng xuất</button>` : '';
-    const b = $('#tOut'); if (b) b.onclick = () => { if (confirm('Đăng xuất khỏi App trợ giảng trên máy này?')) { datPhien(null); S.lop = ''; veTop(); veDau(); toast('Đã đăng xuất'); } };
+    $('#topU').innerHTML = p ? `<span class="chip">👤 ${E(p.ten)}</span><button class="btn sm" id="tOut" type="button">🚪 Thoát</button>` : `<button class="btn sm" id="tIn" type="button">🔑 Đăng nhập</button>`;
+    const b = $('#tOut'); if (b) b.onclick = thoat;
+    const i = $('#tIn'); if (i) i.onclick = moDn;
   }
   const len = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); } };
 
@@ -65,7 +75,8 @@
     const nho = LS.get('tg_app_gmail') || '';
     $('#frm').innerHTML = `<label class="f" for="dnG">Gmail</label><input class="i" id="dnG" type="email" autocomplete="username" placeholder="tentrogiang@gmail.com" value="${E(nho)}">
       <label class="f" for="dnP">Mật khẩu (số điện thoại đã đăng ký)</label><input class="i" id="dnP" type="password" inputmode="numeric" autocomplete="current-password" placeholder="VD: 0912345678">
-      <div style="margin-top:14px"><button class="btn" type="button" id="dnGo">🔑 Đăng nhập</button></div><div class="msg ${loi ? 'err' : ''}" id="dnMsg">${E(loi || '')}</div>`;
+      <div style="margin-top:14px"><button class="btn" type="button" id="dnGo">🔑 Đăng nhập</button></div><div class="msg ${loi ? 'err' : ''}" id="dnMsg">${E(loi || '')}</div>
+      <p class="hint" style="margin:10px 0 0">💾 Đăng nhập <b>1 lần</b> là máy này <b>tự nhớ mãi</b> – mở app là vào thẳng, chỉ thoát khi em bấm <b>🚪 Thoát</b>.</p>`;
     const go = async () => {
       const g = $('#dnG').value.trim(), s = $('#dnP').value.trim(), m = $('#dnMsg');
       if (!g || !s) { m.className = 'msg err'; m.textContent = 'Nhập Gmail và mật khẩu (số điện thoại) nhé.'; return; }
@@ -160,6 +171,8 @@
   }
 
   /* ---------------- 3. SAU KHI ĐĂNG NHẬP: 2 NÚT ---------------- */
+  const cai = (() => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone; } catch (e) { return false; } })();
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); S.cai = e; if ($('#hOut')) veHome(); });
   function veHome() {
     const p = phien(); if (!p) { veDau(); return; }
     veTop(); len();
@@ -167,12 +180,18 @@
       <div class="big2">
         <button type="button" id="goHC" ${coHC(p) ? '' : 'disabled'}><span class="ic">🗂</span><b>Trợ giảng hành chính</b><small>${coHC(p) ? 'Đề VIP theo lớp (12 → 6): pass, mở/khoá làm bài, đáp án, hẹn giờ, cấp quyền làm lại, gửi báo cáo Gmail, tin nhắn Zalo, thống kê.' : '🔒 Thầy chưa giao hình thức này cho em.'}</small></button>
         <button type="button" id="goCM" class="n2" ${coCM(p) ? '' : 'disabled'}><span class="ic">📊</span><b>Trợ giảng chuyên môn</b><small>${coCM(p) ? 'Chọn lớp → đề VIP → mở Sheet đề + đáp án BTVN + báo cáo cả lớp (link báo cáo từng em).' : '🔒 Thầy chưa giao hình thức này cho em.'}</small></button>
-      </div><p class="foot">Mọi thao tác được ghi vào nhật ký trợ giảng của thầy Phùng.</p>`;
+      </div>
+      <div class="card" style="margin-top:16px"><p class="hint" style="margin:0 0 10px">💾 Máy này đang <b>nhớ đăng nhập</b> của em – lần sau mở app là vào thẳng.${cai ? '' : ' Thêm app ra màn hình chính để mở nhanh như ứng dụng: <b>iPhone</b> bấm Chia sẻ ⬆ → “Thêm vào MH chính”; <b>Android</b> bấm ⋮ → “Thêm vào màn hình chính”.'}</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">${S.cai ? `<button class="btn navy" type="button" id="hCai">📲 Cài app lên máy</button>` : ''}<button class="btn red" type="button" id="hOut">🚪 Thoát tài khoản</button></div></div>
+      <p class="foot">Mọi thao tác được ghi vào nhật ký trợ giảng của thầy Phùng.</p>`;
+    $('#hOut').onclick = thoat;
+    const hc = $('#hCai'); if (hc) hc.onclick = async () => { const ev = S.cai; S.cai = null; try { ev.prompt(); await ev.userChoice; } catch (e) { } veHome(); };
     $('#goHC').onclick = () => veLop('hc'); $('#goCM').onclick = () => veLop('cm');
     // kiểm lại phiên ngầm (thầy khoá / đổi hình thức → cập nhật ngay)
     goi({ a: 'tgapp_toi', key: p.k }, 1).then(j => {
       if (!j) return;
-      if (!j.ok) { datPhien(null); veDau(j.error || 'Phiên đăng nhập đã hết – em đăng nhập lại nhé.'); return; }
+      if (!j.ok) { if (!/hết hạn|khoá|khoa/i.test(j.error || '')) return;   // máy chủ lỗi tạm thời → vẫn giữ đăng nhập
+        datPhien(null); veDau(j.error || 'Phiên đăng nhập đã hết – em đăng nhập lại nhé.'); return; }
       if (j.ht !== p.ht || j.ten !== p.ten) { datPhien(Object.assign({}, p, { ten: j.ten, ht: j.ht })); if (!$('#goHC')) return; veHome(); }
     });
   }
@@ -291,5 +310,7 @@
   }
 
   /* ---------------- mở app ---------------- */
-  if (phien()) { SS.set('gv_pass', phien().k); veHome(); } else veDau();
+  if (phien()) { const p = phien(); datPhien(p); veHome(); }
+  else idbGet().then(o => { if (o && o.k) { datPhien(o); veHome(); } else veDau(); });
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('/tro-giang/sw.js', { scope: '/tro-giang/' }).catch(() => { }); } catch (e) { } }
 })();

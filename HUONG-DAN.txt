@@ -1,3 +1,11 @@
+BẢN 310 (10/12/2026): APP TRỢ GIẢNG – ĐĂNG NHẬP 1 LẦN, MÁY NHỚ MÃI
+  1) Trợ giảng đăng nhập 1 lần là máy tự nhớ (lưu 3 lớp: localStorage + cookie 400 ngày + IndexedDB, mất lớp nào tự khôi phục từ lớp còn lại);
+     mở app là vào thẳng 2 nút. Chỉ thoát khi bấm "🚪 Thoát" (góc trên, hoặc nút "🚪 Thoát tài khoản" cuối trang) hoặc khi thầy KHOÁ tài khoản.
+     Máy chủ lỗi tạm thời / mất mạng KHÔNG làm thoát. Thoát xong app vẫn nhớ sẵn Gmail, chỉ cần gõ số điện thoại.
+  2) Chưa đăng nhập: nút "🔑 Đăng nhập" góc trên. Thêm "📲 Cài app lên máy" (Android/Chrome) và hướng dẫn thêm ra màn hình chính iPhone
+     (app cài ra màn hình chính được trình duyệt giữ dữ liệu lâu dài, không bị xoá sau 7 ngày như Safari thường).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 309 (10/12/2026): APP TRỢ GIẢNG RIÊNG (toanthayphung.vn/tro-giang/) – MỖI TRỢ GIẢNG 1 TÀI KHOẢN, THẦY QUẢN LÝ DANH SÁCH
   1) Nút "👥 App trợ giảng" ở cuối mọi trang web (ngay trên "💹 Đầu tư") → app có LINK GỬI TRỢ GIẢNG (Sao chép / Gửi Zalo):
      https://toanthayphung.vn/tro-giang/?dk=1 – trợ giảng tự ghi: Họ và tên · Gmail · Số điện thoại · Hình thức (Hành chính / Chuyên môn / Cả hai).
