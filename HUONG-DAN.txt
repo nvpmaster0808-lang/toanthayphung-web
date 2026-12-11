@@ -1,3 +1,14 @@
+BẢN 333 (11/12/2026): RÀ SOÁT TOÀN BỘ DẠNG TOÁN – SỬA DẠNG / CÂU XẾP NHẦM (KHO CHUNG + APP GIÁO VIÊN)
+  1) Sheet KHO CHUNG: 283 câu có Mã dạng bị Google Sheets tự đổi thành ngày tháng (vd 11.4.5 → 11/04/2005) – ghi lại đúng mã (dạng chữ);
+     tab Dạng toán: sửa mã 12.5.2013 → 12.5.13, 12.8.2022 → 12.8.22; 82 câu lớp 12 chương II sửa cột Bài cho khớp Mã dạng;
+     18 câu khoảng cách chéo nhau (L12-003808/3823/3839 + bản nhân) là kiến thức lớp 11 → chuyển về Toán 11 Bài 26.
+  2) Câu + dạng xếp nhầm bài (đợt nạp 03/12): L10-001334 (GTLN–GTNN hàm lượng giác) → 11.3.4; L10-001370 (lợi nhuận, đạo hàm) → 12.5.2;
+     L10-001369 (đỉnh chóp trong Oxyz) → 12.8.8; L10-001325 (đề THCS, đường tròn) → 9.16.14; L12-003205, L12-003207 → 12.6.6.5;
+     L12-003206 → 12.5.2.8; L9-000540 → 9.29.2. Gỡ 7 dạng rỗng: 10.2.8, 10.2.9, 10.8.8, 10.16.8, 12.102.4, 12.102.5, 9.13.2.
+  3) App Giáo viên: chuyển câu sang đúng lớp/bài (kèm hình), sửa 11 mã dạng hỏng, thêm dạng 10.27.1.31, 12.6.6.5 vào dang.json;
+     mã hoá lại app/d/*.bin; dem.json; app.js?v=333.
+  LƯU Ý KHI GHI SHEET: mã dạng phải ghi dạng chữ (thêm dấu ' phía trước hoặc stringValue), nếu không Sheets tự đổi thành ngày.
+
 BẢN 332 (11/12/2026): DUYỆT DẠNG GV ĐỀ XUẤT → TỰ GHI SHEET DẠNG TOÁN CỦA THẦY + KHO CHUNG
   1) Thầy bấm ✅ Thêm (App Giáo viên → Dạng toán → 🧩 Dạng toán thầy cô đề xuất), máy chủ dx_sua tự:
      • tab "Dạng toán" Sheet KHO CHUNG: thêm dòng mã kho <lớp>.<bài>.<n> (n = số lớn nhất của bài + 1), chương, bài, tên, từ khoá,
