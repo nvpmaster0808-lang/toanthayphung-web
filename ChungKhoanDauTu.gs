@@ -4,7 +4,7 @@
    KHÔNG dùng API Claude: lấy nến từ nguồn công khai (Vietcap, dự phòng DNSE), tự tính chỉ báo.
    Việc tự động:
      • Trong phiên (thứ 2–6, 9h–15h, mỗi giờ): cập nhật giá mã thầy đang giữ + theo dõi → báo Gmail nếu chạm cắt lỗ / chốt lời.
-     • 15h30 thứ 2–6: cập nhật toàn bộ rổ (VN100 + HNX30 + danh mục), chấm điểm, kiểm tra cổ phiếu đang giữ.
+     • 15h30 thứ 2–6: cập nhật toàn bộ cổ phiếu sàn HOSE + HNX (+ danh mục), chấm điểm, kiểm tra cổ phiếu đang giữ.
      • 8h sáng thứ 7: quét cổ phiếu tiềm năng của tuần → gửi Gmail top 10.
      • Mỗi 10 phút (7h–22h): mã mới thầy thêm trong app → lấy dữ liệu ngay.
    CÀI 1 LẦN: mở Sheet Đầu tư → Tiện ích mở rộng → Apps Script → dự án "Chung khoan – Dau tu"
@@ -230,19 +230,32 @@ function CK_lay_(syms, khung) {
 }
 function CK_ghiNguon_(khung, ng) { var P = PropertiesService.getScriptProperties(); P.setProperty('CK_NGUON_' + khung, JSON.stringify({ t: Date.now(), vietcap: ng.vietcap, dnse: ng.dnse, loi: ng.loi.slice(0, 30) })); }
 
-/* rổ quét: VN100 + HNX30 (lấy từ Vietcap, lưu 7 ngày) ∪ rổ mặc định ∪ danh mục thầy */
+/* rổ quét (bản 336): TOÀN BỘ cổ phiếu sàn HOSE + HNX (lấy từ Vietcap, lưu 3 ngày) ∪ VN100, HNX30 ∪ rổ mặc định ∪ danh mục thầy */
+function CK_nhom_(g) {
+  var o = [];
+  try { var r = UrlFetchApp.fetch('https://trading.vietcap.com.vn/api/price/symbols/getByGroup?group=' + g, { muteHttpExceptions: true, headers: { Origin: 'https://trading.vietcap.com.vn', Referer: 'https://trading.vietcap.com.vn/', 'User-Agent': CK_UA } });
+    if (r.getResponseCode() === 200) JSON.parse(r.getContentText()).forEach(function (x) { if (x && x.symbol) o.push(String(x.symbol).toUpperCase()); }); } catch (err) { }
+  return o;
+}
+function CK_tatCaMa_() {                                     /* dự phòng: danh sách mọi mã, lọc sàn HOSE (HSX) + HNX, chỉ cổ phiếu */
+  var o = [];
+  try { var r = UrlFetchApp.fetch('https://trading.vietcap.com.vn/api/price/symbols/getAll', { muteHttpExceptions: true, headers: { Origin: 'https://trading.vietcap.com.vn', Referer: 'https://trading.vietcap.com.vn/', 'User-Agent': CK_UA } });
+    if (r.getResponseCode() === 200) JSON.parse(r.getContentText()).forEach(function (x) {
+      var san = String(x.board || x.exchange || x.floor || '').toUpperCase(), loai = String(x.type || x.stockType || 'STOCK').toUpperCase();
+      if (x && x.symbol && /^(HSX|HOSE|HNX)$/.test(san) && /STOCK/.test(loai)) o.push(String(x.symbol).toUpperCase()); }); } catch (err) { }
+  return o;
+}
 function CK_ro_(dm) {
   var P = PropertiesService.getScriptProperties(), luu = null;
-  try { luu = JSON.parse(P.getProperty('CK_RO') || 'null'); } catch (err) { }
-  if (!luu || Date.now() - luu.t > 7 * 864e5) {
-    var ds = [];
-    ['VN100', 'HNX30'].forEach(function (g) {
-      try { var r = UrlFetchApp.fetch('https://trading.vietcap.com.vn/api/price/symbols/getByGroup?group=' + g, { muteHttpExceptions: true, headers: { Origin: 'https://trading.vietcap.com.vn', Referer: 'https://trading.vietcap.com.vn/', 'User-Agent': CK_UA } });
-        if (r.getResponseCode() === 200) JSON.parse(r.getContentText()).forEach(function (x) { if (x && x.symbol) ds.push(String(x.symbol).toUpperCase()); }); } catch (err) { }
-    });
-    luu = { t: Date.now(), ds: ds }; P.setProperty('CK_RO', JSON.stringify(luu));
+  try { luu = JSON.parse(P.getProperty('CK_RO2') || 'null'); } catch (err) { }
+  if (!luu || Date.now() - luu.t > 3 * 864e5) {
+    var san = CK_nhom_('HOSE').concat(CK_nhom_('HNX'));
+    if (san.length < 300) san = san.concat(CK_tatCaMa_());
+    var ds = san.concat(CK_nhom_('VN100'), CK_nhom_('HNX30'));
+    if (ds.length > 50) { luu = { t: Date.now(), ds: ds, san: san.length }; P.setProperty('CK_RO2', JSON.stringify(luu)); }
+    else if (!luu) luu = { t: 0, ds: ds };
   }
-  var s = {}; CK_roMacDinh_().concat(luu.ds || [], CK_maDanhMuc_(dm)).forEach(function (m) { if (/^[A-Z0-9]{3}$/.test(m)) s[m] = 1; });
+  var s = {}; CK_roMacDinh_().concat(luu.ds || [], CK_maDanhMuc_(dm)).forEach(function (m) { if (/^[A-Z][A-Z0-9]{2}$/.test(m)) s[m] = 1; });
   return Object.keys(s).sort();
 }
 
@@ -259,19 +272,34 @@ function CK_docNen_(chi1D) {
   v.forEach(function (r, i) { if (!r[0]) return; var x = { r: i + 2, nganh: r[1] }; try { x.d = r[3] ? CK.tuCot(JSON.parse(r[3])) : []; } catch (err) { x.d = []; } if (!chi1D) { try { x.h = r[4] ? CK.tuCot(JSON.parse(r[4])) : []; } catch (err) { x.h = []; } } o[r[0]] = x; });
   return o;
 }
-function CK_ghiNen_(d1, h1) {
+function CK_ghiNen_(d1, h1) {                               /* bản 336: ghi theo khối (≈700 mã) thay vì từng ô */
   var sh = CK_tab_('CK_Nen', ['Mã', 'Ngành', 'Cập nhật', 'Nến 1D (JSON)', 'Nến 1H (JSON)']), L = sh.getLastRow(), dong = {};
   if (L >= 2) sh.getRange(2, 1, L - 1, 1).getValues().forEach(function (r, i) { if (r[0]) dong[r[0]] = i + 2; });
   var bay = Utilities.formatDate(new Date(), CK_TZ, 'dd/MM HH:mm'), moi = [];
   var ma = {}; Object.keys(d1 || {}).concat(Object.keys(h1 || {})).forEach(function (m) { ma[m] = 1; });
-  Object.keys(ma).forEach(function (m) {
-    var r = dong[m], cd = d1 && d1[m] ? JSON.stringify(CK.sangCot(d1[m])) : null, ch = h1 && h1[m] ? JSON.stringify(CK.sangCot(h1[m])) : null;
-    if (r) { sh.getRange(r, 3).setValue(bay); if (cd) sh.getRange(r, 4).setValue(cd); if (ch) sh.getRange(r, 5).setValue(ch); }
-    else moi.push([m, /INDEX$/.test(m) ? 'Chỉ số' : CK_nganhCua_(m), bay, cd || '', ch || '']);
+  var nD = Object.keys(d1 || {}).filter(function (m) { return dong[m]; }).length;
+  if (L >= 2 && nD > 40) {                                    /* nhiều mã: đọc cột C, D một lần, thay, ghi lại một lần */
+    var cd = sh.getRange(2, 3, L - 1, 2).getValues();
+    Object.keys(d1).forEach(function (m) { var r = dong[m]; if (r) { cd[r - 2][0] = bay; cd[r - 2][1] = JSON.stringify(CK.sangCot(d1[m])); } });
+    sh.getRange(2, 3, L - 1, 2).setValues(cd);
+    Object.keys(h1 || {}).forEach(function (m) { var r = dong[m]; if (r) sh.getRange(r, 5).setValue(JSON.stringify(CK.sangCot(h1[m]))); });
+    Object.keys(ma).forEach(function (m) { if (!dong[m]) moi.push([m, /INDEX$/.test(m) ? 'Chỉ số' : CK_nganhCua_(m), bay, d1[m] ? JSON.stringify(CK.sangCot(d1[m])) : '', h1 && h1[m] ? JSON.stringify(CK.sangCot(h1[m])) : '']); });
+  } else Object.keys(ma).forEach(function (m) {
+    var r = dong[m], c1 = d1 && d1[m] ? JSON.stringify(CK.sangCot(d1[m])) : null, ch = h1 && h1[m] ? JSON.stringify(CK.sangCot(h1[m])) : null;
+    if (r) { sh.getRange(r, 3).setValue(bay); if (c1) sh.getRange(r, 4).setValue(c1); if (ch) sh.getRange(r, 5).setValue(ch); }
+    else moi.push([m, /INDEX$/.test(m) ? 'Chỉ số' : CK_nganhCua_(m), bay, c1 || '', ch || '']);
   });
   if (moi.length) sh.getRange(sh.getLastRow() + 1, 1, moi.length, 5).setValues(moi);
 }
 
+/* bản 336: tổng hợp dài (≈700 mã) → chia nhiều ô C1, C2… (mỗi ô ≤ 45.000 kí tự); A1 ghi {"__parts": n} để app ghép lại */
+function CK_ghiDai_(sh, o) {
+  var s = JSON.stringify(o), GH = 45000, n = Math.max(1, Math.ceil(s.length / GH)), ph = [];
+  for (var i = 0; i < n; i++) ph.push([s.slice(i * GH, (i + 1) * GH)]);
+  var cu = sh.getLastRow(); if (cu > n) sh.getRange(n + 1, 3, cu - n, 1).clearContent();
+  sh.getRange(1, 3, n, 1).setNumberFormat('@').setValues(ph);
+  sh.getRange('A1').setValue(JSON.stringify({ __parts: n, t: o.t, so: (o.ds || []).length }));
+}
 /* bản 335: 1 ô Google Sheet tối đa 50.000 kí tự → rút gọn dần (lý do ngắn lại, bỏ lý do của mã không có tín hiệu) cho vừa 1 ô */
 function CK_vuaO_(o) {
   var s = JSON.stringify(o), GH = 49000; if (s.length <= GH || !o.ds) return s;
@@ -300,7 +328,7 @@ function CK_tongHop_() {
   if (vni && vni.length > 60) { var c = vni.map(function (x) { return x.c; }), e50 = CK.ema(c, 50), e20 = CK.ema(c, 20), L = c.length - 1;
     vt = { gia: c[L], doi: +((c[L] / c[L - 1] - 1) * 100).toFixed(2), e50: Math.round(e50[L]), tot: c[L] > e50[L], xau: c[L] < e50[L] && e20[L] < e50[L], ng: CK.ngay(vni[L].t) }; }
   var P = PropertiesService.getScriptProperties(), th = { t: Date.now(), vni: vt, ds: ds, nguon: { d: JSON.parse(P.getProperty('CK_NGUON_1D') || 'null'), h: JSON.parse(P.getProperty('CK_NGUON_1H') || 'null') } };
-  var sh = CK_tab_('CK_TongHop'); sh.getRange('A1').setValue(CK_vuaO_(th));
+  var sh = CK_tab_('CK_TongHop'); CK_ghiDai_(sh, th);
   /* bảng dễ đọc cho thầy */
   var tb = CK_tab_('CK_TinHieu'); tb.clear();
   var rows = [['Mã', 'Ngành', 'Giá', '% ngày', 'Tín hiệu', 'Điểm', 'Điểm vào', 'Vùng mua', 'Cắt lỗ', 'Chốt lời 1', 'Chốt lời 2', 'Lịch sử tín hiệu (1 năm)', 'Đang giữ?']];
@@ -379,7 +407,7 @@ function CK_quetTuan() {
   CK_tab_('CK_TongHop').getRange('A2').setValue(CK_vuaO_(tq));
   var vn = th.vni, f = function (x) { return (+x).toLocaleString('vi-VN'); };
   var html = '<div style="font-family:Arial,sans-serif;max-width:720px"><h2 style="color:#0C447C;margin:0">Cổ phiếu tiềm năng tuần này</h2>' +
-    '<p style="color:#555">Quét ' + th.ds.length + ' mã (VN100, HNX30 và danh mục của thầy) theo khung ngày, trung hạn. ' + (vn ? 'VN-Index ' + f(Math.round(vn.gia)) + ' – ' + (vn.tot ? 'trên EMA50, thị trường thuận.' : vn.xau ? '<b style="color:#A32D2D">dưới EMA50, thị trường xấu – nên giải ngân ít, ưu tiên giữ tiền.</b>' : 'trung tính.') : '') + '</p>' +
+    '<p style="color:#555">Quét ' + th.ds.length + ' mã (toàn bộ sàn HOSE, HNX và danh mục của thầy) theo khung ngày, trung hạn. ' + (vn ? 'VN-Index ' + f(Math.round(vn.gia)) + ' – ' + (vn.tot ? 'trên EMA50, thị trường thuận.' : vn.xau ? '<b style="color:#A32D2D">dưới EMA50, thị trường xấu – nên giải ngân ít, ưu tiên giữ tiền.</b>' : 'trung tính.') : '') + '</p>' +
     (ds.length ? '<table style="border-collapse:collapse;width:100%;font-size:14px"><tr style="background:#0C447C;color:#fff"><th style="padding:6px;text-align:left">Mã</th><th style="padding:6px">Tín hiệu</th><th style="padding:6px">Điểm</th><th style="padding:6px">Vùng mua</th><th style="padding:6px">Cắt lỗ</th><th style="padding:6px">Chốt lời 1 / 2</th></tr>' +
       ds.map(function (x, i) { return '<tr style="background:' + (i % 2 ? '#f4f6f9' : '#fff') + '"><td style="padding:6px"><b>' + x.m + '</b><br><span style="color:#777;font-size:12px">' + x.n + ' · ' + (x.s || '') + '</span></td><td style="padding:6px;text-align:center;color:' + (x.th === 'MUA' ? '#27500A' : '#854F0B') + '"><b>' + x.th + '</b></td><td style="padding:6px;text-align:center">' + x.dm + '</td><td style="padding:6px;text-align:center">' + f(x.kh.vao[0]) + '–' + f(x.kh.vao[1]) + '</td><td style="padding:6px;text-align:center;color:#A32D2D">' + f(x.kh.sl) + '</td><td style="padding:6px;text-align:center;color:#27500A">' + f(x.kh.tp1) + ' / ' + f(x.kh.tp2) + '</td></tr>'; }).join('') + '</table>'
       : '<p><b>Tuần này không có mã nào đạt chuẩn mua.</b> Đứng ngoài cũng là một quyết định đúng.</p>') +
