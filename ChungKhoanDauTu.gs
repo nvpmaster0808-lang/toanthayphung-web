@@ -202,7 +202,13 @@ function CK_dnse_(syms, res) {
   var out = {}, to = Math.floor(Date.now() / 1000) + 86400, from = to - (res === '1D' ? 520 : 70) * 86400;
   var reqs = syms.map(function (m) { var idx = /INDEX$|^VN30$|^HNX30$/i.test(m);
     return { url: 'https://services.entrade.com.vn/chart-api/v2/ohlcs/' + (idx ? 'index' : 'stock') + '?from=' + from + '&to=' + to + '&symbol=' + encodeURIComponent(m) + '&resolution=' + res, muteHttpExceptions: true, headers: { 'User-Agent': CK_UA } }; });
-  var rs = []; try { rs = UrlFetchApp.fetchAll(reqs); } catch (err) { Logger.log('DNSE lỗi: ' + err); return out; }
+  var rs = [];                                                /* bản 336: ~730 mã → gửi từng nhóm 40, nghỉ giữa các nhóm (tránh lỗi "gọi quá nhiều lần") */
+  for (var k = 0; k < reqs.length; k += 40) {
+    var nh = reqs.slice(k, k + 40), kq = null;
+    for (var lan = 0; lan < 3 && !kq; lan++) { try { kq = UrlFetchApp.fetchAll(nh); } catch (err) { Logger.log('DNSE lỗi (nhóm ' + (k / 40 + 1) + ', lần ' + (lan + 1) + '): ' + err); Utilities.sleep(3000 * (lan + 1)); } }
+    rs = rs.concat(kq || nh.map(function () { return { getResponseCode: function () { return 0; } }; }));
+    if (k + 40 < reqs.length) Utilities.sleep(1200);
+  }
   rs.forEach(function (r, i) {
     if (r.getResponseCode() !== 200) return; var d; try { d = JSON.parse(r.getContentText()); } catch (err) { return; }
     var n = CK.tuCot(d); if (!n.length) return;
