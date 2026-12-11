@@ -138,7 +138,7 @@ section{padding:76px 0;scroll-margin-top:70px}
 .ornament::after{transform:scaleX(-1)}
 
 /* ===== Chọn lớp ===== */
-.grades{display:grid;grid-template-columns:repeat(8,1fr);gap:14px;margin-bottom:36px}
+.grades{display:grid;grid-template-columns:repeat(9,1fr);gap:14px;margin-bottom:36px}
 .grade{cursor:pointer;border-radius:var(--radius);padding:18px 8px 14px;text-align:center;background:var(--paper);border:1.5px solid var(--line);transition:all .18s;position:relative}
 .grade:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:var(--shadow)}
 .grade .n{font-family:"Playfair Display",serif;font-size:34px;font-weight:800;color:var(--navy);line-height:1}
@@ -426,7 +426,7 @@ a.news-item{text-decoration:none;color:inherit}
 /* ===== Điện thoại & máy tính bảng ===== */
 @media (max-width:1020px){
   .courses{grid-template-columns:repeat(2,1fr)}
-  .grades{grid-template-columns:repeat(4,1fr)}
+  .grades{grid-template-columns:repeat(5,1fr)}
 }
 @media (max-width:860px){
   nav.menu{display:none;position:absolute;top:76px;left:0;right:0;flex-direction:column;align-items:stretch;background:var(--navy);padding:10px 16px 18px;border-bottom:2px solid var(--gold)}
@@ -445,7 +445,7 @@ a.news-item{text-decoration:none;color:inherit}
   section{padding:56px 0}
   .brand strong{font-size:18px}
   .avatar{width:46px;height:46px}
-  .grades{grid-template-columns:repeat(4,1fr);gap:8px}
+  .grades{grid-template-columns:repeat(5,1fr);gap:8px}
   .grade{padding:12px 4px 10px}
   .grade .n{font-size:26px}
   .grade .t{font-size:10.5px;letter-spacing:.06em}
@@ -1530,7 +1530,7 @@ function filtered(){
 function renderGrades(){
   const cnt=l=>ALL.filter(d=>d.lop===l).length;
   $("#grades").innerHTML=[{l:"",n:"✦",t:"Tất cả",c:ALL.length}].concat(LOP.map(l=>({l,n:l,t:"Lớp",c:cnt(l)})))
-    .slice(0,8).map(g=>`<div class="grade ${state.lop===g.l?"active":""}" data-lop="${g.l}" role="button" tabindex="0"><div class="n">${g.n}</div><div class="t">${g.t}</div><div class="c">${g.c} tài liệu</div></div>`).join("");
+    .map(g=>`<div class="grade ${state.lop===g.l?"active":""}" data-lop="${g.l}" role="button" tabindex="0"><div class="n">${g.n}</div><div class="t">${g.t}</div><div class="c">${g.c} tài liệu</div></div>`).join("");
   $("#footGrades").innerHTML=LOP.map(l=>`<li><a href="#tai-lieu" data-go-lop="${l}">Tài liệu Toán lớp ${l}</a></li>`).join("");
 }
 function renderTypes(){

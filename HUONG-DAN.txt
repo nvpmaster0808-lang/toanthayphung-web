@@ -1,3 +1,4 @@
+BẢN 342 (11/12/2026): TRANG CHỦ – HIỆN LẠI THẺ LỚP 12 (bỏ giới hạn 8 thẻ; 9 thẻ một hàng trên máy tính, 5 cột trên điện thoại).
 MÁY GIẢI API MG 11/12/2026 10:41: +21 câu gốc, +30 bản nhân, +4 dạng mới vào App Giáo viên; +21 mẫu game; 2 hình TikZ.
 BẢN 339 (11/12/2026): GIẢI "MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 11" (BÀI 51–55), NHÂN 2 → KHO + APP GIÁO VIÊN + GAME
   1) Kho chung: 3 câu gốc mới L10-003635 (Bài 52, máy tính hỏng – 10.24.3.32), L10-003636 (Bài 54, số tự mô tả – 10.23.4.1),
