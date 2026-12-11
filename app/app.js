@@ -532,7 +532,7 @@ const QUICKS = {
 };
 const XLOPS = ['12', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1'];
 const QUICK = () => QUICKS[XS.L];
-function saveXS() { if (!XS || XS.restoring) return; const qi = $('#quick [data-qi][aria-pressed="true"]'); store.set('xs', { L: XS.L, scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, qi: qi ? +qi.dataset.qi : -1 }); }
+function saveXS() { if (!XS || XS.restoring) return; const qi = $('#quick [data-qi][aria-pressed="true"]'); store.set('xs', { L: XS.L, scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, ycd: XS.ycd || {}, ycdSrc: XS.ycdSrc || '', qi: qi ? +qi.dataset.qi : -1 }); }
 async function initXuat() {
   if (XS) return;
   const sv = store.get('xs', null);
@@ -549,9 +549,21 @@ async function initXuat() {
      nên dựng lại bank từ kho chung cũng không làm mất hình. App tự gắn hình vào câu khi mở lớp.
    – Bảng gõ thành chữ trong đề ("A | B | C" mỗi dòng, hoặc "Nhãn: a; b; c" hai dòng trở lên) được dựng thành bảng kẻ ô thật
      (Word: bảng; xem trước/PDF: MathJax), không còn hiện dấu | thô. */
+/* Bản 340: câu đúng – sai / trắc nghiệm có ý a) b) c) d) hoặc A. B. C. D. viết lẫn trong nội dung (thiếu mảng op)
+   → tự tách ra op, để xem trước / xuất Word không lỗi (vd câu L11-0035xx do máy giải nạp kho). */
+function tachY(q) {
+  if (!q || (q.loai !== 'DS' && q.loai !== 'TN') || (Array.isArray(q.op) && q.op.length >= 4)) return;
+  const L = String(q.nd || '').split('\n'), lab = q.loai === 'DS' ? ['a', 'b', 'c', 'd'] : ['A', 'B', 'C', 'D'];
+  const re = c => q.loai === 'DS' ? new RegExp('^\\s*' + c + '\\)\\s*') : new RegExp('^\\s*\\**' + c + '\\.\\**\\s*');
+  const idx = lab.map(c => L.findIndex(l => re(c).test(l)));
+  if (idx.some(i => i < 1) || idx.some((v, j) => j && v <= idx[j - 1])) return;
+  q.op = idx.map((i, j) => L.slice(i, j < 3 ? idx[j + 1] : L.length).join('\n').replace(re(lab[j]), '').trim());
+  q.nd = L.slice(0, idx[0]).join('\n').trim();
+}
 function ganHinhGame(bk, hm, hg) {
   if (hg) for (const k in hg) if (k[0] !== '@') hm[k] = hg[k];
   for (const q of bk) {
+    tachY(q);
     if (hg && (!q.img || !hm[q.img])) { const k = hg['@' + q.ma]; if (k && hm[k]) q.img = k; }
     if (q.nd) q.nd = fixTbl(q.nd);
   }
@@ -593,7 +605,7 @@ async function loadBank(L) {
   return BANKS[L];
 }
 async function setLop(L) {
-  XS.L = L; XS.gen = null; $('#preview').hidden = true; $('#gennote').textContent = '';
+  XS.L = L; XS.gen = null; XS.ycd = {}; XS.ycdSrc = ''; $('#preview').hidden = true; $('#gennote').textContent = '';
   $$('#xlop .chip').forEach(b => { if (!b.disabled) b.setAttribute('aria-pressed', b.dataset.xl === L); });
   $('#xlopnote').textContent = `Đang tải kho câu hỏi Toán ${L}…`;
   try { BANK = await loadBank(L); } catch (e) { $('#xlopnote').textContent = 'Không tải được kho câu hỏi.'; return; }
@@ -612,7 +624,7 @@ async function setLop(L) {
     XS.scope = new Set((sv.scope || []).filter(k => ok.has(k)));
     $$('#quick [data-qi]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.qi === sv.qi));
     syncTree(); autoMatrix();
-    const R = rowsOf(); if (sv.M && R.length && R.every(k => sv.M[k]) && Object.keys(sv.M).length === R.length) { XS.M = sv.M; drawParts(); drawMatrix(); }
+    const R = rowsOf(); if (sv.M && R.length && R.every(k => sv.M[k]) && Object.keys(sv.M).length === R.length) { XS.M = sv.M; XS.ycd = sv.ycd || {}; XS.ycdSrc = sv.ycdSrc || ''; drawParts(); drawMatrix(); }
   } else { XS.scope.clear(); $$('#quick [data-qi]').forEach(b => b.setAttribute('aria-pressed', false)); syncTree(); autoMatrix(); }      // bản 184: không tự chọn sẵn chương / bài – thầy cô tự chọn
 }
 function countTree() { XS.cnt = {}; BANK.forEach(q => { const k = q.c + '/' + q.eb; XS.cnt[k] = (XS.cnt[k] || 0) + 1; XS.cnt['c' + q.c] = (XS.cnt['c' + q.c] || 0) + 1; XS.cnt[q.ed] = (XS.cnt[q.ed] || 0) + 1; }); }
@@ -652,7 +664,7 @@ function syncTree() {
 }
 function pool(k, loai, md) {
   const [c, b, d] = k.split('/'); const C = +c, B = +b, L = loai === 'TL' ? 'TLN' : loai;
-  return BANK.filter(q => q.c === C && q.eb === B && q.loai === L && q.md === md && (d ? q.ed === d : !XS.off.has(q.ed)));
+  return BANK.filter(q => q.c === C && q.eb === B && q.loai === L && q.md === md && (d ? q.ed === d : !XS.off.has(q.ed)) && (L === 'TLN' || (Array.isArray(q.op) && q.op.length >= 4)));   // bản 340: bỏ câu TN/ĐS thiếu phương án
 }
 function availOf(k, loai, md) { XS.av = XS.av || {}; const key = k + loai + md; if (!(key in XS.av)) XS.av[key] = pool(k, loai, md).length; return XS.av[key]; }
 function autoMatrix() {
@@ -725,7 +737,8 @@ function generate(mode) {
   const R = rowsOf(), used = new Set(), gU = new Set(), base = [], miss = [];
   LOAI.forEach(l => R.forEach(k => MDS.forEach(m => {
     const n = XS.M[k][l][m]; if (!n) return;
-    const p = freshSort(pool(k, l, m).filter(q => !used.has(q.id))).sort((a, b) => gU.has(gocOf(a)) - gU.has(gocOf(b))).slice(0, n);   // bản 145: tránh 2 câu cùng gốc trong một đề
+    const p0 = freshSort(pool(k, l, m).filter(q => !used.has(q.id))).sort((a, b) => gU.has(gocOf(a)) - gU.has(gocOf(b)));   // bản 145: tránh 2 câu cùng gốc trong một đề
+    const p = typeof ycdChon === 'function' ? ycdChon(k, m, p0, n) : p0.slice(0, n);   // bản 340: có bản đặc tả tải lên → ưu tiên câu khớp từng yêu cầu cần đạt
     if (p.length < n) miss.push(`${n - p.length} câu ${TEN_LOAI[l].toLowerCase()} ${m} (${rowName(k)})`);
     p.forEach(q => { used.add(q.id); gU.add(gocOf(q)); base.push({ q, l, m, k }); });
   })));
@@ -941,6 +954,7 @@ function dtGrid(M) {
 }
 /* Yêu cầu cần đạt của bài: theo dữ liệu chương trình (lt.json) – thiếu thì lấy tên các dạng toán có trong đề */
 function ycdOf(r) {
+  const u = XS.ycd && XS.ycd[r.k]; if (u && u.length) return u;   // bản 340: yêu cầu cần đạt từ bản đặc tả thầy cô tải lên
   const [c, b] = r.k.split('/').map(Number), x = LT && LT[XS.L] && LT[XS.L][b];
   if (x && c !== 7 && b) return [['Nhận biết', x.nb], ['Thông hiểu', x.th], ['Vận dụng', x.vd]].filter(y => y[1] && y[1].length);
   const ds = XS.gen ? [...new Set(XS.gen.base.filter(y => bkey(y.k) === r.k).map(y => dgTen(y.q)))] : [];
@@ -3410,7 +3424,7 @@ async function tlChup(v) {
   const O = tlOut(v); if (!O) return null; let st = {}, L = '', t = '', mo = '', n = 0, note = '';
   if (v === 'xuat') { const g = XS.gen; L = XS.L; t = xi('ten').trim() || 'ĐỀ KIỂM TRA'; n = g.base.length; note = $('#gennote').textContent;
     mo = `${g.vars.length} mã đề (${g.vars.map(x => x.ma).join(', ')}) · ${n} câu · ${xi('tg')} phút` + (g.mode === 'khac' && g.vars.length > 1 ? ' · mỗi mã một bộ câu' : '');
-    st = { scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, tab: XS.tab, ma: XS.ma, xmode: XMODE }; }
+    st = { scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, ycd: XS.ycd || {}, ycdSrc: XS.ycdSrc || '', tab: XS.tab, ma: XS.ma, xmode: XMODE }; }
   if (v === 'lt') { L = LS.L; t = O.title; note = $('#ltnote').textContent; n = [...O.bais.flatMap(b => b.ds.flatMap(d => d.ex)), ...O.p1.flatMap(g => g.items), ...O.p2, ...O.p3, ...(O.mr ? [...O.mr.a, ...O.mr.b].flatMap(g => g.items) : [])].length;
     mo = note.replace(/^Đã tạo:\s*/, '').replace(/\.$/, ''); st = { sel: [...LS.sel], lv: LS.lv, tab: LS.tab }; }
   if (v === 'cd') { L = CS.L; t = O.title; note = $('#cdnote').textContent; n = O.n; mo = `Trình độ ${O.lv} · ` + note.replace(/^Đã tạo:\s*/, '').replace(/\.$/, '');
@@ -3459,7 +3473,7 @@ async function tlMoLai(r) {
     if (XS.L !== S.L) await setLop(S.L);
     XS.restoring = true; XS.scope = new Set(P.scope || []); XS.off = new Set(P.off || []); XS.gran = P.gran === 'dang' ? 'dang' : 'bai'; if (PRESETS[P.pre]) XS.pre = P.pre; if (P.parts) XS.parts = P.parts;
     drawTree(); $$('#presets .pre').forEach(x => x.setAttribute('aria-pressed', x.dataset.p === XS.pre)); $$('#quick [data-gran]').forEach(x => x.setAttribute('aria-pressed', x.dataset.gran === XS.gran)); $$('#quick [data-qi]').forEach(b => b.setAttribute('aria-pressed', false));
-    XS.av = {}; XS.M = P.M || {}; rowsOf().forEach(k => { if (!XS.M[k]) { XS.M[k] = {}; LOAI.forEach(l => XS.M[k][l] = z()); } }); drawParts(); drawMatrix();
+    XS.av = {}; XS.M = P.M || {}; XS.ycd = P.ycd || {}; XS.ycdSrc = P.ycdSrc || ''; rowsOf().forEach(k => { if (!XS.M[k]) { XS.M[k] = {}; LOAI.forEach(l => XS.M[k][l] = z()); } }); drawParts(); drawMatrix();
     tlDatForm('#xuat', S.form); XS.restoring = false; saveXS();
     if (P.xmode === 'de' || P.xmode === 'dem') { XMODE = P.xmode; store.set('xmode', XMODE); drawXmode(); }
     XS.gen = await tlDec(S.out, st); TL.id.set(XS.gen, r.id); XS.tab = P.tab || 'de'; XS.ma = Math.max(0, Math.min(+P.ma || 0, XS.gen.vars.length - 1));
@@ -3931,5 +3945,7 @@ $('#dxbox').addEventListener('click', async e => {
 dxTai(); if (laAdmin()) { if (new URLSearchParams(location.search).get('dx') && location.hash.slice(1) !== 'dt') setTimeout(() => show('dt'), 0); }
 
 show(location.hash.slice(1) || VIEWS[0]);
+// bản 340: cổng cho ma-tran-up.js (tải lên ma trận + bản đặc tả) – getter để luôn lấy XS / KHO mới nhất
+window.__mtx = { get XS() { return XS; }, get KHO() { return KHO; }, kd, esc, toast, saveField, setLop, rowsOf, availOf, drawParts, drawMatrix, saveXS, syncTree, genRun, get LT_READY() { return LT_READY; }, XLOPS, bkey, dgTen };
 window.__app = { API_ONL, tlTk, GVx: () => GV, gaRows, show, VIEWS, laAdmin, toast, pdfFromHTML, htmlOfKind, XS: () => XS, buildDoc, generate, renderPreview, search, KS, LS: () => LS, GS: () => GS, blocksToFile, ltBlocks, btBlocks, gaBlocks, blocksHTML, saveFile, withBusy, needDocx, slug, gaPlain, GV: () => GV };
 }
