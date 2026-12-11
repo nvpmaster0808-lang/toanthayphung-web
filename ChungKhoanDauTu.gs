@@ -267,6 +267,10 @@ function CK_danhSachSan_() {
 }
 function CK_thuDanhSach() {
   var r = { vietcap_HOSE: CK_nhom_('HOSE').length, vietcap_HNX: CK_nhom_('HNX').length, vietcap_VN100: CK_nhom_('VN100').length, vps: CK_vps_().length, ssi_hose: CK_ssi_('hose').length, ssi_hnx: CK_ssi_('hnx').length, vietcap_all: CK_tatCaMa_().length };
+  try { var x = UrlFetchApp.fetch('https://bgapidatafeed.vps.com.vn/getlistallstock', { muteHttpExceptions: true, headers: { 'User-Agent': CK_UA } }), d = JSON.parse(x.getContentText()), dem = {};
+    d.forEach(function (z) { var k = String(z.post_to) + '|' + (/^[A-Z][A-Z0-9]{2}$/.test(String(z.stock_code)) ? '3' : 'dai'); dem[k] = (dem[k] || 0) + 1; });
+    r.vps_mau = d.slice(0, 2); r.vps_dem = dem; } catch (e) { r.vps_loi = String(e); }
+  r.ro = CK_ro_(CK_docDM_()).length;
   Logger.log(JSON.stringify(r)); return r;
 }
 function CK_ro_(dm) {
