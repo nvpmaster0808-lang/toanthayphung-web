@@ -1,3 +1,11 @@
+BẢN 346 (11/12/2026): 6 CHUYÊN ĐỀ DẠNG TOÁN KHÓ LÊN APP GIÁO VIÊN + GAME (đã có trên web + kho chung)
+  CĐ1 Tập hợp chứa tham số (140 câu, L10-003076…215), CĐ2 BPT – hệ BPT bậc nhất hai ẩn (140, L10-003216…355),
+  CĐ3 Hệ thức lượng (140, L10-003356…495), CĐ4 Vectơ (139, L10-003496…634), CĐ5 Tính công của lực (85, L10-003638…722),
+  CĐ6 Mô hình toán thực tế về lượng giác – Toán 11 (110, L11-004101…210).
+  App Giáo viên: +754 câu gốc (bank10, bank11), 41 hình đề vào hinh10/hinh11, +53 dạng vào dang.json; mã hoá lại app/d/*.bin.
+  Game Vạn Giới Toán Tiên: +491 mẫu (lớp 10 Chương I–IV: 412; lớp 11 Chương I: 79), câu tự luận không đưa vào game; hình ở assets/vgtt/img/mg/.
+  Cách làm: dựng gói MG_GOI từ kho_rows.csv rồi chạy _cong_cu/mg_len_app.py.
+MÁY GIẢI API MG 11/12/2026 15:00: +754 câu gốc, +0 bản nhân, +53 dạng mới vào App Giáo viên; +491 mẫu game; 0 hình TikZ.
 BẢN 345 (11/12/2026): ĐỀ KHẮC PHỤC LỖI SAI / DANH SÁCH LỖI SAI – THÊM NÚT − , / CẠNH Ô ĐÁP SỐ
   iPhone: ô đáp số dùng bàn phím số thập phân (không có dấu âm, dấu phân số) nên học sinh không gõ được đáp án âm như −1.
   assets/hoc-sinh.js: thêm 3 nút − (bật/tắt dấu âm), , (dấu phẩy thập phân), / (phân số) cạnh mọi ô đáp số ở Đề khắc phục lỗi sai
