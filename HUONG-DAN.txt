@@ -1,3 +1,8 @@
+BẢN 345 (11/12/2026): ĐỀ KHẮC PHỤC LỖI SAI / DANH SÁCH LỖI SAI – THÊM NÚT − , / CẠNH Ô ĐÁP SỐ
+  iPhone: ô đáp số dùng bàn phím số thập phân (không có dấu âm, dấu phân số) nên học sinh không gõ được đáp án âm như −1.
+  assets/hoc-sinh.js: thêm 3 nút − (bật/tắt dấu âm), , (dấu phẩy thập phân), / (phân số) cạnh mọi ô đáp số ở Đề khắc phục lỗi sai
+  (câu trả lời ngắn, ý điền số của câu đúng sai) và Danh sách lỗi sai – giống ô đáp số của đề online; vượt maxlength (4 kí tự) thì nhắc.
+  hoc-sinh.js?v=260 trên 68 trang.
 MÁY GIẢI API MG 11/12/2026 13:31: +19 câu gốc, +70 bản nhân, +15 dạng mới vào App Giáo viên; +19 mẫu game; 0 hình TikZ.
 BẢN 342 (11/12/2026): TRANG CHỦ – HIỆN LẠI THẺ LỚP 12 (bỏ giới hạn 8 thẻ; 9 thẻ một hàng trên máy tính, 5 cột trên điện thoại).
 MÁY GIẢI API MG 11/12/2026 10:41: +21 câu gốc, +30 bản nhân, +4 dạng mới vào App Giáo viên; +21 mẫu game; 2 hình TikZ.

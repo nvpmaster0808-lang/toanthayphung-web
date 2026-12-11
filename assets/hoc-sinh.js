@@ -1094,7 +1094,7 @@ async function saiMoDs(ds,tenBo){
       let ui="";
       if(q.phan==="I") ui=`<div class="kp-op">${q.opts.map((o2,i)=>`<button type="button" data-saiop="${"ABCD"[i]}"><b>${"ABCD"[i]}.</b><span>${rich(o2)}</span></button>`).join("")}</div>`;
       else if(q.phan==="II") ui=`<div class="kp-ds">${[0,1,2,3].map(i=>`<div class="r"><div><b>${"abcd"[i]})</b> ${rich(q.opts[i]||"")}</div><div class="tf" data-saitf="${i}"><button type="button" data-v="D">Đúng</button><button type="button" data-v="S">Sai</button></div></div>`).join("")}</div>`;
-      else ui=`<div class="kp-in"><label><b>Đáp số:</b></label><input data-saiin="1" inputmode="decimal" autocomplete="off" placeholder="VD: -1,5"></div>`;
+      else ui=`<div class="kp-in"><label><b>Đáp số:</b></label><input data-saiin="1" inputmode="decimal" autocomplete="off" placeholder="VD: -1,5"><span class="sa-keys kp-keys"><button type="button" class="kp-k" data-kpk="neg" aria-label="Dấu âm" title="Dấu âm">−</button><button type="button" class="kp-k" data-kpk="com" aria-label="Dấu phẩy thập phân" title="Dấu phẩy">,</button><button type="button" class="kp-k" data-kpk="frac" aria-label="Dấu phân số" title="Phân số">/</button></span></div>`;
       return `<div class="kp-q" data-saiq="${esc(q._k)}" style="margin-top:14px"><div style="margin-bottom:6px">${q._nhan?`<span class="kp-tag" style="background:#0b1f3a;color:#f1d27a">📘 ${esc(q._nhan)}</span>`:""}<span class="kp-tag">Phần ${q.phan} – Câu ${esc(q.cau)}</span>${q.dang?`<span class="kp-tag">${esc(q.dang)}</span>`:""}<span class="kp-tag" data-saikq style="background:#fdecea;color:#b71c1c">${q.st0==="part"?"Lần đầu: đúng một số ý":q.st0==="none"?"Lần đầu: bỏ trống":"Lần đầu: sai"}</span></div>
         <div>${rich(q.nd)}</div>${q.img?`<div style="text-align:center;margin-top:8px"><img src="${esc(imgUrl(q.img))}" alt="" style="max-width:100%"></div>`:""}${ui}
         <div class="kp-btns"><button type="button" class="btn btn-gold" data-saitra="${esc(q._k)}">✔ Kiểm tra</button></div></div>`;
@@ -1312,11 +1312,11 @@ async function kpCau(){
   KP.thongBao="";
   let ui="";
   const kieu=q.kieu||"", can=q.can||1, ml=q.ml||4;
-  if(kieu==="tln") ui=`<div class="kp-in"><label for="kpIn"><b>✍ Em tự gõ đáp số:</b></label><input id="kpIn" inputmode="decimal" autocomplete="off" maxlength="${ml}" placeholder="VD: -1,5"></div>`;
-  else if(kieu==="ds"){ KP.chon={}; ui=`<div class="kp-ds kp-ds9">${(q.ys||[]).map(y=>`<div class="r"><div><b>${"abcd"[y.i]})</b> ${rich(y.nd)}</div>${y.loai==="so"?`<div class="kp-in9"><input data-kpin="${y.i}" inputmode="decimal" autocomplete="off" maxlength="${ml}" placeholder="Đáp số"></div>`:`<div class="tf" data-kptf="${y.i}"><button type="button" data-v="D">Đúng</button><button type="button" data-v="S">Sai</button></div>`}</div>`).join("")}</div>`; }
+  if(kieu==="tln") ui=`<div class="kp-in"><label for="kpIn"><b>✍ Em tự gõ đáp số:</b></label><input id="kpIn" inputmode="decimal" autocomplete="off" maxlength="${ml}" placeholder="VD: -1,5"><span class="sa-keys kp-keys"><button type="button" class="kp-k" data-kpk="neg" aria-label="Dấu âm" title="Dấu âm">−</button><button type="button" class="kp-k" data-kpk="com" aria-label="Dấu phẩy thập phân" title="Dấu phẩy">,</button><button type="button" class="kp-k" data-kpk="frac" aria-label="Dấu phân số" title="Phân số">/</button></span></div>`;
+  else if(kieu==="ds"){ KP.chon={}; ui=`<div class="kp-ds kp-ds9">${(q.ys||[]).map(y=>`<div class="r"><div><b>${"abcd"[y.i]})</b> ${rich(y.nd)}</div>${y.loai==="so"?`<div class="kp-in9"><input data-kpin="${y.i}" inputmode="decimal" autocomplete="off" maxlength="${ml}" placeholder="Đáp số"><span class="sa-keys kp-keys"><button type="button" class="kp-k" data-kpk="neg" aria-label="Dấu âm" title="Dấu âm">−</button><button type="button" class="kp-k" data-kpk="com" aria-label="Dấu phẩy thập phân" title="Dấu phẩy">,</button><button type="button" class="kp-k" data-kpk="frac" aria-label="Dấu phân số" title="Phân số">/</button></span></div>`:`<div class="tf" data-kptf="${y.i}"><button type="button" data-v="D">Đúng</button><button type="button" data-v="S">Sai</button></div>`}</div>`).join("")}</div>`; }
   else if(q.phan==="I") ui=`<div class="kp-op">${q.opts.map((o,i)=>`<button type="button" data-kpop="${"ABCD"[i]}"><b>${"ABCD"[i]}.</b><span>${rich(o)}</span></button>`).join("")}</div>`;
   else if(q.phan==="II"){ const ys=q.opts; ui=`<div class="kp-ds">${[0,1,2,3].map(i=>`<div class="r"><div><b>${"abcd"[i]})</b> ${rich(ys[i]||"")}</div><div class="tf" data-kptf="${i}"><button type="button" data-v="D">Đúng</button><button type="button" data-v="S">Sai</button></div></div>`).join("")}</div>`; KP.chon=[null,null,null,null]; }
-  else ui=`<div class="kp-in"><label for="kpIn"><b>Đáp số:</b></label><input id="kpIn" inputmode="decimal" autocomplete="off" placeholder="VD: -1,5"></div>`;
+  else ui=`<div class="kp-in"><label for="kpIn"><b>Đáp số:</b></label><input id="kpIn" inputmode="decimal" autocomplete="off" placeholder="VD: -1,5"><span class="sa-keys kp-keys"><button type="button" class="kp-k" data-kpk="neg" aria-label="Dấu âm" title="Dấu âm">−</button><button type="button" class="kp-k" data-kpk="com" aria-label="Dấu phẩy thập phân" title="Dấu phẩy">,</button><button type="button" class="kp-k" data-kpk="frac" aria-label="Dấu phân số" title="Phân số">/</button></span></div>`;
   const luat=kieu==="tln"?`<div class="kp-gy kp-luat">✍ <b>Câu trả lời ngắn:</b> em làm ra giấy rồi <b>tự gõ đáp số</b> (tối đa ${ml} kí tự, số thập phân dùng dấu phẩy, VD: -1,5). Gõ đúng là qua ải.</div>`
     :kieu==="ds"?`<div class="kp-gy kp-luat">✍ Em chỉ làm lại <b>các ý đã sai</b>${(q.ys||[]).some(y=>y.loai==="so")?", mỗi ý <b>tự gõ đáp số</b>":""}.${can>1?` Có ý vẫn chọn Đúng/Sai nên em phải đúng <b>${can} bản liên tiếp</b> mới qua ải (đang đúng liên tiếp: <b>${c.chuoi||0}/${can}</b>).`:""}</div>`
     :kieu==="tn3"?`<div class="kp-gy kp-luat">🎯 Câu này không đổi được sang đáp số nên vẫn là trắc nghiệm – em phải làm đúng <b>${can} bản liên tiếp</b> mới qua ải (đang đúng liên tiếp: <b>${c.chuoi||0}/${can}</b>). Sai 1 bản là đếm lại từ đầu, nên đừng bấm bừa nhé!</div>`:"";
@@ -2064,4 +2064,36 @@ saiMoBo=function(made){ return kpMo({bo:made}); };
     }catch(err){}
     return _efu();
   };
+})();
+
+/* =====================================================================
+   11/12/2026 – Ô đáp số ở Đề khắc phục lỗi sai / Danh sách lỗi sai:
+   bàn phím số trên iPhone không có dấu âm, dấu phân số → thêm 3 nút − , /
+   (giống ô đáp số của đề online).
+   ===================================================================== */
+(function(){
+  if(window.__kpKeysOn) return; window.__kpKeysOn=1;
+  try{
+    const st=document.createElement("style");
+    st.textContent='.kp-keys{display:inline-flex;gap:6px;margin:6px 0 0 8px;vertical-align:middle}.kp-keys .kp-k{min-width:42px;height:40px;border:1.5px solid #B8860B;border-radius:10px;background:#FFF8E1;color:#1F3864;font:700 20px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}.kp-keys .kp-k.neg{background:#1F3864;color:#FFD54F}.kp-keys .kp-k:active{transform:scale(.94)}.kp-in9 .kp-keys{margin-left:6px}';
+    document.head.appendChild(st);
+  }catch(e){}
+  document.addEventListener("mousedown",ev=>{ if(ev.target.closest&&ev.target.closest(".kp-k")) ev.preventDefault(); },true);
+  document.addEventListener("click",ev=>{
+    const b=ev.target.closest&&ev.target.closest(".kp-k"); if(!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const wrap=b.closest(".kp-in,.kp-in9")||b.parentNode.parentNode;
+    const inp=wrap&&wrap.querySelector("input"); if(!inp||inp.disabled||inp.readOnly) return;
+    let v=String(inp.value||"").replace(/−/g,"-");
+    const k=b.dataset.kpk;
+    if(k==="neg"){ v=v.trim(); v=v.startsWith("-")?v.slice(1):"-"+v; }
+    else if(k==="frac"){ if(!v.includes("/")) v=(v===""||v==="-"?v+"1":v)+"/"; }
+    else if(!v.includes(",")&&!v.includes(".")){ v=(v===""||v==="-"?v+"0":v)+","; }
+    const ml=parseInt(inp.getAttribute("maxlength")||"0",10);
+    if(ml>0&&v.length>ml){ if(typeof toast==="function") toast("Đáp số tối đa "+ml+" kí tự nhé"); return; }
+    inp.value=v;
+    const n=b.parentNode.querySelector('[data-kpk="neg"]'); if(n) n.classList.toggle("neg",v.startsWith("-"));
+    try{ inp.dispatchEvent(new Event("input",{bubbles:true})); }catch(e){}
+    try{ inp.focus({preventScroll:true}); const L=inp.value.length; inp.setSelectionRange(L,L); }catch(e){}
+  },true);
 })();
