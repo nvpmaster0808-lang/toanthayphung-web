@@ -1922,12 +1922,16 @@ function chuyenPdf_(d) {
    https://toanthayphung.vn/app/?dx=<mã>#dt ; thầy bấm ✅ Thêm / 🗑 Xoá trong mục Dạng toán của app (dx_sua).
    dx_ds: ai cũng nhận dạng "Đã thêm" (app nạp vào danh mục dạng); thầy nhận tất cả; giáo viên nhận thêm dạng mình gửi.
    ===================================================================== */
-const H_DX = ["ma", "thoi_gian", "gmail", "ho_ten", "sdt", "don_vi", "lop", "bai", "ten_bai", "id_dang", "ten_dang", "tu_khoa", "so_cau_khop", "trang_thai", "ngay_duyet"];
+const H_DX = ["ma", "thoi_gian", "gmail", "ho_ten", "sdt", "don_vi", "lop", "bai", "ten_bai", "id_dang", "ten_dang", "tu_khoa", "so_cau_khop", "trang_thai", "ngay_duyet", "chuong", "ma_kho", "ghi_sheet"];
+// Bản 332: thầy bấm ✅ Thêm → tự ghi dạng vào tab "Dạng toán" của Sheet KHO CHUNG (mã kho <lớp>.<bài>.<n>, từ khoá, COUNTIF)
+// và vào Sheet dạng toán của thầy (tab "LỚP <lớp>", đúng khối chương, đánh tiếp "Dạng n"); 🗑 Xoá dạng đã thêm → gỡ 2 dòng đó.
+const DX_KHO_ID = "1G9N-QUV8QeIX5tLfKECbiTBA52Xapn7V6ElAbB6TxM4";      // Sheet "KHO CHUNG – NGÂN HÀNG CÂU HỎI TOÁN"
+const DX_DANG_ID = "1BLhxHUVG0bzYXqAyTL0pd7noOGqnx_QVLjJ2cKKzncM";     // Sheet "DẠNG TOÁN THEO SÁCH MỚI THỐNG NHẤT 2026" của thầy
 const DX_TT = ["Chờ duyệt", "Đã thêm", "Đã xoá"];
 function dxSh_() { return hdr_(sh_("DangDeXuat", H_DX), H_DX); }
 function dxKd_(x) { return String(x || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
 function dxRa_(r, day) {
-  const o = { ma: String(r[0]), L: String(r[6]), b: String(r[7]), bai: String(r[8]), id: String(r[9]), t: String(r[10]),
+  const o = { ma: String(r[0]), L: String(r[6]), b: String(r[7]), bai: String(r[8]), id: String(r[16] || r[9]), uid: String(r[9]), t: String(r[10]), mk: String(r[16] || ""), gs: String(r[17] || ""),
     k: String(r[11] || "").split(";").map(function (x) { return x.trim(); }).filter(String), nq: Number(r[12]) || 0, tt: String(r[13] || DX_TT[0]) };
   if (day) { o.gmail = String(r[2]); o.gv = [r[3], r[5]].filter(String).join(" – "); o.ngay = r[1] instanceof Date ? Utilities.formatDate(r[1], TZ, "dd/MM/yyyy HH:mm") : String(r[1]); }
   return o;
@@ -1945,7 +1949,7 @@ function dxGui_(d) {
     if (all.filter(function (r) { return gmail_(r[2]) === g && r[1] instanceof Date && Date.now() - r[1].getTime() < 864e5; }).length >= 20) return { ok: false, loi: "Mỗi ngày mỗi tài khoản đề xuất tối đa 20 dạng." };
     const ids = all.map(function (r) { return String(r[0]); }); let ma = "DX" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "DX" + maNgauNhien_(5);
     const gv = d.gv || {}, sdt = chu_(gv.sdt, 20), bai = chu_(d.bai, 120);
-    const row = [ma, new Date(), g, chu_(gv.ten, 80), sdt ? "'" + sdt.replace(/^'/, "") : "", chu_(gv.dv, 120), L, b, bai, id, t, k.join("; "), Math.max(0, Math.round(+d.nq || 0)), DX_TT[0], ""];
+    const row = [ma, new Date(), g, chu_(gv.ten, 80), sdt ? "'" + sdt.replace(/^'/, "") : "", chu_(gv.dv, 120), L, b, bai, id, t, k.join("; "), Math.max(0, Math.round(+d.nq || 0)), DX_TT[0], "", chu_(d.ch, 120), "", ""];
     const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_DX.length).setValues([row]); s.getRange(r0, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 7, 1, 2).setNumberFormat("@").setValues([[L, b]]);
     CacheService.getScriptCache().remove("dx_ok");
     try {
@@ -1969,11 +1973,11 @@ function dxDs_(d) {
   const g = d.email ? tlGmail_(d) : "", ad = g === ADMIN_GM;
   if (!g) {
     const c = CacheService.getScriptCache(), v = c.get("dx_ok"); if (v) return { ok: true, admin: false, ds: JSON.parse(v) };
-    const ds = rows_(dxSh_(), H_DX.length).filter(function (r) { return r[0] && String(r[13]) === "Đã thêm"; }).map(function (r) { return dxRa_(r, false); });
+    const ds = rows_(dxSh_(), H_DX.length).filter(function (r) { return r[0] && (String(r[13]) === "Đã thêm" || String(r[13]) === "Đã xoá"); }).map(function (r) { return dxRa_(r, false); });
     try { c.put("dx_ok", JSON.stringify(ds), 600); } catch (e) {}
     return { ok: true, admin: false, ds: ds };
   }
-  const ds = rows_(dxSh_(), H_DX.length).filter(function (r) { return r[0] && (ad || String(r[13]) === "Đã thêm" || (gmail_(r[2]) === g && String(r[13]) !== "Đã xoá")); }).map(function (r) { return dxRa_(r, ad); });
+  const ds = rows_(dxSh_(), H_DX.length).filter(function (r) { return r[0] && (ad || String(r[13]) === "Đã thêm" || String(r[13]) === "Đã xoá" || gmail_(r[2]) === g); }).map(function (r) { return dxRa_(r, ad); });
   if (ad) ds.sort(function (a, b) { return (a.tt === "Chờ duyệt" ? 0 : 1) - (b.tt === "Chờ duyệt" ? 0 : 1); });
   return { ok: true, admin: ad, ds: ds };
 }
@@ -1985,8 +1989,89 @@ function dxSua_(d) {
   try {
     const s = dxSh_(), r = rows_(s, 1).map(function (x) { return String(x[0]); }), i = r.indexOf(String(d.ma || ""));
     if (i < 0) return { ok: false, loi: "Không thấy dạng " + chu_(d.ma, 20) + "." };
-    s.getRange(i + 2, 14, 1, 2).setValues([[tt, new Date()]]); s.getRange(i + 2, 15).setNumberFormat("dd/MM/yyyy HH:mm");
+    const R = i + 2, row = s.getRange(R, 1, 1, H_DX.length).getValues()[0], out = { ok: true };
+    s.getRange(R, 14, 1, 2).setValues([[tt, new Date()]]); s.getRange(R, 15).setNumberFormat("dd/MM/yyyy HH:mm");
+    try {
+      if (tt === "Đã thêm") { const kq = dxGhiSheet_(row); s.getRange(R, 17, 1, 2).setValues([[kq.mk, kq.ghi]]); out.mk = kq.mk; out.ghi = kq.ghi; }
+      else if (row[16]) { out.ghi = dxGoSheet_(row); s.getRange(R, 18).setValue(out.ghi); }
+    } catch (e) { out.canh = "Đã đổi trạng thái nhưng chưa ghi được Sheet dạng toán: " + (e && e.message || e); s.getRange(R, 18).setValue(out.canh); }
     CacheService.getScriptCache().remove("dx_ok");
-    return { ok: true };
+    return out;
   } finally { lock.releaseLock(); }
+}
+
+/* ---- Bản 332: ghi / gỡ dạng ở Sheet KHO CHUNG (tab Dạng toán) và Sheet dạng toán của thầy (tab LỚP n) ---- */
+function dxBaiCo_(txt, b) {          // "Bài 8, 9", "Bài 26, 27.", "Bài 23 (mở rộng)" … có nhắc bài b không
+  const re = /Bài\s+([\d][\d,\s–-]*)/gi; let m;
+  while ((m = re.exec(String(txt || "")))) { if (m[1].split(/[^\d]+/).indexOf(String(b)) >= 0) return true; }
+  return false;
+}
+function dxSo_(x) { const m = String(x || "").match(/^\s*Bài\s+(\d+)/i); return m ? m[1] : ""; }
+function dxGhiSheet_(r) {
+  const L = String(r[6]), b = String(r[7]), ten = String(r[10]), k = String(r[11] || ""), ngay = Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy");
+  let bai = String(r[8] || ""), ch = String(r[15] || ""), mk = String(r[16] || "");
+  // 1) KHO CHUNG – tab "Dạng toán": A Mã | B Lớp | C Chương | D Bài | E Tên | F Tiểu dạng | G Từ khoá | H Mức | I Người tạo | J Ngày | K Thứ tự | L Số câu
+  const kh = SpreadsheetApp.openById(DX_KHO_ID).getSheetByName("Dạng toán");
+  const kv = kh.getRange(2, 1, Math.max(1, kh.getLastRow() - 1), 11).getValues();
+  if (!mk || !kv.some(function (x) { return String(x[0]) === mk; })) {
+    let n = 0, tt = 0;
+    kv.forEach(function (x) { const id = String(x[0]).split("."); if (id[0] !== L || id[1] !== b) return;
+      if (id.length === 3) n = Math.max(n, Number(id[2]) || 0); tt = Math.max(tt, Number(x[10]) || 0);
+      if (!ch && x[2]) ch = String(x[2]); if (!bai && x[3]) bai = String(x[3]); });
+    if (!kv.some(function (x) { return String(x[0]).split(".")[0] === L && String(x[0]).split(".")[1] === b; })) {
+      kv.forEach(function (x) { if (!ch && String(x[1]) === L && dxSo_(x[3]) === b && x[2]) ch = String(x[2]); }); }
+    mk = L + "." + b + "." + (n + 1);
+    const R = kh.getLastRow() + 1;
+    kh.getRange(R, 1, 1, 11).setNumberFormat("@").setValues([[mk, L, ch, bai || ("Bài " + b), ten, "", k, "", "GV đề xuất", ngay, String(tt + 1)]]);
+    kh.getRange(R, 12).setFormula("=COUNTIF('Câu hỏi'!G:G,A" + R + ")");
+  }
+  // 2) Sheet dạng toán của thầy – tab "LỚP <lớp>": A Chương | B Dạng n | C Tên dạng | D Bài | E Mức | F Ghi chú
+  let ghi = "";
+  const ss = SpreadsheetApp.openById(DX_DANG_ID), sh = ss.getSheetByName("LỚP " + L);
+  if (!sh) ghi = "Kho: " + mk + " · không thấy tab LỚP " + L;
+  else {
+    const last = sh.getLastRow(), v = last ? sh.getRange(1, 1, last, 6).getDisplayValues() : [];
+    const da = v.findIndex(function (x) { return x[2].trim() === ten.trim() && x[5].indexOf(mk) >= 0; });
+    if (da >= 0) ghi = "Kho: " + mk + " · LỚP " + L + " dòng " + (da + 1);
+    else {
+      // khối chương = các dòng liền nhau giữa 2 dòng trống; chọn khối nhắc "Bài <b>" nhiều nhất (cột D/E/F),
+      // bỏ qua khối đặc biệt (CÂU ĐIỂM 10, luyện thi HSG…); không có thì chọn khối tên gần tên chương nhất
+      const khoi = []; let cur = null;
+      for (let i = 1; i < v.length; i++) {
+        if (!v[i].join("").trim()) { cur = null; continue; }
+        if (!cur) { cur = { a: i, z: i, ten: "", n: 0 }; khoi.push(cur); }
+        cur.z = i; if (!cur.ten && v[i][0].trim()) cur.ten = v[i][0].trim().slice(0, 120);
+        if (dxBaiCo_([v[i][3], v[i][4], v[i][5]].join(" "), b)) cur.n++;
+      }
+      const thuong = khoi.filter(function (x) { return !/CÂU ĐIỂM|HỌC SINH GIỎI|HSG|CHUYÊN ĐỀ/i.test(x.ten); });
+      let K = null; thuong.forEach(function (x) { if (x.n && (!K || x.n > K.n)) K = x; });
+      if (!K && ch) { const tk = dxKd_(ch.replace(/^Chương\s+[IVXLC\d]+\.?\s*/i, "")).split(" ").filter(function (w) { return w.length > 1; });
+        let best = 0; thuong.forEach(function (x) { const w = dxKd_(x.ten).split(" "), n = tk.filter(function (t) { return w.indexOf(t) >= 0; }).length; if (n > best && n >= Math.min(2, tk.length)) { best = n; K = x; } }); }
+      const ghiChu = "Tự thêm từ App Giáo viên " + ngay + " – GV đề xuất, thầy duyệt (mã kho " + mk + ")";
+      if (K) {
+        let n = 0; for (let i = K.a; i <= K.z; i++) { const m = v[i][1].match(/Dạng\s+(\d+)/i); if (m) n = Math.max(n, +m[1]); }
+        sh.insertRowAfter(K.z + 1); sh.getRange(K.z + 2, 1, 1, 6).setValues([["", "Dạng " + (n + 1), ten, bai, "", ghiChu]]);
+        ghi = "Kho: " + mk + " · LỚP " + L + " dòng " + (K.z + 2) + " (Dạng " + (n + 1) + ")";
+      } else {
+        const R = last + 2, tc = (ch.replace(/^Chương\s+[IVXLC\d]+\.?\s*/i, "") || bai || ("Bài " + b)).toUpperCase();
+        sh.getRange(R, 1, 1, 6).setValues([[tc, "Dạng 1", ten, bai, "", ghiChu]]);
+        ghi = "Kho: " + mk + " · LỚP " + L + " dòng " + R + " (khối mới)";
+      }
+    }
+  }
+  return { mk: mk, ghi: ghi };
+}
+function dxGoSheet_(r) {
+  const L = String(r[6]), ten = String(r[10]).trim(), mk = String(r[16] || ""), kq = [];
+  const kh = SpreadsheetApp.openById(DX_KHO_ID).getSheetByName("Dạng toán"), kv = kh.getRange(2, 1, Math.max(1, kh.getLastRow() - 1), 9).getValues();
+  for (let i = kv.length - 1; i >= 0; i--) if (String(kv[i][0]) === mk && String(kv[i][8]) === "GV đề xuất") { kh.deleteRow(i + 2); kq.push("đã gỡ kho " + mk); break; }
+  const sh = SpreadsheetApp.openById(DX_DANG_ID).getSheetByName("LỚP " + L);
+  if (sh && sh.getLastRow()) {
+    const v = sh.getRange(1, 1, sh.getLastRow(), 6).getDisplayValues(), i = v.findIndex(function (x) { return x[2].trim() === ten && x[5].indexOf(mk) >= 0; });
+    if (i >= 0) {
+      const m = v[i][1].match(/Dạng\s+(\d+)/i); sh.deleteRow(i + 1); kq.push("đã gỡ LỚP " + L + " dòng " + (i + 1));
+      if (m) for (let j = i + 1; j < v.length && v[j].join("").trim() && !v[j][0].trim(); j++) { const mm = v[j][1].match(/Dạng\s+(\d+)/i); if (mm) sh.getRange(j, 2).setValue("Dạng " + (+mm[1] - 1)); }
+    }
+  }
+  return kq.join(" · ") || "không thấy dòng để gỡ";
 }

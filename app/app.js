@@ -467,8 +467,8 @@ function dgOf(L, b) {
 }
 // dạng do thầy cô tự tạo hoặc tự sửa từ khoá → được quyền "kéo" câu hỏi khớp từ khoá về
 function dgCustom(L, b, d) {
-  if (/\.u[0-9a-z]+$/.test(d.id) || !(DG_BASE[L] || {})[b]) return true;
-  const o = DG_BASE[L][b].find(x => x.id === d.id); if (!o) return true;
+  if (d.keo || /\.u[0-9a-z]+$/.test(d.id) || !(DG_BASE[L] || {})[b]) return true;
+  const o = DG_BASE[L][b].find(x => x.id === d.id); if (!o || o.keo) return true;   // bản 332: dạng GV đề xuất đã duyệt (mã kho) vẫn tự kéo câu theo từ khoá
   return o.k.map(kd).sort().join('|') !== d.k.map(kd).sort().join('|');
 }
 function dgScore(q, d) { if (!q._td) { q._td = nrmk(q.dang); q._tn = nrmk(q.nd); } let s = 0; for (const k of d.k) { const kk = ' ' + kd(k) + ' '; if (kk.length < 3) continue; if (q._td.includes(kk)) s += 3 * kk.length; if (q._tn.includes(kk)) s += kk.length; } return s; }
@@ -2066,7 +2066,7 @@ function xdThem(key) {
   const tb = baiTen(L, c, b);
   if (!nq) { toast(`Đã thêm dạng "${ten}" vào ${tb} trên máy này, nhưng chưa có câu nào của bài khớp dạng – thầy cô gõ thêm từ khoá (cách nhau dấu ;) rồi thêm lại, hoặc chỉnh ở mục Dạng toán.`, 8000); return; }
   toast(`Đã thêm dạng "${ten}" – app đã xếp ${nq} câu phù hợp vào dạng này. Dạng mới đã gửi thầy Phùng duyệt để đưa vào App Giáo viên cho mọi thầy cô.`, 7000);
-  dxGui({ L, b, c, id, t: ten, k, nq, bai: tb });
+  dxGui({ L, b, c, id, t: ten, k, nq, bai: tb, ch: ((KHO.sgk[L] || []).find(x => x.c === c) || {}).t || '' });
 }
 function buildLT() {
   planLT(); const P = LS.plan, L = LS.L, B = BANKS[L]; if (!P.bais.length) return null;
@@ -3883,11 +3883,18 @@ function dxGui(o) {
   DX.map[o.id] = { tt: 'Chờ duyệt' };
   dxPost(Object.assign({ a: 'dx_gui', gv }, o)).then(j => { if (j && j.ok) { DX.map[o.id] = { tt: 'Chờ duyệt', ma: j.ma }; DX.tai = null; } else if (j && j.het) toast('Dạng đã thêm trên máy này. Thầy cô đăng nhập Gmail thành viên để dạng mới được gửi thầy Phùng duyệt nhé.', 7000); }).catch(() => {});
 }
-function dxNap(ds) {   // đưa dạng đã duyệt (và dạng chờ duyệt – chỉ máy thầy Phùng) vào danh mục dạng
+function dxNap(ds) {   // đưa dạng đã duyệt (và dạng chờ duyệt – chỉ máy thầy Phùng) vào danh mục dạng; gỡ dạng đã xoá
   const doi = new Set();
-  ds.forEach(d => { DX.map[d.id] = d; if (!(d.tt === 'Đã thêm' || (DX.admin && d.tt === 'Chờ duyệt'))) return;
-    const L = String(d.L), b = String(d.b); DG_BASE[L] = DG_BASE[L] || {}; const arr = DG_BASE[L][b] || (DG_BASE[L][b] = []);
-    if (!arr.some(x => x.id === d.id)) { arr.push({ id: d.id, t: d.t, k: (d.k || []).map(kd).filter(Boolean) }); doi.add(L); } });
+  ds.forEach(d => { const L = String(d.L), b = String(d.b), hien = d.tt === 'Đã thêm' || (DX.admin && d.tt === 'Chờ duyệt');
+    DX.map[d.id] = d; if (d.uid) DX.map[d.uid] = d;
+    DG_BASE[L] = DG_BASE[L] || {}; const arr = DG_BASE[L][b] || (DG_BASE[L][b] = []);
+    const bo = new Set([d.uid, hien ? '' : d.id].filter(x => x && (x !== d.id || !hien)));
+    for (let i = arr.length - 1; i >= 0; i--) if (bo.has(arr[i].id)) { arr.splice(i, 1); doi.add(L); }
+    if (d.uid && d.uid !== d.id && DG_USER[L] && DG_USER[L][b] && DG_USER[L][b].some(x => x.id === d.uid)) { dgSet(L, b, DG_USER[L][b].filter(x => x.id !== d.uid)); doi.add(L); }   // bản riêng của GV đề xuất → dùng bản chung
+    if (!hien) return;
+    const o = arr.find(x => x.id === d.id);
+    if (o) { if (!o.keo) { o.keo = 1; doi.add(L); } }
+    else { arr.push({ id: d.id, t: d.t, k: (d.k || []).map(kd).filter(Boolean), keo: 1 }); doi.add(L); } });
   doi.forEach(L => { if (BANKS[L]) classify(L, BANKS[L]); });
   return doi.size;
 }
@@ -3901,9 +3908,9 @@ function dxVe() {
   const ds = DX.ds.filter(d => d.tt !== 'Đã xoá'), cho = ds.filter(d => d.tt === 'Chờ duyệt');
   const ma = new URLSearchParams(location.search).get('dx') || '';
   box.innerHTML = `<details class="card" ${cho.length || ma ? 'open' : ''}><summary><h2 style="display:inline">🧩 Dạng toán thầy cô đề xuất <span class="hint">(${cho.length} chờ duyệt · ${ds.length - cho.length} đã thêm)</span></h2></summary>
-   <p class="hint" style="margin:8px 0">Thầy cô thêm dạng ở <b>Giáo án dạy thêm → 📋 Xem dạng</b>; app tự sinh từ khoá và xếp câu phù hợp vào dạng. Thầy bấm <b>✅ Thêm</b> để đưa dạng vào App Giáo viên cho mọi thầy cô, <b>🗑 Xoá</b> nếu không phù hợp.</p>
+   <p class="hint" style="margin:8px 0">Thầy cô thêm dạng ở <b>Giáo án dạy thêm → 📋 Xem dạng</b>; app tự sinh từ khoá và xếp câu phù hợp vào dạng. Thầy bấm <b>✅ Thêm</b> để đưa dạng vào App Giáo viên cho mọi thầy cô – app tự ghi luôn vào <b>Sheet dạng toán của thầy</b> (tab LỚP, đúng chương, đánh tiếp "Dạng n") và tab Dạng toán của <b>kho chung</b> (mã kho mới); <b>🗑 Xoá</b> nếu không phù hợp (dạng đã thêm thì gỡ luôn 2 dòng đó).</p>
    ${ds.length ? `<div class="scroll"><table class="mt dxt"><thead><tr><th>Mã</th><th style="text-align:left">Lớp · Bài</th><th style="text-align:left">Tên dạng</th><th style="text-align:left">Từ khoá</th><th>Số câu</th><th style="text-align:left">Giáo viên</th><th>Trạng thái</th><th></th></tr></thead><tbody>
-   ${ds.map(d => `<tr data-dx="${esc(d.ma)}" ${d.ma === ma ? 'style="outline:2px solid var(--gold)"' : ''}><td>${esc(d.ma)}</td><td style="text-align:left">Toán ${esc(d.L)} · ${esc(d.bai || 'Bài ' + d.b)}</td><td style="text-align:left"><b>${esc(d.t)}</b></td><td style="text-align:left" class="hint">${esc((d.k || []).join('; '))}</td><td>${BANKS[d.L] ? BANKS[d.L].filter(q => q.ed === d.id).length : (d.nq || 0)}</td><td style="text-align:left">${esc(d.gv || d.gmail || '')}<br><span class="hint">${esc(d.ngay || '')}</span></td><td class="${d.tt === 'Chờ duyệt' ? 'cho' : 'ok'}">${esc(d.tt)}</td>
+   ${ds.map(d => `<tr data-dx="${esc(d.ma)}" ${d.ma === ma ? 'style="outline:2px solid var(--gold)"' : ''}><td>${esc(d.ma)}${d.mk ? `<br><span class="hint">${esc(d.mk)}</span>` : ''}</td><td style="text-align:left">Toán ${esc(d.L)} · ${esc(d.bai || 'Bài ' + d.b)}</td><td style="text-align:left"><b>${esc(d.t)}</b></td><td style="text-align:left" class="hint">${esc((d.k || []).join('; '))}</td><td>${BANKS[d.L] ? BANKS[d.L].filter(q => q.ed === d.id).length : (d.nq || 0)}</td><td style="text-align:left">${esc(d.gv || d.gmail || '')}<br><span class="hint">${esc(d.ngay || '')}</span></td><td class="${d.tt === 'Chờ duyệt' ? 'cho' : 'ok'}">${esc(d.tt)}${d.gs ? `<br><span class="hint" style="font-weight:400">${esc(d.gs)}</span>` : ''}</td>
      <td><div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap"><button class="mini" data-dxa="xem">Xem câu</button>${d.tt === 'Chờ duyệt' ? '<button class="mini" data-dxa="them" style="color:var(--ok)">✅ Thêm</button>' : ''}<button class="mini" data-dxa="xoa" style="color:var(--red)">🗑 Xoá</button></div></td></tr>`).join('')}
    </tbody></table></div>` : '<p class="hint">Chưa có dạng nào được đề xuất.</p>'}</details>`;
   if (ma) { const tr = box.querySelector(`[data-dx="${CSS.escape(ma)}"]`); if (tr) setTimeout(() => tr.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
@@ -3916,9 +3923,9 @@ $('#dxbox').addEventListener('click', async e => {
   await withBusy(btn, async () => {
     const j = await dxPost({ a: 'dx_sua', ma, tt: a === 'them' ? 'Đã thêm' : 'Đã xoá' }).catch(() => null);
     if (!j || !j.ok) { toast((j && j.loi) || 'Chưa cập nhật được – thầy thử lại.'); return; }
-    d.tt = a === 'them' ? 'Đã thêm' : 'Đã xoá';
-    if (d.tt === 'Đã xoá') { const arr = ((DG_BASE[d.L] || {})[d.b]) || []; const i = arr.findIndex(x => x.id === d.id); if (i >= 0) { arr.splice(i, 1); if (BANKS[d.L]) classify(String(d.L), BANKS[d.L]); } }
-    toast(d.tt === 'Đã thêm' ? `Đã thêm dạng "${d.t}" vào App Giáo viên cho mọi thầy cô.` : `Đã xoá dạng "${d.t}".`); dxVe(); if (!$('#dt').hidden) drawDT();
+    await dxTai(true);
+    toast((a === 'them' ? `Đã thêm dạng "${d.t}" vào App Giáo viên cho mọi thầy cô` + (j.mk ? ` – đã ghi Sheet dạng toán (${j.ghi || j.mk}).` : '.') : `Đã xoá dạng "${d.t}"` + (j.ghi ? ` (${j.ghi}).` : '.')) + (j.canh ? ' ⚠ ' + j.canh : ''), 9000);
+    if (!$('#dt').hidden) drawDT();
   });
 });
 dxTai(); if (laAdmin()) { if (new URLSearchParams(location.search).get('dx') && location.hash.slice(1) !== 'dt') setTimeout(() => show('dt'), 0); }

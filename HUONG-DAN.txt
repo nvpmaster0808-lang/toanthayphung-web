@@ -1,3 +1,12 @@
+BẢN 332 (11/12/2026): DUYỆT DẠNG GV ĐỀ XUẤT → TỰ GHI SHEET DẠNG TOÁN CỦA THẦY + KHO CHUNG
+  1) Thầy bấm ✅ Thêm (App Giáo viên → Dạng toán → 🧩 Dạng toán thầy cô đề xuất), máy chủ dx_sua tự:
+     • tab "Dạng toán" Sheet KHO CHUNG: thêm dòng mã kho <lớp>.<bài>.<n> (n = số lớn nhất của bài + 1), chương, bài, tên, từ khoá,
+       Người tạo "GV đề xuất", ngày, thứ tự, Số câu = COUNTIF như các dòng khác;
+     • Sheet "DẠNG TOÁN THEO SÁCH MỚI THỐNG NHẤT 2026" tab "LỚP <lớp>": chèn cuối khối chương nhắc bài đó nhiều nhất (bỏ qua khối
+       CÂU ĐIỂM 10 / HSG / chuyên đề), đánh tiếp "Dạng n", ghi bài + "Tự thêm từ App Giáo viên … (mã kho …)"; không thấy khối thì tạo khối mới cuối tab.
+  2) 🗑 Xoá dạng đã thêm → gỡ 2 dòng đó (đánh lại "Dạng n" các dòng sau trong khối). Kết quả ghi cột ma_kho, ghi_sheet tab DangDeXuat, hiện dưới trạng thái.
+  3) App: dạng đã duyệt mang mã kho (thay mã tạm .u…), vẫn tự kéo câu theo từ khoá; máy GV đề xuất bỏ bản riêng, dùng bản chung. app.js?v=332.
+
 ★ BẢN 332 (11/12/2026): GIẢI 3 ĐỀ ĐẤU TRƯỜNG THI THỬ HK1 ĐỀ SỐ 05 (TOÁN 10, 11, 12) – NHÂN BẢN 2
 - Kho chung + App Giáo viên: thêm 198 câu (66 câu gốc + 132 bản nhân; Toán 10: 69, Toán 11: 66, Toán 12: 63), dữ liệu app vẫn mã hoá (app/d/*.bin).
 - Game Vạn Giới Toán Tiên (VER 80): thêm 66 mẫu (Toán 10: 23, Toán 11: 22, Toán 12: 21), hình ở assets/vgtt/img/dt5/.
