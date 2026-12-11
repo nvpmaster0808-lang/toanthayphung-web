@@ -3241,7 +3241,7 @@ reg(T47,{"c": 7, "lv": 7, "tag": "10|Chương VIII. Đại số tổ hợp|Bài 
     if(G[K]&&G[K][c])G[K][c].lv[x.lv].push(g);else(CHO[K+"|"+c]=CHO[K+"|"+c]||[]).push({lv:x.lv,g});});
 })();
 
-/* B328 (11/12/2026): ĐỀ ÔN TẬP HK1 SỐ 42–43 (TOÁN 10), 36–37 (TOÁN 11), 56–57 (TOÁN 12) + đề gốc – 23 mẫu, mỗi mẫu bốc 1 trong các bản đã kiểm; NB → cảnh giới 2, TH → 4, VD → 7, VDC → 10 */
+/* B329 (11/12/2026): ĐỀ ÔN TẬP HK1 SỐ 42–43 (TOÁN 10), 36–37 (TOÁN 11), 56–57 (TOÁN 12) + đề gốc – 23 mẫu, mỗi mẫu bốc 1 trong các bản đã kiểm; NB → cảnh giới 2, TH → 4, VD → 7, VDC → 10 */
 (function(){"use strict";
   const lg2=(st,kl,pt)=>(pt?'Phân tích: '+pt+'\n':'')+st.map((s,i)=>'Bước '+(i+1)+': '+s.s+(s.d?' ⟦'+s.d+'⟧':'')).join('\n')+'\nKết luận: '+kl;
   function mk(x,r){const v=x.V[Math.floor(r()*x.V.length)%x.V.length];const b={gy:v.gy||'',fig:v.fig||'',tag:x.tag};

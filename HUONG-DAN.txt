@@ -1,8 +1,8 @@
-BẢN 328 (11/12/2026): GIẢI 3 ĐỀ ĐẤU TRƯỜNG THI THỬ HK1 ĐỀ SỐ 04 (TOÁN 10, 11, 12) – NHÂN BẢN 2 ĐỀ/LỚP – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
+BẢN 329 (11/12/2026): GIẢI 3 ĐỀ ĐẤU TRƯỜNG THI THỬ HK1 ĐỀ SỐ 04 (TOÁN 10, 11, 12) – NHÂN BẢN 2 ĐỀ/LỚP – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 198 câu (66 câu gốc + 2 bản nhân/câu): lớp 10 +69 (bank10), lớp 11 +72 (bank11_3), lớp 12 +57 (bank12_4);
-     hình đề PNG vào hinh10, hinh11_3, hinh12_6; không thêm dạng mới; dem.json cập nhật; app.js?v=328.
+     hình đề PNG vào hinh10, hinh11_3, hinh12_6; không thêm dạng mới; dem.json cập nhật; app.js?v=329.
   2) Game Vạn Giới Toán Tiên: 66 mẫu (lớp 10: 23, lớp 11: 24, lớp 12: 19), mỗi mẫu bốc 1 trong 3–6 bản đã kiểm; NB → cảnh giới 2, TH → 4, VD → 7, VDC → 10;
-     lời giải 2 tầng ⟦Xem chi tiết⟧; hình SVG theo số liệu từng bản ở assets/vgtt/img/dt4/ (đề + lời giải). VER 79, tro-choi.js?v=328.
+     lời giải 2 tầng ⟦Xem chi tiết⟧; hình SVG theo số liệu từng bản ở assets/vgtt/img/dt4/ (đề + lời giải). VER 79, tro-choi.js?v=329.
   3) Web: đề nhân bản đăng mục ĐỀ HỌC KÌ 1: Toán 10 – ĐỀ ÔN TẬP HK1 SỐ 42, 43; Toán 11 – SỐ 36, 37; Toán 12 – SỐ 56, 57 (offline + luyện đề online).
 
 BẢN 327 (11/12/2026): CHUYÊN ĐỀ VDC SỐ 11 – 20 BÀI CỰC TRỊ OXYZ Ý TƯỞNG ĐỘC LẠ (TOÁN 12 HK1 KNTT) – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
