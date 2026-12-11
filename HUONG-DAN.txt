@@ -10,7 +10,7 @@ BẢN 332 (11/12/2026): DUYỆT DẠNG GV ĐỀ XUẤT → TỰ GHI SHEET DẠNG
 ★ BẢN 332 (11/12/2026): GIẢI 3 ĐỀ ĐẤU TRƯỜNG THI THỬ HK1 ĐỀ SỐ 05 (TOÁN 10, 11, 12) – NHÂN BẢN 2
 - Kho chung + App Giáo viên: thêm 198 câu (66 câu gốc + 132 bản nhân; Toán 10: 69, Toán 11: 66, Toán 12: 63), dữ liệu app vẫn mã hoá (app/d/*.bin).
 - Game Vạn Giới Toán Tiên (VER 80): thêm 66 mẫu (Toán 10: 23, Toán 11: 22, Toán 12: 21), hình ở assets/vgtt/img/dt5/.
-- Web: ĐỀ ÔN TẬP HK1 SỐ 44, 45 (Toán 10), SỐ 38, 39 (Toán 11), SỐ 58, 59 (Toán 12) – PDF + làm online (dữ liệu từ Sheet).
+- Theo lời thầy dặn: đợt đề số 05 KHÔNG đăng web (chỉ kho, App Giáo viên, game).
 
 BẢN 331 (11/12/2026): GIÁO ÁN DẠY THÊM NHIỀU BUỔI + XEM DẠNG / THÊM DẠNG TỪNG BÀI (App Giáo viên → Soạn bài dạy → G.A dạy thêm)
   1) Bước 2 "Số buổi dạy" (1–4 hoặc gõ 1–10); thời lượng = mỗi buổi. App tự chia đều dạng toán cho các buổi theo đúng thứ tự bài → dạng;
