@@ -1,3 +1,4 @@
+MÁY GIẢI API MG 11/12/2026 19:15: +150 câu gốc, +0 bản nhân, +5 dạng mới vào App Giáo viên; +147 mẫu game; 0 hình TikZ.
 BẢN 352 (12/12/2026): 2 CHUYÊN ĐỀ LỚP 11 LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   CĐ Phát triển bài toán gốc Dãy số căn lồng nhau – Lượng giác hóa: 28 câu gốc L11-004398…004425 + 95 bản nhân (19 câu VD–VDC × 5); dạng mới 11.2.3.1, 11.2.3.2, 11.5.4.6, 11.5.4.7.
   CĐ Các mô hình toán thực tế HHKG – Quan hệ song song: 108 câu gốc L11-004426…004535 (bỏ 2 câu trùng kho), không nhân bản theo lời thầy; 6 dạng mới 11.10.1.1, 11.10.4.1, 11.11.3.3, 11.13.2.2, 11.13.3.4, 11.13.4.4; 92 hình vào hinh11.
