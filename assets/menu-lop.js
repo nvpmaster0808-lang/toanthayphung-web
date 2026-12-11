@@ -183,6 +183,9 @@ section[id]{scroll-margin-top:118px}
 .mlop .ml-dd,.mlop .ml-panel{display:none;background:#2b2f36;box-shadow:0 14px 34px rgba(0,0,0,.35);padding:6px 0;border-top:3px solid #d64045}
 .mlop .ml-dd{position:absolute;left:0;top:100%;min-width:290px}
 .mlop .ml-it:hover>.ml-dd,.mlop .ml-it.open>.ml-dd{display:block}
+/* bản 351: danh sách dài (màn hình thấp) → lăn chuột / vuốt trong danh sách; menu con đặt cố định cạnh dòng nên không bị cắt */
+.mlop .ml-dd{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:#d64045 #2b2f36}
+.mlop .ml-dd::-webkit-scrollbar{width:8px}.mlop .ml-dd::-webkit-scrollbar-thumb{background:#d64045;border-radius:8px}.mlop .ml-dd::-webkit-scrollbar-track{background:#2b2f36}
 .mlop .ml-row{position:relative}
 .mlop .ml-row:hover,.mlop .ml-row.open{z-index:4}
 .mlop .ml-fly{z-index:5}
@@ -644,7 +647,7 @@ section[id]{scroll-margin-top:118px}
       if (top) {
         const it = top.parentElement;
         if (mobile()) { openPanel(it); return; }
-        const was = it.classList.contains("open"); closeAll(); if (!was) it.classList.add("open"); return;
+        const was = it.classList.contains("open"); closeAll(); if (!was) { it.classList.add("open"); const d0 = it.querySelector(":scope>.ml-dd"); if (d0) vuaDd(d0); } return;
       }
       const sp = ev.target.closest(".ml-row>span");
       if (sp) { const row = sp.parentElement; const was = row.classList.contains("open"); [...row.parentElement.children].forEach(x => { if (x !== row) { x.classList.remove("open"); x.querySelectorAll(".ml-row.open").forEach(y => y.classList.remove("open")); } }); row.classList.toggle("open", !was); if (was) row.querySelectorAll(".ml-row.open").forEach(y => y.classList.remove("open"));
@@ -666,20 +669,41 @@ section[id]{scroll-margin-top:118px}
       if (mobile()) return;
       const it = ev.target.closest(".ml-it"), dd = it && it.querySelector(":scope>.ml-dd");
       if (dd && !dd.contains(ev.target)) { dd.classList.remove("flip"); const r = dd.getBoundingClientRect(); if (r.width && r.right > window.innerWidth - 6) dd.classList.add("flip"); }
+      if (dd && !dd.contains(ev.target)) vuaDd(dd);
       const row = ev.target.closest(".ml-row"), fly = row && row.querySelector(":scope>.ml-fly");
-      if (fly && !fly.contains(ev.target)) {
-        fly.classList.remove("flip");
-        const r = fly.getBoundingClientRect(), cha = row.closest(".ml-fly.flip");
-        // menu cha đã mở sang trái thì menu con cũng mở sang trái (nếu đủ chỗ) cho khỏi đè lên danh sách
-        if (r.width && (r.right > window.innerWidth - 6 || (cha && row.getBoundingClientRect().left - r.width > 4))) fly.classList.add("flip");
-        // danh sách dài (chương, bài) chạm đáy màn hình thì đẩy lên cho vừa
-        fly.style.top = "";
-        const r2 = fly.getBoundingClientRect(), du = r2.bottom - (window.innerHeight - 8);
-        if (r2.height && du > 0) { const len = Math.min(du, r2.top - 8); if (len > 0) fly.style.top = (parseFloat(getComputedStyle(fly).top) - len) + "px"; }
-      }
+      if (fly && !fly.contains(ev.target)) datFly(row, fly);
     });
+    /* bản 351: danh sách lớp cao hơn màn hình → giới hạn chiều cao, lăn chuột / vuốt được trong danh sách */
+    function vuaDd(dd) {
+      dd.style.maxHeight = "";
+      const r = dd.getBoundingClientRect(); if (!r.height) return;
+      dd.style.maxHeight = Math.max(160, window.innerHeight - r.top - 8) + "px";
+    }
+    /* menu con (mục → chương → bài) đặt position:fixed sát cạnh dòng đang trỏ, nên không bị danh sách cuộn cắt mất;
+       dài quá màn hình thì cũng tự giới hạn chiều cao và lăn được */
+    function datFly(row, fly) {
+      const st = fly.style;
+      st.position = "fixed"; st.left = "0px"; st.top = "0px"; st.right = "auto"; st.maxHeight = ""; st.overflowY = "";
+      fly.classList.remove("flip");
+      const o = fly.getBoundingClientRect(); if (!o.width) { st.position = st.left = st.top = st.right = ""; return; }
+      const rr = row.getBoundingClientRect(), W = window.innerWidth, H = window.innerHeight, w = o.width;
+      const cha = row.closest(".ml-fly.flip");
+      let x = rr.right;
+      if (x + w > W - 6 || (cha && rr.left - w > 4)) { x = rr.left - w; fly.classList.add("flip"); }
+      if (x < 4) x = 4;
+      const maxH = H - 16; let h = o.height;
+      if (h > maxH) { st.maxHeight = maxH + "px"; st.overflowY = "auto"; st.overscrollBehavior = "contain"; h = maxH; }
+      let y = rr.top - 6; if (y + h > H - 8) y = Math.max(8, H - 8 - h);
+      st.left = (x - o.left) + "px"; st.top = (y - o.top) + "px";
+    }
+    // cuộn danh sách thì menu con đang mở đi theo dòng của nó
+    bar.addEventListener("scroll", ev => {
+      if (mobile()) return;
+      const box = ev.target; if (!box || !box.querySelectorAll) return;
+      box.querySelectorAll(".ml-row").forEach(r => { const f = r.querySelector(":scope>.ml-fly"); if (f && (r.matches(":hover") || r.classList.contains("open")) && f.getBoundingClientRect().width) datFly(r, f); });
+    }, true);
     let lastW = window.innerWidth;
-    window.addEventListener("resize", () => { if (window.innerWidth === lastW) return; lastW = window.innerWidth; closeAll(); place(); });
+    window.addEventListener("resize", () => { bar.querySelectorAll(".ml-fly,.ml-dd").forEach(f => { f.style.position = f.style.left = f.style.top = f.style.right = f.style.maxHeight = f.style.overflowY = ""; }); if (window.innerWidth === lastW) return; lastW = window.innerWidth; closeAll(); place(); });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", build); else build();
 })();
