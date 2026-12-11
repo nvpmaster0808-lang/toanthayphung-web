@@ -1,6 +1,10 @@
 /* =====================================================================
    APP GIÁO VIÊN – MÁY CHỦ DÙNG THỬ + THỐNG KÊ SỬ DỤNG – toanthayphung.vn (bản 238, 06/12/2026)
    ---------------------------------------------------------------------
+   MỚI Ở BẢN 344 (11/12/2026) – 📮 MA TRẬN CẦN BỔ SUNG → "CÔNG VIỆC CẦN XỬ LÝ" CỦA ADMIN: mtb_gui / mtb_ds / mtb_lay / mtb_sua,
+     tab "MaTranBoSung" (mã MTxxxxx). Giáo viên tải ma trận + đặc tả, kho thiếu câu → app tự gửi đề xuất; nút 🚨 Liên hệ khẩn cấp
+     → Gmail admin có link thẳng /app/?cv=MÃ#congviec. Admin bấm 🤖 giao Claude (skill bo-sung-ma-tran-dac-ta); xong → "Đã bổ sung"
+     → Gmail giáo viên link /app/?mtl=MÃ#xuat (bấm là 🔄 Soạn lại đúng ma trận đó).
    MỚI Ở BẢN 341 (11/12/2026) – 📐 ĐỌC MA TRẬN / BẢN ĐẶC TẢ TỪ PDF, ẢNH CHỤP: ai_doc nhận thêm kieu = "mt" (Gemini chép mọi bảng
      thành HTML giữ ô gộp, xem aiMtNhac_); chuyen_pdf nhận thêm ra = "docx" | "xlsx" (.doc/.rtf/.odt → .docx, .xls/.ods → .xlsx).
      Tính chung hạn mức AIDOC_NGAY trang/ngày. GitHub tự đẩy mã + triển khai lại, thầy không phải dán.
@@ -235,6 +239,7 @@ function doPost(e) {
         : d.a === "gvu_gui" ? gvuGui_(d) : d.a === "gvu_ds" ? gvuDs_(d) : d.a === "gvu_lay" ? gvuLay_(d) : d.a === "gvu_tt" ? gvuTt_(d)
         : d.a === "dx_gui" ? dxGui_(d) : d.a === "dx_ds" ? dxDs_(d) : d.a === "dx_sua" ? dxSua_(d)
         : d.a === "gtl_gui" ? gtlGui_(d) : d.a === "gtl_ds" ? gtlDs_(d) : d.a === "gtl_sua" ? gtlSua_(d)
+        : d.a === "mtb_gui" ? mtbGui_(d) : d.a === "mtb_ds" ? mtbDs_(d) : d.a === "mtb_lay" ? mtbLay_(d) : d.a === "mtb_sua" ? mtbSua_(d)
         : /^lp_/.test(String(d.a)) ? lpLenh_(d)
         : d.a === "ai_doc" ? aiDoc_(d) : d.a === "chuyen_pdf" ? chuyenPdf_(d)
         : d.a === "ai_giai" ? aiGiai_(d) : d.a === "gv_dk" ? gvDangKy_(d) : d.a === "gv_tt" ? gvTt_(d) : d.a === "gv_dung" ? gvDung_(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
@@ -1540,6 +1545,126 @@ function gtlSua_(d) {                     // admin: duyệt / bỏ duyệt / kh�
 }
 
 /* =====================================================================
+   BẢN 344 – MA TRẬN + ĐẶC TẢ CẦN BỔ SUNG (App Giáo viên → Đề thi → Soạn đề theo ma trận + bản đặc tả của thầy cô)
+   • App đối chiếu từng dòng ma trận với kho: thiếu câu / câu đúng – sai ghép 2 bài / yêu cầu cần đạt chưa có câu khớp
+     → mtb_gui (tự động, khan = 0) lưu file gốc + dữ liệu ma trận vào Drive "MA TRẬN GIÁO VIÊN GỬI – CẦN BỔ SUNG", 1 dòng tab "MaTranBoSung".
+   • Giáo viên bấm 🚨 Liên hệ khẩn cấp (khan = 1) → Gmail admin, nút mở thẳng App Giáo viên → Công việc cần xử lý → đúng mã.
+   • Admin (thầy) xem ở "Công việc cần xử lý": 🤖 Giao Claude (trạng thái "Đã giao Claude" + mở Claude với lệnh soạn sẵn),
+     ✅ Đã bổ sung – báo giáo viên (Gmail giáo viên: link Soạn lại), ✖ Không xử lý. Claude (skill bo-sung-ma-tran-dac-ta) ghi kết quả.
+   ===================================================================== */
+const H_MTB = ["ma", "thoi_gian", "gmail", "ho_ten", "sdt", "don_vi", "lop", "ten_de", "tom_tat", "so_thieu", "so_yc", "khan", "trang_thai",
+  "file_ids", "du_lieu_id", "link_file", "lenh_claude", "ket_qua", "cap_nhat", "bao_gv", "hash"];
+const MTB_TT = ["Chờ xử lý", "Đã giao Claude", "Claude đang soạn", "Đã bổ sung", "Không xử lý"];
+const MTB_WEB = "https://toanthayphung.vn/app/";
+function mtbThuMuc_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty("MTB_FOLDER");
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const f = DriveApp.createFolder("MA TRẬN GIÁO VIÊN GỬI – CẦN BỔ SUNG (App Giáo viên)"); p.setProperty("MTB_FOLDER", f.getId()); return f;
+}
+function mtbSh_() { return hdr_(sh_("MaTranBoSung", H_MTB), H_MTB); }
+function mtbRa_(r, ad, g) {
+  const ngay = r[1] instanceof Date ? Utilities.formatDate(r[1], TZ, "dd/MM/yyyy HH:mm") : String(r[1]);
+  return { ma: String(r[0]), t: tlMs_(r[1]), ngay: ngay, g: ad ? String(r[2]) : "", ten_gv: ad ? String(r[3]) : "", sdt: ad ? String(r[4]).replace(/^'/, "") : "", dv: ad ? String(r[5]) : "",
+    lop: String(r[6]), ten: String(r[7]), tom: String(r[8] || ""), n: Number(r[9]) || 0, nyc: Number(r[10]) || 0, khan: Number(r[11]) ? 1 : 0, tt: String(r[12] || MTB_TT[0]),
+    links: ad ? String(r[15] || "").split("\n").filter(String) : [], fd: ad ? String(r[14] || "") : "", fids: ad ? String(r[13] || "") : "", lenh: ad ? String(r[16] || "") : "", kq: String(r[17] || ""), cn: tlMs_(r[18]), bao: String(r[19] || ""), cua: gmail_(r[2]) === g };
+}
+function mtbMailAdmin_(ma, row, g) {
+  try {
+    if (MailApp.getRemainingDailyQuota() < 3) return;
+    const link = MTB_WEB + "?cv=" + ma + "#congviec", tom = escH_(String(row[8] || "")).replace(/\n/g, "<br>");
+    MailApp.sendEmail({ to: ADMIN_GM, name: "App Giáo viên – Toán Thầy Phùng",
+      subject: "🚨 Liên hệ khẩn cấp: ma trận cần bổ sung – " + ma + " – Toán " + row[6] + " – " + row[7],
+      htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0E2452">'
+        + "<p>Thầy ơi, có giáo viên vừa bấm <b style=\"color:#B71C1C\">🚨 Liên hệ khẩn cấp</b> khi soạn đề theo <b>ma trận + bản đặc tả</b> của họ: kho chưa đủ câu đúng ma trận.</p>"
+        + '<table cellpadding="6" style="border-collapse:collapse;border:1px solid #C9A227">'
+        + "<tr><td><b>Mã công việc</b></td><td><b>" + ma + "</b></td></tr><tr><td><b>Đề</b></td><td>" + escH_(row[7]) + " – Toán " + escH_(row[6]) + "</td></tr>"
+        + "<tr><td><b>Cần bổ sung</b></td><td>" + (Number(row[9]) || 0) + " câu" + (Number(row[10]) ? " + " + row[10] + " yêu cầu cần đạt chưa có câu khớp" : "") + "</td></tr>"
+        + "<tr><td><b>Giáo viên</b></td><td>" + escH_([row[3], g, String(row[4]).replace(/^'/, ""), row[5]].filter(String).join(" · ")) + "</td></tr></table>"
+        + '<p style="margin-top:16px"><a href="' + link + '" style="background:#B71C1C;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Mở thẳng công việc này trong App Giáo viên</a></p>'
+        + '<div style="margin-top:14px;padding:10px 12px;background:#FFF8E1;border-radius:8px;font-size:13.5px">' + tom + "</div>"
+        + "<p style=\"font-size:13.5px\">Trong app thầy bấm <b>🤖 Giao Claude soạn bổ sung</b> – Claude soạn đúng phần còn thiếu, nạp kho + App + game; xong bấm <b>✅ Đã bổ sung – báo giáo viên</b> là giáo viên nhận Gmail có nút <b>🔄 Soạn lại</b>.</p></div>" });
+  } catch (e) { console.log("Không gửi được Gmail báo khẩn ma trận: " + e); }
+}
+function mtbGui_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const h = String(d.h || "").replace(/[^0-9a-f]/gi, "").slice(0, 16), du = String(d.du || ""), khan = Number(d.khan) ? 1 : 0;
+  if (!h || du.length < 20 || du.length > 4e6) return { ok: false, loi: "Dữ liệu ma trận không hợp lệ." };
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const s = mtbSh_(), all = rows_(s, H_MTB.length);
+    const i = all.findIndex(r => gmail_(r[2]) === g && String(r[20]) === h && ["Đã bổ sung", "Không xử lý"].indexOf(String(r[12])) < 0);
+    if (i >= 0) {                                           // đã gửi rồi: chỉ nâng lên khẩn cấp (gửi Gmail admin 1 lần)
+      const row = i + 2, r = all[i];
+      if (khan && !Number(r[11])) { s.getRange(row, 12).setValue(1); s.getRange(row, 19).setValue(new Date()).setNumberFormat("dd/MM/yyyy HH:mm"); r[11] = 1; mtbMailAdmin_(String(r[0]), r, g); }
+      return { ok: true, ma: String(r[0]), cu: true, khan: Number(r[11]) ? 1 : 0 };
+    }
+    if (all.filter(r => gmail_(r[2]) === g && r[1] instanceof Date && Date.now() - r[1].getTime() < 864e5).length >= 20) return { ok: false, loi: "Mỗi ngày mỗi tài khoản gửi tối đa 20 yêu cầu bổ sung – thầy cô gửi tiếp vào ngày mai nhé." };
+    const ids = all.map(r => String(r[0])); let ma = "MT" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "MT" + maNgauNhien_(5);
+    const dir = mtbThuMuc_(), lop = chu_(d.lop, 6), ten = chu_(d.ten, 160) || "Đề theo ma trận", fids = [], links = [];
+    (Array.isArray(d.files) ? d.files : []).slice(0, 3).forEach(f => {
+      try { const fn = chu_(f.fn, 120) || "ma-tran", b = Utilities.base64Decode(String(f.f || "")); if (!b.length || b.length > 16e6) return;
+        const duoi = (fn.match(/\.(\w{2,5})$/) || ["", ""])[1].toLowerCase(), mime = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp", doc: "application/msword", xls: "application/vnd.ms-excel", csv: "text/csv" }[duoi] || "application/octet-stream";
+        const fw = dir.createFile(Utilities.newBlob(b, mime, ma + " – Toán " + lop + " – " + fn)); fids.push(fw.getId()); links.push(fw.getUrl()); } catch (e) { }
+    });
+    const fd = dir.createFile(ma + " – du-lieu-ma-tran.json.txt", du, MimeType.PLAIN_TEXT).getId();
+    const gv = d.gv || {}, sdt = chu_(gv.sdt, 20);
+    const row = [ma, new Date(), g, chu_(gv.ten, 80), sdt ? "'" + sdt.replace(/^'/, "") : "", chu_(gv.dv, 120), lop, ten, String(d.tt || "").slice(0, 45000).replace(/^[=+\-@]/, "'$&"),
+      Math.max(0, Math.min(999, Number(d.n) || 0)), Math.max(0, Math.min(999, Number(d.nyc) || 0)), khan, MTB_TT[0], fids.join(","), fd, links.join("\n"), "", "", new Date(), "", h];
+    const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_MTB.length).setValues([row]);
+    s.getRange(r0, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 19).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 7).setNumberFormat("@").setValue(lop);
+    if (khan) mtbMailAdmin_(ma, row, g);
+    return { ok: true, ma: ma, khan: khan };
+  } finally { lock.releaseLock(); }
+}
+function mtbDs_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const ad = g === ADMIN_GM;
+  const ds = rows_(mtbSh_(), H_MTB.length).filter(r => r[0] && (ad || gmail_(r[2]) === g)).map(r => mtbRa_(r, ad, g));
+  const hang = x => (["Đã bổ sung", "Không xử lý"].indexOf(x.tt) >= 0 ? 2 : 0) + (x.khan ? 0 : 1);   // đang chờ + khẩn lên đầu, mới trước
+  ds.sort((a, b) => hang(a) - hang(b) || b.t - a.t);
+  return { ok: true, admin: ad, ds: ds.slice(0, ad ? 500 : 100) };
+}
+function mtbLay_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const ma = String(d.ma || "").replace(/[^0-9A-Z]/gi, "").slice(0, 12).toUpperCase();
+  const r = rows_(mtbSh_(), H_MTB.length).find(x => String(x[0]) === ma);
+  if (!r || (gmail_(r[2]) !== g && g !== ADMIN_GM)) return { ok: false, loi: "Không tìm thấy ma trận " + ma + " trong tài khoản này." };
+  try { return { ok: true, du: DriveApp.getFileById(String(r[14])).getBlob().getDataAsString() }; }
+  catch (e) { return { ok: false, loi: "Không đọc được dữ liệu ma trận (file có thể đã bị xoá khỏi Drive)." }; }
+}
+function mtbSua_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  if (g !== ADMIN_GM) return { ok: false, loi: "Chỉ tài khoản admin (thầy Phùng) được xử lý công việc này." };
+  const ma = String(d.ma || "").replace(/[^0-9A-Z]/gi, "").slice(0, 12).toUpperCase();
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = mtbSh_(), all = rows_(s, H_MTB.length), i = all.findIndex(r => String(r[0]) === ma); if (i < 0) return { ok: false, loi: "Không tìm thấy " + ma };
+    const row = i + 2, r = all[i];
+    if (d.lenh != null) s.getRange(row, 17).setValue(chu_(d.lenh, 3000));
+    if (d.kq != null) s.getRange(row, 18).setValue(chu_(d.kq, 1500));
+    if (d.tt != null) { if (MTB_TT.indexOf(d.tt) < 0) return { ok: false, loi: "Trạng thái không hợp lệ." }; s.getRange(row, 13).setValue(d.tt); r[12] = d.tt; }
+    if (r[12] === "Đã bổ sung" && d.bao && !String(r[19] || "")) {   // báo giáo viên: Gmail có nút Soạn lại
+      try {
+        if (MailApp.getRemainingDailyQuota() > 3) {
+          const link = MTB_WEB + "?mtl=" + ma + "#xuat";
+          MailApp.sendEmail({ to: String(r[2]), name: "App Giáo viên – Toán Thầy Phùng", subject: "✅ Đã bổ sung câu theo ma trận của thầy cô – " + ma + " – " + r[7],
+            htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0E2452"><p>Kính gửi thầy cô' + (r[3] ? " <b>" + escH_(r[3]) + "</b>" : "") + ",</p>"
+              + "<p>Phần câu hỏi còn thiếu so với <b>ma trận + bản đặc tả</b> thầy cô gửi (mã <b>" + ma + "</b> – " + escH_(r[7]) + " – Toán " + escH_(r[6]) + ") đã được bổ sung vào kho của App Giáo viên.</p>"
+              + (d.kq || r[17] ? '<p style="background:#E6F4EA;border-radius:8px;padding:8px 12px">' + escH_(String(d.kq || r[17])) + "</p>" : "")
+              + '<p style="margin-top:16px"><a href="' + link + '" style="background:#0E2452;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:bold">🔄 Soạn lại đề theo ma trận này</a></p>'
+              + "<p>Bấm nút trên (hoặc vào App Giáo viên → Đề thi → mục \"Yêu cầu bổ sung của thầy cô\" → 🔄 Soạn lại), app mở lại đúng ma trận + đặc tả của thầy cô và soạn đề khớp từng dòng.</p>"
+              + "<p>Trân trọng,<br>Toán Thầy Phùng – App Giáo viên</p></div>" });
+          s.getRange(row, 20).setValue("Đã báo " + Utilities.formatDate(new Date(), TZ, "dd/MM/yyyy HH:mm"));
+        }
+      } catch (e) { console.log("Không gửi được Gmail báo giáo viên: " + e); }
+    }
+    s.getRange(row, 19).setValue(new Date()).setNumberFormat("dd/MM/yyyy HH:mm");
+    const r2 = s.getRange(row, 1, 1, H_MTB.length).getValues()[0];
+    return { ok: true, it: mtbRa_(r2, true, g) };
+  } finally { lock.releaseLock(); }
+}
+
+/* =====================================================================
    BẢN 305 – KHU VỰC LỚP HỌC CỦA GIÁO VIÊN (App Giáo viên → /app/lop/)
    • Giáo viên (thành viên gói + dùng thử 1 tuần) tạo LỚP + danh sách học sinh có MÃ (vd K7QX-07).
    • Đề online giao cho lớp: học sinh vào bằng mã → mỗi bài gom đúng về từng em → báo cáo từng em qua nhiều bài + báo cáo cả lớp.
@@ -1843,7 +1968,8 @@ function aiMtNhac_(d) {
     "Bạn là chuyên gia số hoá văn bản giáo dục Việt Nam. Ảnh là TRANG " + (Number(d.trang) || 1) + "/" + (Number(d.tong) || 1) + " của file MA TRẬN và/hoặc BẢN ĐẶC TẢ đề kiểm tra môn Toán.",
     "Nhiệm vụ: chép lại CHÍNH XÁC, ĐẦY ĐỦ mọi BẢNG trên trang thành HTML: <table><tr><td>…</td></tr></table>. Giữ đúng cấu trúc ô gộp bằng rowspan / colspan (ô gộp chỉ ghi 1 lần), đúng thứ tự hàng, cột; không thêm, bớt, đổi chữ hay số; ô trống để <td></td>.",
     "Trong ô: xuống dòng dùng <br>; mỗi gạch đầu dòng (–, -, +, •) bắt đầu một dòng mới và giữ nguyên dấu gạch; chữ \"Nhận biết:\", \"Thông hiểu:\", \"Vận dụng:\", \"Vận dụng cao:\" giữ nguyên, mỗi chữ một dòng riêng. Công thức toán viết LaTeX trong $…$. Không dùng thẻ nào khác ngoài table, tr, td, th, br.",
-    "Ô ghi số câu: chép đúng như trong ảnh (ví dụ 2 · Câu 1,2 · C3 · 1a,b · TN1). Không tự tính tổng.",
+    "Ô ghi số câu: chép đúng như trong ảnh (ví dụ 2 · Câu 1,2 · C3 · 1a,b · TN1 · C2d, Câu 5). Ô có nhiều dòng thì giữ <br> giữa các dòng. Không tự tính tổng, không đổi \"1,2\" thành số thập phân.",
+    "Chép ĐỦ mọi hàng tiêu đề (vd hàng \"Mức độ nhận thức\", hàng \"DT1 | DT2 | DT3\" hoặc \"Phần I | Phần II\", hàng \"Biết | Hiểu | VD\") và các hàng \"Tổng\", \"Tỉ lệ\" ở cuối bảng.",
     "Nếu bảng ở ĐẦU trang là phần tiếp của bảng ở trang trước (không có hàng tiêu đề) thì vẫn chép, đặt \"tiep\": true.",
     "\"van_ban\" = các dòng chữ NGOÀI bảng trên trang (tiêu đề như MA TRẬN ĐỀ KIỂM TRA…, BẢN ĐẶC TẢ…, MÔN, KHỐI/LỚP, THỜI GIAN LÀM BÀI, NĂM HỌC), mỗi dòng cách nhau \\n; bỏ logo, số trang.",
     "Trả về DUY NHẤT JSON: {\"van_ban\": \"…\", \"lop\": \"số lớp nếu thấy\", \"bang\": [{\"html\": \"<table>…</table>\", \"tiep\": false}]}. Trang không có bảng thì \"bang\": []."

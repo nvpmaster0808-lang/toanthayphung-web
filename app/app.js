@@ -532,7 +532,7 @@ const QUICKS = {
 };
 const XLOPS = ['12', '11', '10', '9', '8', '7', '6', '5', '4', '3', '2', '1'];
 const QUICK = () => QUICKS[XS.L];
-function saveXS() { if (!XS || XS.restoring) return; const qi = $('#quick [data-qi][aria-pressed="true"]'); store.set('xs', { L: XS.L, scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, ycd: XS.ycd || {}, ycdSrc: XS.ycdSrc || '', qi: qi ? +qi.dataset.qi : -1 }); }
+function saveXS() { if (!XS || XS.restoring) return; const qi = $('#quick [data-qi][aria-pressed="true"]'); store.set('xs', { L: XS.L, scope: [...XS.scope], off: [...XS.off], gran: XS.gran, pre: XS.pre, parts: XS.parts, M: XS.M, ycd: XS.ycd || {}, ycdSrc: XS.ycdSrc || '', mtOrd: XS.mtOrd || {}, mtGhep: XS.mtGhep || {}, qi: qi ? +qi.dataset.qi : -1 }); }
 async function initXuat() {
   if (XS) return;
   const sv = store.get('xs', null);
@@ -605,7 +605,7 @@ async function loadBank(L) {
   return BANKS[L];
 }
 async function setLop(L) {
-  XS.L = L; XS.gen = null; XS.ycd = {}; XS.ycdSrc = ''; $('#preview').hidden = true; $('#gennote').textContent = '';
+  XS.L = L; XS.gen = null; XS.ycd = {}; XS.ycdSrc = ''; XS.mtOrd = {}; XS.mtGhep = {}; $('#preview').hidden = true; $('#gennote').textContent = '';
   $$('#xlop .chip').forEach(b => { if (!b.disabled) b.setAttribute('aria-pressed', b.dataset.xl === L); });
   $('#xlopnote').textContent = `Đang tải kho câu hỏi Toán ${L}…`;
   try { BANK = await loadBank(L); } catch (e) { $('#xlopnote').textContent = 'Không tải được kho câu hỏi.'; return; }
@@ -624,7 +624,7 @@ async function setLop(L) {
     XS.scope = new Set((sv.scope || []).filter(k => ok.has(k)));
     $$('#quick [data-qi]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.qi === sv.qi));
     syncTree(); autoMatrix();
-    const R = rowsOf(); if (sv.M && R.length && R.every(k => sv.M[k]) && Object.keys(sv.M).length === R.length) { XS.M = sv.M; XS.ycd = sv.ycd || {}; XS.ycdSrc = sv.ycdSrc || ''; drawParts(); drawMatrix(); }
+    const R = rowsOf(); if (sv.M && R.length && R.every(k => sv.M[k]) && Object.keys(sv.M).length === R.length) { XS.M = sv.M; XS.ycd = sv.ycd || {}; XS.ycdSrc = sv.ycdSrc || ''; XS.mtOrd = sv.mtOrd || {}; XS.mtGhep = sv.mtGhep || {}; drawParts(); drawMatrix(); }
   } else { XS.scope.clear(); $$('#quick [data-qi]').forEach(b => b.setAttribute('aria-pressed', false)); syncTree(); autoMatrix(); }      // bản 184: không tự chọn sẵn chương / bài – thầy cô tự chọn
 }
 function countTree() { XS.cnt = {}; BANK.forEach(q => { const k = q.c + '/' + q.eb; XS.cnt[k] = (XS.cnt[k] || 0) + 1; XS.cnt['c' + q.c] = (XS.cnt['c' + q.c] || 0) + 1; XS.cnt[q.ed] = (XS.cnt[q.ed] || 0) + 1; }); }
@@ -665,6 +665,10 @@ function syncTree() {
 function pool(k, loai, md) {
   const [c, b, d] = k.split('/'); const C = +c, B = +b, L = loai === 'TL' ? 'TLN' : loai;
   return BANK.filter(q => q.c === C && q.eb === B && q.loai === L && q.md === md && (d ? q.ed === d : !XS.off.has(q.ed)) && (L === 'TLN' || (Array.isArray(q.op) && q.op.length >= 4)));   // bản 340: bỏ câu TN/ĐS thiếu phương án
+}
+function poolB(B, k, loai, md) {   // bản 344: đếm câu theo bài trên kho bất kỳ (bảng kiểm ma trận tải lên – không theo dạng đang tắt)
+  const [c, b] = String(k).split('/'); const C = +c, Bb = +b, L = loai === 'TL' ? 'TLN' : loai;
+  return (B || []).filter(q => q.c === C && q.eb === Bb && q.loai === L && q.md === md && (L === 'TLN' || (Array.isArray(q.op) && q.op.length >= 4)));
 }
 function availOf(k, loai, md) { XS.av = XS.av || {}; const key = k + loai + md; if (!(key in XS.av)) XS.av[key] = pool(k, loai, md).length; return XS.av[key]; }
 function autoMatrix() {
@@ -744,6 +748,7 @@ function generate(mode) {
   })));
   const ri = Object.fromEntries(R.map((k, i) => [k, i]));
   base.sort((a, b) => LOAI.indexOf(a.l) - LOAI.indexOf(b.l) || MDR[a.m] - MDR[b.m] || ri[a.k] - ri[b.k]);
+  if (typeof mtupOrd === 'function') mtupOrd(base);   // bản 344: ma trận tải lên → đánh số câu đúng như ma trận (Phần II câu 1, 2, 3, 4…)
   XS.gen = { base, used, miss, mode: mode === 'khac' ? 'khac' : 'cung', alt: [], uAll: new Set(used) }; buildVariants(); histPend('xuat', base.map(x => x.q));
   return miss;
 }
@@ -3947,6 +3952,6 @@ dxTai(); if (laAdmin()) { if (new URLSearchParams(location.search).get('dx') && 
 show(location.hash.slice(1) || VIEWS[0]);
 // bản 340: cổng cho ma-tran-up.js (tải lên ma trận + bản đặc tả) – getter để luôn lấy XS / KHO mới nhất
 window.__mtx = { get XS() { return XS; }, get KHO() { return KHO; }, kd, esc, toast, saveField, setLop, rowsOf, availOf, drawParts, drawMatrix, saveXS, syncTree, genRun, get LT_READY() { return LT_READY; }, XLOPS, bkey, dgTen,
-  tlTk, upPost, upB64, upPdfTrang, upAnhFile, UP_ANH, upDuoi };   // bản 341: đọc ma trận từ PDF / ảnh (AI) và .doc / .xls (Drive đổi định dạng)
+  tlTk, upPost, upB64, upPdfTrang, upAnhFile, UP_ANH, upDuoi, loadBank, poolB, GV: () => GV, laAdmin };   // bản 344: + kho từng lớp cho bảng kiểm ma trận   // bản 341: đọc ma trận từ PDF / ảnh (AI) và .doc / .xls (Drive đổi định dạng)
 window.__app = { API_ONL, tlTk, GVx: () => GV, gaRows, show, VIEWS, laAdmin, toast, pdfFromHTML, htmlOfKind, XS: () => XS, buildDoc, generate, renderPreview, search, KS, LS: () => LS, GS: () => GS, blocksToFile, ltBlocks, btBlocks, gaBlocks, blocksHTML, saveFile, withBusy, needDocx, slug, gaPlain, GV: () => GV };
 }

@@ -102,7 +102,8 @@
       { v: 'tl', ten: 'Tài liệu đã tạo', mo: 'Mở lại, tải lại, xoá' },
       { v: 'dt', ten: 'Dạng toán', mo: 'Thêm, sửa dạng và từ khoá' },
       { v: 'gop', ten: 'Góp tài liệu', mo: 'Gửi tài liệu cho thầy Phùng duyệt' },
-      { v: 'kho', ten: 'Kho đề web', mo: 'Toàn bộ đề, tài liệu trên web', admin: true }] },
+      { v: 'kho', ten: 'Kho đề web', mo: 'Toàn bộ đề, tài liệu trên web', admin: true },
+      { v: 'congviec', ten: '📮 Công việc cần xử lý', mo: 'Ma trận GV cần bổ sung · 🚨 khẩn cấp', admin: true }] },   // bản 344
     { k: 'tk', ten: 'Tài khoản', mo: 'Thông tin & banner', sub: [
       { v: 'gv', ten: 'Thông tin giáo viên', mo: 'Banner, ảnh, logo, lịch sử câu đã xuất' }] }
   ];

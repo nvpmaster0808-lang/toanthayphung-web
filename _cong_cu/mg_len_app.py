@@ -219,6 +219,15 @@ def main(root, thu_muc_goi, thu_muc_hinh=None):
                 it["op"] = [sach(x) for x in c["op"]]
             if c.get("img"):
                 it["img"] = c["img"]
+            # bản 344: câu soạn bổ sung theo ma trận + đặc tả của giáo viên (skill bo-sung-ma-tran-dac-ta)
+            #   yc   = đúng các dòng "yêu cầu cần đạt" câu này đáp ứng → app ưu tiên bốc câu này cho dòng ma trận đó
+            #   ghep = câu đúng – sai ghép nhiều bài: các bài phụ "chương/bài" (vd ["1/2"]) ngoài bài chính c/b
+            if isinstance(c.get("yc"), list) and c["yc"]:
+                it["yc"] = [sach(x)[:400] for x in c["yc"]][:8]
+            if isinstance(c.get("ghep"), list) and c["ghep"]:
+                it["ghep"] = [re.sub(r"[^0-9/]", "", str(x)) for x in c["ghep"]][:4]
+            if c.get("mt"):
+                it["mt"] = AN(c["mt"])
             bank.append(it)
             co.add(c["ma"])
             them["goc" if c["ban"] == 0 else "nhan"] += 1
