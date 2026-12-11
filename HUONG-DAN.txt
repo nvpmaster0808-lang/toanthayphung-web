@@ -1,3 +1,9 @@
+BẢN 338 (11/12/2026): CHUYÊN ĐỀ TỐC ĐỘ NƯỚC DÂNG (TOÁN 12 – CHƯƠNG I, BÀI 5) LÊN KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung: 36 câu gốc L12-006101…006136 (16 bài từ ảnh thầy gửi + 20 bài tự soạn) + 150 bản nhân (5 bản/câu VD–VDC), hình svg:tdnd…;
+     8 tiểu dạng mới 12.5.4.7 – 12.5.4.14 (nón ngược – đường sinh/bán kính/diện tích; hộp – trụ; chóp ngược; nón cụt; bồn cầu; máng – lăng trụ nằm ngang;
+     bể bơi đáy nghiêng; khối ghép). Gói hình: Drive "Hình kho chung"/hinh_toc_do_nuoc_dang.json.gz.
+  2) App Giáo viên: thêm 186 câu vào bank12_4, 252 hình SVG vào hinh12_6, 8 dạng vào dang.json; mã hoá lại app/d/*.bin; dem.json; app.js?v=338.
+  3) Game Vạn Giới Toán Tiên: khối B338 cuối assets/vgtt/12.js – 36 mẫu (mỗi mẫu bốc 1 trong 6 bản), Chương I lớp 12; VER 81, tro-choi.js?v=338.
 BẢN 334 (11/12/2026): MÁY GIẢI TÀI LIỆU GIÁO VIÊN GỬI BẰNG TÍN DỤNG API – MayGiaiTaiLieu.gs (dự án gắn Sheet Dùng thử App Giáo viên, 30 phút/lần: Opus 5.5 giải → Opus 5.5 kiểm độc lập → Fable 5.2 phân xử; nạp kho chung + dạng mới), workflow may-giai-len-app.yml (2 giờ/lần đưa câu lên App Giáo viên + game, vẽ TikZ); Bộ cập nhật có thêm lệnh chỉ-đọc mg_doc.
 BẢN 333 (11/12/2026): RÀ SOÁT TOÀN BỘ DẠNG TOÁN – SỬA DẠNG / CÂU XẾP NHẦM (KHO CHUNG + APP GIÁO VIÊN)
   1) Sheet KHO CHUNG: 283 câu có Mã dạng bị Google Sheets tự đổi thành ngày tháng (vd 11.4.5 → 11/04/2005) – ghi lại đúng mã (dạng chữ);
