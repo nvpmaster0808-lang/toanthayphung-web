@@ -1,3 +1,8 @@
+BẢN 330 (11/12/2026): ĐỔI TÊN ĐỀ THI THỬ SỐ 18, 19 (TOÁN 12) CHO GỌN
+  1) Sheet: "ĐỀ THI THỬ SỐ 18", "ĐỀ THI THỬ SỐ 19" (tab Tai lieu) + "… – LÀM ONLINE" (tab Luyện đề) – bỏ phần "PHÁT TRIỂN ĐỀ KSCL…".
+  2) Worker SEO: DOI_LINK thêm 4 link cũ -> link mới (301), link cũ đã chia sẻ vẫn mở đúng bài.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai lên Cloudflare – thầy không cần kéo thả.
+
 BẢN 329 (11/12/2026): GIẢI 3 ĐỀ ĐẤU TRƯỜNG THI THỬ HK1 ĐỀ SỐ 04 (TOÁN 10, 11, 12) – NHÂN BẢN 2 ĐỀ/LỚP – LÊN LÀ LÊN HẾT (KHO + APP GIÁO VIÊN + GAME)
   1) App Giáo viên: thêm 198 câu (66 câu gốc + 2 bản nhân/câu): lớp 10 +69 (bank10), lớp 11 +72 (bank11_3), lớp 12 +57 (bank12_4);
      hình đề PNG vào hinh10, hinh11_3, hinh12_6; không thêm dạng mới; dem.json cập nhật; app.js?v=329.
