@@ -1,5 +1,5 @@
 /* =====================================================================
-   ĐỀ VIP (ĐỀ CÁ NHÂN HOÁ) – toanthayphung.vn – bản 234 (06/12/2026): danh sách đề trả thêm "goc" (mã đề gốc của bộ nhiều phần) · bản 86 (26/11/2026) · bản 174 (03/12/2026): chỉ học sinh trong tab "HS VIP" · nút làm lại câu sai ngay · bản 147 (30/11/2026): chuyển lệnh vip_bt_ / gv_vip_bt_ sang tệp BTVN.gs · bản 191 (04/12/2026): em có trong "HS VIP" là học sinh VIP kể cả khi chưa đăng nhập lại (Gmail lấy ở HS VIP / tab cũ)
+   ĐỀ VIP (ĐỀ CÁ NHÂN HOÁ) – toanthayphung.vn – bản 328 (11/12/2026): tự kiểm tra dung lượng Google mỗi thứ Hai (cuối tệp) · bản 234 (06/12/2026): danh sách đề trả thêm "goc" (mã đề gốc của bộ nhiều phần) · bản 86 (26/11/2026) · bản 174 (03/12/2026): chỉ học sinh trong tab "HS VIP" · nút làm lại câu sai ngay · bản 147 (30/11/2026): chuyển lệnh vip_bt_ / gv_vip_bt_ sang tệp BTVN.gs · bản 191 (04/12/2026): em có trong "HS VIP" là học sinh VIP kể cả khi chưa đăng nhập lại (Gmail lấy ở HS VIP / tab cũ)
    · bản 210 (04/12/2026): TRỘN ĐỀ TỪ CÂU GỐC + 10 CÂU NHÂN BẢN (mỗi em mỗi câu 1 phiên bản ngẫu nhiên, chấm đúng phiên bản em nhận)
      · sửa lỗi Sheet tự đổi mã số thành NGÀY (09-0414 → "-542505", 11-0000 → "11-2000") làm mất bài, mất đề khắc phục, mất báo cáo
    ---------------------------------------------------------------------
@@ -395,7 +395,7 @@ function vipGet_(p) {
   try {
     var a = String(p.vip || "");
     if (a === "ping") return vipOut_({ ok: true, vip: 1, v: 253, tron: true, bt: typeof btPost_ === "function", tab: !!vipSS_().getSheetByName(VIP_TAB) });
-    if (a === "ds") { var r = vipDs_(); try { vipHenGio_(); } catch (err) { console.error(err); } return vipOut_(r); }
+    if (a === "ds") { var r = vipDs_(); try { vipHenGio_(); } catch (err) { console.error(err); } try { dlTuCai_(); } catch (err) { console.error("dlTuCai_: " + err); } return vipOut_(r); }
     return vipOut_({ ok: false, error: "Yêu cầu không hợp lệ" });
   } catch (err) { console.error(err); return vipOut_({ ok: false, busy: /Lock|timed out|too many/i.test(String(err)), error: "Máy chủ đề VIP đang bận, em thử lại sau ít phút." }); }
 }
@@ -698,4 +698,74 @@ function vipSaiTra_(p) {
   var kq = vipCham_(sub, ans), out = {};
   ids.forEach(function (id) { var r = kq.per[id]; if (r) out[id] = { st: r.st, k: r.k }; });
   return { ok: true, kq: out };
+}
+
+
+/* =====================================================================
+   BẢN 328 (11/12/2026) – KIỂM TRA DUNG LƯỢNG GOOGLE (Drive + Gmail + Photos) HẰNG TUẦN
+   • Tự chạy sáng THỨ HAI khoảng 7h (giờ VN), không tốn hạn mức Claude.
+   • Mỗi tuần ghi 1 dòng vào tab "Dung lượng Google" của Sheet này (Tổng · Drive · Thùng rác · Gmail + Photos).
+   • Dùng ≥ 170 GB (hoặc ≥ 85% hạn mức) → gửi Gmail báo thầy, kèm 15 tệp nặng nhất để dọn.
+   • Tự cài: lần đầu có người mở web đề VIP, máy chủ tự cài lịch tuần (không cần thầy bấm gì).
+     Muốn chạy tay: chọn hàm dlKiemTraNgay → ▶ Chạy.
+   ===================================================================== */
+var DL = { HAM: "dlKiemTraTuan", HAM_DAU: "dlChayLanDau", NGUONG_GB: 170, NGUONG_PT: 0.85, TAB: "Dung lượng Google", MAIL: "nvpmaster0808@gmail.com", GIU: 120 };
+function dlGB_(b) { return Math.round((+b || 0) / 1073741824 * 10) / 10; }
+function dlCo_(b) { b = +b || 0; return b >= 1073741824 ? dlGB_(b) + " GB" : Math.max(1, Math.round(b / 1048576)) + " MB"; }
+function dlTuCai_() {                                     // gọi khi có người mở web (vipGet_ ds) – 6 giờ mới xem lại 1 lần
+  var C = vipC_(); if (C.get("dl_trig")) return; C.put("dl_trig", "1", 21600);
+  var ts = ScriptApp.getProjectTriggers(), co = ts.filter(function (t) { return t.getHandlerFunction() === DL.HAM; });
+  if (co.length > 1) co.slice(1).forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  if (co.length) return "đã có";
+  ScriptApp.newTrigger(DL.HAM).timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone(VIP_TZ).create();
+  if (!ts.some(function (t) { return t.getHandlerFunction() === DL.HAM_DAU; })) ScriptApp.newTrigger(DL.HAM_DAU).timeBased().after(2 * 60 * 1000).create();
+  return "vừa cài";
+}
+function dlCaiTuDong() { vipC_().remove("dl_trig"); console.log("Lịch kiểm tra dung lượng (thứ Hai 7h): " + (dlTuCai_() || "đã có")); }
+function dlChayLanDau() {                                 // chạy 1 lần ngay sau khi cài để ghi dòng đầu tiên
+  try { dlKiemTraTuan(); } finally { ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === DL.HAM_DAU) ScriptApp.deleteTrigger(t); }); }
+}
+function dlKiemTraNgay() { var r = dlKiemTraTuan(); console.log(JSON.stringify(r, null, 1)); }
+function dlDoc_() {
+  var h = { headers: { Authorization: "Bearer " + ScriptApp.getOAuthToken() }, muteHttpExceptions: true };
+  var r = UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/about?fields=storageQuota", h), q = null;
+  if (r.getResponseCode() === 200) q = JSON.parse(r.getContentText()).storageQuota || null;
+  if (!q) q = { usage: DriveApp.getStorageUsed(), usageInDrive: DriveApp.getStorageUsed(), usageInDriveTrash: 0, limit: DriveApp.getStorageLimit(), duPhong: true };
+  var tep = [];
+  try {
+    var u = "https://www.googleapis.com/drive/v3/files?pageSize=15&orderBy=quotaBytesUsed%20desc&q=" + encodeURIComponent("'me' in owners and trashed=false") +
+      "&fields=" + encodeURIComponent("files(name,quotaBytesUsed,webViewLink)");
+    var f = UrlFetchApp.fetch(u, h); if (f.getResponseCode() === 200) tep = JSON.parse(f.getContentText()).files || [];
+  } catch (err) { console.error("dlDoc_ tệp nặng: " + err); }
+  return { tong: +q.usage || 0, han: +q.limit || 0, drive: +q.usageInDrive || 0, rac: +q.usageInDriveTrash || 0, tep: tep, duPhong: !!q.duPhong };
+}
+function dlKiemTraTuan() {
+  var d = dlDoc_(), pt = d.han ? d.tong / d.han : 0, gmailPhotos = Math.max(0, d.tong - d.drive);
+  var canh = dlGB_(d.tong) >= DL.NGUONG_GB || pt >= DL.NGUONG_PT, gap = pt >= 0.95 || dlGB_(d.tong) >= 190;
+  var tt = gap ? "🔴 SẮP ĐẦY" : canh ? "🟠 Cần dọn" : "🟢 Ổn";
+  var kq = { ok: true, tong: dlGB_(d.tong), han: dlGB_(d.han), drive: dlGB_(d.drive), rac: dlGB_(d.rac), gmailPhotos: dlGB_(gmailPhotos), pt: Math.round(pt * 1000) / 10, tt: tt, mail: false };
+  try {                                                   // ghi nhật ký tuần vào Sheet (Claude đọc được, không cần chụp màn hình)
+    var ss = vipSS_(), sh = ss.getSheetByName(DL.TAB);
+    if (!sh) { sh = ss.insertSheet(DL.TAB); sh.appendRow(["Thời gian", "Tổng đã dùng (GB)", "Hạn mức (GB)", "% đã dùng", "Drive (GB)", "Thùng rác Drive (GB)", "Gmail + Photos (GB)", "Trạng thái", "Đã gửi Gmail", "3 tệp nặng nhất"]); sh.setFrozenRows(1); }
+    var top3 = d.tep.slice(0, 3).map(function (f) { return f.name + " (" + dlCo_(f.quotaBytesUsed) + ")"; }).join(" · ");
+    sh.appendRow([vipNow_(), kq.tong, kq.han, kq.pt + "%", kq.drive, kq.rac, kq.gmailPhotos, tt + (d.duPhong ? " (đọc dự phòng)" : ""), "", top3]);
+    var n = sh.getLastRow(); if (n > DL.GIU + 1) sh.deleteRows(2, n - DL.GIU - 1);
+    kq.row = sh.getLastRow();
+  } catch (err) { console.error("dlKiemTraTuan ghi Sheet: " + err); }
+  if (canh) {
+    try {
+      var ds = d.tep.map(function (f, i) { return "<tr><td>" + (i + 1) + "</td><td>" + (f.webViewLink ? '<a href="' + f.webViewLink + '">' + vipEsc_(f.name) + "</a>" : vipEsc_(f.name)) + '</td><td style="text-align:right">' + dlCo_(f.quotaBytesUsed) + "</td></tr>"; }).join("");
+      var html = '<div style="font-family:Arial,sans-serif;font-size:14px;color:#1b2333;line-height:1.6">' +
+        "<p>Thầy ơi, dung lượng Google của thầy đang ở mức <b style=\"color:#c00000\">" + kq.tong + " GB / " + kq.han + " GB (" + kq.pt + "%)</b> – " + tt + ".</p>" +
+        "<ul><li>Drive: <b>" + kq.drive + " GB</b> (trong đó Thùng rác: <b>" + kq.rac + " GB</b>)</li><li>Gmail + Google Photos: <b>" + kq.gmailPhotos + " GB</b></li></ul>" +
+        "<p>Nếu bị đầy: Gmail ngừng gửi/nhận thư, Drive không lưu được tệp mới → sao lưu web, nạp hình kho, thư báo cáo đề VIP đều dừng.</p>" +
+        "<p><b>Gợi ý dọn nhanh:</b> " + (kq.rac >= 1 ? "dọn sạch Thùng rác Drive (lấy lại ngay " + kq.rac + " GB) · " : "") + "xoá tệp zip trùng / bản sao lưu cũ · xem chi tiết tại <a href=\"https://one.google.com/storage\">one.google.com/storage</a>.</p>" +
+        (ds ? "<p><b>15 tệp nặng nhất trên Drive:</b></p><table border=\"1\" cellpadding=\"4\" style=\"border-collapse:collapse;font-size:13px\"><tr style=\"background:#dbe9ff\"><th>#</th><th>Tệp</th><th>Dung lượng</th></tr>" + ds + "</table>" : "") +
+        '<p style="font-size:12px;color:#888">Thư tự động từ máy chủ Đề VIP (kiểm tra mỗi sáng thứ Hai; báo khi dùng ≥ ' + DL.NGUONG_GB + " GB hoặc ≥ " + Math.round(DL.NGUONG_PT * 100) + "% hạn mức). Nhật ký: tab \"" + DL.TAB + "\".</p></div>";
+      MailApp.sendEmail({ to: DL.MAIL, subject: (gap ? "🔴 GẤP – " : "🟠 ") + "Dung lượng Google " + kq.tong + "/" + kq.han + " GB – thầy dọn bớt giúp nhé", htmlBody: html, name: "Máy chủ toanthayphung.vn" });
+      kq.mail = true;
+      if (kq.row) vipSS_().getSheetByName(DL.TAB).getRange(kq.row, 9).setValue("Đã gửi " + vipNow_().slice(0, 16));
+    } catch (err) { console.error("dlKiemTraTuan gửi thư: " + err); kq.loiMail = String(err); }
+  }
+  return kq;
 }
