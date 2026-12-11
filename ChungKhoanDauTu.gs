@@ -271,6 +271,17 @@ function CK_danhSachSan_() {
   var c = CK_ssi_('hose').concat(CK_ssi_('hnx')); if (c.length >= 300) return { ds: c, nguon: 'ssi' };
   var d = CK_tatCaMa_(); return { ds: d.concat(a, b, c), nguon: 'gop' };
 }
+function CK_thuNganh() {                                     /* kiểm các nguồn phân ngành */
+  var U = [['vnd_icb2', 'https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel:2&size=500'],
+    ['vnd_icb2b', 'https://finfo-api.vndirect.com.vn/v4/industry_classification?q=industryLevel:2&size=500'],
+    ['vnd_stocks', 'https://api-finfo.vndirect.com.vn/v4/stocks?q=type:STOCK~status:LISTED&fields=code,floor,industryName&size=3000'],
+    ['tcbs', 'https://apipubaws.tcbs.com.vn/tcanalysis/v1/ticker/FPT/overview'],
+    ['ssi_org', 'https://fiin-core.ssi.com.vn/Master/GetListOrganization?language=vi'],
+    ['ssi_icb', 'https://fiin-core.ssi.com.vn/Master/GetAllIcbIndustry?language=vi'],
+    ['vps_ind', 'https://bgapidatafeed.vps.com.vn/getlistckindustry']], o = {};
+  U.forEach(function (u) { try { var r = UrlFetchApp.fetch(u[1], { muteHttpExceptions: true, headers: { 'User-Agent': CK_UA, Accept: 'application/json' } }); o[u[0]] = r.getResponseCode() + ' ' + r.getContentText().slice(0, 300); } catch (e) { o[u[0]] = 'LỖI ' + e; } });
+  Logger.log(JSON.stringify(o)); return o;
+}
 function CK_thuDanhSach() {
   var r = { vietcap_HOSE: CK_nhom_('HOSE').length, vietcap_HNX: CK_nhom_('HNX').length, vietcap_VN100: CK_nhom_('VN100').length, vps: CK_vps_().length, ssi_hose: CK_ssi_('hose').length, ssi_hnx: CK_ssi_('hnx').length, vietcap_all: CK_tatCaMa_().length };
   try { var x = UrlFetchApp.fetch('https://bgapidatafeed.vps.com.vn/getlistallstock', { muteHttpExceptions: true, headers: { 'User-Agent': CK_UA } }), d = JSON.parse(x.getContentText()), dem = {};
