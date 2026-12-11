@@ -547,10 +547,11 @@
     rowCell.forEach(x => { const c = co[x.key], ok = c >= need[x.key]; rowsKq[x.ri].cells.push({ l: x.l, m: x.m, n: x.n, need: need[x.key], co: c, ok }); if (!ok) rowsKq[x.ri].ok = false; });
     Object.keys(need).forEach(key => { if (co[key] >= need[key]) return; const [k, l, m] = key.split('|'); const rs = U.rows.filter(r => r.k === k);
       thieu.push({ loai: 'cau', k, bai: bName(k), l, m, can: need[key], co: co[key], thieu: need[key] - co[key], so: rs.flatMap(r => (r.ord[l + '|' + m] || []).map(String)), yc: [...new Set(rs.flatMap(r => ycLines(r.yc, m)))] }); });
-    // câu đúng – sai ghép nhiều bài
+    // câu đúng – sai ghép nhiều bài (bản 347: lưu kết quả theo số câu – draw() dựng lại dsSplit nên x.co cũ bị mất)
+    const gCo = U.ghepCo = {};
     (U.dsSplit || []).forEach(x => {
       if (!x.k) return; const has = keysOf(x.k).some(kk => poolK(kk, 'DS', x.m).some(q => Array.isArray(q.ghep) && (x.bk || []).every(b => q.ghep.includes(b))));
-      x.co = has; const ri = U.rows.findIndex(r => r.k === x.k && r.dsInfo && r.dsInfo.includes(x)); if (ri >= 0 && !has) rowsKq[ri].warn = true;
+      x.co = has; gCo[x.cau] = has; const ri = U.rows.findIndex(r => r.k === x.k && r.dsInfo && r.dsInfo.includes(x)); if (ri >= 0 && !has) rowsKq[ri].warn = true;
       if (!has) thieu.push({ loai: 'ghep', cau: x.cau, m: x.m, k: x.k, bai: bName(x.k), parts: x.parts.map(p => ({ k: p.k, bai: p.k ? bName(p.k) : ndSach(p.nd), ys: p.ys.map(y => y.y + ' (' + LVN[y.l] + ')').join(', ') })),
         yc: [...new Set(x.parts.flatMap(p => { const r = U.rows.find(rr => rr.k === p.k); return r ? [...new Set(p.ys.map(y => y.l))].flatMap(m => ycLines(r.yc, m)) : []; }))] });
     });
@@ -593,7 +594,7 @@
       const kc = kq && kq.cells.find(x => x.l === l && x.m === m);
       o.push(`<div class="mtl"><span><b>${TL[l]}</b> · ${LVN[m]} <b>${n}</b>${lab ? ` <span class="hint">(câu ${esc(lab)})</span>` : ''}</span>${kc ? `<span class="${kc.ok ? 'okm' : 'warn'}">kho ${kc.co} ${kc.ok ? '✅' : '❌ thiếu ' + (kc.need - kc.co)}</span>` : U.kq ? '' : '<span class="hint">…</span>'}</div>`);
     }));
-    (r.dsInfo || []).filter(x => x.parts.length > 1).forEach(x => o.push(`<div class="mtl"><span class="hint">* câu ${x.cau}: ý ${x.parts.filter(p => p.ri !== x.ri).map(p => p.ys.map(y => y.y).join(',') + ' thuộc ' + esc(ndSach(p.nd || ''))).join('; ')}</span>${U.kq ? `<span class="${x.co ? 'okm' : 'warn'}">${x.co ? 'có câu ghép ✅' : 'chưa có câu ghép ⚠️'}</span>` : ''}</div>`));
+    (r.dsInfo || []).filter(x => x.parts.length > 1).forEach(x => o.push(`<div class="mtl"><span class="hint">* câu ${x.cau}: ý ${x.parts.filter(p => p.ri !== x.ri).map(p => p.ys.map(y => y.y).join(',') + ' thuộc ' + esc(ndSach(p.nd || ''))).join('; ')}</span>${U.kq ? `<span class="${(x.co || (U.ghepCo || {})[x.cau]) ? 'okm' : 'warn'}">${(x.co || (U.ghepCo || {})[x.cau]) ? 'có câu ghép ✅' : 'chưa có câu ghép ⚠️'}</span>` : ''}</div>`));
     return o.join('') || '<span class="hint">chỉ có đặc tả</span>';
   }
   function draw() {

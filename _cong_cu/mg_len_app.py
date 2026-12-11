@@ -213,8 +213,9 @@ def main(root, thu_muc_goi, thu_muc_hinh=None):
             da = c["da"]
             if c["loai"] == "DS":
                 da = str(da).upper().replace("D", "Đ")
-            it = {"id": str(mx), "c": str(c["c"]), "b": str(c["b"]), "loai": c["loai"], "md": c["md"], "nd": sach(c["nd"]), "da": da, "lg": sach(c["lg"]),
-                  "dang": sach(c.get("dang")), "src": sach(c.get("src")), "kd": c.get("kd", ""), "ma": c["ma"], "goc": c["goc"], "ban": str(c["ban"]), "kt": sach(c.get("kt")), "gy": sach(c.get("gy"))}
+            it = {"id": str(mx), "c": int(c["c"] or 0), "b": int(c["b"] or 0),   # bản 347: số, không phải chữ (app so sánh ===)
+                  "loai": c["loai"], "md": c["md"], "nd": sach(c["nd"]), "da": da, "lg": sach(c["lg"]),
+                  "dang": sach(c.get("dang")), "src": sach(c.get("src")), "kd": c.get("kd", ""), "ma": c["ma"], "goc": c["goc"], "ban": int(c["ban"] or 0), "kt": sach(c.get("kt")), "gy": sach(c.get("gy"))}
             if c["loai"] in ("TN", "DS"):
                 it["op"] = [sach(x) for x in c["op"]]
             if c.get("img"):

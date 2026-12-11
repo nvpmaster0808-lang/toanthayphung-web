@@ -1,3 +1,5 @@
+BẢN 347 (11/12/2026): Bổ sung ma trận MTB233Q (Toán 12 – CK1): +2 câu đúng – sai ghép Bài 1 (ý a, b NB) + Bài 2 (ý c, d TH), mức TH (L12-006158, L12-006159) vào App Giáo viên + game. Sửa: câu nạp qua máy giải (mg_len_app) ghi chương/bài dạng chữ nên app không đếm/bốc được khi xuất đề theo ma trận → app đổi về số khi tải kho, công cụ ghi số từ nay; bảng kiểm ma trận giữ kết quả 'có câu ghép ✅' sau khi vẽ lại.
+MÁY GIẢI API MG 11/12/2026 15:04: +2 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +2 mẫu game; 0 hình TikZ.
 BẢN 346 (11/12/2026): 6 CHUYÊN ĐỀ DẠNG TOÁN KHÓ LÊN APP GIÁO VIÊN + GAME (đã có trên web + kho chung)
   CĐ1 Tập hợp chứa tham số (140 câu, L10-003076…215), CĐ2 BPT – hệ BPT bậc nhất hai ẩn (140, L10-003216…355),
   CĐ3 Hệ thức lượng (140, L10-003356…495), CĐ4 Vectơ (139, L10-003496…634), CĐ5 Tính công của lực (85, L10-003638…722),
