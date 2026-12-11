@@ -1,3 +1,10 @@
+BẢN 339 (11/12/2026): GIẢI "MỖI NGÀY CHINH PHỤC 5 BÀI TOÁN HAY VÀ KHÓ – NGÀY 11" (BÀI 51–55), NHÂN 2 → KHO + APP GIÁO VIÊN + GAME
+  1) Kho chung: 3 câu gốc mới L10-003635 (Bài 52, máy tính hỏng – 10.24.3.32), L10-003636 (Bài 54, số tự mô tả – 10.23.4.1),
+     L10-003637 (Bài 55, bảng đèn 2×n – 10.27.1.39) + 2 bản nhân/câu; thêm 2 bản nhân L10-001621-B1, -B2 cho Bài 51 (đã có gốc).
+     Bài 53 trùng L11-003890 (đã có gốc + 2 bản, đã có trong game) – không nạp lại. 3 dạng mới ở tab Dạng toán kho + Sheet dạng toán (LỚP 10, Dạng 35–37).
+  2) App Giáo viên: +11 câu vào bank10 (5 hình PNG vào hinh10), 3 dạng vào dang.json; mã hoá lại app/d/*.bin; dem.json; app.js?v=339.
+  3) Game Vạn Giới Toán Tiên: khối cuối assets/vgtt/10.js – 4 mẫu lớp 10 (Chương VIII: 2 mẫu; Chương IX: 2 mẫu; VD → cảnh giới 7, VDC → 10),
+     hình ở assets/vgtt/img/mg/; VER 82, tro-choi.js?v=339.
 BẢN 338 (11/12/2026): CHUYÊN ĐỀ TỐC ĐỘ NƯỚC DÂNG (TOÁN 12 – CHƯƠNG I, BÀI 5) LÊN KHO + APP GIÁO VIÊN + GAME
   1) Kho chung: 36 câu gốc L12-006101…006136 (16 bài từ ảnh thầy gửi + 20 bài tự soạn) + 150 bản nhân (5 bản/câu VD–VDC), hình svg:tdnd…;
      8 tiểu dạng mới 12.5.4.7 – 12.5.4.14 (nón ngược – đường sinh/bán kính/diện tích; hộp – trụ; chóp ngược; nón cụt; bồn cầu; máng – lăng trụ nằm ngang;
