@@ -272,6 +272,20 @@ function CK_ghiNen_(d1, h1) {
   if (moi.length) sh.getRange(sh.getLastRow() + 1, 1, moi.length, 5).setValues(moi);
 }
 
+/* bản 335: 1 ô Google Sheet tối đa 50.000 kí tự → rút gọn dần (lý do ngắn lại, bỏ lý do của mã không có tín hiệu) cho vừa 1 ô */
+function CK_vuaO_(o) {
+  var s = JSON.stringify(o), GH = 49000; if (s.length <= GH || !o.ds) return s;
+  var buoc = [
+    function (x) { x.ly = (x.ly || []).slice(0, 2).map(function (t) { return String(t).slice(0, 90); }); },
+    function (x) { if (x.th !== 'MUA' && x.th !== 'THEO DÕI' && x.th !== 'BÁN') x.ly = []; },
+    function (x) { x.ly = x.th === 'MUA' ? (x.ly || []).slice(0, 1) : []; },
+    function (x) { if (x.ls) x.ls = { so: x.ls.so, tiLe: x.ls.tiLe == null ? null : +(+x.ls.tiLe).toFixed(2), kyVong: x.ls.kyVong == null ? null : +(+x.ls.kyVong).toFixed(2) }; }
+  ];
+  for (var i = 0; i < buoc.length && s.length > GH; i++) { o.ds.forEach(buoc[i]); s = JSON.stringify(o); }
+  while (s.length > GH && o.ds.length) { o.ds.pop(); o.bot = (o.bot || 0) + 1; s = JSON.stringify(o); }   // cuối cùng: bỏ mã điểm thấp nhất (ds đã xếp theo tín hiệu, điểm)
+  return s;
+}
+
 /* ---------------- TỔNG HỢP TÍN HIỆU ---------------- */
 function CK_tongHop_() {
   var N = CK_docNen_(true), vni = N.VNINDEX ? N.VNINDEX.d : [], ds = [], dm = CK_docDM_();
@@ -286,7 +300,7 @@ function CK_tongHop_() {
   if (vni && vni.length > 60) { var c = vni.map(function (x) { return x.c; }), e50 = CK.ema(c, 50), e20 = CK.ema(c, 20), L = c.length - 1;
     vt = { gia: c[L], doi: +((c[L] / c[L - 1] - 1) * 100).toFixed(2), e50: Math.round(e50[L]), tot: c[L] > e50[L], xau: c[L] < e50[L] && e20[L] < e50[L], ng: CK.ngay(vni[L].t) }; }
   var P = PropertiesService.getScriptProperties(), th = { t: Date.now(), vni: vt, ds: ds, nguon: { d: JSON.parse(P.getProperty('CK_NGUON_1D') || 'null'), h: JSON.parse(P.getProperty('CK_NGUON_1H') || 'null') } };
-  var sh = CK_tab_('CK_TongHop'); sh.getRange('A1').setValue(JSON.stringify(th));
+  var sh = CK_tab_('CK_TongHop'); sh.getRange('A1').setValue(CK_vuaO_(th));
   /* bảng dễ đọc cho thầy */
   var tb = CK_tab_('CK_TinHieu'); tb.clear();
   var rows = [['Mã', 'Ngành', 'Giá', '% ngày', 'Tín hiệu', 'Điểm', 'Điểm vào', 'Vùng mua', 'Cắt lỗ', 'Chốt lời 1', 'Chốt lời 2', 'Lịch sử tín hiệu (1 năm)', 'Đang giữ?']];
@@ -362,7 +376,7 @@ function CK_xuLyMoi() {
 function CK_quetTuan() {
   var th = CK_capNhatHet_(), ds = th.ds.filter(function (x) { return x.th === 'MUA' || (x.th === 'THEO DÕI' && x.dm >= 65); }).slice(0, 10);
   var tq = { t: Date.now(), vni: th.vni, ds: ds };
-  CK_tab_('CK_TongHop').getRange('A2').setValue(JSON.stringify(tq));
+  CK_tab_('CK_TongHop').getRange('A2').setValue(CK_vuaO_(tq));
   var vn = th.vni, f = function (x) { return (+x).toLocaleString('vi-VN'); };
   var html = '<div style="font-family:Arial,sans-serif;max-width:720px"><h2 style="color:#0C447C;margin:0">Cổ phiếu tiềm năng tuần này</h2>' +
     '<p style="color:#555">Quét ' + th.ds.length + ' mã (VN100, HNX30 và danh mục của thầy) theo khung ngày, trung hạn. ' + (vn ? 'VN-Index ' + f(Math.round(vn.gia)) + ' – ' + (vn.tot ? 'trên EMA50, thị trường thuận.' : vn.xau ? '<b style="color:#A32D2D">dưới EMA50, thị trường xấu – nên giải ngân ít, ưu tiên giữ tiền.</b>' : 'trung tính.') : '') + '</p>' +
