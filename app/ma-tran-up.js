@@ -407,7 +407,19 @@
   const ycLines = (yc, m) => { const want = { NB: ['Nhận biết'], TH: ['Thông hiểu'], VD: ['Vận dụng', 'Vận dụng cao'], VDC: ['Vận dụng cao', 'Vận dụng'] }[m] || []; let l = yc.filter(x => want.includes(x[0])).flatMap(x => x[1]); if (!l.length) l = yc.filter(x => x[0] === 'Nội dung').flatMap(x => x[1]); return l; };
   const tongC = c => LOAIS.reduce((s, l) => s + MUCS.reduce((a, m) => a + c[l][m], 0), 0);
 
+  // bản 350: cùng một file tải 2 lần (hoặc AI đọc lại cùng bảng) → bỏ bảng trùng (cùng loại, cùng số dòng, ≥ 70% tên bài trùng);
+  //   trước đây bảng bị nhân đôi → ý đúng – sai của mỗi câu nằm ở 2 dòng → báo "câu ghép" giả, tổng số câu gấp đôi.
+  function dedupTabs(tabs) {
+    const out = [];
+    (tabs || []).forEach(t => {
+      const nds = (t.rows || []).map(r => K(r.nd || ''));
+      const dup = out.some(o => { if (o.kind !== t.kind || (o.rows || []).length !== nds.length || !nds.length) return false; const s = new Set(o.rows.map(r => K(r.nd || ''))); return nds.filter(n => s.has(n)).length >= Math.ceil(nds.length * 0.7); });
+      if (!dup) out.push(t);
+    });
+    return out;
+  }
   function build() {
+    U.tabs = dedupTabs(U.tabs); U.files = [...new Set(U.files || [])];
     const tabs = U.tabs, L = U.L || detectLop(U.text, tabs); U.L = L;
     const hasMt = tabs.some(t => t.kind === 'mt' && t.rows.some(r => r.any));
     const isSrc = t => hasMt ? t.kind === 'mt' : t.rows.some(r => r.any);
@@ -849,6 +861,9 @@
   }
   async function readFiles(fl, st) {
     const errs = []; let got = 0;
+    const seen = new Set((U.fileObjs || []).map(f => f.name + '|' + f.size));   // bản 350: bỏ file đã tải (trùng tên + dung lượng)
+    fl = fl.filter(f => { const k = f.name + '|' + f.size; if (seen.has(k)) { errs.push(`${f.name}: file này đã tải rồi – app bỏ qua bản trùng.`); return false; } seen.add(k); return true; });
+    if (!fl.length) return { got, errs };
     const isAI = f => /\.(pdf|png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/i.test(f.name) || /^image\//.test(f.type) || f.type === 'application/pdf';
     const ai = fl.filter(isAI); U.fileObjs = (U.fileObjs || []).concat(fl).slice(-6); fl = fl.filter(f => !isAI(f));
     if (ai.length) {
