@@ -119,14 +119,15 @@ function doPost(e) {
       try { var c = cnGoi_(CN_API + p.id + "/content"); return p.name + " [" + p.id.slice(0, 10) + "…]: " + (c.files || []).map(function (f) { return f.name; }).join(", "); }
       catch (err) { return p.name + " [" + p.id.slice(0, 10) + "…]: LỖI " + String(err.message || err).slice(0, 220); }
     }) });
-    if (o.gan) return cnOut_(cnGan_(o.gan));                                      // bản 305: dự án GẮN SHEET mẫu (Thư tự động của giáo viên)
+    if (o.gan) return cnOut_(cnGan_(o.gan));
+    if (o.mg_doc) return cnOut_(cnMgDoc_());                                     // bản 334: GitHub lấy gói "máy giải API" để dựng App Giáo viên + game                                      // bản 305: dự án GẮN SHEET mẫu (Thư tự động của giáo viên)
     if (!o.ten || !o.ma || String(o.ma).length < 50) return cnOut_({ ok: false, error: "Thiếu mã" });
     return cnOut_(cnCapNhat_(String(o.ten), String(o.ma), String(o.ghi || "")));
   } catch (err) { return cnOut_({ ok: false, error: String(err.message || err) }); }
   finally { L.releaseLock(); }
 }
 function doGet() { return cnOut_({ ok: true, boCapNhat: CN_BAN }); }
-var CN_BAN = "305";
+var CN_BAN = "334";
 /* bản 256d: GitHub gửi BoCapNhatAppsScript.gs → thay tệp mã của chính dự án này (giữ nguyên dòng CN_THEM thầy đã điền),
    tạo phiên bản mới, chuyển bản triển khai Web app sang phiên bản đó (link giữ nguyên). */
 function cnTuCapNhat_(ma, ghi) {
@@ -159,6 +160,18 @@ function cnGan_(g) {
   if (!sid) { sid = cnGoi_(CN_API.replace(/\/$/, ""), "post", { title: String(g.title || "Thư tự động").slice(0, 80), parentId: pid }).scriptId; P.setProperty(key, sid); moi = true; }
   cnGoi_(CN_API + sid + "/content", "put", { files: files.map(function (x) { return { name: x.name, type: x.type, source: x.source }; }) });
   return { ok: true, scriptId: sid, moi: moi };
+}
+/* bản 334: CHỈ ĐỌC các gói MG_GOI_*.json (14 ngày gần nhất) trong thư mục Drive "MAY GIAI API – GOI LEN APP" do máy giải tài liệu GV tạo */
+function cnMgDoc_() {
+  var it = DriveApp.getFoldersByName("MAY GIAI API – GOI LEN APP"), out = [], tong = 0, moc = Date.now() - 14 * 864e5;
+  if (!it.hasNext()) return { ok: true, goi: [] };
+  var fs = it.next().getFiles();
+  while (fs.hasNext()) {
+    var f = fs.next(); if (!/^MG_GOI_[\w-]+\.json$/.test(f.getName()) || f.isTrashed() || f.getDateCreated().getTime() < moc) continue;
+    var nd = f.getBlob().getDataAsString("UTF-8"); tong += nd.length; if (tong > 40e6) break;
+    out.push({ ten: f.getName(), nd: nd });
+  }
+  return { ok: true, goi: out };
 }
 function cnOut_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 

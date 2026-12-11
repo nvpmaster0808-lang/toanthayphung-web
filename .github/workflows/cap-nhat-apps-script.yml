@@ -6,7 +6,7 @@ name: Cap nhat Apps Script
 on:
   push:
     branches: [main]
-    paths: ['AppsScript_*.gs', 'BoCapNhatAppsScript.gs', 'MauThuGV.gs', 'ChungKhoanDauTu.gs', '.github/workflows/cap-nhat-apps-script.yml', '.capnhat']
+    paths: ['AppsScript_*.gs', 'BoCapNhatAppsScript.gs', 'MauThuGV.gs', 'ChungKhoanDauTu.gs', 'MayGiaiTaiLieu.gs', '.github/workflows/cap-nhat-apps-script.yml', '.capnhat']
   workflow_dispatch:
     inputs:
       tep:
@@ -50,6 +50,11 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then C=1;
           elif git rev-parse -q --verify HEAD~1 >/dev/null && git diff --name-only HEAD~1 HEAD | grep -qx 'ChungKhoanDauTu.gs'; then C=1; fi
           echo "ck=$C" >> $GITHUB_OUTPUT
+          # bản 334: máy giải tài liệu GV bằng API gắn Sheet "Dùng thử App Giáo viên"
+          G=0
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then G=1;
+          elif git rev-parse -q --verify HEAD~1 >/dev/null && git diff --name-only HEAD~1 HEAD | grep -qx 'MayGiaiTaiLieu.gs'; then G=1; fi
+          echo "mg=$G" >> $GITHUB_OUTPUT
       - name: Kiem tra bo cap nhat (khi .capnhat co dong THU)
         if: env.URL != '' && hashFiles('.capnhat') != ''
         run: |
@@ -113,4 +118,24 @@ jobs:
           R=$(curl -sSL --max-time 300 -H "Content-Type: text/plain;charset=utf-8" --data-binary @/tmp/ck.json "$(echo $URL | tr -d "[:space:]")")
           rm -f /tmp/ck.json
           echo "ChungKhoanDauTu.gs -> $R"
+          echo "$R" | python3 -c "import sys,json; d=json.load(sys.stdin); sys.exit(0 if d.get('ok') else 1)"
+      - name: Gan May giai tai lieu GV (API) vao Sheet Dung thu App Giao vien (ban 334)
+        if: always() && env.URL != '' && steps.chon.outputs.mg == '1'
+        run: |
+          sleep 5
+          node -e "new Function(require('fs').readFileSync('MayGiaiTaiLieu.gs','utf8'))" || { echo "❌ MayGiaiTaiLieu.gs sai cu phap"; exit 1; }
+          python3 - <<'PY' > /tmp/mg.json
+          import json, os, re
+          src = open('MayGiaiTaiLieu.gs', encoding='utf-8').read()
+          pid = re.search(r"SID_GV: '([\w-]{25,})'", src).group(1)
+          man = {"timeZone": "Asia/Ho_Chi_Minh", "runtimeVersion": "V8", "exceptionLogging": "STACKDRIVER",
+                 "oauthScopes": ["https://www.googleapis.com/auth/spreadsheets", "https://www.googleapis.com/auth/drive",
+                                 "https://www.googleapis.com/auth/script.external_request", "https://www.googleapis.com/auth/script.scriptapp",
+                                 "https://www.googleapis.com/auth/script.send_mail", "https://www.googleapis.com/auth/userinfo.email"]}
+          print(json.dumps({'key': os.environ['KEY'].strip(), 'gan': {'parentId': pid, 'title': 'May giai tai lieu GV (API)',
+            'files': [{'name': 'appsscript', 'type': 'JSON', 'source': json.dumps(man, indent=2)}, {'name': 'MayGiai', 'type': 'SERVER_JS', 'source': src}]}}))
+          PY
+          R=$(curl -sSL --max-time 300 -H "Content-Type: text/plain;charset=utf-8" --data-binary @/tmp/mg.json "$(echo $URL | tr -d "[:space:]")")
+          rm -f /tmp/mg.json
+          echo "MayGiaiTaiLieu.gs -> $R"
           echo "$R" | python3 -c "import sys,json; d=json.load(sys.stdin); sys.exit(0 if d.get('ok') else 1)"

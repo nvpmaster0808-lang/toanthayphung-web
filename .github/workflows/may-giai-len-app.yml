@@ -1,0 +1,136 @@
+# MÁY GIẢI API → APP GIÁO VIÊN + GAME (bản 334, 11/12/2026)
+# 2 giờ một lần (hoặc chạy tay): lấy các gói câu "máy giải tài liệu GV" vừa nạp kho (qua Bộ cập nhật máy chủ, chỉ đọc),
+# vẽ hình TikZ của lời giải ra PNG (job riêng, không có khoá bí mật), thêm câu vào App Giáo viên (kho mã hoá) + game Vạn Giới Toán Tiên,
+# commit lên main rồi gọi "Trien khai web".
+name: May giai len app
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+concurrency:
+  group: may-giai-len-app
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  lay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      co: ${{ steps.l.outputs.co }}
+      tikz: ${{ steps.l.outputs.tikz }}
+    env:
+      URL: ${{ secrets.APPS_SCRIPT_URL }}
+      KEY: ${{ secrets.APPS_SCRIPT_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: _cong_cu
+      - id: l
+        name: Lay goi moi
+        run: |
+          mkdir -p goi tikz
+          if [ -z "$URL" ] || [ -z "$KEY" ]; then echo "co=0" >> $GITHUB_OUTPUT; echo "tikz=0" >> $GITHUB_OUTPUT; exit 0; fi
+          python3 -c "import json,os;print(json.dumps({'key':os.environ['KEY'].strip(),'mg_doc':True}))" > /tmp/rq.json
+          curl -sSL --max-time 300 -H "Content-Type: text/plain;charset=utf-8" --data-binary @/tmp/rq.json "$(echo $URL | tr -d "[:space:]")" > /tmp/goi.json; rm -f /tmp/rq.json
+          python3 - <<'PY'
+          import json, os, re
+          d = json.load(open('/tmp/goi.json'))
+          if not d.get('ok'): raise SystemExit('Bo cap nhat bao loi: ' + str(d)[:300])
+          p = '_cong_cu/mg_da_len.json'; da = json.load(open(p)) if os.path.exists(p) else []
+          moi = [g for g in d.get('goi', []) if re.fullmatch(r'MG_GOI_[\w-]+\.json', g['ten']) and g['ten'] not in da]
+          nt = 0
+          for g in moi:
+              open('goi/' + g['ten'], 'w', encoding='utf-8').write(g['nd'])
+              for t in json.loads(g['nd']).get('tikz', []):
+                  ma = re.sub(r'[^\w-]', '', t['ma'])
+                  if ma and not os.path.exists('tikz/' + ma + '.tex'):
+                      open('tikz/' + ma + '.tex', 'w', encoding='utf-8').write(t['code']); nt += 1
+          print('Goi moi:', len(moi), '· TikZ:', nt)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as o:
+              o.write('co=%d\n' % (1 if moi else 0)); o.write('tikz=%d\n' % (1 if nt else 0))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: steps.l.outputs.co == '1'
+        with:
+          name: goi
+          path: goi
+          retention-days: 3
+      - uses: actions/upload-artifact@v4
+        if: steps.l.outputs.tikz == '1'
+        with:
+          name: tikz
+          path: tikz
+          retention-days: 3
+  ve:
+    needs: lay
+    if: needs.lay.outputs.tikz == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: tikz
+          path: tikz
+      - name: Cai LaTeX
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends texlive-xetex texlive-pictures texlive-latex-extra texlive-science fonts-texgyre poppler-utils >/dev/null
+      - name: Ve hinh (khong shell-escape, chi doc file trong thu muc)
+        env:
+          openin_any: p
+          openout_any: p
+        run: |
+          mkdir -p png && cd tikz
+          for f in *.tex; do
+            ma="${f%.tex}"
+            { printf '%s\n' '\documentclass[border=4pt]{standalone}' '\usepackage{fontspec}\setmainfont{TeX Gyre Termes}' '\usepackage{amsmath,amssymb}' \
+              '\usepackage{tikz,pgfplots,tkz-tab}\usetikzlibrary{calc,angles,quotes,patterns,arrows.meta,intersections,3d,positioning,decorations.markings}' \
+              '\pgfplotsset{compat=1.18}\definecolor{cyanhv}{HTML}{22D1FD}\definecolor{navyhv}{HTML}{1F3864}' '\begin{document}\fontsize{12}{14}\selectfont'; \
+              cat "$f"; printf '\n%s\n' '\end{document}'; } > "_$ma.tex"
+            if timeout 90 xelatex -no-shell-escape -interaction=nonstopmode -halt-on-error "_$ma.tex" >/dev/null 2>&1; then
+              pdftocairo -png -r 220 -singlefile "_$ma.pdf" "../png/$ma" && echo "✓ $ma"
+            else echo "✗ $ma (loi LaTeX)"; fi
+          done
+          ls ../png | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: png
+          path: png
+          retention-days: 3
+          if-no-files-found: ignore
+  dung:
+    needs: [lay, ve]
+    if: always() && needs.lay.outputs.co == '1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: goi
+          path: /tmp/goi
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: png
+          path: /tmp/png
+      - name: Dung App Giao vien + game, commit, trien khai
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install -q cryptography
+          mkdir -p /tmp/png
+          git config user.name "May giai API"; git config user.email "noreply@anthropic.com"
+          dung() { python3 _cong_cu/mg_len_app.py "$PWD" /tmp/goi /tmp/png | tee /tmp/kq.txt && git add -A && { git diff --cached --quiet || git commit -q -m "Máy giải API: câu tài liệu GV lên App Giáo viên + game $(tail -1 /tmp/kq.txt | cut -c1-120)"; }; }
+          dung
+          if git diff --quiet origin/main HEAD; then echo "Khong co gi doi"; exit 0; fi
+          ok=0
+          for i in 1 2 3; do
+            if git push -q origin HEAD:main; then ok=1; break; fi
+            sleep 15; git fetch -q origin main && git reset -q --hard origin/main && dung
+          done
+          [ $ok = 1 ] || { echo "Khong day duoc len main"; exit 1; }
+          gh workflow run trien-khai.yml --ref main
