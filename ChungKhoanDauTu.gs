@@ -245,14 +245,37 @@ function CK_tatCaMa_() {                                     /* dự phòng: dan
       if (x && x.symbol && /^(HSX|HOSE|HNX)$/.test(san) && /STOCK/.test(loai)) o.push(String(x.symbol).toUpperCase()); }); } catch (err) { }
   return o;
 }
+function CK_vps_() {                                         /* dự phòng 2: VPS – mọi mã kèm sàn */
+  var o = [];
+  try { var r = UrlFetchApp.fetch('https://bgapidatafeed.vps.com.vn/getlistallstock', { muteHttpExceptions: true, headers: { 'User-Agent': CK_UA } });
+    if (r.getResponseCode() === 200) JSON.parse(r.getContentText()).forEach(function (x) {
+      var san = String(x.post_to || x.exchange || x.san || '').toUpperCase(), ma = String(x.stock_code || x.symbol || '').toUpperCase();
+      if (ma && /^(HOSE|HSX|HNX)$/.test(san)) o.push(ma); }); } catch (err) { }
+  return o;
+}
+function CK_ssi_(san) {                                      /* dự phòng 3: SSI iBoard theo sàn */
+  var o = [];
+  try { var r = UrlFetchApp.fetch('https://iboard-query.ssi.com.vn/stock/exchange/' + san, { muteHttpExceptions: true, headers: { 'User-Agent': CK_UA, Origin: 'https://iboard.ssi.com.vn', Referer: 'https://iboard.ssi.com.vn/' } });
+    if (r.getResponseCode() === 200) { var d = JSON.parse(r.getContentText()); ((d && d.data) || []).forEach(function (x) { var ma = String(x.ss || x.stockSymbol || '').toUpperCase(), loai = String(x.st || x.stockType || 's').toLowerCase(); if (ma && (loai === 's' || loai === 'stock')) o.push(ma); }); } } catch (err) { }
+  return o;
+}
+function CK_danhSachSan_() {
+  var a = CK_nhom_('HOSE').concat(CK_nhom_('HNX')); if (a.length >= 300) return { ds: a, nguon: 'vietcap' };
+  var b = CK_vps_(); if (b.length >= 300) return { ds: b, nguon: 'vps' };
+  var c = CK_ssi_('hose').concat(CK_ssi_('hnx')); if (c.length >= 300) return { ds: c, nguon: 'ssi' };
+  var d = CK_tatCaMa_(); return { ds: d.concat(a, b, c), nguon: 'gop' };
+}
+function CK_thuDanhSach() {
+  var r = { vietcap_HOSE: CK_nhom_('HOSE').length, vietcap_HNX: CK_nhom_('HNX').length, vietcap_VN100: CK_nhom_('VN100').length, vps: CK_vps_().length, ssi_hose: CK_ssi_('hose').length, ssi_hnx: CK_ssi_('hnx').length, vietcap_all: CK_tatCaMa_().length };
+  Logger.log(JSON.stringify(r)); return r;
+}
 function CK_ro_(dm) {
   var P = PropertiesService.getScriptProperties(), luu = null;
   try { luu = JSON.parse(P.getProperty('CK_RO2') || 'null'); } catch (err) { }
   if (!luu || Date.now() - luu.t > 3 * 864e5) {
-    var san = CK_nhom_('HOSE').concat(CK_nhom_('HNX'));
-    if (san.length < 300) san = san.concat(CK_tatCaMa_());
+    var dss = CK_danhSachSan_(), san = dss.ds;
     var ds = san.concat(CK_nhom_('VN100'), CK_nhom_('HNX30'));
-    if (ds.length > 50) { luu = { t: Date.now(), ds: ds, san: san.length }; P.setProperty('CK_RO2', JSON.stringify(luu)); }
+    if (ds.length > 50) { luu = { t: Date.now(), ds: ds, san: san.length, nguon: dss.nguon }; P.setProperty('CK_RO2', JSON.stringify(luu)); }
     else if (!luu) luu = { t: 0, ds: ds };
   }
   var s = {}; CK_roMacDinh_().concat(luu.ds || [], CK_maDanhMuc_(dm)).forEach(function (m) { if (/^[A-Z][A-Z0-9]{2}$/.test(m)) s[m] = 1; });
