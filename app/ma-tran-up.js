@@ -129,6 +129,55 @@
     return { tables: [gridFill(rows.map(r => r.map(t => ({ t: t.trim() }))))], text: '' };
   }
 
+  /* Bản 341: PDF / ảnh chụp → từng trang thành ảnh → máy chủ nhờ Gemini chép mọi bảng thành HTML (giữ ô gộp)
+     → ghép bảng bị ngắt trang → đọc như bảng dán. .doc / .xls → Google Drive đổi sang .docx / .xlsx → đọc trực tiếp. */
+  const TK_MSG = 'Đọc ma trận từ PDF / ảnh chụp bằng AI dành cho tài khoản thành viên App (kể cả dùng thử 1 tuần miễn phí) – thầy cô bấm Đăng nhập hoặc Đăng ký rồi tải lại nhé. File Word / Excel thì đọc được ngay, không cần đăng nhập.';
+  async function driveDoi(f, ra) {
+    if (!$A.tlTk()) throw new Error(TK_MSG.replace('PDF / ảnh chụp bằng AI', 'file Word / Excel đời cũ'));
+    const ab = await f.arrayBuffer(); if (ab.byteLength > 20 * 1048576) throw new Error('file quá lớn (trên 20 MB).');
+    const j = await $A.upPost({ a: 'chuyen_pdf', ra, ten: f.name, f: $A.upB64(new Uint8Array(ab)) });
+    if (!j || !j.ok || j.ra !== ra) throw new Error((j && j.loi) || 'Google Drive chưa đổi được file này.');
+    return Uint8Array.from(atob(j.pdf), ch => ch.charCodeAt(0)).buffer;
+  }
+  async function aiRead(fl, st) {
+    if (!$A.tlTk()) throw new Error(TK_MSG);
+    const pages = [];
+    for (const f of fl) {
+      if (/\.pdf$/i.test(f.name) || f.type === 'application/pdf') pages.push(...await $A.upPdfTrang(await f.arrayBuffer(), t => st(`${esc(f.name)}: ${t}`)));
+      else { st(`Đang mở ảnh ${esc(f.name)}…`); pages.push(await $A.upAnhFile(f)); }
+    }
+    if (!pages.length) throw new Error('Không có trang nào để đọc.');
+    if (pages.length > 20) throw new Error('File ma trận + đặc tả dài hơn 20 trang – thầy cô tách bớt nhé.');
+    const KQ = new Array(pages.length), hang = pages.map((_, i) => i), t0 = Date.now(); let xong = 0, dung = null;
+    const tien = () => st(`🤖 AI đang đọc bảng ma trận / đặc tả · xong <b>${xong}/${pages.length}</b> trang${xong ? ` · còn khoảng ${Math.ceil((Date.now() - t0) / xong * (pages.length - xong) / 1000)} giây` : ''}…`);
+    const doc1 = async i => {
+      const anh = pages[i].toDataURL('image/jpeg', .9); let j = null;
+      for (let lan = 0; lan < 5 && !(j && j.ok) && !dung; lan++) {
+        try { j = await $A.upPost({ a: 'ai_doc', kieu: 'mt', anh, trang: i + 1, tong: pages.length, ten: fl[0].name }); } catch (e) { j = { ok: false, loi: 'Mạng chậm' }; }
+        if (j && j.ok) break;
+        if (j && (j.het || j.hetNgay || /hôm nay/.test(j.loi || ''))) { dung = j; break; }
+        await new Promise(r => setTimeout(r, (j && j.quaTai ? 4000 : 1500) * (lan + 1)));
+      }
+      if (dung) throw new Error(dung.loi || 'Đã hết lượt đọc hôm nay.');
+      if (!j || !j.ok) throw new Error(`Trang ${i + 1}: ${(j && j.loi) || 'AI chưa đọc được'}`);
+      KQ[i] = j.kq || {}; xong++; tien();
+    };
+    tien();
+    await Promise.all(Array.from({ length: Math.min(3, pages.length) }, async () => { while (hang.length) { const i = hang.shift(); try { await doc1(i); } catch (e) { hang.length = 0; throw e; } } }));
+    // ghép: bảng "tiep" (phần tiếp ở trang sau) nối hàng vào bảng cuối của trang trước
+    const P = new DOMParser(), tabs = []; let text = '';
+    KQ.forEach(o => {
+      text += String(o.van_ban || '') + '\n' + (o.lop ? 'Lớp ' + String(o.lop).replace(/\D/g, '') + '\n' : '');
+      (Array.isArray(o.bang) ? o.bang : []).forEach(b => {
+        const h = typeof b === 'string' ? b : String((b && b.html) || ''), tb = P.parseFromString(h, 'text/html').querySelector('table'); if (!tb) return;
+        const last = tabs[tabs.length - 1];
+        if (b && b.tiep && last) { const body = last.tBodies[0] || last; [...tb.rows].forEach(tr => body.appendChild(last.ownerDocument.importNode(tr, true))); }
+        else tabs.push(tb);
+      });
+    });
+    const r = readHtml(tabs.map(t => t.outerHTML).join('\n')); r.text = text + '\n' + r.text; return r;
+  }
+
   /* ---------------- 2. NHẬN DIỆN BẢNG MA TRẬN / ĐẶC TẢ ---------------- */
   function lvOf(t) {
     const s = K(t).replace(/\b(muc|cap do|muc do)\b/g, '').trim();
@@ -353,8 +402,14 @@
     h += `<div class="row" style="margin-top:12px"><button class="btn gold" id="mtupgo">✅ Áp dụng và soạn đề</button><button class="btn ghost" id="mtupap">Chỉ điền vào ma trận (để chỉnh thêm)</button><button class="btn ghost" id="mtupx">Bỏ file đã tải</button></div>`;
     box.innerHTML = h;
   }
-  async function readFiles(fl) {
+  async function readFiles(fl, st) {
     const errs = []; let got = 0;
+    const isAI = f => /\.(pdf|png|jpe?g|webp|gif|bmp|heic|heif|tiff?)$/i.test(f.name) || /^image\//.test(f.type) || f.type === 'application/pdf';
+    const ai = fl.filter(isAI); fl = fl.filter(f => !isAI(f));
+    if (ai.length) {
+      try { const r = await aiRead(ai, st); addResult(r, ai.map(f => f.name).join(', ')) ? got++ : errs.push(`${ai.map(f => f.name).join(', ')}: AI chưa thấy bảng ma trận / đặc tả (cần cột Biết – Hiểu – Vận dụng hoặc cột Yêu cầu cần đạt). Ảnh nên chụp thẳng, đủ sáng, rõ chữ.`); }
+      catch (e) { errs.push(`${ai.map(f => f.name).join(', ')}: ${e && e.message || e}`); }
+    }
     for (const f of fl) {
       const n = f.name.toLowerCase();
       try {
@@ -363,10 +418,8 @@
         else if (/\.(xlsx|xlsm)$/.test(n)) r = await readXlsx(await f.arrayBuffer());
         else if (/\.csv$/.test(n)) r = readCsv(await f.text());
         else if (/\.html?$/.test(n)) r = readHtml(await f.text());
-        else if (/\.doc$/.test(n)) { errs.push(`${f.name}: file Word đời cũ (.doc) – thầy cô mở bằng Word, chọn Lưu thành .docx rồi tải lại.`); continue; }
-        else if (/\.xls$/.test(n)) { errs.push(`${f.name}: file Excel đời cũ (.xls) – thầy cô mở bằng Excel, lưu thành .xlsx rồi tải lại.`); continue; }
-        else if (/\.pdf$/.test(n)) { errs.push(`${f.name}: PDF chưa đọc được bảng – thầy cô mở PDF bằng Word (Word tự chuyển), lưu thành .docx rồi tải lại; hoặc copy bảng dán vào ô bên cạnh.`); continue; }
-        else if (/\.(png|jpe?g|webp|heic)$/.test(n)) { errs.push(`${f.name}: ảnh chụp chưa đọc được bảng – thầy cô gửi file Word/Excel của ma trận, hoặc copy bảng dán vào ô bên cạnh.`); continue; }
+        else if (/\.(doc|rtf|odt)$/.test(n)) { st(`Đang đổi ${esc(f.name)} sang .docx…`); r = await readDocx(await driveDoi(f, 'docx')); }
+        else if (/\.(xls|ods)$/.test(n)) { st(`Đang đổi ${esc(f.name)} sang .xlsx…`); r = await readXlsx(await driveDoi(f, 'xlsx')); }
         else { errs.push(`${f.name}: chưa hỗ trợ loại file này.`); continue; }
         addResult(r, f.name) ? got++ : errs.push(`${f.name}: không thấy bảng ma trận / đặc tả (cần cột Biết – Hiểu – Vận dụng hoặc cột Yêu cầu cần đạt).`);
       } catch (e) { errs.push(`${f.name}: không đọc được (${e && e.message || e}).`); }
@@ -459,18 +512,21 @@
     const sec = $('#xuat'), sub = sec && sec.querySelector('.sub'); if (!sec || !sub || $('#mtup')) return;
     const d = document.createElement('div'); d.className = 'card noprint'; d.id = 'mtup';
     d.innerHTML = `<h2><span class="step">⇪</span>Soạn đề theo ma trận + bản đặc tả của thầy cô <span class="hint" style="font-weight:400">– không bắt buộc</span></h2>
-      <p class="hint" style="margin:0 0 10px">Tải file ma trận và/hoặc bản đặc tả (Word .docx, Excel .xlsx, .csv – tải được nhiều file một lúc), hoặc bôi đen bảng trong Word / Excel / Google Sheets, copy rồi dán vào ô bên cạnh. App tự nhận khối lớp, bài, số câu từng hình thức × mức độ và yêu cầu cần đạt, rồi soạn đề đúng ma trận đó. Chưa có mẫu? Lập ma trận ở bước 2–4, bấm <b>Xuất ma trận (Word)</b>, sửa số trong file rồi tải lên lại.</p>
-      <div class="row"><label class="btn gold" style="cursor:pointer">📤 Tải file ma trận / đặc tả<input type="file" id="mtupf" accept=".docx,.xlsx,.xlsm,.csv,.htm,.html,.doc,.xls,.pdf,image/*" multiple hidden></label><div id="mtpaste" class="mtpaste" contenteditable="true" role="textbox" aria-label="Dán bảng ma trận vào đây" data-ph="…hoặc bấm vào đây rồi dán (Ctrl+V) bảng ma trận / đặc tả"></div></div>
+      <p class="hint" style="margin:0 0 10px">Tải file ma trận và/hoặc bản đặc tả – <b>Word, Excel, PDF hay ảnh chụp đều được</b> (tải nhiều file một lúc), hoặc copy bảng trong Word / Excel / Google Sheets (hay ảnh chụp màn hình bảng) rồi dán vào ô bên cạnh. PDF, ảnh do AI đọc nên cần đăng nhập tài khoản thành viên (kể cả dùng thử 1 tuần). App tự nhận khối lớp, bài, số câu từng hình thức × mức độ và yêu cầu cần đạt, rồi soạn đề đúng ma trận đó. Chưa có mẫu? Lập ma trận ở bước 2–4, bấm <b>Xuất ma trận (Word)</b>, sửa số trong file rồi tải lên lại.</p>
+      <div class="row"><label class="btn gold" style="cursor:pointer">📤 Tải file ma trận / đặc tả<input type="file" id="mtupf" accept=".docx,.xlsx,.xlsm,.csv,.htm,.html,.doc,.xls,.ods,.odt,.rtf,.pdf,image/*" multiple hidden></label><div id="mtpaste" class="mtpaste" contenteditable="true" role="textbox" aria-label="Dán bảng ma trận vào đây" data-ph="…hoặc bấm vào đây rồi dán (Ctrl+V) bảng ma trận / đặc tả"></div></div>
       <p class="hint" id="mtupmsg" style="margin:8px 0 0"></p><div id="mtupres"></div>`;
     sub.after(d);
     const st = document.createElement('style');
-    st.textContent = '.mtpaste{flex:1;min-width:220px;min-height:44px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--mute);max-height:120px;overflow:hidden}.mtpaste:empty:before{content:attr(data-ph)}.mtpaste:focus{outline:2px solid var(--gold);color:var(--ink)}.mtup-sum{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}.mtrv td.nm{min-width:220px}.mtrv select{max-width:320px;font-size:13px}.mtrv tr.skip td{opacity:.55}#mtupres .row select{width:auto;min-width:150px;max-width:100%}';
+    st.textContent = '.mtpaste{flex:1;min-width:220px;min-height:44px;border:1.5px dashed var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;color:var(--mute);max-height:120px;overflow:hidden}.mtpaste:empty:before{content:attr(data-ph)}.mtpaste:focus{outline:2px solid var(--gold);color:var(--ink)}.mtup-sum{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.55}.mtrv td.nm{min-width:220px}.mtrv select{max-width:320px;font-size:13px}.mtrv tr.skip td{opacity:.55}#mtupres .row select{width:auto;min-width:150px;max-width:100%}#mtupmsg .busy{border-color:rgba(14,36,82,.2);border-top-color:#0E2452;vertical-align:-3px;margin-right:4px}';
     document.head.appendChild(st);
     const msg = (t, bad) => { const m = $('#mtupmsg'); m.innerHTML = t; m.className = bad ? 'warn' : 'hint'; };
     const after = r => { if (r.errs.length) msg(r.errs.map(esc).join('<br>'), !r.got); else msg(''); draw(); if (r.got) $('#mtupres').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); };
-    $('#mtupf').addEventListener('change', async e => { const fl = [...e.target.files]; e.target.value = ''; if (!fl.length) return; await INIT_OK(); msg('Đang đọc file…'); after(await readFiles(fl)); });
+    const stt = t => msg('<span class="busy"></span> ' + t);
+    $('#mtupf').addEventListener('change', async e => { const fl = [...e.target.files]; e.target.value = ''; if (!fl.length) return; await INIT_OK(); stt('Đang đọc file…'); after(await readFiles(fl, stt)); });
     $('#mtpaste').addEventListener('paste', async e => {
       e.preventDefault(); const cd = e.clipboardData, html = cd.getData('text/html'), txt = cd.getData('text/plain'); await INIT_OK();
+      const img = [...(cd.files || [])].filter(f => /^image\//.test(f.type));
+      if (img.length && !(html && /<table/i.test(html))) { $('#mtpaste').textContent = ''; stt('Đang đọc ảnh vừa dán…'); after(await readFiles(img.map((f, i) => new File([f], `anh-dan-${i + 1}.png`, { type: f.type })), stt)); return; }
       const r = html && /<table/i.test(html) ? readHtml(html) : txt ? readCsv(txt) : null;
       if (r && addResult(r, 'bảng dán')) after({ got: 1, errs: [] }); else after({ got: 0, errs: ['Chưa thấy bảng ma trận trong phần vừa dán – thầy cô bôi đen cả bảng (kể cả các hàng tiêu đề Biết / Hiểu / Vận dụng) rồi copy lại.'] });
       $('#mtpaste').textContent = '';
@@ -490,6 +546,6 @@
     new MutationObserver(() => { if ($A.XS) note(); }).observe($('#mtnote'), { childList: true });
   }
   async function INIT_OK() { for (let i = 0; i < 100 && (!$A.KHO || !$A.XS); i++) await new Promise(r => setTimeout(r, 100)); if ($A.LT_READY) await $A.LT_READY; }
-  G.MTUP = { readDocx, readXlsx, readHtml, readCsv, analyze, cntOf, ycParse, matchRow, detectLop, detectInfo, dsFromY, U, build, addResult, apply };
+  G.MTUP = { aiRead, readDocx, readXlsx, readHtml, readCsv, analyze, cntOf, ycParse, matchRow, detectLop, detectInfo, dsFromY, U, build, addResult, apply };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })(window);

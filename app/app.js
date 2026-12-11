@@ -3946,6 +3946,7 @@ dxTai(); if (laAdmin()) { if (new URLSearchParams(location.search).get('dx') && 
 
 show(location.hash.slice(1) || VIEWS[0]);
 // bản 340: cổng cho ma-tran-up.js (tải lên ma trận + bản đặc tả) – getter để luôn lấy XS / KHO mới nhất
-window.__mtx = { get XS() { return XS; }, get KHO() { return KHO; }, kd, esc, toast, saveField, setLop, rowsOf, availOf, drawParts, drawMatrix, saveXS, syncTree, genRun, get LT_READY() { return LT_READY; }, XLOPS, bkey, dgTen };
+window.__mtx = { get XS() { return XS; }, get KHO() { return KHO; }, kd, esc, toast, saveField, setLop, rowsOf, availOf, drawParts, drawMatrix, saveXS, syncTree, genRun, get LT_READY() { return LT_READY; }, XLOPS, bkey, dgTen,
+  tlTk, upPost, upB64, upPdfTrang, upAnhFile, UP_ANH, upDuoi };   // bản 341: đọc ma trận từ PDF / ảnh (AI) và .doc / .xls (Drive đổi định dạng)
 window.__app = { API_ONL, tlTk, GVx: () => GV, gaRows, show, VIEWS, laAdmin, toast, pdfFromHTML, htmlOfKind, XS: () => XS, buildDoc, generate, renderPreview, search, KS, LS: () => LS, GS: () => GS, blocksToFile, ltBlocks, btBlocks, gaBlocks, blocksHTML, saveFile, withBusy, needDocx, slug, gaPlain, GV: () => GV };
 }
