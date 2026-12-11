@@ -94,7 +94,7 @@ function btXuLy_(p) {
     case "gv_vip_bt_moda": return btMoDa_(p);
     case "vip_bt_dacu": return btDaCu_(p);
     case "vip_bt_app": return btHsApp_(p);      // bản 193: APP HỌC SINH VIP – BTVN + đáp án của em theo từng bộ đề
-    case "vip_bt_ver": return { ok: true, btvn: 258, tuDong: true, kpKhoa: true, kp: true, tdluu: true, tonghop: typeof thSauTaiPhieu_ === "function" };   // kiểm tra máy chủ đã chạy bản 196 chưa
+    case "vip_bt_ver": return { ok: true, btvn: 285, daTuMo: true, tuDong: true, kpKhoa: true, kp: true, tdluu: true, tonghop: typeof thSauTaiPhieu_ === "function" };   // kiểm tra máy chủ đã chạy bản 196 chưa
     case "gv_vip_bt_tdluu": return btTdLuu_(p);   // bản 196: lưu file PDF phiếu đánh giá toàn diện của 1 em lên Drive
     case "gv_vip_bt_thnay": return typeof thSauTaiPhieu_ === "function" ? thSauTaiPhieu_(vipMade_(p.made)) : { ok: false, chuaCai: true, error: "Chưa cài tệp TongHopDGTD trong Apps Script." };   // bản 196: cập nhật Sheet tổng hợp + gửi link
   }
@@ -259,7 +259,7 @@ function btTt_(p) {
   if (n && !con && !ph) { try { var rc = btChot_(all, bo, ma, n); chot = !!rc.c; } catch (err) { } }
   if (!n && !con) { try { btBaoThieuNguon_(bo.goc, ma); } catch (err) { } }      // bản 278: em nộp xong mà bộ chưa có nguồn BTVN → báo ngay cho thầy
   var dp = bo.ds.length > 1 ? btDiemPhan_(all, bo, ma) : null;      // bản 152: điểm từng phần + điểm trung bình
-  return { ok: true, bo: bo.goc, ds: bo.ds, con: con, du: !con, co: !!n, tenBo: n ? n.ten : "", phieu: ph ? { link: ph.link, t: ph.t } : null, chot: chot, daCu: btDaCuOf_(ma, bo.goc, ng),
+  return { ok: true, bo: bo.goc, ds: bo.ds, con: con, du: !con, co: !!n, tenBo: n ? n.ten : "", phieu: ph ? { link: ph.link, t: ph.t } : null, chot: chot, daCu: btDaCuOf_(ma, bo.goc, ng, btSoDaNop_(ma, all)),
     phan: dp ? dp.phan : null, tb: dp ? dp.tb : null, gp: gp,
     td: (function () { try { var x = btTdAll_().filter(function (r) { return r.bo === bo.goc && r.ma === ma; }).pop(); return x ? x.link : ""; } catch (err) { return ""; } })() };      // bản 207: link PDF phiếu đánh giá toàn diện (App HS VIP – Báo cáo toàn diện)
 }
@@ -362,7 +362,7 @@ function btMail_(p) {
       '</table><p style="font-size:18px">Điểm trung bình qua ' + dp.n + ' phần: <b style="color:#c00000">' + vipVn_(dp.tb) + '/10</b></p>'
     : '<p style="font-size:18px">Điểm: <b style="color:#c00000">' + vipVn_(k.diem) + '/10</b>' + (k.thieu.length ? ' <small>(em chưa nộp: ' + vipEsc_(k.thieu.join(", ")) + ')</small>' : '') + '</p>') +
     (rp ? '<p>📊 File PDF <b>báo cáo kết quả ' + (dp ? 'TỔNG HỢP ' + dp.n + ' phần' : 'chi tiết') + '</b> (có link + mã QR phiếu BTVN và link xem lại bài) gửi kèm thư này.</p>' : '') +
-    (ph ? '<p>📗 <b>Phiếu BTVN cá nhân hoá</b> của em: <a href="' + ph.link + '">' + vipEsc_(ph.link) + '</a> (file PDF cũng gửi kèm). Em làm hết <b>PHẦN 1</b> là hoàn thành BTVN; đáp án đăng sáng thứ 6 tuần sau.</p>' : '') +
+    (ph ? '<p>📗 <b>Phiếu BTVN cá nhân hoá</b> của em: <a href="' + ph.link + '">' + vipEsc_(ph.link) + '</a> (file PDF cũng gửi kèm). Em làm hết <b>PHẦN 1</b> là hoàn thành BTVN; đáp án phiếu tự mở trên App Học sinh VIP ngay khi em nộp xong bài VIP tuần sau.</p>' : '') +
     '<p>Xem lại bài làm, đáp án và lời giải từng câu: <a href="' + xem + '">' + vipEsc_(xem) + '</a> → nhập mã <b>' + vipEsc_(ma) + '</b> → “Bài đã làm” → “Xem lại”.</p>' +
     '<p>Chúc em học tốt!<br><b>Th.S Nguyễn Văn Phùng</b> – Zalo 0365.201.693<br><a href="' + VIP_WEB + '">toanthayphung.vn</a></p></div>';
   var o = { to: hs.gmail, subject: (dp ? "Báo cáo tổng hợp + BTVN: " : "Báo cáo kết quả + BTVN: ") + tenBo + " – " + vipVn_(dp ? dp.tb : k.diem) + "/10", htmlBody: html, name: "Toán Thầy Phùng", attachments: att };
@@ -738,9 +738,23 @@ function btPhieuCu_(ma, goc) {
   ds.sort(function (a, b) { return btSoBo_(a.bo) - btSoBo_(b.bo); });
   return ds.length ? ds[ds.length - 1] : null;
 }
-function btDaCuOf_(ma, goc, ng) {
+/* bản 285 (11/12/2026 – thầy chốt): đáp án phiếu BTVN của bộ X TỰ MỞ cho riêng em ngay khi em nộp xong bài VIP
+   của tuần sau (một bộ VIP số lớn hơn X, nộp đủ mọi phần). Nút "🔓 Mở đáp án BTVN" của thầy / trợ giảng vẫn mở được sớm cho cả lớp.
+   btSoDaNop_: số bộ VIP lớn nhất mà em đã nộp ĐỦ mọi phần (0 = chưa nộp bộ nào). */
+function btSoDaNop_(ma, all, bai) {
+  all = all || vipAll_(); var lam = {}, max = 0, xet = {};
+  (bai || vipBaiAll_("")).forEach(function (b) { if (b.ma === ma) lam[b.made] = 1; });
+  Object.keys(lam).forEach(function (m) {
+    var bo = btBo_(all, m); if (!bo || xet[bo.goc]) return; xet[bo.goc] = 1;
+    if (bo.ds.every(function (d) { return lam[d]; })) max = Math.max(max, btSoBo_(bo.goc));
+  });
+  return max;
+}
+function btMoCho_(n, bo, soDaNop) { return !!(n && n.moDa) || (soDaNop > btSoBo_(bo)); }
+function btDaCuOf_(ma, goc, ng, soDaNop) {
   var x = btPhieuCu_(ma, goc); if (!x) return null;
-  var n = (ng || btNguonAll_())[x.bo] || {}, mo = !!n.moDa;
+  if (soDaNop == null) soDaNop = btSoDaNop_(ma);
+  var n = (ng || btNguonAll_())[x.bo] || {}, mo = btMoCho_(n, x.bo, soDaNop);
   return { bo: x.bo, ten: n.ten || x.bo, mo: mo, co: !!x.linkDa, link: mo && x.linkDa ? x.linkDa : "" };
 }
 function btDaCu_(p) {                                     // học sinh bấm "📕 ĐÁP ÁN BTVN TUẦN TRƯỚC"
@@ -813,7 +827,7 @@ function btSheet_(p) {                                    // 📥 SHEET ĐỀ + 
         .concat([tb == null ? "" : tb, link(bc, "📊 Báo cáo của " + (String(o.ten || o.ma).trim().split(/\s+/).pop() || o.ma))])
         .concat(nhieu ? [td[o.ma] ? link(td[o.ma], "📄 PDF đánh giá toàn diện") : (o.du ? "(chưa tạo PDF)" : "(làm đủ các phần mới có)")] : [])
         .concat([x ? link(x.link, "📗 Đề BTVN") : "(chưa có phiếu)", x && x.linkDa ? link(x.linkDa, "📕 Đáp án BTVN") : (x ? "(chưa ghép đáp án)" : ""),
-          o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.moDa ? "✔ " + n.moDa : "Chưa mở", x ? x.mail : "", x ? x.ghi : ""]);
+          o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.moDa ? "✔ " + n.moDa : "Tự mở khi em nộp bài VIP tuần sau", x ? x.mail : "", x ? x.ghi : ""]);
     });
     var lop = tbs.filter(function (v) { return v != null; });   // mọi em đã làm (em thiếu phần: điểm TB các phần đã làm)
     var vn = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
@@ -893,13 +907,15 @@ function btMoDa_(p) {                                     // 🔓 MỞ / 🔒 KH
 /* =====================================================================
    BẢN 193 (04/12/2026) – APP HỌC SINH VIP: danh sách BTVN + đáp án BTVN của một em, bộ mới nhất trên cùng
    Trả về mọi bộ đề có nguồn BTVN thuộc lớp của em (theo cột Lớp của đề VIP) hoặc em đã làm ít nhất 1 phần.
-   Đáp án chỉ trả link khi thầy / trợ giảng đã bấm "🔓 Mở đáp án BTVN" của bộ đó.
+   Đáp án trả link khi em đã nộp xong bài VIP tuần sau (bản 285, tự mở) hoặc thầy / trợ giảng đã bấm "🔓 Mở đáp án BTVN" của bộ đó.
    ===================================================================== */
 function btHsApp_(p) {
   var ma = vipMa_(p.ma); if (!ma) return { ok: false, error: "Thiếu mã số." };
   var lop = String(p.lop || "").replace(/\D/g, "");
   var all = vipAll_(), ng = btNguonAll_(), lam = {}, ps = btPhieuAll_().filter(function (x) { return x.ma === ma; });
-  vipBaiAll_("").forEach(function (b) { if (b.ma === ma) lam[b.made] = b.diem; });
+  var bai = vipBaiAll_("");
+  bai.forEach(function (b) { if (b.ma === ma) lam[b.made] = b.diem; });
+  var soDaNop = btSoDaNop_(ma, all, bai);      // bản 285: nộp xong bài VIP tuần sau → đáp án BTVN tuần trước tự mở
   var out = [];
   Object.keys(ng).forEach(function (goc) {
     var n = ng[goc], bo = btBo_(all, goc) || { goc: goc, ds: [goc] }, e = all[goc] || {};
@@ -909,7 +925,7 @@ function btHsApp_(p) {
     var x = ps.filter(function (r) { return r.bo === goc && r.link; }).pop() || null;
     out.push({ bo: goc, ten: n.ten || e.ten || goc, ngay: n.ngay || e.date || "", lop: lopDe, ds: bo.ds,
       phan: bo.ds.map(function (m) { return { ma: m, ten: (all[m] || {}).ten || m, xong: lam.hasOwnProperty(m), diem: lam[m] || "" }; }),
-      xong: xong.length, du: xong.length === bo.ds.length, link: x ? x.link : "", mo: !!n.moDa, da: (n.moDa && x && x.linkDa) ? x.linkDa : "", coDa: !!(x && x.linkDa) });
+      xong: xong.length, du: xong.length === bo.ds.length, link: x ? x.link : "", mo: btMoCho_(n, goc, soDaNop), da: (btMoCho_(n, goc, soDaNop) && x && x.linkDa) ? x.linkDa : "", coDa: !!(x && x.linkDa) });
   });
   out.sort(function (a, b) { return btSoBo_(b.bo) - btSoBo_(a.bo); });
   return { ok: true, bo: out, luc: vipNow_() };

@@ -894,7 +894,7 @@ window.CAU_HINH_GV = Object.assign({
   const btBlock = link => `<div class="rp-blk rp-linkb"><h4>📗 Phiếu bài tập về nhà (BTVN) cá nhân hoá của em</h4>
     <div style="display:flex;gap:16px;align-items:center"><img class="rp-qr" data-qr="${esc(link)}" alt="Mã QR phiếu BTVN" width="128" height="128" style="flex:none;width:128px;height:128px;border:1px solid #d4af37;border-radius:8px;padding:4px;background:#fff">
     <div style="font-size:14px;line-height:1.55"><p style="margin:0 0 4px">Quét mã QR hoặc bấm link để mở phiếu: <a href="${esc(link)}" style="color:#0b3d91;word-break:break-all">${esc(link)}</a></p>
-    <p style="margin:0">Phiếu soạn riêng theo các câu em làm sai. Em làm hết <b>PHẦN 1</b> là hoàn thành BTVN; đáp án đăng sáng thứ 6 tuần sau.</p></div></div></div>`;
+    <p style="margin:0">Phiếu soạn riêng theo các câu em làm sai. Em làm hết <b>PHẦN 1</b> là hoàn thành BTVN; đáp án phiếu tự mở trên App Học sinh VIP ngay khi em nộp xong bài VIP tuần sau.</p></div></div></div>`;
   async function btGui(ma, chi) {
     if (G.btBusy || G.vipBusy) return;
     const d = G.vip.de.find(x => x.ma === ma); if (!d) return;

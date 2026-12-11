@@ -1931,7 +1931,7 @@ function lopChips(sel, cur, attr) { $(sel).innerHTML = XLOPS.map(l => `<button c
    ===================================================================== */
 let LS = null;
 const BT_YC_CU = '🍀 Phần 1 là bắt buộc: làm đầy đủ, trình bày sạch đẹp, lời giải tự luận chi tiết.\n🍀 Phần 2, Phần 3 khuyến khích làm thêm – làm được bài nào ghi rõ số bài đó.\n🍀 Nộp bài vào buổi học sau; đáp án sẽ được gửi sau khi chấm.';
-const BT_YC0 = '🍀 Bài chỉ được tính nếu HS ghi đầu bài bút đỏ, trình bày sạch đẹp, làm chi tiết tự luận. Trình bày ẩu, không ghi đầu bài bút đỏ sẽ không chấp nhận.\n🍀 Để được tính là hoàn thành BTVN học sinh cần làm hết PHẦN 1.\n🍀 Làm thêm bao nhiêu bài tính thêm bấy nhiêu Bcoin.\n🧠 Đáp án sẽ được đăng vào sáng thứ 6 tuần sau.';
+const BT_YC0 = '🍀 Bài chỉ được tính nếu HS ghi đầu bài bút đỏ, trình bày sạch đẹp, làm chi tiết tự luận. Trình bày ẩu, không ghi đầu bài bút đỏ sẽ không chấp nhận.\n🍀 Để được tính là hoàn thành BTVN học sinh cần làm hết PHẦN 1.\n🍀 Làm thêm bao nhiêu bài tính thêm bấy nhiêu Bcoin.\n🧠 Đáp án BTVN sẽ tự mở trên App Học sinh VIP ngay khi em nộp xong bài VIP tuần sau.';
 async function initLT() {
   if (LS) return;
   const sv = store.get('ls', null);

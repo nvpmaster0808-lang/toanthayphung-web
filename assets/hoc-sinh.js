@@ -1589,7 +1589,7 @@ document.addEventListener("click",ev=>{ if(ev.target.closest("#kpBar")){ ev.prev
     let j=null; try{ await napLib(); j=await BTVNWEB.tt({post,ma:a.ma,made:e.ma}); }catch(err){ note.textContent="Chưa kiểm tra được BTVN (mạng chập chờn) – em bấm nút để thử lại."; return null; }
     BT.st[e.ma]=j;
     const da=bar.querySelector('[data-bt="da"]');   // bản 149: nút ĐÁP ÁN BTVN TUẦN TRƯỚC – chỉ sáng khi thầy / trợ giảng đã mở
-    if(da){ const c=j&&j.ok&&j.daCu; da.classList.toggle("dim",!(c&&c.mo)); da.title=!c?"Em chưa có phiếu BTVN tuần trước":c.mo?"Xem đáp án phiếu BTVN tuần trước của em":"Đáp án BTVN tuần trước chưa mở – thầy / trợ giảng sẽ mở trong buổi bổ trợ"; }
+    if(da){ const c=j&&j.ok&&j.daCu; da.classList.toggle("dim",!(c&&c.mo)); da.title=!c?"Em chưa có phiếu BTVN tuần trước":c.mo?"Xem đáp án phiếu BTVN tuần trước của em":"Đáp án BTVN tuần trước tự mở ngay khi em nộp xong bài VIP tuần này"; }
     if(!j||!j.ok){ note.textContent=(j&&j.chua)?"Thầy chưa bật phiếu BTVN tự động cho đề này.":((j&&j.error)||""); return j; }
     if(!j.co){ nay.classList.add("dim"); nay.classList.remove("sang"); note.textContent="Bộ đề này chưa có phiếu BTVN cá nhân hoá."; return j; }
     if(j.du){ nay.classList.remove("dim"); nay.classList.add("sang"); note.innerHTML=j.phieu?"✔ Phiếu BTVN tuần này của em đã sẵn sàng – bấm <b>📗 BTVN TUẦN NÀY</b> để xem, tải về.":"🎉 Em đã hoàn thành bài – bấm <b>📗 BTVN TUẦN NÀY</b> để nhận phiếu bài tập về nhà soạn riêng cho em."; }
@@ -1668,7 +1668,7 @@ document.addEventListener("click",ev=>{ if(ev.target.closest("#kpBar")){ ev.prev
       let j=null; for(let k=0;k<3&&!j;k++){ try{ j=await post({a:"vip_bt_dacu",ma:a.ma,made:e.ma}); if(j&&j.busy){ j=null; await new Promise(z=>setTimeout(z,2000)); } }catch(err){ await new Promise(z=>setTimeout(z,1500)); } }
       if(!j||!j.ok){ toast(esc((j&&j.error)||"Chưa kiểm tra được – em thử lại sau ít phút")); return; }
       if(j.none){ moHop("📕 ĐÁP ÁN BTVN TUẦN TRƯỚC",`<div class="bt-wait">Em chưa có phiếu BTVN tuần trước nên chưa có đáp án.</div>`); return; }
-      if(!j.mo){ moHop("📕 ĐÁP ÁN BTVN TUẦN TRƯỚC",`<div class="bt-wait">🔒 Đáp án phiếu BTVN tuần trước <b>(${esc(j.ten||j.bo||"")})</b> <b>chưa được mở</b>.<br><small>Em làm xong phiếu BTVN rồi chờ thầy / trợ giảng mở đáp án trong buổi bổ trợ nhé. Khi đáp án mở, nút <b>📕 ĐÁP ÁN BTVN TUẦN TRƯỚC</b> sẽ sáng lên.</small></div>`); return; }
+      if(!j.mo){ moHop("📕 ĐÁP ÁN BTVN TUẦN TRƯỚC",`<div class="bt-wait">🔒 Đáp án phiếu BTVN tuần trước <b>(${esc(j.ten||j.bo||"")})</b> <b>chưa mở</b>.<br><small>Đáp án sẽ <b>tự mở ngay khi em bấm nộp xong bài VIP tuần này</b>. Em làm xong phiếu BTVN trước, nộp bài VIP xong là nút <b>📕 ĐÁP ÁN BTVN TUẦN TRƯỚC</b> sáng lên để em tự chữa nhé.</small></div>`); return; }
       if(!j.link){ moHop("📕 ĐÁP ÁN BTVN TUẦN TRƯỚC",`<div class="bt-wait">Thầy đã mở đáp án nhưng phiếu của em chưa có file đáp án – em nhắn thầy / trợ giảng để được gửi nhé.</div>`); return; }
       hienPhieu({link:j.link,bo:j.bo},"📕 ĐÁP ÁN BTVN TUẦN TRƯỚC – "+(j.ten||j.bo||""));
       const sm=$1("#hsOvTools small"); if(sm) sm.innerHTML="Em tự chấm phiếu BTVN của mình theo đáp án và lời giải chi tiết; câu nào sai em chữa lại bằng <b>bút đỏ</b> và đánh dấu để hỏi thầy / trợ giảng nhé.";

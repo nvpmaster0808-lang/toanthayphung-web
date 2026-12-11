@@ -370,7 +370,7 @@
   async function xemBo(v, ep) {
     const btvn = v === "btvn";
     khung(btvn ? "📗 Bài tập về nhà (BTVN)" : "📕 Đáp án BTVN",
-      btvn ? "Phiếu BTVN thầy soạn riêng theo đúng các câu em làm sai ở từng bài VIP – bài mới nhất ở trên cùng." : "Đáp án và lời giải chi tiết phiếu BTVN của em – bài mới nhất ở trên cùng. Thầy / trợ giảng mở đáp án trong buổi bổ trợ.");
+      btvn ? "Phiếu BTVN thầy soạn riêng theo đúng các câu em làm sai ở từng bài VIP – bài mới nhất ở trên cùng." : "Đáp án và lời giải chi tiết phiếu BTVN của em – bài mới nhất ở trên cùng. Đáp án BTVN của mỗi bài tự mở ngay khi em nộp xong bài VIP tuần sau.");
     let ds;
     /* bản 207: mở lại là hiện NGAY danh sách BTVN đã lưu trên máy, máy chủ cập nhật chạy ngầm */
     if (!ep && !S.bo) { const cu = lsGet("bo207_" + S.acc.ma); if (Array.isArray(cu) && cu.length) { S.bo = cu; taiBo(true).then(() => { if (S.view === v) xemBo(v); }).catch(() => { }); } }
@@ -396,7 +396,7 @@
       } else {
         if (!b.link) { tt = '<span class="bdg">Em chưa có phiếu BTVN bài này</span>'; nut = ""; }
         else if (b.mo && b.da) { tt = '<span class="bdg ok">🔓 Đã mở đáp án</span>'; nut = `<button class="btn gold" type="button" data-xem="da" data-bo="${esc(b.bo)}">📕 Xem đáp án</button>`; }
-        else { tt = '<span class="bdg g">⏳ Sắp mở đáp án</span>'; nut = `<span class="btn dim" aria-disabled="true">⏳ Sắp mở đáp án</span>`; }
+        else { tt = '<span class="bdg g">🔒 Tự mở khi em nộp bài VIP tuần sau</span>'; nut = `<span class="btn dim" aria-disabled="true">🔒 Nộp bài VIP tuần sau để mở</span>`; }
       }
       return `<div class="it${i === 0 ? " moi" : ""}"><div><h3>${esc(b.ten)}</h3><div class="meta">${i === 0 ? '<span class="bdg n">MỚI NHẤT</span>' : ""}<span class="bdg">${esc(b.bo)}${b.ds.length > 1 ? " · " + b.ds.length + " phần" : ""}</span>${b.ngay ? `<span class="bdg">📅 ${esc(b.ngay)}</span>` : ""}${tt}</div>${btvn && !b.du ? phan(b) : ""}${btvn && !b.du ? '<p class="note" style="margin:6px 0 0">Em làm xong tất cả các phần thì nhận được phiếu BTVN soạn riêng cho em.</p>' : ""}</div><div class="acts">${nut}</div></div>`;
     }).join("")}</div>${btvn ? '<p class="note" style="margin-top:12px">🍀 Em làm hết <b>PHẦN 1</b> là hoàn thành BTVN; làm thêm bao nhiêu bài tính thêm bấy nhiêu Bcoin. Bài chỉ tính khi ghi đầu bài bằng bút đỏ, trình bày sạch đẹp.</p>' : '<p class="note" style="margin-top:12px">Em tự chấm phiếu BTVN theo đáp án; câu nào sai em chữa lại bằng <b>bút đỏ</b> và đánh dấu để hỏi thầy / trợ giảng nhé.</p>'}`;
