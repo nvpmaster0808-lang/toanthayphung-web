@@ -240,6 +240,7 @@ function doPost(e) {
         : d.a === "dx_gui" ? dxGui_(d) : d.a === "dx_ds" ? dxDs_(d) : d.a === "dx_sua" ? dxSua_(d)
         : d.a === "gtl_gui" ? gtlGui_(d) : d.a === "gtl_ds" ? gtlDs_(d) : d.a === "gtl_sua" ? gtlSua_(d)
         : d.a === "mtb_gui" ? mtbGui_(d) : d.a === "mtb_ds" ? mtbDs_(d) : d.a === "mtb_lay" ? mtbLay_(d) : d.a === "mtb_sua" ? mtbSua_(d)
+        : d.a === "dw_gui" ? dwGui_(d) : d.a === "dw_ds" ? dwDs_(d) : d.a === "dw_sua" ? dwSua_(d)
         : /^lp_/.test(String(d.a)) ? lpLenh_(d)
         : d.a === "ai_doc" ? aiDoc_(d) : d.a === "chuyen_pdf" ? chuyenPdf_(d)
         : d.a === "ai_giai" ? aiGiai_(d) : d.a === "gv_dk" ? gvDangKy_(d) : d.a === "gv_tt" ? gvTt_(d) : d.a === "gv_dung" ? gvDung_(d) : { ok: false, loi: "Yêu cầu không hợp lệ." };
@@ -2218,4 +2219,64 @@ function dxGoSheet_(r) {
     }
   }
   return kq.join(" · ") || "không thấy dòng để gỡ";
+}
+
+
+/* =====================================================================
+   BẢN 349 (11/12/2026) – 🌐 NÚT "ĐĂNG WEB" Ở MỤC SOẠN ĐỀ (chỉ tài khoản admin – thầy Phùng)
+   • Thầy soạn đề xong trong App Giáo viên → bấm 🌐 ĐĂNG WEB → app gửi toàn bộ đề (mã đề đầu: câu hỏi, phương án,
+     đáp án, lời giải, hình) lên máy chủ: lưu JSON vào Drive "ĐỀ CHỜ ĐĂNG WEB (App Giáo viên)", 1 dòng tab "DangWeb" (mã DWxxxxx),
+     rồi mở Claude với lệnh soạn sẵn "Đăng web đề DWxxxxx …" (skill dang-web-de-app-giao-vien).
+   • Claude dựng bản OFFLINE (Đề / Đáp án / Dãn dòng – Word + PDF Hoàng Gia, 2 zip) + bản ONLINE (luyện đề online),
+     đăng toanthayphung.vn đúng mục, rồi ghi trạng thái "Đã đăng web" + link vào tab DangWeb.
+   ===================================================================== */
+const H_DW = ["ma", "thoi_gian", "lop", "ten_de", "nam_hoc", "phut", "so_cau", "cau_truc", "so_ma_de", "trang_thai", "du_lieu_id",
+  "lenh_claude", "ket_qua", "link_offline", "link_online", "cap_nhat", "hash"];
+const DW_TT = ["Chờ đăng", "Đã giao Claude", "Claude đang đăng", "Đã đăng web", "Huỷ"];
+function dwSh_() { return hdr_(sh_("DangWeb", H_DW), H_DW); }
+function dwThuMuc_() {
+  const p = PropertiesService.getScriptProperties(), id = p.getProperty("DW_FOLDER");
+  if (id) { try { const f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (e) { } }
+  const f = DriveApp.createFolder("ĐỀ CHỜ ĐĂNG WEB (App Giáo viên)"); p.setProperty("DW_FOLDER", f.getId()); return f;
+}
+function dwAdmin_(d) { const g = tlGmail_(d); if (!g) return TL_HET; return g === ADMIN_GM ? null : { ok: false, loi: "Chỉ tài khoản admin (thầy Phùng) được đăng đề lên web." }; }
+function dwGui_(d) {
+  const no = dwAdmin_(d); if (no) return no;
+  const du = String(d.du || ""), h = String(d.h || "").replace(/[^0-9a-f]/gi, "").slice(0, 16);
+  if (du.length < 50 || du.length > 9e6 || !h) return { ok: false, loi: "Dữ liệu đề không hợp lệ (đề trống hoặc quá lớn)." };
+  const lock = LockService.getScriptLock(); lock.waitLock(25000);
+  try {
+    const s = dwSh_(), all = rows_(s, H_DW.length);
+    const i = all.findIndex(r => String(r[16]) === h && String(r[9]) !== "Huỷ");
+    if (i >= 0) return { ok: true, ma: String(all[i][0]), cu: true, tt: String(all[i][9]), fd: String(all[i][10]) };   // bấm lại cùng một đề: không tạo việc trùng
+    const ids = all.map(r => String(r[0])); let ma = "DW" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "DW" + maNgauNhien_(5);
+    const lop = chu_(d.lop, 6), ten = chu_(d.ten, 200) || "Đề Toán " + lop;
+    const fd = dwThuMuc_().createFile(ma + " – Toán " + lop + " – " + ten.slice(0, 80) + ".json.txt", du, MimeType.PLAIN_TEXT).getId();
+    const row = [ma, new Date(), lop, ten, chu_(d.nam, 30), Math.max(0, Math.min(300, Number(d.phut) || 0)), Math.max(0, Math.min(200, Number(d.n) || 0)),
+      chu_(d.ct, 200), Math.max(1, Math.min(12, Number(d.so) || 1)), DW_TT[0], fd, "", "", "", "", new Date(), h];
+    const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_DW.length).setValues([row]);
+    s.getRange(r0, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 16).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 3).setNumberFormat("@").setValue(lop);
+    return { ok: true, ma: ma, fd: fd };
+  } finally { lock.releaseLock(); }
+}
+function dwDs_(d) {
+  const no = dwAdmin_(d); if (no) return no;
+  const t = v => v instanceof Date ? v.getTime() : 0;
+  const ds = rows_(dwSh_(), H_DW.length).filter(r => r[0]).map(r => ({ ma: String(r[0]), t: t(r[1]), lop: String(r[2]), ten: String(r[3]), n: Number(r[6]) || 0,
+    ct: String(r[7]), tt: String(r[9]), fd: String(r[10]), kq: String(r[12]), off: String(r[13]), onl: String(r[14]) }));
+  ds.sort((a, b) => b.t - a.t);
+  return { ok: true, ds: ds.slice(0, 200) };
+}
+function dwSua_(d) {
+  const no = dwAdmin_(d); if (no) return no;
+  const ma = String(d.ma || "").replace(/[^0-9A-Z]/gi, "").slice(0, 12).toUpperCase();
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = dwSh_(), all = rows_(s, H_DW.length), i = all.findIndex(r => String(r[0]) === ma); if (i < 0) return { ok: false, loi: "Không tìm thấy " + ma };
+    const row = i + 2;
+    if (d.tt != null) { if (DW_TT.indexOf(d.tt) < 0) return { ok: false, loi: "Trạng thái không hợp lệ." }; s.getRange(row, 10).setValue(d.tt); }
+    if (d.lenh != null) s.getRange(row, 12).setValue(chu_(d.lenh, 3000));
+    s.getRange(row, 16).setValue(new Date()).setNumberFormat("dd/MM/yyyy HH:mm");
+    return { ok: true };
+  } finally { lock.releaseLock(); }
 }
