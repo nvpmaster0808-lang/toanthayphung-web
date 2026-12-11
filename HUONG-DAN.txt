@@ -1,3 +1,16 @@
+BẢN 331 (11/12/2026): GIÁO ÁN DẠY THÊM NHIỀU BUỔI + XEM DẠNG / THÊM DẠNG TỪNG BÀI (App Giáo viên → Soạn bài dạy → G.A dạy thêm)
+  1) Bước 2 "Số buổi dạy" (1–4 hoặc gõ 1–10); thời lượng = mỗi buổi. App tự chia đều dạng toán cho các buổi theo đúng thứ tự bài → dạng;
+     bài mới học buổi nào thì lý thuyết in ở buổi đó; phiếu lý thuyết chia BUỔI 1, BUỔI 2… (Word sang trang mỗi buổi); BTVN Phần 1 ghi (Buổi k) sau tên dạng.
+  2) Bước 1: bài đã tích có nút "📋 Xem dạng" → tích/bỏ dạng muốn dạy (bỏ = không dạy, không ra BTVN), chọn buổi từng dạng (Tự động = app chia),
+     Chọn hết / Bỏ hết, ô "Thêm dạng toán" (+ ô từ khoá tuỳ chọn). Lựa chọn nhớ trên máy (store ls_dg).
+  3) Thêm dạng: trùng / gần trùng dạng có sẵn → app chọn dạng đó; dạng mới → app tự sinh từ khoá RIÊNG (không lấy cụm trong tên dạng cũ, tránh "cướp" câu),
+     kéo câu khớp về dạng; có ≥ 1 câu của bài khớp (đúng kiến thức bài) → gửi máy chủ dx_gui: tab "DangDeXuat" (Sheet Dùng thử App Giáo viên)
+     + Gmail báo thầy kèm link https://toanthayphung.vn/app/?dx=<mã>#dt.
+  4) Mục Dạng toán (máy thầy): khung "🧩 Dạng toán thầy cô đề xuất" – Xem câu · ✅ Thêm (đưa vào App cho mọi thầy cô) · 🗑 Xoá (dx_sua).
+     Mọi máy nạp dạng "Đã thêm" (dx_ds, nhớ 10 phút) vào danh mục dạng và tự xếp câu theo từ khoá. Muốn gắn hẳn vào dang.json + sheet dạng toán: nhắn Claude.
+  5) Sửa lỗi nhỏ: phiếu lý thuyết dạng đánh số kiểu chuyên đề (bi chưa khai báo). app.js?v=331.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là tự triển khai (web + Apps Script) – thầy không cần kéo thả.
+
 BẢN 330 (11/12/2026): ĐỔI TÊN ĐỀ THI THỬ SỐ 18, 19 (TOÁN 12) CHO GỌN
   1) Sheet: "ĐỀ THI THỬ SỐ 18", "ĐỀ THI THỬ SỐ 19" (tab Tai lieu) + "… – LÀM ONLINE" (tab Luyện đề) – bỏ phần "PHÁT TRIỂN ĐỀ KSCL…".
   2) Worker SEO: DOI_LINK thêm 4 link cũ -> link mới (301), link cũ đã chia sẻ vẫn mở đúng bài.

@@ -1756,6 +1756,7 @@ $('#mtplan').addEventListener('click', e => withBusy(e.currentTarget, async () =
    ===================================================================== */
 let DT = { L: '12', c: 1, open: '' };
 async function initDT() {
+  if (laAdmin()) dxTai().then(dxVe);
   $('#dtlop').innerHTML = LOPS.map(l => `<button class="chip" data-dl="${l}" ${XLOPS.includes(l) ? `aria-pressed="${l === DT.L}"` : 'disabled aria-pressed="false" title="Đang nạp kho"'}>Toán ${l}</button>`).join('');
   await drawDT();
 }
@@ -1941,11 +1942,13 @@ async function initLT() {
   $('#ltime').innerHTML = [[45, '45 phút'], [90, '90 phút'], [120, '2 tiếng'], [180, '3 tiếng']].map(([m, t]) => `<button class="chip" data-lm="${m}" aria-pressed="${m === 90}">${t}</button>`).join('');
   $('#llv').innerHTML = [['cb', 'Cơ bản'], ['kha', 'Khá'], ['gioi', 'Giỏi']].map(([k, t]) => `<button class="chip" data-lv="${k}" aria-pressed="${k === LS.lv}">${t}</button>`).join('');
   { const v = store.get('bt_yc', BT_YC0); $('#btyc').value = v === BT_YC_CU ? BT_YC0 : v; }   // bản 154: thông báo chuẩn của thầy Phùng
+  $('#lnbc').innerHTML = [1, 2, 3, 4].map(n => `<button class="chip" data-nb="${n}" aria-pressed="${n === 1}">${n} buổi</button>`).join('');
   $('#mrtime').innerHTML = [[60, '60 phút'], [90, '90 phút'], [120, '120 phút']].map(([m, t]) => `<button class="chip" data-mm="${m}" aria-pressed="false">${t}</button>`).join('');
   LS.restoring = true; await setLT(LS.L); LS.restoring = false;
   restoreForm($('#lt'));
   const lm = +$('#lmin').value; $$('#ltime .chip').forEach(x => x.setAttribute('aria-pressed', +x.dataset.lm === lm));
   const mm = +$('#mrmin').value; $$('#mrtime .chip').forEach(x => x.setAttribute('aria-pressed', +x.dataset.mm === mm));
+  nbChip(); dxTai();
   if (sv && sv.L === LS.L && sv.sel && sv.sel.length) { const ok = new Set($$('#ltree [data-lk]').map(x => x.dataset.lk)); const k = sv.sel.filter(x => ok.has(x)); if (k.length) LS.sel = new Set(k); }
   syncLT(); planLT();
 }
@@ -1956,11 +1959,12 @@ async function setLT(L) {
   const B = await loadBank(L); await LT_READY;
   $('#llopnote').textContent = `Kho Toán ${L}: ${B.length.toLocaleString('vi')} câu có lời giải. Chọn một hoặc nhiều bài cần dạy.`;
   const S = KHO.sgk[L] || [], cnt = {}; B.forEach(q => { const k = q.c + '/' + q.eb; cnt[k] = (cnt[k] || 0) + 1; });
-  $('#ltree').innerHTML = S.map(c => `<div class="ch"><label><input type="checkbox" data-lc="${c.c}"><span>${esc(c.t)}</span></label><div class="bl">${c.b.map(b => `<label><input type="checkbox" data-lk="${c.c}/${b.b}"><span>${esc(b.t)}</span><span class="n">${cnt[c.c + '/' + b.b] || 0}</span></label>`).join('')}</div></div>`).join('');
-  syncLT(); planLT();      // bản 184: không tự chọn sẵn bài
+  $('#ltree').innerHTML = S.map(c => `<div class="ch"><label><input type="checkbox" data-lc="${c.c}"><span>${esc(c.t)}</span></label><div class="bl">${c.b.map(b => `<div class="lbr"><label><input type="checkbox" data-lk="${c.c}/${b.b}"><span>${esc(b.t)}</span><span class="n">${cnt[c.c + '/' + b.b] || 0}</span></label><button type="button" class="xdbtn" data-xd="${c.c}/${b.b}" aria-expanded="false" hidden>📋 Xem dạng</button></div><div class="xdp" data-xdp="${c.c}/${b.b}" hidden></div>`).join('')}</div></div>`).join('');
+  LS.xdOpen = new Set(); syncLT(); planLT();      // bản 184: không tự chọn sẵn bài
 }
 function syncLT() {
   $$('#ltree [data-lk]').forEach(x => x.checked = LS.sel.has(x.dataset.lk));
+  $$('#ltree [data-xd]').forEach(x => { const k = x.dataset.xd, on = LS.sel.has(k); x.hidden = !on; if (!on && LS.xdOpen) LS.xdOpen.delete(k); const pn = $(`#ltree [data-xdp="${k}"]`); if (pn) pn.hidden = !(on && LS.xdOpen && LS.xdOpen.has(k)); x.setAttribute('aria-expanded', !!(on && LS.xdOpen && LS.xdOpen.has(k))); });
   $$('#ltree [data-lc]').forEach(x => { const bs = [...x.closest('.ch').querySelectorAll('[data-lk]')], n = bs.filter(y => y.checked).length; x.checked = n === bs.length && n > 0; x.indeterminate = n > 0 && n < bs.length; });
   const ts = [...LS.sel].map(k => { const [c, b] = k.split('/').map(Number); return baiTen(LS.L, c, b); });
   const cs = [...new Set([...LS.sel].map(k => +k.split('/')[0]))], chT = cs.length === 1 ? ((KHO.sgk[LS.L] || []).find(c => c.c === cs[0]) || {}).t : '';
@@ -1974,21 +1978,95 @@ function pickQ(pool, used, mds) {
   return freshSort(av)[0] || null;
 }
 const NEAR = { NB: ['NB', 'TH', 'VD', 'VDC'], TH: ['TH', 'NB', 'VD', 'VDC'], VD: ['VD', 'TH', 'VDC', 'NB'], VDC: ['VDC', 'VD', 'TH', 'NB'] };
+/* Bản 331: GIÁO ÁN DẠY THÊM NHIỀU BUỔI – chọn số buổi, app chia đều dạng cho các buổi; thầy cô bật/tắt dạng,
+   xếp dạng vào buổi, thêm dạng mới cho từng bài (nút 📋 Xem dạng) – dạng mới khớp kiến thức bài được gửi thầy Phùng duyệt. */
+const ltNB = () => Math.min(10, Math.max(1, Math.round(+$('#lnb').value || 1)));
+function dgSt(L) { LS.dg = LS.dg || store.get('ls_dg', {}); const o = LS.dg[L] || (LS.dg[L] = {}); o.off = o.off || {}; o.bu = o.bu || {}; return o; }
+const saveDg = () => store.set('ls_dg', LS.dg || {});
+function ltDs(L, x, all) {   // dạng của 1 bài + câu trong kho (all: cả dạng chưa có câu – để hiện ở khung Xem dạng)
+  const B = BANKS[L] || [];
+  const ds = dgOf(L, x.b).map(d => ({ id: d.id, t: d.t, q: B.filter(q => q.c === x.c && q.eb === x.b && q.ed === d.id), ex: [] })).filter(d => all || d.q.length);
+  const rest = B.filter(q => q.c === x.c && q.eb === x.b && /\.x$/.test(q.ed)); if (rest.length) ds.push({ id: L + '.' + x.b + '.x', t: 'Bài tập tổng hợp', q: rest, ex: [] });
+  return ds;
+}
 function planLT() {
   saveLS();
   const L = LS.L, B = BANKS[L]; if (!B) return;
   const T = Math.max(20, +$('#lmin').value || 90), dm = { lt: +$('#dm_lt').value || 10, NB: +$('#dm_nb').value || 4, TH: +$('#dm_th').value || 6, VD: +$('#dm_vd').value || 9, VDC: +$('#dm_vdc').value || 12 }, maxPer = Math.max(1, +$('#lmax').value || 3);
   const mix = { cb: ['NB', 'TH', 'TH'], kha: ['TH', 'VD', 'TH'], gioi: ['VD', 'VDC', 'VD'] }[LS.lv];
-  const bais = selOrder().map(x => { const ds = dgOf(L, x.b).map(d => ({ id: d.id, t: d.t, q: B.filter(q => q.c === x.c && q.eb === x.b && q.ed === d.id), ex: [] })).filter(d => d.q.length);
-    const rest = B.filter(q => q.c === x.c && q.eb === x.b && /\.x$/.test(q.ed)); if (rest.length) ds.push({ id: L + '.' + x.b + '.x', t: 'Bài tập tổng hợp', q: rest, ex: [] }); return Object.assign(x, { ds }); });
-  const ltT = Math.min(dm.lt * bais.length, Math.round(T * .45)); let bud = T - ltT; const used = new Set();
-  const order = []; for (let i = 0; ; i++) { let any = false; bais.forEach(b => { if (b.ds[i]) { order.push(b.ds[i]); any = true; } }); if (!any) break; }
-  for (let r = 0; r < maxPer; r++) { let any = false;
-    for (const d of order) { if (d.ex.length !== r) continue; const q = pickQ(d.q, used, NEAR[mix[r % mix.length]]); if (!q) continue; const cost = dm[q.md] || 6; if (cost > bud) continue; bud -= cost; d.ex.push(q); used.add(q.id); any = true; }
-    if (!any) break; }
-  LS.plan = { bais, T, ltT, bud, used, mix };
-  const nd = order.filter(d => d.ex.length).length, ne = order.reduce((s, d) => s + d.ex.length, 0), miss = order.filter(d => !d.ex.length);
-  $('#lplan').innerHTML = !bais.length ? '<span class="hint">Chọn ít nhất một bài.</span>' : `<b>Kế hoạch ${T} phút:</b> lý thuyết ${ltT}′ · ${nd} dạng · ${ne} ví dụ (${T - ltT - bud}′)${bud > 0 ? ` · còn dư ${bud}′ cho củng cố, giao BTVN` : ''}.<ol>${bais.map(b => `<li><b>${esc(b.t)}</b>: ${b.ds.map(d => d.ex.length ? `${esc(d.t)} <span class="hint">×${d.ex.length}</span>` : `<s>${esc(d.t)}</s>`).join(' · ') || '<span class="hint">kho chưa có câu</span>'}</li>`).join('')}</ol>${miss.length ? `<span class="hint">Dạng gạch ngang không đủ thời gian dạy trên lớp – app đưa vào Phần 1 BTVN.</span>` : ''}`;
+  const NB = ltNB(), G = dgSt(L);
+  const bais = selOrder().map(x => Object.assign(x, { ds: ltDs(L, x).filter(d => !G.off[d.id]) }));
+  // xếp buổi: dạng thầy cô đã chọn buổi giữ nguyên, còn lại chia đều theo đúng thứ tự bài → dạng
+  const D = bais.flatMap(b => b.ds.map(d => Object.assign(d, { bai: b })));
+  const sz = k => Math.floor(D.length / NB) + (k < D.length % NB ? 1 : 0), load = Array(NB).fill(0);
+  D.forEach(d => { const f = Math.round(+G.bu[d.id] || 0); d.buoi = f >= 1 && f <= NB ? f : 0; if (d.buoi) load[d.buoi - 1]++; });
+  let kk = 0; D.forEach(d => { if (d.buoi) return; while (kk < NB - 1 && load[kk] >= sz(kk)) kk++; d.buoi = kk + 1; load[kk]++; });
+  const used = new Set(), seenB = new Set(), buoi = [];
+  for (let k = 1; k <= NB; k++) {
+    const Dk = D.filter(d => d.buoi === k), bk = bais.filter(b => Dk.some(d => d.bai === b)), moi = bk.filter(b => !seenB.has(b.k)); moi.forEach(b => seenB.add(b.k));
+    const ltT = Math.min(dm.lt * moi.length, Math.round(T * .45)); let bud = T - ltT;
+    const order = []; for (let i = 0; ; i++) { let any = false; bk.forEach(b => { const a = Dk.filter(d => d.bai === b); if (a[i]) { order.push(a[i]); any = true; } }); if (!any) break; }
+    for (let r = 0; r < maxPer; r++) { let any = false;
+      for (const d of order) { if (d.ex.length !== r) continue; const q = pickQ(d.q, used, NEAR[mix[r % mix.length]]); if (!q) continue; const cost = dm[q.md] || 6; if (cost > bud) continue; bud -= cost; d.ex.push(q); used.add(q.id); any = true; }
+      if (!any) break; }
+    buoi.push({ k, ltT, bud, ds: Dk, bais: bk, moi: moi.map(b => b.k) });
+  }
+  const ltT = buoi.reduce((s, b) => s + b.ltT, 0), bud = buoi.reduce((s, b) => s + b.bud, 0);
+  LS.plan = { bais, T, NB, buoi, ltT, bud, used, mix };
+  const nd = D.filter(d => d.ex.length).length, ne = D.reduce((s, d) => s + d.ex.length, 0), miss = D.filter(d => !d.ex.length), nOff = Object.keys(G.off).filter(id => bais.some(b => id.split('.')[1] == b.b)).length;
+  const baiLi = (bk, ds) => bk.map(b => `<li><b>${esc(b.t)}</b>: ${ds.filter(d => d.bai === b).map(d => d.ex.length ? `${esc(d.t)} <span class="hint">×${d.ex.length}</span>` : `<s>${esc(d.t)}</s>`).join(' · ') || '<span class="hint">kho chưa có câu</span>'}</li>`).join('');
+  $('#lplan').innerHTML = !bais.length ? '<span class="hint">Chọn ít nhất một bài.</span>'
+    : NB === 1 ? `<b>Kế hoạch ${T} phút:</b> lý thuyết ${ltT}′ · ${nd} dạng · ${ne} ví dụ (${T - ltT - bud}′)${bud > 0 ? ` · còn dư ${bud}′ cho củng cố, giao BTVN` : ''}.<ol>${baiLi(bais, D)}</ol>`
+    : `<b>Kế hoạch ${NB} buổi × ${T} phút:</b> ${nd} dạng · ${ne} ví dụ.<ol>${buoi.map(bu => `<li><b>Buổi ${bu.k}</b> <span class="hint">(${bu.ltT ? `lý thuyết ${bu.ltT}′ · ` : ''}${bu.ds.reduce((s, d) => s + d.ex.length, 0)} ví dụ ${T - bu.ltT - bu.bud}′${bu.bud > 0 ? ` · dư ${bu.bud}′` : ''})</span>${bu.ds.length ? `<ul style="margin:2px 0 6px">${baiLi(bu.bais, bu.ds)}</ul>` : ' <span class="hint">– chưa có dạng (thầy cô giảm số buổi hoặc chọn thêm bài)</span>'}</li>`).join('')}</ol>`;
+  if (bais.length) $('#lplan').insertAdjacentHTML('beforeend', (miss.length ? `<span class="hint">Dạng gạch ngang không đủ thời gian dạy trên lớp – app đưa vào Phần 1 BTVN.</span> ` : '') + (nOff ? `<span class="hint">· ${nOff} dạng thầy cô đã bỏ chọn (không dạy, không ra BTVN).</span>` : ''));
+  if (LS.xdOpen) LS.xdOpen.forEach(k => xdVe(k));
+}
+/* Khung "Xem dạng" của 1 bài: bật/tắt dạng, chọn buổi, thêm dạng mới */
+function xdVe(key) {
+  const pn = $(`#ltree [data-xdp="${key}"]`); if (!pn || !BANKS[LS.L]) return;
+  const L = LS.L, [c, b] = key.split('/').map(Number), G = dgSt(L), NB = ltNB(), P = LS.plan || {};
+  const ds = ltDs(L, { c, b }, true), pd = new Map(); (P.bais || []).forEach(x => x.ds.forEach(d => pd.set(d.id, d)));
+  const dx = DX.map || {};
+  pn.innerHTML = `<div class="hint" style="margin-bottom:4px">Tích dạng muốn dạy${NB > 1 ? ' · chọn buổi (Tự động = app chia đều)' : ''}:</div>` + ds.map(d => {
+    const off = !!G.off[d.id], p = pd.get(d.id), tag = dx[d.id] ? `<span class="xdtag" title="Dạng giáo viên thêm – ${esc(dx[d.id].tt)}">${dx[d.id].tt === 'Đã thêm' ? 'GV thêm' : 'chờ duyệt'}</span>` : '';
+    const sel = NB > 1 ? `<select data-xdb="${esc(d.id)}" aria-label="Buổi dạy dạng ${esc(d.t)}" ${off ? 'disabled' : ''}><option value="0">${p && p.buoi && !G.bu[d.id] ? `Tự động (B${p.buoi})` : 'Tự động'}</option>${Array.from({ length: NB }, (_, i) => `<option value="${i + 1}" ${+G.bu[d.id] === i + 1 ? 'selected' : ''}>Buổi ${i + 1}</option>`).join('')}</select>` : '';
+    return `<div class="xdr${off ? ' off' : ''}"><label><input type="checkbox" data-xdc="${esc(d.id)}" ${off ? '' : 'checked'} ${d.q.length ? '' : 'disabled'}><span>${esc(d.t)}${tag} <span class="hint">· ${d.q.length} câu${p && p.ex.length ? ` · ${p.ex.length} ví dụ` : ''}</span></span></label>${sel}</div>`;
+  }).join('') + `<div class="row" style="gap:6px;margin-top:6px"><button type="button" class="mini" data-xdall="${key}" data-v="1">Chọn hết</button><button type="button" class="mini" data-xdall="${key}" data-v="0">Bỏ hết</button></div>
+  <div class="xdadd"><input type="text" data-xdt="${key}" maxlength="120" placeholder="Thêm dạng toán cho bài này, ví dụ: Tìm giao, hợp, hiệu của hai tập hợp" aria-label="Tên dạng toán mới"><input type="text" data-xdk="${key}" maxlength="200" placeholder="Từ khoá (tuỳ chọn): giao; hop; hieu" aria-label="Từ khoá nhận diện"><button type="button" class="btn gold" data-xdadd="${key}" style="min-height:34px;padding:6px 12px">➕ Thêm dạng</button></div>`;
+}
+/* Thêm dạng do giáo viên gõ: trùng dạng có sẵn → chỉ bật dạng đó; dạng mới → tự sinh từ khoá, kéo câu phù hợp về dạng,
+   khớp kiến thức bài (có câu của bài khớp) → gửi thầy Phùng duyệt. */
+const DX_STOP = new Set('bai toan dang cac cua va voi cho mot hai ba so tim tinh xac dinh biet rang khi thi la co the nhu sau theo trong tren duoi de nhung loai ve hay hoac cung luc ham'.split(' '));
+function xdTuKhoa(L, c, b, ten, kTay) {
+  if (kTay.length) return kTay;
+  const w = kd(ten).split(' ').filter(Boolean), B = (BANKS[L] || []).filter(q => q.c === c && q.eb === b), n = B.length || 1;
+  const fq = t => { const kk = ' ' + t + ' '; let m = 0; for (const q of B) { if (!q._td) { q._td = nrmk(q.dang); q._tn = nrmk(q.nd); } if (q._td.includes(kk) || q._tn.includes(kk)) m++; } return m / n; };
+  // chỉ lấy cụm từ RIÊNG của dạng mới (không nằm trong tên dạng có sẵn của bài) → không "cướp" câu của dạng cũ
+  const co = dgOf(L, b).map(d => ' ' + kd(d.t) + ' '), rieng = g => !co.some(e => e.includes(' ' + g + ' ')), k = new Set();
+  for (let i = 0; i + 1 < w.length; i++) { if (DX_STOP.has(w[i]) && DX_STOP.has(w[i + 1])) continue; const g = w[i] + ' ' + w[i + 1]; if (!rieng(g)) continue; const f = fq(g); if (f > 0 && f < .6) k.add(g); }
+  w.forEach(t => { if (t.length >= 4 && !DX_STOP.has(t) && rieng(t)) { const f = fq(t); if (f > 0 && f < .3) k.add(t); } });
+  return [...k].slice(0, 8);
+}
+function xdThem(key) {
+  const L = LS.L, [c, b] = key.split('/').map(Number), ip = $(`#ltree [data-xdt="${key}"]`), ik = $(`#ltree [data-xdk="${key}"]`);
+  const ten = (ip.value || '').replace(/\s+/g, ' ').trim(); if (ten.length < 4) { toast('Thầy cô gõ tên dạng toán (ít nhất 4 kí tự).'); ip.focus(); return; }
+  const list = dgOf(L, b).map(d => ({ id: d.id, t: d.t, k: d.k.slice() })), kt = kd(ten), G = dgSt(L);
+  const trung = list.find(d => kd(d.t) === kt || (kt.length > 12 && (kd(d.t).includes(kt) || kt.includes(kd(d.t)))));
+  if (trung) { delete G.off[trung.id]; saveDg(); ip.value = ''; planLT(); toast(`Bài này đã có dạng "${trung.t}" – app đã chọn dạng đó cho thầy cô.`, 5000); return; }
+  const k = xdTuKhoa(L, c, b, ten, String(ik.value || '').split(/[;,\n]/).map(x => kd(x)).filter(x => x.length >= 2));
+  if (!k.length) {   // không có cụm từ riêng → dạng gần trùng dạng có sẵn: chọn dạng giống nhất
+    const tk = new Set(kt.split(' ').filter(x => !DX_STOP.has(x))), gn = list.map(d => ({ d, n: kd(d.t).split(' ').filter(x => tk.has(x)).length })).sort((x, y) => y.n - x.n)[0];
+    if (gn && gn.n >= 2) { delete G.off[gn.d.id]; saveDg(); planLT(); toast(`Dạng "${ten}" gần trùng dạng có sẵn "${gn.d.t}" – app đã chọn dạng đó. Muốn tách thành dạng riêng, thầy cô gõ thêm từ khoá riêng vào ô Từ khoá rồi bấm Thêm dạng.`, 9000); return; }
+    k.push(kt);
+  }
+  const id = `${L}.${b}.u${Date.now().toString(36)}`; list.push({ id, t: ten, k }); dgSet(L, b, list);
+  classify(L, BANKS[L]); if (XS && XS.L === L && typeof BANK !== 'undefined' && BANK) { try { countTree(); drawTree(); autoMatrix(); } catch (e) {} }
+  const nq = BANKS[L].filter(q => q.c === c && q.eb === b && q.ed === id).length;
+  ip.value = ''; ik.value = ''; planLT();
+  const tb = baiTen(L, c, b);
+  if (!nq) { toast(`Đã thêm dạng "${ten}" vào ${tb} trên máy này, nhưng chưa có câu nào của bài khớp dạng – thầy cô gõ thêm từ khoá (cách nhau dấu ;) rồi thêm lại, hoặc chỉnh ở mục Dạng toán.`, 8000); return; }
+  toast(`Đã thêm dạng "${ten}" – app đã xếp ${nq} câu phù hợp vào dạng này. Dạng mới đã gửi thầy Phùng duyệt để đưa vào App Giáo viên cho mọi thầy cô.`, 7000);
+  dxGui({ L, b, c, id, t: ten, k, nq, bai: tb });
 }
 function buildLT() {
   planLT(); const P = LS.plan, L = LS.L, B = BANKS[L]; if (!P.bais.length) return null;
@@ -1998,7 +2076,7 @@ function buildLT() {
   const dsAll = []; for (let i = 0; ; i++) { let any = false; P.bais.forEach(b => { if (b.ds[i]) { dsAll.push(b.ds[i]); any = true; } }); if (!any) break; }
   const p1 = new Map(); let got = 0;
   for (let r = 0; got < n1 && r < 40; r++) { let any = false; for (const d of dsAll) { if (got >= n1) break; const q = pickQ(d.q, used, NEAR[mix1[r % mix1.length]]); if (!q) continue; used.add(q.id); (p1.get(d) || p1.set(d, []).get(d)).push(q); got++; any = true; } if (!any) break; }
-  const p1g = P.bais.flatMap(b => b.ds.filter(d => p1.has(d)).map(d => ({ t: d.t, qs: p1.get(d) })));
+  const p1g = P.NB > 1 ? P.buoi.flatMap(bu => bu.ds.filter(d => p1.has(d)).map(d => ({ t: `${d.t} (Buổi ${bu.k})`, qs: p1.get(d) }))) : P.bais.flatMap(b => b.ds.filter(d => p1.has(d)).map(d => ({ t: d.t, qs: p1.get(d) })));
   const inSel = q => P.bais.some(b => b.c === q.c && b.b === q.eb), cs = P.bais.map(b => b.c), cMax = Math.max(...cs);
   const take = (n, tiers) => { const r = []; for (const fr of [true, false]) for (const f of tiers) { if (r.length >= n) break; freshSort(B.filter(q => !used.has(q.id) && f(q) && (!fr || !hT(q)))).slice(0, n - r.length).forEach(q => { used.add(q.id); r.push(q); }); } return r; };
   const hard = q => q.md === 'VD' || q.md === 'VDC';
@@ -2019,7 +2097,9 @@ function buildLT() {
   const p3 = p3t.concat(p3h);
   const it = q => mkIt(q);
   const mr = $('#mron').checked ? buildMR(P, used, p2, p3) : null;
-  return { mr, title: $('#ltten').value.trim() || 'PHIẾU HỌC TẬP', L, T: P.T, bais: P.bais.map(b => ({ t: b.t, lt: ((LT[L] || {})[b.b] || {}).lt || [], ds: b.ds.filter(d => d.ex.length).map(d => ({ t: d.t, ex: d.ex.map(it) })) })),
+  const EX = new Map(); P.bais.forEach(b => b.ds.forEach(d => EX.set(d, d.ex.map(it)))), ltOf = b => ((LT[L] || {})[b.b] || {}).lt || [];
+  const buoi = P.NB > 1 ? P.buoi.map(bu => ({ k: bu.k, bais: bu.bais.map(b => ({ t: b.t, cu: !bu.moi.includes(b.k), lt: bu.moi.includes(b.k) ? ltOf(b) : [], ds: bu.ds.filter(d => d.bai === b && d.ex.length).map(d => ({ t: d.t, ex: EX.get(d) })) })).filter(b => b.ds.length || !b.cu) })) : null;
+  return { mr, buoi, NB: P.NB, title: $('#ltten').value.trim() || 'PHIẾU HỌC TẬP', L, T: P.T, bais: P.bais.map(b => ({ t: b.t, lt: ltOf(b), ds: b.ds.filter(d => d.ex.length).map(d => ({ t: d.t, ex: EX.get(d) })) })),
     p1: p1g.map(g => ({ t: g.t, items: g.qs.map(it) })), p2: p2.map(it), p3: p3.map(it), p3t: p3t.map(it), p3h: p3h.map(it), yc: $('#btyc').value.trim(), ml: $('#btml').checked };
 }
 /* Phiếu DẠY MỞ RỘNG: bài VD–VDC của các bài đã chọn, ~80% thời lượng cho dạng của Phần 2 BTVN, ~20% cho dạng của Phần 3 (không trùng câu BTVN) */
@@ -2061,11 +2141,27 @@ function mrBlocks(O, sol, dd) {
   return bs;
 }
 function ltBlocks(O, sol, dd) {
-  const bs = [{ t: 'title', s: O.title }, { t: 'sub', s: `${sol ? 'PHIẾU LÝ THUYẾT VÀ VÍ DỤ – CÓ LỜI GIẢI CHI TIẾT' : dd ? 'PHIẾU LÝ THUYẾT VÀ VÍ DỤ – BẢN DÃN DÒNG' : 'PHIẾU LÝ THUYẾT VÀ VÍ DỤ'} · Môn Toán ${O.L} · Thời lượng ${O.T} phút` }];
+  const bs = [{ t: 'title', s: O.title }, { t: 'sub', s: `${sol ? 'PHIẾU LÝ THUYẾT VÀ VÍ DỤ – CÓ LỜI GIẢI CHI TIẾT' : dd ? 'PHIẾU LÝ THUYẾT VÀ VÍ DỤ – BẢN DÃN DÒNG' : 'PHIẾU LÝ THUYẾT VÀ VÍ DỤ'} · Môn Toán ${O.L} · ${O.buoi && O.buoi.length > 1 ? `${O.buoi.length} buổi × ${O.T} phút` : `Thời lượng ${O.T} phút`}` }];
+  if (O.buoi && O.buoi.length > 1) {   // bản 331: phiếu nhiều buổi – mỗi buổi: lý thuyết bài mới + dạng toán, ví dụ của buổi
+    let nd = 0, ne = 0;
+    O.buoi.forEach(bu => {
+      bs.push({ t: 'h1', s: `BUỔI ${bu.k}${bu.bais.length ? ' – ' + bu.bais.map(b => b.t.replace(/\..*$/, '')).join(', ') : ''}`, pbb: bu.k > 1 });
+      const coLt = bu.bais.filter(b => !b.cu);
+      if (coLt.length) { bs.push({ t: 'h2', s: 'A. Tóm tắt lý thuyết' }); coLt.forEach(b => { if (coLt.length > 1) bs.push({ t: 'h3', s: b.t }); (b.lt.length ? b.lt : ['(Thầy cô bổ sung lý thuyết cho bài này.)']).forEach(s => bs.push({ t: 'li', s })); }); }
+      const cd = bu.bais.filter(b => b.ds.length);
+      bs.push({ t: 'h2', s: `${coLt.length ? 'B. ' : ''}Các dạng toán và ví dụ${coLt.length ? '' : ' (tiếp)'}` });
+      if (!cd.length) bs.push({ t: 'p', s: '(Buổi này chưa có dạng – thầy cô bổ sung.)', i: true });
+      cd.forEach(b => { if (cd.length > 1) bs.push({ t: 'h3', s: b.t + (b.cu ? ' (tiếp)' : '') });
+        b.ds.forEach(d => { nd++; bs.push({ t: 'h3', s: `Dạng ${nd}. ${d.t}` });
+          const kt = [...new Set(d.ex.map(e => e.x.q.kt).filter(Boolean))].slice(0, 2); if (kt.length) bs.push({ t: 'box', s: 'Kiến thức sử dụng: ' + kt.join('\n') });
+          d.ex.forEach(e => { ne++; bs.push({ t: 'q', it: e, lab: `Ví dụ ${ne}.`, frame: sol, lines: !sol && dd ? nLines(e, e.l) : 0 }); if (sol) bs.push({ t: 'sol', it: e }); }); }); });
+    });
+    return bs;
+  }
   bs.push({ t: 'h1', s: 'A. Tóm tắt lý thuyết' });
   O.bais.forEach(b => { if (O.bais.length > 1) bs.push({ t: 'h2', s: b.t }); (b.lt.length ? b.lt : ['(Thầy cô bổ sung lý thuyết cho bài này.)']).forEach(s => bs.push({ t: 'li', s })); });
   bs.push({ t: 'h1', s: 'B. Các dạng toán và ví dụ' }); let nd = 0, ne = 0;
-  O.bais.forEach(b => { if (O.bais.length > 1) bs.push({ t: 'h2', s: b.t });
+  O.bais.forEach((b, bi) => { if (O.bais.length > 1) bs.push({ t: 'h2', s: b.t });
     const LTM = CD_VT[O.L] && CD_VT[O.L].lt; let kk = 0;
     b.ds.forEach(d => { nd++; kk++; bs.push({ t: 'h2', s: LTM ? `${bi + 1}.${kk}. ${d.t}` : `Dạng ${nd}. ${d.t}` });
       const kt = [...new Set(d.ex.map(e => e.x.q.kt).filter(Boolean))].slice(0, 2); if (kt.length) bs.push({ t: 'box', s: 'Kiến thức sử dụng: ' + kt.join('\n') });
@@ -2095,9 +2191,24 @@ async function renderLT() {
 }
 $('#llop').addEventListener('click', e => { const b = e.target.closest('[data-ll]'); if (b && b.dataset.ll !== LS.L) setLT(b.dataset.ll); });
 $('#ltree').addEventListener('change', e => { const x = e.target;
+  if (x.dataset.xdc || x.dataset.xdb) { const G = dgSt(LS.L);   // bản 331: bật/tắt dạng · chọn buổi
+    if (x.dataset.xdc) { if (x.checked) delete G.off[x.dataset.xdc]; else G.off[x.dataset.xdc] = 1; }
+    else { const v = +x.value; if (v) G.bu[x.dataset.xdb] = v; else delete G.bu[x.dataset.xdb]; }
+    saveDg(); planLT(); return; }
+  if (x.dataset.xdt || x.dataset.xdk) return;
   if (x.dataset.lk) x.checked ? LS.sel.add(x.dataset.lk) : LS.sel.delete(x.dataset.lk);
   else if (x.dataset.lc) x.closest('.ch').querySelectorAll('[data-lk]').forEach(y => x.checked ? LS.sel.add(y.dataset.lk) : LS.sel.delete(y.dataset.lk));
   syncLT(); planLT(); });
+$('#ltree').addEventListener('click', e => {
+  const t = e.target.closest('[data-xd],[data-xdadd],[data-xdall]'); if (!t) return; e.preventDefault();
+  if (t.dataset.xd) { const k = t.dataset.xd; LS.xdOpen = LS.xdOpen || new Set(); LS.xdOpen.has(k) ? LS.xdOpen.delete(k) : LS.xdOpen.add(k); syncLT(); if (LS.xdOpen.has(k)) xdVe(k); return; }
+  if (t.dataset.xdadd) { xdThem(t.dataset.xdadd); return; }
+  if (t.dataset.xdall) { const k = t.dataset.xdall, [c, b] = k.split('/').map(Number), G = dgSt(LS.L); ltDs(LS.L, { c, b }, true).forEach(d => { if (t.dataset.v === '1') delete G.off[d.id]; else G.off[d.id] = 1; }); saveDg(); planLT(); }
+});
+$('#ltree').addEventListener('keydown', e => { const k = e.target.dataset && (e.target.dataset.xdt || e.target.dataset.xdk); if (k && e.key === 'Enter') { e.preventDefault(); xdThem(k); } });
+const nbChip = () => $$('#lnbc .chip').forEach(x => x.setAttribute('aria-pressed', +x.dataset.nb === ltNB()));
+$('#lnbc').addEventListener('click', e => { const b = e.target.closest('[data-nb]'); if (!b) return; $('#lnb').value = b.dataset.nb; saveField($('#lnb')); nbChip(); planLT(); });
+$('#lnb').addEventListener('input', () => { nbChip(); clearTimeout(planLT.t); planLT.t = setTimeout(planLT, 300); });
 $('#ltime').addEventListener('click', e => { const b = e.target.closest('[data-lm]'); if (!b) return; $('#lmin').value = b.dataset.lm; saveField($('#lmin')); $$('#ltime .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); planLT(); });
 $('#mrtime').addEventListener('click', e => { const b = e.target.closest('[data-mm]'); if (!b) return; $('#mrmin').value = b.dataset.mm; saveField($('#mrmin')); $$('#mrtime .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('#mrmin').addEventListener('input', () => $$('#mrtime .chip').forEach(x => x.setAttribute('aria-pressed', x.dataset.mm === $('#mrmin').value)));
@@ -3759,6 +3870,59 @@ window.__upInit = () => {
 
 renderBanners();
 loadKho();
+/* =====================================================================
+   BẢN 331 – DẠNG TOÁN GIÁO VIÊN ĐỀ XUẤT (từ Giáo án dạy thêm → 📋 Xem dạng → ➕ Thêm dạng)
+   Máy chủ: AppsScript_DungThuApp.gs (dx_gui / dx_ds / dx_sua), tab "DangDeXuat" Sheet "Dùng thử App Giáo viên".
+   Dạng mới khớp kiến thức bài → gửi thầy Phùng (Gmail kèm link); thầy bấm ✅ Thêm (đưa vào App cho mọi thầy cô)
+   hoặc 🗑 Xoá ngay trong mục Dạng toán. Dạng đã thêm được nạp vào danh mục dạng của mọi máy và tự kéo câu khớp từ khoá.
+   ===================================================================== */
+const DX = { map: {}, ds: [], admin: false, tai: null };
+const dxPost = o => fetch(API_ONL, { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign(o, tlTk() || {})) }).then(r => r.json());
+function dxGui(o) {
+  const gv = { ten: GV.ten && GV.ten !== 'Nguyễn Văn A' ? GV.ten : '', sdt: GV.sdt && GV.sdt !== '0900.000.000' ? GV.sdt : '', dv: GV.dv || '' };
+  DX.map[o.id] = { tt: 'Chờ duyệt' };
+  dxPost(Object.assign({ a: 'dx_gui', gv }, o)).then(j => { if (j && j.ok) { DX.map[o.id] = { tt: 'Chờ duyệt', ma: j.ma }; DX.tai = null; } else if (j && j.het) toast('Dạng đã thêm trên máy này. Thầy cô đăng nhập Gmail thành viên để dạng mới được gửi thầy Phùng duyệt nhé.', 7000); }).catch(() => {});
+}
+function dxNap(ds) {   // đưa dạng đã duyệt (và dạng chờ duyệt – chỉ máy thầy Phùng) vào danh mục dạng
+  const doi = new Set();
+  ds.forEach(d => { DX.map[d.id] = d; if (!(d.tt === 'Đã thêm' || (DX.admin && d.tt === 'Chờ duyệt'))) return;
+    const L = String(d.L), b = String(d.b); DG_BASE[L] = DG_BASE[L] || {}; const arr = DG_BASE[L][b] || (DG_BASE[L][b] = []);
+    if (!arr.some(x => x.id === d.id)) { arr.push({ id: d.id, t: d.t, k: (d.k || []).map(kd).filter(Boolean) }); doi.add(L); } });
+  doi.forEach(L => { if (BANKS[L]) classify(L, BANKS[L]); });
+  return doi.size;
+}
+function dxTai(epLai) {
+  if (DX.tai && !epLai) return DX.tai;
+  return (DX.tai = DG_READY.then(() => dxPost({ a: 'dx_ds' })).then(j => { if (!j || !j.ok) return; DX.admin = !!j.admin; DX.ds = j.ds || []; const n = dxNap(DX.ds);
+    if (n && LS && LS.L && BANKS[LS.L]) planLT(); if (DX.admin) dxVe(); }).catch(() => {}));
+}
+function dxVe() {
+  const box = $('#dxbox'); if (!box || !DX.admin) return;
+  const ds = DX.ds.filter(d => d.tt !== 'Đã xoá'), cho = ds.filter(d => d.tt === 'Chờ duyệt');
+  const ma = new URLSearchParams(location.search).get('dx') || '';
+  box.innerHTML = `<details class="card" ${cho.length || ma ? 'open' : ''}><summary><h2 style="display:inline">🧩 Dạng toán thầy cô đề xuất <span class="hint">(${cho.length} chờ duyệt · ${ds.length - cho.length} đã thêm)</span></h2></summary>
+   <p class="hint" style="margin:8px 0">Thầy cô thêm dạng ở <b>Giáo án dạy thêm → 📋 Xem dạng</b>; app tự sinh từ khoá và xếp câu phù hợp vào dạng. Thầy bấm <b>✅ Thêm</b> để đưa dạng vào App Giáo viên cho mọi thầy cô, <b>🗑 Xoá</b> nếu không phù hợp.</p>
+   ${ds.length ? `<div class="scroll"><table class="mt dxt"><thead><tr><th>Mã</th><th style="text-align:left">Lớp · Bài</th><th style="text-align:left">Tên dạng</th><th style="text-align:left">Từ khoá</th><th>Số câu</th><th style="text-align:left">Giáo viên</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+   ${ds.map(d => `<tr data-dx="${esc(d.ma)}" ${d.ma === ma ? 'style="outline:2px solid var(--gold)"' : ''}><td>${esc(d.ma)}</td><td style="text-align:left">Toán ${esc(d.L)} · ${esc(d.bai || 'Bài ' + d.b)}</td><td style="text-align:left"><b>${esc(d.t)}</b></td><td style="text-align:left" class="hint">${esc((d.k || []).join('; '))}</td><td>${BANKS[d.L] ? BANKS[d.L].filter(q => q.ed === d.id).length : (d.nq || 0)}</td><td style="text-align:left">${esc(d.gv || d.gmail || '')}<br><span class="hint">${esc(d.ngay || '')}</span></td><td class="${d.tt === 'Chờ duyệt' ? 'cho' : 'ok'}">${esc(d.tt)}</td>
+     <td><div class="row" style="gap:4px;justify-content:center;flex-wrap:nowrap"><button class="mini" data-dxa="xem">Xem câu</button>${d.tt === 'Chờ duyệt' ? '<button class="mini" data-dxa="them" style="color:var(--ok)">✅ Thêm</button>' : ''}<button class="mini" data-dxa="xoa" style="color:var(--red)">🗑 Xoá</button></div></td></tr>`).join('')}
+   </tbody></table></div>` : '<p class="hint">Chưa có dạng nào được đề xuất.</p>'}</details>`;
+  if (ma) { const tr = box.querySelector(`[data-dx="${CSS.escape(ma)}"]`); if (tr) setTimeout(() => tr.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300); }
+}
+$('#dxbox').addEventListener('click', async e => {
+  const btn = e.target.closest('[data-dxa]'); if (!btn) return;
+  const ma = btn.closest('tr').dataset.dx, d = DX.ds.find(x => x.ma === ma); if (!d) return; const a = btn.dataset.dxa;
+  if (a === 'xem') { const S = (KHO && KHO.sgk[d.L]) || [], ch = S.find(c => c.b.some(x => x.b == d.b)); if (ch) { DT.L = String(d.L); DT.c = ch.c; await loadBank(DT.L); DT.open = d.id; await drawDT(); showSee(d.id); const r = document.querySelector(`[data-see="${CSS.escape(d.id)}"]`); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } return; }
+  if (a === 'xoa' && btn.dataset.ok !== '1') { btn.dataset.ok = '1'; btn.textContent = 'Chắc chắn?'; setTimeout(() => { btn.dataset.ok = ''; btn.textContent = '🗑 Xoá'; }, 3000); return; }
+  await withBusy(btn, async () => {
+    const j = await dxPost({ a: 'dx_sua', ma, tt: a === 'them' ? 'Đã thêm' : 'Đã xoá' }).catch(() => null);
+    if (!j || !j.ok) { toast((j && j.loi) || 'Chưa cập nhật được – thầy thử lại.'); return; }
+    d.tt = a === 'them' ? 'Đã thêm' : 'Đã xoá';
+    if (d.tt === 'Đã xoá') { const arr = ((DG_BASE[d.L] || {})[d.b]) || []; const i = arr.findIndex(x => x.id === d.id); if (i >= 0) { arr.splice(i, 1); if (BANKS[d.L]) classify(String(d.L), BANKS[d.L]); } }
+    toast(d.tt === 'Đã thêm' ? `Đã thêm dạng "${d.t}" vào App Giáo viên cho mọi thầy cô.` : `Đã xoá dạng "${d.t}".`); dxVe(); if (!$('#dt').hidden) drawDT();
+  });
+});
+dxTai(); if (laAdmin()) { if (new URLSearchParams(location.search).get('dx') && location.hash.slice(1) !== 'dt') setTimeout(() => show('dt'), 0); }
+
 show(location.hash.slice(1) || VIEWS[0]);
 window.__app = { API_ONL, tlTk, GVx: () => GV, gaRows, show, VIEWS, laAdmin, toast, pdfFromHTML, htmlOfKind, XS: () => XS, buildDoc, generate, renderPreview, search, KS, LS: () => LS, GS: () => GS, blocksToFile, ltBlocks, btBlocks, gaBlocks, blocksHTML, saveFile, withBusy, needDocx, slug, gaPlain, GV: () => GV };
 }

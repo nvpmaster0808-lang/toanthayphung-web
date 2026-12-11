@@ -230,6 +230,7 @@ function doPost(e) {
         : d.a === "tv_mk" ? tvQuenMk_(d) : d.a === "tv_dn" ? tvDangNhap_(d) : d.a === "tv_kt" ? tvKiemTra_(d) : d.a === "tv_word" ? tvTaiWord_(d) : d.a === "tv_word_bo" ? tvTaiBo_(d)
         : d.a === "tl_ds" ? tlDs_(d) : d.a === "tl_luu" ? tlLuu_(d) : d.a === "tl_lay" ? tlLay_(d) : d.a === "tl_xoa" ? tlXoa_(d) : d.a === "tl_ten" ? tlTen_(d)
         : d.a === "gvu_gui" ? gvuGui_(d) : d.a === "gvu_ds" ? gvuDs_(d) : d.a === "gvu_lay" ? gvuLay_(d) : d.a === "gvu_tt" ? gvuTt_(d)
+        : d.a === "dx_gui" ? dxGui_(d) : d.a === "dx_ds" ? dxDs_(d) : d.a === "dx_sua" ? dxSua_(d)
         : d.a === "gtl_gui" ? gtlGui_(d) : d.a === "gtl_ds" ? gtlDs_(d) : d.a === "gtl_sua" ? gtlSua_(d)
         : /^lp_/.test(String(d.a)) ? lpLenh_(d)
         : d.a === "ai_doc" ? aiDoc_(d) : d.a === "chuyen_pdf" ? chuyenPdf_(d)
@@ -1912,4 +1913,80 @@ function chuyenPdf_(d) {
     if (ex.getResponseCode() >= 300) return { ok: false, loi: "Chưa xuất được PDF (" + ex.getResponseCode() + ")." };
     return { ok: true, pdf: Utilities.base64Encode(ex.getContent()) };
   } finally { try { UrlFetchApp.fetch("https://www.googleapis.com/drive/v3/files/" + id, { method: "delete", headers: { Authorization: "Bearer " + tok }, muteHttpExceptions: true }); } catch (e) { } }
+}
+
+
+/* =====================================================================
+   BẢN 331 – DẠNG TOÁN GIÁO VIÊN ĐỀ XUẤT (App Giáo viên → Giáo án dạy thêm → 📋 Xem dạng → ➕ Thêm dạng)
+   Tab "DangDeXuat". Dạng mới khớp kiến thức bài (có câu của bài khớp từ khoá) → Gmail báo thầy kèm link
+   https://toanthayphung.vn/app/?dx=<mã>#dt ; thầy bấm ✅ Thêm / 🗑 Xoá trong mục Dạng toán của app (dx_sua).
+   dx_ds: ai cũng nhận dạng "Đã thêm" (app nạp vào danh mục dạng); thầy nhận tất cả; giáo viên nhận thêm dạng mình gửi.
+   ===================================================================== */
+const H_DX = ["ma", "thoi_gian", "gmail", "ho_ten", "sdt", "don_vi", "lop", "bai", "ten_bai", "id_dang", "ten_dang", "tu_khoa", "so_cau_khop", "trang_thai", "ngay_duyet"];
+const DX_TT = ["Chờ duyệt", "Đã thêm", "Đã xoá"];
+function dxSh_() { return hdr_(sh_("DangDeXuat", H_DX), H_DX); }
+function dxKd_(x) { return String(x || "").replace(/[đĐ]/g, "d").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); }
+function dxRa_(r, day) {
+  const o = { ma: String(r[0]), L: String(r[6]), b: String(r[7]), bai: String(r[8]), id: String(r[9]), t: String(r[10]),
+    k: String(r[11] || "").split(";").map(function (x) { return x.trim(); }).filter(String), nq: Number(r[12]) || 0, tt: String(r[13] || DX_TT[0]) };
+  if (day) { o.gmail = String(r[2]); o.gv = [r[3], r[5]].filter(String).join(" – "); o.ngay = r[1] instanceof Date ? Utilities.formatDate(r[1], TZ, "dd/MM/yyyy HH:mm") : String(r[1]); }
+  return o;
+}
+function dxGui_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  const L = String(d.L || "").replace(/\D/g, ""), b = String(d.b || "").replace(/\D/g, ""), id = String(d.id || "");
+  const t = chu_(d.t, 120), k = (Array.isArray(d.k) ? d.k : []).map(function (x) { return dxKd_(x).slice(0, 40); }).filter(String).slice(0, 10);
+  if (!L || +L < 1 || +L > 12 || !b || !/^\d{1,2}\.\d{1,4}\.u[0-9a-z]{4,14}$/.test(id) || t.length < 4) return { ok: false, loi: "Dữ liệu dạng không hợp lệ." };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = dxSh_(), all = rows_(s, H_DX.length);
+    const trung = all.find(function (r) { return String(r[6]) === L && String(r[7]) === b && dxKd_(r[10]) === dxKd_(t) && String(r[13]) !== "Đã xoá"; });
+    if (trung) return { ok: true, ma: String(trung[0]), trung: true };
+    if (all.filter(function (r) { return gmail_(r[2]) === g && r[1] instanceof Date && Date.now() - r[1].getTime() < 864e5; }).length >= 20) return { ok: false, loi: "Mỗi ngày mỗi tài khoản đề xuất tối đa 20 dạng." };
+    const ids = all.map(function (r) { return String(r[0]); }); let ma = "DX" + maNgauNhien_(5); while (ids.indexOf(ma) >= 0) ma = "DX" + maNgauNhien_(5);
+    const gv = d.gv || {}, sdt = chu_(gv.sdt, 20), bai = chu_(d.bai, 120);
+    const row = [ma, new Date(), g, chu_(gv.ten, 80), sdt ? "'" + sdt.replace(/^'/, "") : "", chu_(gv.dv, 120), L, b, bai, id, t, k.join("; "), Math.max(0, Math.round(+d.nq || 0)), DX_TT[0], ""];
+    const r0 = s.getLastRow() + 1; s.getRange(r0, 1, 1, H_DX.length).setValues([row]); s.getRange(r0, 2).setNumberFormat("dd/MM/yyyy HH:mm"); s.getRange(r0, 7, 1, 2).setNumberFormat("@").setValues([[L, b]]);
+    CacheService.getScriptCache().remove("dx_ok");
+    try {
+      if (g !== ADMIN_GM && MailApp.getRemainingDailyQuota() > 5) {
+        const link = "https://toanthayphung.vn/app/?dx=" + ma + "#dt";
+        MailApp.sendEmail({ to: ADMIN_GM, name: "App Giáo viên – Toán Thầy Phùng", subject: "🧩 Dạng toán mới chờ duyệt: " + t + " (Toán " + L + " – " + (bai || "Bài " + b) + ")",
+          htmlBody: '<div style="font-family:Arial,sans-serif;font-size:15px;line-height:1.6;color:#0E2452">'
+            + "<p>Thầy ơi, có giáo viên vừa thêm <b>dạng toán mới</b> trong mục <b>Giáo án dạy thêm</b> của App Giáo viên:</p>"
+            + '<table cellpadding="6" style="border-collapse:collapse;border:1px solid #C9A227">'
+            + "<tr><td><b>Mã</b></td><td>" + ma + "</td></tr><tr><td><b>Lớp · Bài</b></td><td>Toán " + L + " · " + (bai || "Bài " + b) + "</td></tr>"
+            + "<tr><td><b>Tên dạng</b></td><td><b>" + t + "</b></td></tr><tr><td><b>Từ khoá</b></td><td>" + k.join("; ") + "</td></tr>"
+            + "<tr><td><b>Số câu đã xếp</b></td><td>" + row[12] + " câu của bài</td></tr><tr><td><b>Giáo viên</b></td><td>" + [row[3], g, sdt, row[5]].filter(String).join(" · ") + "</td></tr></table>"
+            + '<p style="margin-top:16px"><a href="' + link + '" style="background:#0E2452;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Mở dạng này trong App Giáo viên</a></p>'
+            + "<p>Trong app thầy bấm <b>✅ Thêm</b> để đưa dạng vào App Giáo viên cho mọi thầy cô, hoặc <b>🗑 Xoá</b> nếu dạng không phù hợp.</p></div>" });
+      }
+    } catch (e) { console.log("Không gửi được Gmail báo dạng mới: " + e); }
+    return { ok: true, ma: ma };
+  } finally { lock.releaseLock(); }
+}
+function dxDs_(d) {
+  const g = d.email ? tlGmail_(d) : "", ad = g === ADMIN_GM;
+  if (!g) {
+    const c = CacheService.getScriptCache(), v = c.get("dx_ok"); if (v) return { ok: true, admin: false, ds: JSON.parse(v) };
+    const ds = rows_(dxSh_(), H_DX.length).filter(function (r) { return r[0] && String(r[13]) === "Đã thêm"; }).map(function (r) { return dxRa_(r, false); });
+    try { c.put("dx_ok", JSON.stringify(ds), 600); } catch (e) {}
+    return { ok: true, admin: false, ds: ds };
+  }
+  const ds = rows_(dxSh_(), H_DX.length).filter(function (r) { return r[0] && (ad || String(r[13]) === "Đã thêm" || (gmail_(r[2]) === g && String(r[13]) !== "Đã xoá")); }).map(function (r) { return dxRa_(r, ad); });
+  if (ad) ds.sort(function (a, b) { return (a.tt === "Chờ duyệt" ? 0 : 1) - (b.tt === "Chờ duyệt" ? 0 : 1); });
+  return { ok: true, admin: ad, ds: ds };
+}
+function dxSua_(d) {
+  const g = tlGmail_(d); if (!g) return TL_HET;
+  if (g !== ADMIN_GM) return { ok: false, loi: "Chỉ thầy Phùng được duyệt dạng." };
+  const tt = String(d.tt || ""); if (DX_TT.indexOf(tt) < 1) return { ok: false, loi: "Trạng thái không hợp lệ." };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const s = dxSh_(), r = rows_(s, 1).map(function (x) { return String(x[0]); }), i = r.indexOf(String(d.ma || ""));
+    if (i < 0) return { ok: false, loi: "Không thấy dạng " + chu_(d.ma, 20) + "." };
+    s.getRange(i + 2, 14, 1, 2).setValues([[tt, new Date()]]); s.getRange(i + 2, 15).setNumberFormat("dd/MM/yyyy HH:mm");
+    CacheService.getScriptCache().remove("dx_ok");
+    return { ok: true };
+  } finally { lock.releaseLock(); }
 }
