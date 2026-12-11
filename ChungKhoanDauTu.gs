@@ -271,6 +271,60 @@ function CK_danhSachSan_() {
   var c = CK_ssi_('hose').concat(CK_ssi_('hnx')); if (c.length >= 300) return { ds: c, nguon: 'ssi' };
   var d = CK_tatCaMa_(); return { ds: d.concat(a, b, c), nguon: 'gop' };
 }
+/* bản 337: phân ngành ICB cấp 2 (VNDirect) cho toàn sàn – lưu tab CK_Nganh, làm mới 7 ngày/lần */
+function CK_nganhMap_(ep) {
+  var P = PropertiesService.getScriptProperties(), sh = CK_tab_('CK_Nganh', ['Mã', 'Ngành (ICB cấp 2)']), o = {};
+  var cu = +P.getProperty('CK_NGANH_T') || 0;
+  if (ep || Date.now() - cu > 7 * 864e5 || sh.getLastRow() < 50) {
+    try {
+      var r = UrlFetchApp.fetch('https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel:2&size=500', { muteHttpExceptions: true, headers: { 'User-Agent': CK_UA, Accept: 'application/json' } });
+      if (r.getResponseCode() === 200) {
+        (JSON.parse(r.getContentText()).data || []).forEach(function (g) { String(g.codeList || '').split(',').forEach(function (m) { m = m.trim().toUpperCase(); if (m) o[m] = g.vietnameseName || g.englishName || 'Khác'; }); });
+        var rows = Object.keys(o).sort().map(function (m) { return [m, o[m]]; });
+        if (rows.length > 300) { if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).clearContent(); sh.getRange(2, 1, rows.length, 2).setValues(rows); P.setProperty('CK_NGANH_T', String(Date.now())); return o; }
+      }
+    } catch (err) { Logger.log('Phân ngành lỗi: ' + err); }
+  }
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).getValues().forEach(function (r) { if (r[0]) o[r[0]] = r[1]; });
+  return o;
+}
+function CK_nganh_(m, map) { return /INDEX$/.test(m) ? 'Chỉ số' : (map && map[m]) || CK_nganhCua_(m); }
+/* ghi lại cột Ngành của CK_Nen theo phân ngành mới */
+function CK_capNhatNganh_() {
+  var map = CK_nganhMap_(), sh = CK_tab_('CK_Nen'), L = sh.getLastRow(); if (L < 2) return 0;
+  var v = sh.getRange(2, 1, L - 1, 2).getValues(), doi = 0;
+  v.forEach(function (r) { if (!r[0]) return; var n = CK_nganh_(r[0], map); if (n !== r[1]) { r[1] = n; doi++; } });
+  if (doi) sh.getRange(2, 1, L - 1, 2).setValues(v);
+  return doi;
+}
+/* chỉ số ngành: trung bình cộng đều tỉ suất ngày của các mã trong ngành (chuỗi nối), gốc 100 – nến O/H/L/C + giá trị giao dịch (tỷ đồng) */
+function CK_chiSoNganh_(N, ds) {
+  var nhom = {}, by = {}; ds.forEach(function (x) { by[x.m] = x; });
+  Object.keys(N).forEach(function (m) { if (/INDEX$/.test(m) || !by[m] || !N[m].d || N[m].d.length < 70) return; var g = N[m].nganh || 'Khác'; (nhom[g] = nhom[g] || []).push(m); });
+  var out = [];
+  Object.keys(nhom).forEach(function (g) {
+    var ms = nhom[g]; if (ms.length < 2) return;
+    var ngay = {}, map = {};
+    ms.forEach(function (m) { var a = N[m].d.slice(-261); map[m] = {}; a.forEach(function (x, i) { map[m][x.t] = { x: x, p: i ? a[i - 1].c : null }; ngay[x.t] = 1; }); });
+    var ts = Object.keys(ngay).map(Number).sort(function (a, b) { return a - b; }).slice(-260), idx = 100, nen = [];
+    ts.forEach(function (t) {
+      var so = 0, ro = 0, rh = 0, rl = 0, rc = 0, gt = 0;
+      ms.forEach(function (m) { var z = map[m][t]; if (!z || !z.p || !(z.p > 0)) return; var x = z.x; so++; ro += x.o / z.p; rh += x.h / z.p; rl += x.l / z.p; rc += x.c / z.p; gt += x.c * x.v; });
+      if (!so) return;
+      var o = idx * ro / so, c = idx * rc / so, h = Math.max(idx * rh / so, o, c), l = Math.min(idx * rl / so, o, c);
+      nen.push({ t: t, o: +o.toFixed(2), h: +h.toFixed(2), l: +l.toFixed(2), c: +c.toFixed(2), v: Math.round(gt / 1e9) }); idx = c;
+    });
+    if (nen.length < 30) return;
+    var L = nen.length - 1, mua = ms.filter(function (m) { return by[m].th === 'MUA'; }), dm = ms.reduce(function (s, m) { return s + (by[m].dm || 0); }, 0) / ms.length;
+    var c20 = nen.slice(-20)[0].c;
+    out.push({ n: g, so: ms.length, doi: +((nen[L].c / nen[L - 1].c - 1) * 100).toFixed(2), d20: +((nen[L].c / c20 - 1) * 100).toFixed(2), mua: mua.length, dm: Math.round(dm), nen: nen });
+  });
+  out.sort(function (a, b) { return b.d20 - a.d20; });
+  var sh = CK_tab_('CK_NganhChiSo'); sh.clearContents();
+  var rows = [['Ngành', 'Số mã', 'Nến (JSON)', '% hôm nay', '% 20 phiên', 'Số mã MUA', 'Điểm TB']].concat(out.map(function (x) { return [x.n, x.so, JSON.stringify(CK.sangCot(x.nen)), x.doi, x.d20, x.mua, x.dm]; }));
+  sh.getRange(1, 1, rows.length, 7).setValues(rows);
+  return out.map(function (x) { return { n: x.n, so: x.so, doi: x.doi, d20: x.d20, mua: x.mua, dm: x.dm }; });
+}
 function CK_thuNganh() {                                     /* kiểm các nguồn phân ngành */
   var U = [['vnd_icb2', 'https://api-finfo.vndirect.com.vn/v4/industry_classification?q=industryLevel:2&size=500'],
     ['vnd_icb2b', 'https://finfo-api.vndirect.com.vn/v4/industry_classification?q=industryLevel:2&size=500'],
@@ -317,7 +371,7 @@ function CK_docNen_(chi1D) {
   return o;
 }
 function CK_ghiNen_(d1, h1) {                               /* bản 336: ghi theo khối (≈700 mã) thay vì từng ô */
-  var sh = CK_tab_('CK_Nen', ['Mã', 'Ngành', 'Cập nhật', 'Nến 1D (JSON)', 'Nến 1H (JSON)']), L = sh.getLastRow(), dong = {};
+  var sh = CK_tab_('CK_Nen', ['Mã', 'Ngành', 'Cập nhật', 'Nến 1D (JSON)', 'Nến 1H (JSON)']), L = sh.getLastRow(), dong = {}, NGM = CK_nganhMap_();
   if (L >= 2) sh.getRange(2, 1, L - 1, 1).getValues().forEach(function (r, i) { if (r[0]) dong[r[0]] = i + 2; });
   var bay = Utilities.formatDate(new Date(), CK_TZ, 'dd/MM HH:mm'), moi = [];
   var ma = {}; Object.keys(d1 || {}).concat(Object.keys(h1 || {})).forEach(function (m) { ma[m] = 1; });
@@ -327,11 +381,11 @@ function CK_ghiNen_(d1, h1) {                               /* bản 336: ghi th
     Object.keys(d1).forEach(function (m) { var r = dong[m]; if (r) { cd[r - 2][0] = bay; cd[r - 2][1] = JSON.stringify(CK.sangCot(d1[m])); } });
     sh.getRange(2, 3, L - 1, 2).setValues(cd);
     Object.keys(h1 || {}).forEach(function (m) { var r = dong[m]; if (r) sh.getRange(r, 5).setValue(JSON.stringify(CK.sangCot(h1[m]))); });
-    Object.keys(ma).forEach(function (m) { if (!dong[m]) moi.push([m, /INDEX$/.test(m) ? 'Chỉ số' : CK_nganhCua_(m), bay, d1[m] ? JSON.stringify(CK.sangCot(d1[m])) : '', h1 && h1[m] ? JSON.stringify(CK.sangCot(h1[m])) : '']); });
+    Object.keys(ma).forEach(function (m) { if (!dong[m]) moi.push([m, CK_nganh_(m, NGM), bay, d1[m] ? JSON.stringify(CK.sangCot(d1[m])) : '', h1 && h1[m] ? JSON.stringify(CK.sangCot(h1[m])) : '']); });
   } else Object.keys(ma).forEach(function (m) {
     var r = dong[m], c1 = d1 && d1[m] ? JSON.stringify(CK.sangCot(d1[m])) : null, ch = h1 && h1[m] ? JSON.stringify(CK.sangCot(h1[m])) : null;
     if (r) { sh.getRange(r, 3).setValue(bay); if (c1) sh.getRange(r, 4).setValue(c1); if (ch) sh.getRange(r, 5).setValue(ch); }
-    else moi.push([m, /INDEX$/.test(m) ? 'Chỉ số' : CK_nganhCua_(m), bay, c1 || '', ch || '']);
+    else moi.push([m, CK_nganh_(m, NGM), bay, c1 || '', ch || '']);
   });
   if (moi.length) sh.getRange(sh.getLastRow() + 1, 1, moi.length, 5).setValues(moi);
 }
@@ -371,7 +425,8 @@ function CK_tongHop_() {
   var vt = null;
   if (vni && vni.length > 60) { var c = vni.map(function (x) { return x.c; }), e50 = CK.ema(c, 50), e20 = CK.ema(c, 20), L = c.length - 1;
     vt = { gia: c[L], doi: +((c[L] / c[L - 1] - 1) * 100).toFixed(2), e50: Math.round(e50[L]), tot: c[L] > e50[L], xau: c[L] < e50[L] && e20[L] < e50[L], ng: CK.ngay(vni[L].t) }; }
-  var P = PropertiesService.getScriptProperties(), th = { t: Date.now(), vni: vt, ds: ds, nguon: { d: JSON.parse(P.getProperty('CK_NGUON_1D') || 'null'), h: JSON.parse(P.getProperty('CK_NGUON_1H') || 'null') } };
+  var ngh = []; try { ngh = CK_chiSoNganh_(N, ds); } catch (err) { Logger.log('Chỉ số ngành lỗi: ' + err); }
+  var P = PropertiesService.getScriptProperties(), th = { t: Date.now(), vni: vt, ds: ds, ngh: ngh, nguon: { d: JSON.parse(P.getProperty('CK_NGUON_1D') || 'null'), h: JSON.parse(P.getProperty('CK_NGUON_1H') || 'null') } };
   var sh = CK_tab_('CK_TongHop'); CK_ghiDai_(sh, th);
   /* bảng dễ đọc cho thầy */
   var tb = CK_tab_('CK_TinHieu'); tb.clear();
@@ -430,7 +485,7 @@ function CK_cuoiNgay() {
 function CK_capNhatHet_() {
   var dm = CK_docDM_(), ro = CK_ro_(dm), ma = CK_maDanhMuc_(dm);
   var d1 = CK_lay_(ro.concat(['VNINDEX', 'HNXINDEX']), '1D'), h1 = ma.length ? CK_lay_(ma, '1H') : {};
-  CK_ghiNen_(d1, h1); return CK_tongHop_();
+  CK_ghiNen_(d1, h1); try { CK_capNhatNganh_(); } catch (err) { Logger.log(err); } return CK_tongHop_();
 }
 function CK_xuLyMoi() {
   var g = CK_gioVN_(); if (g.gio < 7 || g.gio >= 22) return;
