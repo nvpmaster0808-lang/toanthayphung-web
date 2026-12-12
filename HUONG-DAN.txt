@@ -1,3 +1,5 @@
+★ BẢN 373 (12/12/2026): Phiếu 1 – Chinh phục 10 bài điểm 10 HK1 lớp 10 (L10-005348 → 005357 + 30 bản nhân) lên App Giáo viên (kho mã hoá) + game Vạn Giới Toán Tiên lớp 10 (10 mẫu, chương I–V, cảnh giới 7 và 10).
+MÁY GIẢI API MG 12/12/2026 11:02: +10 câu gốc, +30 bản nhân, +2 dạng mới vào App Giáo viên; +10 mẫu game; 20 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 11:00: +0 câu gốc, +20 bản nhân, +0 dạng mới vào App Giáo viên; +10 mẫu game; 6 hình TikZ.
 BẢN 374 (12/12/2026): PHIẾU 1 – CHINH PHỤC 10 BÀI ĐIỂM 10 HK1 LỚP 9 – 20 BẢN NHÂN LÊN KHO + APP GIÁO VIÊN + GAME
   10 bài gốc (đã có trong kho, Nhân bản = Xong) + 20 bản nhân L9-…-B1/-B2 (điền số), kiểm độc lập bằng sympy/vét cạn, KaTeX 0 lỗi; 6 hình lời giải ở assets/hinh-kho-api/cp10l9p1_*.png. Game lớp 9 +10 mẫu.

@@ -58,7 +58,7 @@
 (function () {
   "use strict";
   const DL_SEARCH = location.search;   // bản 105: giữ lại tham số link chương trước khi trang chủ dọn địa chỉ
-  const VER = "mg1797073251"/*B339*//*B338*//*B332*//*B329*//*B327*//*B326*//*B325*/;
+  const VER = "mg1797073360"/*B339*//*B338*//*B332*//*B329*//*B327*//*B326*//*B325*/;
   const BK_URL = "/assets/vgtt/bi-kip.js?v=" + VER;   // bí kíp của thầy (nạp khi học sinh bấm 🧭 Bí kíp lần đầu)
   const DE_URL = "/assets/tro-choi-de.js?v=" + VER;
   const HT_URL = "/assets/vgtt/he-thong.js?v=" + VER;   // HỆ THỐNG kiến thức từng chương theo SGK (nạp khi mở Hệ thống)
