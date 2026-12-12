@@ -1,3 +1,6 @@
+MÁY GIẢI API MG 12/12/2026 11:00: +0 câu gốc, +20 bản nhân, +0 dạng mới vào App Giáo viên; +10 mẫu game; 6 hình TikZ.
+BẢN 374 (12/12/2026): PHIẾU 1 – CHINH PHỤC 10 BÀI ĐIỂM 10 HK1 LỚP 9 – 20 BẢN NHÂN LÊN KHO + APP GIÁO VIÊN + GAME
+  10 bài gốc (đã có trong kho, Nhân bản = Xong) + 20 bản nhân L9-…-B1/-B2 (điền số), kiểm độc lập bằng sympy/vét cạn, KaTeX 0 lỗi; 6 hình lời giải ở assets/hinh-kho-api/cp10l9p1_*.png. Game lớp 9 +10 mẫu.
 BẢN 373 (12/12/2026): ĐỀ THI THỬ ĐGNL HSA 50 CÂU (thầy gửi ảnh) – GIẢI + NHÂN 2 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME; ĐĂNG WEB ĐỀ HSA SỐ 5 (bản nhân)
   50 câu gốc (L10-005340…005347, L11-005888…005902, L12-006650…006675, L9-003001) + 100 bản nhân (mỗi câu 2 bản, hàm sinh, kiểm độc lập 0 lỗi, KaTeX 0 lỗi); 0 dạng mới, 0 câu .x.
   Hình đề (đồ thị f', hình chóp, lưới que tính) → assets/vgtt/img/mg/; hình lời giải (đường ống, cốc parabol, khối cầu, tứ diện vuông, khay) → assets/hinh-kho-api/.
