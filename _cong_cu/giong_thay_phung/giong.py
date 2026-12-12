@@ -77,8 +77,10 @@ def create_voice(model, src_b64, con_b64):
 
 # 1) giải mã giọng mẫu + câu đồng ý
 tar = tarfile.open(fileobj=io.BytesIO(ossl(["-d"], open(os.path.join(HERE, "mau.tar.enc"), "rb").read())))
-src = base64.b64encode(tar.extractfile("giong_mau.wav").read()).decode()
+names = sorted(n for n in tar.getnames() if n.startswith("src_") or n == "giong_mau.wav")
+srcs = [(n, base64.b64encode(tar.extractfile(n).read()).decode()) for n in names]
 con = base64.b64encode(tar.extractfile("cau_dong_y.wav").read()).decode()
+src = srcs[0][1]
 texts = json.load(open(os.path.join(HERE, "van_ban_bai1.json"), encoding="utf-8"))
 
 # 2) giọng Flash
@@ -87,9 +89,16 @@ try:
     if VID:
         info["giong"]["flash"] = {"id": VID, "nguon": "secret GEMINI_VOICE_ID"}
     else:
-        vid, meta = create_voice(FLASH, src, con)
-        info["giong"]["flash"] = {"id": vid, "phan_hoi": meta}
-    print("Tao giong Flash: OK")
+        for n, b in srcs:
+            try:
+                vid, meta = create_voice(FLASH, b, con)
+                info["giong"]["flash"] = {"id": vid, "phan_hoi": meta, "mau": n}
+                src = b
+                print("Tao giong Flash: OK voi", n)
+                break
+            except Exception as e:
+                info["loi"].append({"buoc": "tao_giong_flash_" + n, "loi": str(e)})
+                print("Tao giong Flash voi", n, ": LOI ->", str(e)[:300])
 except Exception as e:
     info["loi"].append({"buoc": "tao_giong_flash", "loi": str(e)})
     print("Tao giong Flash: LOI ->", str(e)[:600])
@@ -129,20 +138,7 @@ if "flash" in info["giong"]:
         except Exception as e2:
             info["loi"].append({"buoc": "doc_lite_giong_rieng", "loi": str(e2)}); print("Doc lite: LOI ->", str(e2)[:600])
 
-# 4) Chirp 3 HD (Cloud Text-to-Speech) bằng cùng key – chỉ chạy được nếu project đã bật API này
-try:
-    d = os.path.join(OUT, "chirp"); os.makedirs(d, exist_ok=True)
-    chars = 0
-    for i, t in enumerate(texts):
-        body = {"input": {"text": t}, "voice": {"languageCode": "vi-VN", "name": "vi-VN-Chirp3-HD-Charon"},
-                "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}
-        r = call("https://texttospeech.googleapis.com/v1/text:synthesize", body, tries=2)
-        open(os.path.join(d, f"a{i}.wav"), "wb").write(base64.b64decode(r["audioContent"]))
-        chars += len(t)
-    info["su_dung"]["chirp"] = {"ky_tu": chars}
-    print("Doc chirp: OK")
-except Exception as e:
-    info["loi"].append({"buoc": "doc_chirp", "loi": str(e)}); print("Doc chirp: LOI ->", str(e)[:300])
+# 4) Chirp 3 HD cần tài khoản dịch vụ Cloud (API key không dùng được) – bỏ qua.
 
 # 5) đóng gói + mã hoá kết quả
 json.dump(info, open(os.path.join(OUT, "thong_tin.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
