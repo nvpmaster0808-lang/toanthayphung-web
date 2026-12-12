@@ -1,3 +1,10 @@
+BẢN 359 (12/12/2026): 10 BÀI TOÁN THỰC TẾ HÀM SỐ & VECTƠ (ĐGNL, ảnh thầy gửi) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  10 câu gốc L12-006584…006593 (trả lời ngắn, giải lại độc lập 10/10) + 50 bản nhân (5 bản/câu, hàm sinh, kiểm độc lập, KaTeX 0 lỗi); 48 hình đề vẽ theo số liệu từng bản.
+  Dạng mới 12.5.6.13 (quãng đường đoạn thẳng + cung tròn bên bờ kênh – lớn nhất), 12.8.12.1 (máy bay bay thẳng đều – pháo bắn gấp k lần vận tốc: thời điểm bắn).
+  Game Vạn Giới Toán Tiên (assets/vgtt/12.js): +10 mẫu (mỗi mẫu bốc 1 trong 6 bản) – Chương I (6 mẫu) và Chương II (4 mẫu) lớp 12; VD → cảnh giới 7, VDC → 10; lời giải 2 tầng ⟦…⟧.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 08:30: +10 câu gốc, +50 bản nhân, +2 dạng mới vào App Giáo viên; +10 mẫu game; 0 hình TikZ.
 BẢN 357 (12/12/2026): CHUYÊN ĐỀ TÂM TỈ CỰ – MAX MIN OXYZ (TOÁN 12) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   58 câu gốc L12-006526…006583 (47 trắc nghiệm + 11 trả lời ngắn thực tế), KHÔNG nhân bản theo lời thầy; giải lại độc lập 58/58 khớp đáp án tài liệu.
   Dạng mới 12.8.7.36–12.8.7.41 (ΣkMA² trên đường thẳng / mặt cầu, MA²−MB² trên mặt cầu, tổng tích vô hướng, MA+MB trên đường thẳng bất kì, MA+k·MB trên mặt cầu – đường tròn).
