@@ -1,0 +1,8 @@
+[
+ "Bài một. Từ một tấm bìa hình vuông cạnh ba mươi xăng ti mét, người ta cắt bỏ ở bốn góc bốn hình vuông bằng nhau cạnh x, rồi gấp lại thành một chiếc hộp không nắp. Hỏi thể tích lớn nhất của chiếc hộp bằng bao nhiêu xăng ti mét khối?",
+ "Bước một. Sau khi cắt và gấp, đáy hộp là hình vuông cạnh ba mươi trừ hai x, chiều cao của hộp bằng x, với x lớn hơn không và nhỏ hơn mười lăm.",
+ "Bước hai. Thể tích hộp là V của x bằng x nhân với bình phương của ba mươi trừ hai x.",
+ "Bước ba. Đạo hàm V phẩy của x bằng ba mươi trừ hai x, nhân ba mươi trừ sáu x. Cho V phẩy bằng không, ta được x bằng năm, nhận, hoặc x bằng mười lăm, loại vì không thuộc khoảng đang xét.",
+ "Bước bốn. V phẩy đổi dấu từ dương sang âm khi đi qua x bằng năm, nên thể tích đạt lớn nhất tại x bằng năm. V của năm bằng năm nhân hai mươi bình phương, bằng hai nghìn.",
+ "Kết luận. Thể tích lớn nhất của chiếc hộp là hai nghìn xăng ti mét khối, khi cắt ở mỗi góc hình vuông cạnh năm xăng ti mét."
+]

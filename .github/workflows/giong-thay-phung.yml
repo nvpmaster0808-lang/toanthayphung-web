@@ -1,0 +1,42 @@
+# TẠO GIỌNG THẦY PHÙNG + ĐỌC THỬ (Gemini 3.8 Flash TTS – Voice Replication)
+# Chạy khi sửa _cong_cu/giong_thay_phung/yeu_cau.txt, hoặc chạy tay ở tab Actions.
+# Không chạy hàng loạt: mỗi lần chỉ đọc thử 1 bài.
+name: Giong thay Phung
+on:
+  push:
+    branches: [main]
+    paths: ['_cong_cu/giong_thay_phung/yeu_cau.txt']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: giong-thay-phung
+  cancel-in-progress: false
+jobs:
+  chay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kiem tra secrets
+        env:
+          K: ${{ secrets.GEMINI_API_KEY }}
+          P: ${{ secrets.VOICE_PASS }}
+        run: |
+          [ -n "$K" ] || { echo "::error::Thieu secret GEMINI_API_KEY"; exit 1; }
+          [ -n "$P" ] || { echo "::error::Thieu secret VOICE_PASS"; exit 1; }
+      - name: Tao giong + doc thu
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          VOICE_PASS: ${{ secrets.VOICE_PASS }}
+          GEMINI_VOICE_ID: ${{ secrets.GEMINI_VOICE_ID }}
+        run: python3 _cong_cu/giong_thay_phung/giong.py
+      - name: Luu ket qua (da ma hoa)
+        if: always()
+        run: |
+          rm -rf _cong_cu/giong_thay_phung/_kq
+          [ -f _cong_cu/giong_thay_phung/ket_qua.tar.enc ] || exit 0
+          git config user.name "giong-bot"; git config user.email "giong-bot@users.noreply.github.com"
+          git add _cong_cu/giong_thay_phung/ket_qua.tar.enc
+          git commit -m "Ket qua giong thay Phung (ma hoa) run ${GITHUB_RUN_ID}" || exit 0
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 5; done

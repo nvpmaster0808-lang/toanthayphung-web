@@ -8,7 +8,7 @@ name: Trien khai web
 on:
   push:
     branches: [main]
-    paths-ignore: ['.github/workflows/kiem-tra-cloudflare.yml', '.github/workflows/cap-nhat-apps-script.yml', 'README.md', '**.gs', 'HUONG-DAN.txt', '.capnhat']
+    paths-ignore: ['.github/workflows/kiem-tra-cloudflare.yml', '.github/workflows/cap-nhat-apps-script.yml', 'README.md', '**.gs', 'HUONG-DAN.txt', '.capnhat', '_cong_cu/giong_thay_phung/**', '.github/workflows/giong-thay-phung.yml']
   workflow_dispatch:
     inputs:
       worker:
