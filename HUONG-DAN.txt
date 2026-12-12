@@ -1,3 +1,10 @@
+BẢN 370 (12/12/2026): TRANG 3 ĐỀ VECTƠ – THỐNG KÊ LỚP 10 + BÀI LỀU VẢI PARABOL (LỚP 12) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  Lớp 10: 7 câu gốc L10-005326…005332 (1 đúng sai, 3 điền số, 3 tự luận) + 10 bản nhân (5 bản câu tập hợp điểm 10.9.7.1 – VD, 5 bản câu phân tích vectơ 10.9.3 – VD; hàm sinh, kiểm độc lập bằng toạ độ hoá, KaTeX 0 lỗi).
+  Lớp 12: 1 câu gốc L12-006614 (lều đáy vuông, hai khung parabol, V = 6,75 m³) + 5 bản nhân, hình lều vẽ theo số liệu từng bản; dạng mới 12.13.3.9.
+  Hình lời giải câu 5 (trọng tâm, điểm I) ở assets/hinh-kho-api/. Game: lớp 10 +7 mẫu (3 câu tự luận thiết kế lại thành điền số / trắc nghiệm), lớp 12 +1 mẫu (Chương IV, cảnh giới 7).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 10:38: +8 câu gốc, +15 bản nhân, +1 dạng mới vào App Giáo viên; +5 mẫu game; 7 hình TikZ.
 BẢN 369 (12/12/2026): ĐỢT 3 – 22 ĐỀ ÔN HK1 TOÁN 9 SỐ 56–77 (đã có trên web) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   357 câu gốc L9-001953…002316; 8 câu đã có trong kho được bỏ qua; câu VD–VDC trắc nghiệm/điền số chờ lượt nhân bản đêm.
   CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
