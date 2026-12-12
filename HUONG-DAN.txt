@@ -1,3 +1,9 @@
+BẢN 362 (12/12/2026): BÀI CON BỌ ĐI TRÊN LƯỚI O(0;0) → A(15;12), ĐÚNG 8 LẦN ĐỔI HƯỚNG (L10-002319, đáp số N/35 = 8151) – NHÂN 10 BẢN
+  10 bản L10-002319-B1…B10 (hàm sinh, đổi m, n, số lần đổi hướng 4/6/8 và số chia; mỗi bản đếm lại độc lập bằng quy hoạch động, đáp số ≤ 4 kí tự), dạng 10.23.5.8, VDC.
+  App Giáo viên: +10 bản (bank10), mã hoá lại app/d/*.bin. Game (assets/vgtt/10.js): +1 mẫu 10 bản – Chương VIII lớp 10, cảnh giới 10. Câu gốc đã có sẵn trong kho, app và game.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 08:44: +0 câu gốc, +10 bản nhân, +0 dạng mới vào App Giáo viên; +1 mẫu game; 0 hình TikZ.
 BẢN 361 (12/12/2026): ĐỀ KHẢO SÁT CUỐI HK1 TOÁN 12 – ĐỀ SỐ 05 (thầy gửi ảnh, nhờ giải 15h30) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   20 câu gốc L12-006594…006613 (Phần I 12 câu, Phần II 4 câu, Phần III câu 1–4; đề thiếu trang 5 nên chưa có Câu 5, 6 Phần III)
   + 20 bản nhân (4 câu VD × 5: II.2 tốc độ gió, II.4 phân thức bậc hai/bậc nhất, III.3 lợi nhuận bắt đầu giảm, III.4 đường ống biển – đất liền).
