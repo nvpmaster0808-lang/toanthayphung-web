@@ -1,3 +1,9 @@
+MÁY GIẢI API MG 12/12/2026 11:18: +10 câu gốc, +30 bản nhân, +5 dạng mới vào App Giáo viên; +10 mẫu game; 8 hình TikZ.
+BẢN 375 (12/12/2026): PHIẾU 1 – CHINH PHỤC 10 BÀI ĐIỂM 10 HK1 LỚP 12 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  10 bài gốc L12-006676…006685 (Chương I tối ưu thực tế, Chương II vectơ – tọa độ; trích đề GHK1/HK1 chính thức 2024–2027 từ Kho đề thô, chưa có trong kho) + 30 bản nhân (mỗi bài 3 bản, hàm sinh, kiểm độc lập bằng vét cạn/tối ưu số, KaTeX 0 lỗi).
+  5 dạng mới: 12.5.1.35 (lồng đèn lăng trụ), 12.5.1.36 (bồn trụ từ quả cầu), 12.5.1.37 (chóp gấp từ bìa vuông), 12.6.9 + 12.6.9.1 (M trên SO, tổng bình phương).
+  Hình đề (bờ hồ bậc ba theo số liệu từng bản, hồ bán nguyệt, tấm bìa) → assets/vgtt/img/mg/; 8 hình lời giải → assets/hinh-kho-api/. Game lớp 12 +10 mẫu (điền số, cảnh giới 10). Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
 BẢN 374 (12/12/2026): PHIẾU 1 – CHINH PHỤC 10 CÂU ĐIỂM 10 HK1 LỚP 11 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   10 câu gốc L11-005903…005912 (trích đề cuối kì I chính thức 2023–2026 từ Kho đề thô, chưa có trong kho) + 30 bản nhân (mỗi câu 3 bản, hàm sinh, kiểm độc lập 0 lỗi, KaTeX 0 lỗi).
   5 dạng mới: 11.6.6.2, 11.7.5.21, 11.7.6.5, 11.10.2.1, 11.10.7.2 (sheet dạng toán + kho + App). Hình đề Câu 7–9 → assets/vgtt/img/mg/, hình lời giải → assets/hinh-kho-api/.
