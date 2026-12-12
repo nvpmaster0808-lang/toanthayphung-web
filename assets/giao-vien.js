@@ -804,7 +804,7 @@ window.CAU_HINH_GV = Object.assign({
         </div>
         <label style="display:flex;gap:6px;align-items:center;margin:6px 0 2px;font-size:13px"><input type="checkbox" id="gvBtMoDaMail"> Gửi kèm Gmail link đáp án BTVN cho từng em (CC phụ huynh)</label>
         <small><b>📥 Tải BTVN cả lớp</b>: mở Google Sheet gồm mã số, họ tên, link <b>đề bài</b> và link <b>đáp án</b> phiếu BTVN của từng em (em nào chưa có phiếu / đáp án thì máy tạo luôn) – trợ giảng mở link của em nào là lấy được file của em đó.
-        <b>🔓 Mở đáp án BTVN</b>: dùng cho <b>bộ đề tuần trước</b> – học sinh vào đề VIP tuần này bấm <b>📕 ĐÁP ÁN BTVN TUẦN TRƯỚC</b> mới xem được đáp án phiếu của mình.</small>
+        <b>⚡ Tự động</b>: em nào nộp xong bài VIP tuần này thì đáp án BTVN tuần trước (cùng khối lớp) <b>tự mở cho riêng em đó</b> trên App Học sinh VIP. <b>🔓 Mở đáp án BTVN</b> chỉ cần khi thầy muốn mở sớm cho cả lớp.</small>
         <div id="gvBtSt2" class="vst"></div></div></div>`;
   }
   async function btListFill(ma) {

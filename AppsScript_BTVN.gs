@@ -259,7 +259,7 @@ function btTt_(p) {
   if (n && !con && !ph) { try { var rc = btChot_(all, bo, ma, n); chot = !!rc.c; } catch (err) { } }
   if (!n && !con) { try { btBaoThieuNguon_(bo.goc, ma); } catch (err) { } }      // bản 278: em nộp xong mà bộ chưa có nguồn BTVN → báo ngay cho thầy
   var dp = bo.ds.length > 1 ? btDiemPhan_(all, bo, ma) : null;      // bản 152: điểm từng phần + điểm trung bình
-  return { ok: true, bo: bo.goc, ds: bo.ds, con: con, du: !con, co: !!n, tenBo: n ? n.ten : "", phieu: ph ? { link: ph.link, t: ph.t } : null, chot: chot, daCu: btDaCuOf_(ma, bo.goc, ng, btSoDaNop_(ma, all)),
+  return { ok: true, bo: bo.goc, ds: bo.ds, con: con, du: !con, co: !!n, tenBo: n ? n.ten : "", phieu: ph ? { link: ph.link, t: ph.t } : null, chot: chot, daCu: btDaCuOf_(ma, bo.goc, ng, btSoDaNop_(ma, all), all),
     phan: dp ? dp.phan : null, tb: dp ? dp.tb : null, gp: gp,
     td: (function () { try { var x = btTdAll_().filter(function (r) { return r.bo === bo.goc && r.ma === ma; }).pop(); return x ? x.link : ""; } catch (err) { return ""; } })() };      // bản 207: link PDF phiếu đánh giá toàn diện (App HS VIP – Báo cáo toàn diện)
 }
@@ -740,21 +740,32 @@ function btPhieuCu_(ma, goc) {
 }
 /* bản 285 (11/12/2026 – thầy chốt): đáp án phiếu BTVN của bộ X TỰ MỞ cho riêng em ngay khi em nộp xong bài VIP
    của tuần sau (một bộ VIP số lớn hơn X, nộp đủ mọi phần). Nút "🔓 Mở đáp án BTVN" của thầy / trợ giảng vẫn mở được sớm cho cả lớp.
-   btSoDaNop_: số bộ VIP lớn nhất mà em đã nộp ĐỦ mọi phần (0 = chưa nộp bộ nào). */
+   bản 356 (12/12/2026 – thầy chốt): bộ VIP tuần sau phải CÙNG KHỐI LỚP với bộ X (cột Lớp của đề VIP) – em làm đề VIP khối khác
+   (vd em lớp 12 làm thử đề lớp 11) không mở đáp án BTVN của khối mình.
+   btSoDaNop_: { "12": số bộ VIP lớp 12 lớn nhất em đã nộp ĐỦ mọi phần, …, "": bộ không ghi lớp } (thiếu = 0). */
+function btLopBo_(all, goc) { return String(((all || vipAll_())[goc] || {}).lop || "").replace(/\D/g, ""); }
 function btSoDaNop_(ma, all, bai) {
-  all = all || vipAll_(); var lam = {}, max = 0, xet = {};
+  all = all || vipAll_(); var lam = {}, max = {}, xet = {};
   (bai || vipBaiAll_("")).forEach(function (b) { if (b.ma === ma) lam[b.made] = 1; });
   Object.keys(lam).forEach(function (m) {
     var bo = btBo_(all, m); if (!bo || xet[bo.goc]) return; xet[bo.goc] = 1;
-    if (bo.ds.every(function (d) { return lam[d]; })) max = Math.max(max, btSoBo_(bo.goc));
+    if (!bo.ds.every(function (d) { return lam[d]; })) return;
+    var l = btLopBo_(all, bo.goc), so = btSoBo_(bo.goc);
+    max[l] = Math.max(max[l] || 0, so);
   });
   return max;
 }
-function btMoCho_(n, bo, soDaNop) { return !!(n && n.moDa) || (soDaNop > btSoBo_(bo)); }
-function btDaCuOf_(ma, goc, ng, soDaNop) {
+function btMoCho_(n, bo, soDaNop, all) {
+  if (n && n.moDa) return true;
+  var sd = soDaNop || {}, l = btLopBo_(all, bo), so = btSoBo_(bo);
+  if (l) return (sd[l] || 0) > so;                       // cùng khối lớp
+  return Object.keys(sd).some(function (k) { return sd[k] > so; });   // bộ cũ không ghi lớp: giữ như bản 285
+}
+function btDaCuOf_(ma, goc, ng, soDaNop, all) {
   var x = btPhieuCu_(ma, goc); if (!x) return null;
-  if (soDaNop == null) soDaNop = btSoDaNop_(ma);
-  var n = (ng || btNguonAll_())[x.bo] || {}, mo = btMoCho_(n, x.bo, soDaNop);
+  all = all || vipAll_();
+  if (soDaNop == null) soDaNop = btSoDaNop_(ma, all);
+  var n = (ng || btNguonAll_())[x.bo] || {}, mo = btMoCho_(n, x.bo, soDaNop, all);
   return { bo: x.bo, ten: n.ten || x.bo, mo: mo, co: !!x.linkDa, link: mo && x.linkDa ? x.linkDa : "" };
 }
 function btDaCu_(p) {                                     // học sinh bấm "📕 ĐÁP ÁN BTVN TUẦN TRƯỚC"
@@ -925,7 +936,7 @@ function btHsApp_(p) {
     var x = ps.filter(function (r) { return r.bo === goc && r.link; }).pop() || null;
     out.push({ bo: goc, ten: n.ten || e.ten || goc, ngay: n.ngay || e.date || "", lop: lopDe, ds: bo.ds,
       phan: bo.ds.map(function (m) { return { ma: m, ten: (all[m] || {}).ten || m, xong: lam.hasOwnProperty(m), diem: lam[m] || "" }; }),
-      xong: xong.length, du: xong.length === bo.ds.length, link: x ? x.link : "", mo: btMoCho_(n, goc, soDaNop), da: (btMoCho_(n, goc, soDaNop) && x && x.linkDa) ? x.linkDa : "", coDa: !!(x && x.linkDa) });
+      xong: xong.length, du: xong.length === bo.ds.length, link: x ? x.link : "", mo: btMoCho_(n, goc, soDaNop, all), da: (btMoCho_(n, goc, soDaNop, all) && x && x.linkDa) ? x.linkDa : "", coDa: !!(x && x.linkDa) });
   });
   out.sort(function (a, b) { return btSoBo_(b.bo) - btSoBo_(a.bo); });
   return { ok: true, bo: out, luc: vipNow_() };
