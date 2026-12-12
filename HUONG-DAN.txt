@@ -1,3 +1,9 @@
+BẢN 377 (12/12/2026): CÂU OXYZ CHUYỂN ĐỘNG THẲNG + TRÒN (ảnh thầy gửi, Câu 18 TDM32) – GIẢI + NHÂN 3 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  Câu gốc L12-006686 (VDC, điền số, đáp số 7998) + 3 bản nhân -B1…-B3 (hàm sinh, kiểm độc lập bằng mô phỏng số, KaTeX 0 lỗi).
+  Tiểu dạng mới 12.8.20.1 (Chuyển động theo vectơ chỉ phương › thẳng rồi tròn ở độ cao không đổi đến khi chạm mặt phẳng toạ độ) ở sheet dạng toán (LỚP 12 – Dạng 58) + kho + App.
+  Hình tình huống TikZ theo số liệu từng bản → assets/vgtt/img/mg/. Game lớp 12 +1 mẫu (Chương II, cảnh giới 10). Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+MÁY GIẢI API MG 12/12/2026 11:48: +1 câu gốc, +3 bản nhân, +1 dạng mới vào App Giáo viên; +1 mẫu game; 0 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 11:18: +10 câu gốc, +30 bản nhân, +5 dạng mới vào App Giáo viên; +10 mẫu game; 8 hình TikZ.
 BẢN 376 (12/12/2026): APP CÔNG CỤ – 5 VIỆC "CẦN XỬ LÝ NGAY" (mục 2–6)
   ➤ Chạm 1 đoạn thẳng: thanh có "÷ Chia 2…20 phần" (+ Bỏ chia); chạm 1 cạnh hình: thanh Cạnh → chia n phần.
