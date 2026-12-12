@@ -1169,7 +1169,7 @@ function kpCauTln_(p, ma, made, id, q0, c, ds, lan, tk) {
   } else if (phan === "I") {                                                 // tự gõ đáp số
     var keys = kpKeys_(c.tq); keys.forEach(function (k) { ml = Math.max(ml, k.length); });
     x = { kieu: "tln", keys: keys, can: 1 };
-    q = { phan: "I", kieu: "tln", nd: c.tp === "=" ? c.nd : c.tp, opts: [] };
+    q = { phan: "I", kieu: "tln", nd: c.tp === "=" ? c.nd : kpGhepDe_(c.nd, c.tp), opts: [] };
     kk = { phan: "I", kieu: "tln", keys: keys, hien: keys[0] || "", can: 1 };
   } else {                                                                   // Phần II: chỉ hỏi lại các ý em làm sai
     var tp = c.tp.split("||"), tq = String(c.tq || "").split("||"), tf = vipTF_(c.da);
@@ -1192,6 +1192,23 @@ function kpCauTln_(p, ma, made, id, q0, c, ds, lan, tk) {
   kk.lg = lg;
   q.img = c.img || ""; q.dang = q0.dang; q.gy = c.gy || ""; q.can = x.can; q.ml = ml;
   return { ok: true, q: q, tk: tk, tong: ds.length || 1, lan: lan, so: so, kk: kpMa_(JSON.stringify(kk), tk), khoa: false };
+}
+/* bản 379 (12/12/2026): cột P "TLN – đề" nhiều câu chỉ ghi CÂU HỎI (vd "Tính diện tích $S$ của tam giác $ABC$.") mà không chép lại dữ kiện
+   → học sinh thấy đề thiếu dữ liệu (VIP22 Câu I.7). Nếu câu hỏi TLN không tự chứa dữ kiện thì ghép: dữ kiện của lời dẫn (cột E) + câu hỏi TLN.
+   Lời dẫn trắc nghiệm thường kết thúc bằng mệnh đề hỏi dở ("… bằng", "… là") → bỏ mệnh đề hỏi đó nếu nó không chứa số liệu. */
+function kpGhepDe_(nd, tp) {
+  nd = String(nd || "").trim(); tp = String(tp || "").trim();
+  if (!nd) return tp; if (!tp) return nd;
+  var gon = function (x) { return String(x).replace(/\s+/g, ""); };
+  var toks = function (x) { var o = (x.match(/\$[^$]+\$/g) || []).map(gon); x.replace(/\$[^$]*\$/g, " ").replace(/\d+(?:[.,]\d+)?/g, function (m) { o.push(m); return m; }); return o; };
+  var dl = toks(nd), tg = gon(tp), co = dl.filter(function (t) { return tg.indexOf(t) >= 0; }).length;
+  if (/^(cho|trong|mot|biet)\b/.test(vipNorm_(tp)) || !dl.length || co >= 0.6 * dl.length) return tp;   // câu TLN đã tự đủ dữ kiện
+  var lead = nd;
+  if (!/[.?!:]\s*$/.test(lead)) {   // bỏ mệnh đề hỏi dở cuối lời dẫn ("… bằng", "… là")
+    var m = /^([\s\S]*[.;:!?])\s+([^.;:!?]*)$/.exec(lead);
+    if (m && m[1].trim().length > 15 && !/[\d=<>]|\\(?:frac|dfrac|sqrt|widehat|vec|overrightarrow)/.test(m[2])) lead = m[1].trim();   // mệnh đề hỏi chỉ có tên điểm / kí hiệu ($S$, $ABC$) thì bỏ
+  }
+  return lead + (/[.?!:]$/.test(lead) ? " " : ". ") + tp;
 }
 function kpChamTln_(x, a) {
   if (x.kieu === "tn3") { var t = String(a || "").toUpperCase().charAt(0); return { dung: t === x.da, hien: x.da, tl: t }; }

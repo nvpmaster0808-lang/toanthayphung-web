@@ -1265,10 +1265,10 @@ function kpTong(){
   const khoa=KP.raw.filter(b=>!b.mo), con=KP.ds.filter(c=>!c.xong);
   kpHead();
   const list=KP.raw.filter(b=>b.mo).map(b=>`<div class="kp-bai"><h5>👑 ${esc(b.ten)} <small style="color:#6b7280;font-weight:400">· ${esc(b.t)} · ${esc(b.diem)} điểm</small> ${b.khoa?`<small style="color:#b45309;font-weight:600">🔒 đề gốc chưa mở đáp án · bài tương tự vẫn có lời giải</small>`:`<button type="button" class="hs-link" data-kpxem="${esc(b.id)}" style="font-size:13px">📖 Xem lại bài làm</button>`}</h5>
-    ${b.cau.length?b.cau.map(c=>{ const d=KP.ds.find(x=>x.made===b.made&&x.id===c.id); return `<span class="kp-chip ${d&&d.xong?"xong":""}">${d&&d.xong?"✔":"✘"} ${qNhan(c)} · ${esc(c.dang||"")}</span>`; }).join(""):`<span class="kp-chip xong">🎉 Không sai câu nào</span>`}</div>`).join("");
+    ${b.cau.length?b.cau.map(c=>{ const d=KP.ds.find(x=>x.made===b.made&&x.id===c.id); return `<span class="kp-chip ${d&&d.xong?"xong":""}">${d&&d.xong?"✔":d&&d.boQua?"⏭":"✘"} ${qNhan(c)} · ${esc(c.dang||"")}${d&&!d.xong&&d.boQua?` <small style="color:#b45309">(đã bỏ qua – cần hỗ trợ)</small>`:""}</span>`; }).join(""):`<span class="kp-chip xong">🎉 Không sai câu nào</span>`}</div>`).join("");
   const kh=khoa.length?`<div class="kp-gy">🔒 ${khoa.length} bài VIP chưa được thầy mở đáp án (${khoa.map(b=>esc(b.ten)).join("; ")}) – câu sai của các bài này sẽ hiện khi thầy mở.</div>`:"";
   if(!KP.raw.length){ kpVe(`<div class="kp-win"><div class="big">📭</div><p>Em chưa có bài đề VIP nào. Làm đề VIP xong, khi thầy mở đáp án em quay lại đây để khắc phục lỗi sai nhé.</p></div>`); return; }
-  kpVe(`<div class="kp-sys">📢 <b>Hệ thống:</b> ${con.length?`Em có <b>${con.length}</b> câu sai cần khắc phục${KP.bai?" trong bài này":` (từ ${KP.raw.length} bài VIP gần nhất)`}. Mỗi câu là 1 <b>ải</b>: hệ thống ra bài tương tự (chỉ đổi số). Làm <b>đúng</b> mới được qua ải; sai thì xem ngay đáp án + lời giải rồi làm bài tương tự khác (tối đa 10 lần).<br>✍ Với đề VIP mới, câu trắc nghiệm / đúng sai em làm sai sẽ chuyển thành <b>câu trả lời ngắn – em tự gõ đáp số</b>, không chọn phương án nữa.`:`🎉 Em đã khắc phục <b>tất cả</b> lỗi sai! Giữ phong độ nhé.`}</div>
+  kpVe(`<div class="kp-sys">📢 <b>Hệ thống:</b> ${con.length?`Em có <b>${con.length}</b> câu sai cần khắc phục${KP.bai?" trong bài này":` (từ ${KP.raw.length} bài VIP gần nhất)`}. Mỗi câu là 1 <b>ải</b>: hệ thống ra bài tương tự (chỉ đổi số). Làm <b>đúng</b> mới được qua ải; sai thì xem ngay đáp án + lời giải rồi làm bài tương tự khác (tối đa 10 lần).<br>✍ Với đề VIP mới, câu trắc nghiệm / đúng sai em làm sai sẽ chuyển thành <b>câu trả lời ngắn – em tự gõ đáp số</b>, không chọn phương án nữa.<br>⏭ Câu nào <b>khó quá</b> hoặc em thấy <b>đề có vấn đề</b> thì bấm <b>Bỏ qua</b>: câu đó chuyển xuống cuối để làm sau – những câu còn lại cuối cùng là câu em cần thầy hỗ trợ.`:`🎉 Em đã khắc phục <b>tất cả</b> lỗi sai! Giữ phong độ nhé.`}</div>
     <div class="kp-gy">ℹ️ <b>Đề khắc phục lỗi sai là đề NHÂN BẢN:</b> gồm các câu <b>tương tự</b> (chỉ thay số) những câu em đã làm sai – <b>không phải làm lại đúng bài em đã làm</b>.</div>
     ${kh}<div class="kp-list">${list}</div>
     <div class="kp-btns">${con.length?`<button type="button" class="btn btn-gold" id="kpBatDau">▶ Bắt đầu vượt ải (${con.length} câu)</button>`:""}${KP.ds.length?`<button type="button" class="btn btn-line" id="kpLuyenHet">🔁 Luyện lại tất cả ${KP.ds.length} câu</button>`:""}</div>`);
@@ -1324,7 +1324,7 @@ async function kpCau(){
     <div class="kp-q"><div style="margin-bottom:6px"><span class="kp-tag">${kieu==="tln"||kieu==="ds"?"✍ Trả lời ngắn":"Phần "+q.phan}</span><span class="kp-tag">${esc(q.dang||c.dang||"")}</span></div>
       <div>${rich(q.nd)}</div>${q.img?`<div style="text-align:center;margin-top:8px"><img src="${esc(imgUrl(q.img))}" alt="" style="max-width:100%"></div>`:""}${ui}</div>
     <div id="kpGyBox"></div>
-    <div class="kp-btns"><button type="button" class="btn btn-line" id="kpGy" ${q.gy?"":"disabled"}>💡 Gợi ý</button><button type="button" class="btn btn-gold" id="kpTra">✔ Kiểm tra</button><button type="button" class="btn btn-line" id="kpVeDs">☰ Danh sách lỗi sai</button></div>
+    <div class="kp-btns"><button type="button" class="btn btn-line" id="kpGy" ${q.gy?"":"disabled"}>💡 Gợi ý</button><button type="button" class="btn btn-gold" id="kpTra">✔ Kiểm tra</button><button type="button" class="btn btn-line kp-boqua" id="kpBoQua" title="Câu khó quá hoặc đề có vấn đề: tạm bỏ qua, câu này chuyển xuống cuối để làm sau">⏭ Bỏ qua</button><button type="button" class="btn btn-line" id="kpVeDs">☰ Danh sách lỗi sai</button></div>
     <div id="kpKq"></div>`);
   const ip=$1("#kpIn")||$1("#kpBd [data-kpin]"); if(ip){ ip.focus(); }
   document.querySelectorAll("#kpBd #kpIn,#kpBd [data-kpin]").forEach(x=>x.addEventListener("keydown",ev=>{ if(ev.key==="Enter") kpTra(); }));
@@ -1389,9 +1389,23 @@ async function kpTra(){
     :(c.bo?`<button type="button" class="btn btn-gold" id="kpNext">➡ Sang ải khác</button>`:`<button type="button" class="btn btn-gold" id="kpTuongTu">🔁 Làm bài tương tự khác (lần ${c.thu+1}/10)</button>`);
   const lgH=khoa||!String(j.lg||"").trim()?`<div class="kp-gy" style="margin-top:8px">🔒 <b>Lời giải chi tiết</b> sẽ hiện khi thầy mở đáp án đề này.</div>`
     :`<div style="margin-top:8px"><b>📘 Lời giải</b> <small style="color:#6b7280">(bản rút gọn – bấm 🔎 Chi tiết hơn ở mỗi bước để xem siêu chi tiết)</small></div>${lgKp(j.lg)}`;
-  $1("#kpKq").innerHTML=kq+lgH+`<div class="kp-btns">${nut}<button type="button" class="btn btn-line" id="kpVeDs">☰ Danh sách lỗi sai</button></div>`;
+  $1("#kpKq").innerHTML=kq+lgH+`<div class="kp-btns">${nut}${!j.dung&&!c.bo?`<button type="button" class="btn btn-line kp-boqua" id="kpBoQua" title="Tạm bỏ qua – câu này chuyển xuống cuối để làm sau">⏭ Bỏ qua</button>`:""}<button type="button" class="btn btn-line" id="kpVeDs">☰ Danh sách lỗi sai</button></div>`;
   typeset($1("#kpKq")); kpHead();
   $1("#kpKq").scrollIntoView({behavior:"smooth",block:"start"});
+}
+/* bản 379 (12/12/2026): nút ⏭ BỎ QUA – câu khó quá hoặc đề có vấn đề thì em tạm bỏ qua: câu đó chuyển xuống CUỐI hàng (lần sau ra bản tương tự khác),
+   em làm tiếp các ải còn lại; những câu còn đọng lại cuối cùng là những câu em thực sự cần thầy / trợ giảng hỗ trợ. */
+function kpBoQua(){
+  const c=KP.c; if(!c||KP.busy) return;
+  const con=KP.ds.filter(x=>!x.xong&&!x.bo);
+  c.boQua=(c.boQua||0)+1; c.chuoi=0;
+  c.lan=Math.max(c.lan||0,KP.lanQ||KP.lan||0); kpLuuTienDo(c);   // quay lại câu này sẽ ra bản tương tự KHÁC (bản vừa rồi có thể bị lỗi đề)
+  [KP.lan,KP.lanQ].forEach(l=>{ if(l) delete KP.pre[c.made+"|"+c.id+"|"+l]; });
+  KP.tiep=null; KP.tiepQ=null;
+  const i=KP.ds.indexOf(c); if(i>=0){ KP.ds.splice(i,1); KP.ds.push(c); }
+  if(con.length<=1){ KP.thongBao=`Đây là ải <b>cuối cùng</b> còn lại (${qNhan(c)}) – hệ thống ra bản tương tự khác. Nếu vẫn chưa làm được, em ghi lại để hỏi thầy / trợ giảng nhé.`; }
+  else { const sl=con.filter(x=>x.boQua).length; toast(`⏭ Đã tạm bỏ qua ${qNhan(c)} – câu này chuyển xuống cuối.${sl>1?` Em đang để lại ${sl} câu cần hỗ trợ.`:""}`); }
+  kpTiep();
 }
 function kpXong(){
   kpHead();
@@ -1410,6 +1424,7 @@ document.addEventListener("click",ev=>{
   if(t.closest("#kpBatDau")){ KP.ds.forEach(c=>{ c.bo=false; c.thu=0; c.chuoi=0; }); kpTiep(); return; }
   if(t.closest("#kpLuyenHet")){ KP.ds.forEach(c=>{ c.xong=false; c.bo=false; c.thu=0; c.chuoi=0; }); kpTiep(); return; }
   if(t.closest("#kpNext")){ kpTiep(); return; }
+  if(t.closest("#kpBoQua")){ kpBoQua(); return; }
   if(t.closest("#kpTuongTu")){ if(KP.tiepQ){ KP.tiep=KP.tiepQ; KP.lan=KP.tiepQ.lan; KP.tiepQ=null; } else KP.lan=(KP.lanQ||KP.lan)%10+1; KP.thongBao=`Bài tương tự <b>mới</b> cho ${qNhan(KP.c)} (lần ${KP.c.thu+1}/10). Bình tĩnh, làm theo các bước trong lời giải vừa rồi!`; kpCau(); return; }
   if(t.closest("#kpChuoi")){ KP.lan=(KP.lanQ||KP.lan)%10+1; KP.thongBao=`Bản tương tự <b>tiếp theo</b> cho ${qNhan(KP.c)} – chuỗi đúng liên tiếp đang là <b>${KP.c.chuoi||0}/${(KP.q&&KP.q.can)||3}</b>. Cố lên!`; kpCau(); return; }
   if(t.closest("#kpCauLai")){ kpCau(); return; }

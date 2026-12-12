@@ -1,3 +1,6 @@
+BẢN 380 (12/12/2026): KHẮC PHỤC LỖI SAI ĐỀ VIP – SỬA ĐỀ THIẾU DỮ KIỆN + NÚT ⏭ BỎ QUA
+  ➤ Câu trả lời ngắn (cột P "TLN – đề") chỉ ghi câu hỏi (vd VIP22 Câu I.7 "Tính diện tích S của tam giác ABC.") → máy chủ tự ghép dữ kiện của lời dẫn (cột E) vào trước câu hỏi (kpGhepDe_ trong AppsScript_BTVN.gs). Áp dụng cho mọi đề VIP, không cần sửa Sheet.
+  ➤ Nút ⏭ Bỏ qua ở Đề khắc phục lỗi sai: câu khó quá / đề có vấn đề → chuyển xuống cuối hàng, lần sau ra bản tương tự khác; danh sách đánh dấu "⏭ đã bỏ qua – cần hỗ trợ". hoc-sinh.js?v=379.
 BẢN 379 (12/12/2026): CÂU HAI NGƯỜI GẶP NHAU – ĐI ĐƯỜNG RỒI BĂNG QUA CÁNH ĐỒNG (reel Facebook thầy gửi) – GIẢI + NHÂN 5 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   Câu gốc L12-006688 (VD, điền số, đáp số 144) + 5 bản nhân -B1…-B5 (hàm sinh, kiểm độc lập bằng vét cạn số, KaTeX 0 lỗi).
   Tiểu dạng mới 12.5.6.14 (Bài toán thực tế tổng hợp › Hai người xuất phát cùng lúc trên hai đường song song, người thứ hai đi dọc đường rồi băng qua cánh đồng: thời gian gặp nhau ngắn nhất) ở sheet dạng toán + kho + App.
