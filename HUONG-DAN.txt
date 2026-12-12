@@ -1,3 +1,4 @@
+MÁY GIẢI API MG 12/12/2026 01:23: +334 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +331 mẫu game; 0 hình TikZ.
 BẢN 355 (12/12/2026): SỬA LỖI "#ERROR!" Ở KHẮC PHỤC LỖI SAI ĐỀ VIP24 (LỚP 11) VÀ VIP25 – thầy báo
   Nguyên nhân: cột P "TLN – đề" của tab "VIP – Câu nhân bản" ghi "=" (= giữ nguyên lời dẫn) nhưng lúc ghi Sheet hiểu "=" là công thức
   → ô thành lỗi "Formula parse error", máy chủ đọc ra chữ "#ERROR!" và đưa thẳng lên làm đề bài cho học sinh.
