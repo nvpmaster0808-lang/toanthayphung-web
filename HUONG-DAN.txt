@@ -1,3 +1,10 @@
+BẢN 365 (12/12/2026): ĐỀ ÔN HK1 SỐ 1 – TOÁN 9 THCS NGHĨA TÂN 2025-2026 (đề đã có trên web) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  12 câu gốc L9-001085…001096 (8 điền số + 4 tự luận/chứng minh) + 10 bản nhân (5 bản cho II.3 – VD, 5 bản cho V – VDC quy hoạch tuyến tính; hàm sinh, kiểm độc lập bằng sympy/vét cạn, KaTeX 0 lỗi).
+  Dạng có sẵn: 9.2.4, 9.3.2, 9.4.1, 9.5.7, 9.6.2, 9.9.3, 9.9.6, 9.13.4, 9.14.4, 9.15.7, 9.16.3 (0 dạng mới, 0 câu .x). Hình đề IV.1 (vành khuyên), hình lời giải IV.2 trong Hình kho chung.
+  App Giáo viên: +22 câu (bank9), mã hoá lại app/d/*.bin. Game (assets/vgtt/9.js): +8 mẫu điền số (Chương I, II, III, V lớp 9); câu chứng minh chỉ ở kho + app.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 09:34: +12 câu gốc, +10 bản nhân, +0 dạng mới vào App Giáo viên; +8 mẫu game; 0 hình TikZ.
 BẢN 364 (12/12/2026): CHIA DẠNG CHI TIẾT CHƯƠNG VII TOÁN 10 (PHƯƠNG PHÁP TỌA ĐỘ TRONG MẶT PHẲNG) – KHO CHUNG + APP GIÁO VIÊN
   Kho chung: +94 dạng/tiểu dạng mới (10.19.1.1…10.22.5.7; dạng chính mới 10.19.8 tìm toạ độ đỉnh trong tam giác – tứ giác, 10.19.9 cực trị MA² ± kMB² trên đường thẳng, 10.20.7 lập PT đường thẳng theo góc – khoảng cách – độ dài); 391 câu (gốc + bản nhân) xếp lại vào tiểu dạng, không còn câu nào chỉ nằm ở dạng chung chung.
   17 câu nằm nhầm chương đã chuyển đúng chỗ: Oxyz → 12.15.6, 12.17.5; tiếp tuyến hàm mũ → 11.32.6; thể tích lập phương → 11.27.2; hàm bậc hai (đỉnh, GTNN, ném bóng, bể sục, bồn cát) → 10.16.1/10.16.5/10.16.6; 2 bài chứng minh hình học thuần tuý về đường tròn → lớp 9 (9.16.6, 9.17.4).
