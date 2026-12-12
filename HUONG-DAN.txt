@@ -1,3 +1,10 @@
+BẢN 363 (12/12/2026): ĐỀ KHẢO SÁT HSG TOÁN 9 CẤP PHƯỜNG DƯƠNG NỘI (HÀ NỘI) 2026-2027 LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  10 câu gốc L9-001075…001084 (6 điền số + 4 chứng minh) + 25 bản nhân (5 bản cho mỗi câu điền số I.1, I.2, II.1, III min, III max; hàm sinh, kiểm độc lập bằng quét số / vét cạn); dạng 9.101.4, 9.102.1, 9.104.3, 9.105.1, 9.105.3, 9.106.1, 9.106.5, 9.106.6, 9.107.3.
+  App Giáo viên: +35 câu (bank9), 3 hình Bài IV vào hinh9; mã hoá lại app/d/*.bin. Game (assets/vgtt/9.js): +6 mẫu điền số (câu chứng minh chỉ ở kho + app).
+  Web: bài offline (Tai lieu) + bài làm online HSG9-DUONGNOI-2627 (Luyện đề, 6 câu điền số + 4 câu tự chấm có hình) – công khai cả PDF đáp án theo lời thầy.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 09:10: +10 câu gốc, +25 bản nhân, +0 dạng mới vào App Giáo viên; +6 mẫu game; 0 hình TikZ.
 BẢN 362 (12/12/2026): BÀI CON BỌ ĐI TRÊN LƯỚI O(0;0) → A(15;12), ĐÚNG 8 LẦN ĐỔI HƯỚNG (L10-002319, đáp số N/35 = 8151) – NHÂN 10 BẢN
   10 bản L10-002319-B1…B10 (hàm sinh, đổi m, n, số lần đổi hướng 4/6/8 và số chia; mỗi bản đếm lại độc lập bằng quy hoạch động, đáp số ≤ 4 kí tự), dạng 10.23.5.8, VDC.
   App Giáo viên: +10 bản (bank10), mã hoá lại app/d/*.bin. Game (assets/vgtt/10.js): +1 mẫu 10 bản – Chương VIII lớp 10, cảnh giới 10. Câu gốc đã có sẵn trong kho, app và game.
