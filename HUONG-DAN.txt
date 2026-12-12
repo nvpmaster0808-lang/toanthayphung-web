@@ -1,3 +1,11 @@
+BẢN 366 (12/12/2026): 10 ĐỀ ÔN HK1 TOÁN 9 SỐ 2–11 (đã có trên web) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  Ngô Sĩ Liên, xã Đông Anh, xã Hưng Đạo, Cụm CM 14, Lý Sơn, Ngô Gia Tự, Hát Môn, Giang Biên, Đức Giang, Huỳnh Thúc Kháng (Đà Nẵng).
+  144 câu gốc L9-001097…001240 + 100 bản nhân (20 câu VD–VDC điền số × 5 bản; hàm sinh, kiểm độc lập bằng vét cạn/sympy, KaTeX 0 lỗi);
+  câu chứng minh hình chỉ ở kho + app (không nhân bản). 1 dạng mới 9.7.6 (Tính căn bậc hai; căn bậc hai của một số không âm).
+  App Giáo viên: +244 câu (bank9), +15 hình (hinh9), mã hoá lại app/d/*.bin. Game lớp 9: +104 mẫu (điền số + trắc nghiệm; 5 hình cổng trại vẽ theo số liệu từng bản).
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 09:54: +144 câu gốc, +100 bản nhân, +1 dạng mới vào App Giáo viên; +104 mẫu game; 0 hình TikZ.
 BẢN 365 (12/12/2026): ĐỀ ÔN HK1 SỐ 1 – TOÁN 9 THCS NGHĨA TÂN 2025-2026 (đề đã có trên web) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   12 câu gốc L9-001085…001096 (8 điền số + 4 tự luận/chứng minh) + 10 bản nhân (5 bản cho II.3 – VD, 5 bản cho V – VDC quy hoạch tuyến tính; hàm sinh, kiểm độc lập bằng sympy/vét cạn, KaTeX 0 lỗi).
   Dạng có sẵn: 9.2.4, 9.3.2, 9.4.1, 9.5.7, 9.6.2, 9.9.3, 9.9.6, 9.13.4, 9.14.4, 9.15.7, 9.16.3 (0 dạng mới, 0 câu .x). Hình đề IV.1 (vành khuyên), hình lời giải IV.2 trong Hình kho chung.
