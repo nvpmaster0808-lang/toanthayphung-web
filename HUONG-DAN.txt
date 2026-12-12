@@ -1,3 +1,4 @@
+MÁY GIẢI API MG 12/12/2026 03:40: +65 câu gốc, +55 bản nhân, +1 dạng mới vào App Giáo viên; +65 mẫu game; 6 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 03:17: +15 câu gốc, +45 bản nhân, +0 dạng mới vào App Giáo viên; +13 mẫu game; 10 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 02:30: +436 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +436 mẫu game; 0 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 02:15: +216 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +214 mẫu game; 0 hình TikZ.
