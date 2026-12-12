@@ -1,3 +1,8 @@
+BẢN 369 (12/12/2026): ĐỢT 3 – 22 ĐỀ ÔN HK1 TOÁN 9 SỐ 56–77 (đã có trên web) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  357 câu gốc L9-001953…002316; 8 câu đã có trong kho được bỏ qua; câu VD–VDC trắc nghiệm/điền số chờ lượt nhân bản đêm.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 10:27: +357 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +192 mẫu game; 26 hình TikZ.
 BẢN 368 (12/12/2026): ĐỢT 2 – 22 ĐỀ ÔN HK1 TOÁN 9 SỐ 34–55 (đã có trên web) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   313 câu gốc L9-001629…001952; 12 câu đã có trong kho được bỏ qua; câu VD–VDC trắc nghiệm/điền số chờ lượt nhân bản đêm.
   CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
