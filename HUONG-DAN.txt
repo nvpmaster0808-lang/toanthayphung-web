@@ -1,3 +1,13 @@
+BẢN 360 (12/12/2026): BÍ KÍP HÌNH KHÔNG GIAN – LỚP 11 CHƯƠNG VII (App HS VIP › Công thức toán › Bí kíp), từ 2 trang tóm tắt thầy gửi
+  +17 bí kíp (chương VII từ 17 lên 34), mỗi bí kíp có hình vẽ chuẩn (nét thấy liền, nét khuất đứt, nhãn không đè nét), chứng minh / nguyên lí và 1–2 ví dụ giải theo Bước:
+  Bài 24: dựng nhanh góc cạnh bên – đáy · Bài 25: dựng nhanh góc mặt bên – đáy (nhấn mạnh phải kẻ VUÔNG GÓC tới giao tuyến)
+  Bài 26: khoảng cách từ điểm thuộc đáy đến mặt phẳng thẳng đứng
+  Bài 27: tỉ số thể tích chóp đáy hình bình hành (a+c=b+d), dịch đỉnh song song, dịch đỉnh không song song, dịch chuyển đáy
+  Cả chương: 5 khối đa diện đều {p;q} (bảng + hình 5 khối) và 9 loại đáy thường gặp (tam giác đều, vuông cân, nửa đều, cân 120°, vuông – chữ nhật, thoi 60°, nửa lục giác đều, thang vuông đặc biệt, bình hành).
+  Không thêm lại các mục đã có (tỉ số thể tích chóp tam giác, khoảng cách từ chân đường cao, chia lăng trụ, khối nón – trụ ở lớp 12 chương IV).
+  hs/cong-thuc.js V=360, hs/index.html cong-thuc.js?v=360.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
 BẢN 359 (12/12/2026): 10 BÀI TOÁN THỰC TẾ HÀM SỐ & VECTƠ (ĐGNL, ảnh thầy gửi) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   10 câu gốc L12-006584…006593 (trả lời ngắn, giải lại độc lập 10/10) + 50 bản nhân (5 bản/câu, hàm sinh, kiểm độc lập, KaTeX 0 lỗi); 48 hình đề vẽ theo số liệu từng bản.
   Dạng mới 12.5.6.13 (quãng đường đoạn thẳng + cung tròn bên bờ kênh – lớn nhất), 12.8.12.1 (máy bay bay thẳng đều – pháo bắn gấp k lần vận tốc: thời điểm bắn).
