@@ -329,7 +329,7 @@
     const d2 = daDien(m, s0.td, s0.t3, pr); boCao(d2, s0);
     const mau = Object.values(d2.P).filter((x, j) => !/^_t/.test(Object.keys(d2.P)[j]));
     let a = 1e9, b = -1e9, cc = 1e9, d = -1e9; mau.forEach(x => { const r = V.rot(x); a = Math.min(a, r[0]); b = Math.max(b, r[0]); cc = Math.min(cc, -r[1]); d = Math.max(d, -r[1]); });
-    const k = V.k; s.pr = pr; s.a = Math.max(4, k * (b - a) / (2 * 0.88)); s.b = Math.max(4, k * (d - cc) / (2 * 0.88)); s.cx = V.cx + k * (a + b) / 2; s.cy = V.cy + k * (cc + d) / 2;
+    const k = V.k; s.pr = pr; const mn = Math.min(s0.a, s0.b) * 0.05; s.a = Math.max(mn, k * (b - a) / (2 * 0.88)); s.b = Math.max(mn, k * (d - cc) / (2 * 0.88));      // bản 376: trang chuẩn hoá (toạ độ 0–1) → không kẹp tối thiểu 4 (làm hình phóng to vô cùng) s.cx = V.cx + k * (a + b) / 2; s.cy = V.cy + k * (cc + d) / 2;
   }
   W.CCHinh3D = { MUC, NHOM, ten, tdOpts, ve, tiLe, GOC, diemChon, canhChon, coTach, coTrai, dinhKeo, keoDinh, coCao };
 })(window);

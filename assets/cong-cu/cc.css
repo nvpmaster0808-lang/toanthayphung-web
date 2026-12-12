@@ -619,3 +619,9 @@ html,body{overflow-anchor:none}
 .m580v2 .m-ham .m-k button{min-height:23px;padding:3px 1px 4px}.m580v2 .m-so{margin-top:8px;gap:2px 7px}.m580v2 .m-so .m-k button{min-height:31px;font-size:17px}
 .m580v2 .m-so .m-k button.vang{background:linear-gradient(180deg,#fbfbfc,#d6dae1)!important;color:#1a1f28!important;box-shadow:0 2px 0 #757c88,inset 0 1px 0 #fff!important}
 .cc-cs174.may.m580v2 .cs-than{padding:8px 11px 12px}
+
+.cc-selbar .cc-chia{display:flex;align-items:center;gap:5px;color:#f1d27a;font-weight:700;font-size:13px;padding:0 6px;white-space:nowrap}.cc-selbar .cc-chia select{padding:5px 6px}
+.cc-selbar[hidden]{display:none!important}
+.cc-nbar,.cc-dgbar{flex-wrap:wrap;align-items:center;max-width:calc(100vw - 16px);box-sizing:border-box}
+.cc-nbar button,.cc-dgbar button{white-space:nowrap}
+.cc-dgbar .dgm[hidden]{display:none!important}

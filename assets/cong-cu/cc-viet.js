@@ -538,7 +538,7 @@
     if (K.t3i != null) { const moi = diemTrenCanh(S.sel.s, q, sc, 60);      // trượt liên tục trên cạnh gần nhất
       if (moi && (S.sel.s.t3 || []).indexOf(moi) < 0) { const t3 = S.sel.s.t3.slice(); t3[K.t3i] = moi; S.sel.s.t3 = t3; K.doi = true; veChon(); } return; }
     if (S.xoay3d && K.h === 'move' && S.sel.s.k === 'k3d') { const s3 = S.sel.s; s3.yaw = K.s0.yaw + (q[0] - K.q0[0]) * sc * 0.012; s3.pitch = Math.max(-0.2, Math.min(1.35, K.s0.pitch + (q[1] - K.q0[1]) * sc * 0.008)); K.doi = true; if (capNhatCon(pg)) veLaiTru(pg, S.sel.s); veChon(); return; }
-    if (K.h && K.h.k === 'ten') { K.md = Math.max(K.md || 0, Math.hypot(q[0] - K.q0[0], q[1] - K.q0[1]) * sc); if (K.md < 5) return; }
+    if (K.h && (K.h.k === 'ten' || K.h.k === 'dinh3')) { K.md = Math.max(K.md || 0, Math.hypot(q[0] - K.q0[0], q[1] - K.q0[1]) * sc); if (K.md < (K.h.k === 'ten' ? 5 : 6)) return; }      // bản 376: chạm đỉnh 3D (rung tay) không làm hình nhảy
     W.CCHinh.keo(S.sel.s, K.s0, K.h, q, K.q0, sc, K.khoa || e.shiftKey); K.doi = true;
     { const s1 = S.sel.s; if (s1.lk1 && s1.k === 'diem' && (!K.h || K.h === 'move' || !K.h.k || K.h.k !== 'ten')) { const map = {}; pg.strokes.forEach(z => { if (z.id) map[z.id] = z; }); const Pg = map[s1.lk1.id], L2 = Pg && chieuLk(Pg, s1.lk1, [s1.cx, s1.cy]); if (L2) { const p2 = viTriLk(L2, map); if (p2) { s1.lk1 = L2; s1.cx = p2[0]; s1.cy = p2[1]; } } } }      // bản 367: điểm gắn trên đường chỉ trượt dọc đường
     if (capNhatCon(pg)) veLaiTru(pg, S.sel.s); veChon();
@@ -1036,7 +1036,7 @@
         const ce = s.ce || {}; canhH(s).forEach(([a, b], j) => { if (ce[j] && V[a] && V[b]) chia(V[a], V[b], ce[j], w, c, s); }); }
     });
     /* giao điểm: các đoạn thẳng vẽ thêm + cạnh / viền hình (không tính nét bút tay) */
-    const G = doanTrang(pg).filter(g => g.o.t === 'dut' || hinhCoDinh(g.o));
+    const KG = khongGian(pg), G = doanTrang(pg).filter(g => (g.o.t === 'dut' || hinhCoDinh(g.o)) && !KG.has(g.o));      // bản 376: đường trong không gian không tự chấm giao điểm (2 đường chéo nhau dễ hiểu nhầm là cắt nhau)
     for (let i = 0; i < G.length; i++) { const A = G[i], ax0 = Math.min(A.a[0], A.b[0]), ax1 = Math.max(A.a[0], A.b[0]), ay0 = Math.min(A.a[1], A.b[1]), ay1 = Math.max(A.a[1], A.b[1]);
       for (let k = i + 1; k < G.length; k++) { const B = G[k]; if (B.o === A.o) continue;
         if (Math.max(B.a[0], B.b[0]) < ax0 || Math.min(B.a[0], B.b[0]) > ax1 || Math.max(B.a[1], B.b[1]) < ay0 || Math.min(B.a[1], B.b[1]) > ay1) continue;
@@ -1045,6 +1045,19 @@
         them(X[0], X[1], w, A.o.c || '#0b1f3a', (pg.gd || {})[key], { loai: 'g', key }); } }
     return out;
   }
+  /* bản 376: tập các nét thuộc HÌNH KHÔNG GIAN – hình 3D, hình chóp / hộp / lăng trụ kéo đỉnh, và mọi đoạn vẽ thêm gắn vào
+     (hoặc nằm trong khung) các hình đó. Giao điểm của chúng chỉ đặt khi thầy bấm "✖ Giao điểm" (chọn 2 đoạn bằng ➤). */
+  function khongGian(pg) { const out = new Set(), map = {}, khung = [];
+    pg.strokes.forEach(s => { if (s.id) map[s.id] = s; if (s.t !== 'hinh') return; const d = W.CCHinh.HINH[s.k] || {};
+      if (s.k === 'k3d') { out.add(s); khung.push([s.cx - s.a * 1.15, s.cy - s.b * 1.15, s.cx + s.a * 1.15, s.cy + s.b * 1.15]); }
+      else if (d.kg) { out.add(s); const V = dinhH(s); if (V.length) { const xs = V.map(v => v[0]), ys = V.map(v => v[1]), e = 0.04 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); khung.push([Math.min(...xs) - e, Math.min(...ys) - e, Math.max(...xs) + e, Math.max(...ys) + e]); } } });
+    if (!out.size) return out;
+    const trong = q => khung.some(k => q[0] >= k[0] && q[0] <= k[2] && q[1] >= k[1] && q[1] <= k[3]);
+    for (let lap = 0; lap < 3; lap++) { let them = false;
+      pg.strokes.forEach(s => { if (s.t !== 'dut' || !s.p || out.has(s)) return;
+        if ((s.lk || []).some(L => out.has(map[L.id])) || (s.p.length === 2 && trong(s.p[0]) && trong(s.p[1]))) { out.add(s); them = true; } });
+      if (!them) break; }
+    return out; }
   function veDiemTrang(pg, x, bo) {
     let L; try { L = dsDiem(pg); } catch (e) { L = []; } pg._dd = L; const sc = scOf(pg);
     x.save(); x.setLineDash([]); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
@@ -1118,19 +1131,24 @@ button[data-tool=mui] svg{display:block;margin:0 auto}`;
     try { const c = pg.bg, r = pg.live.getBoundingClientRect(); if (c && c.width > 1 && X != null) { const k = c.width / r.width, px = Math.round((X - r.left) * k), py = Math.round((Y - r.top) * k);
       if (px >= 0 && py >= 0 && px < c.width && py < c.height) { const v = c.getContext('2d').getImageData(px, py, 1, 1).data; if (v[3] > 20) toiNen = (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255 < 0.45; } } } catch (e) { }
     const cs = toiNen ? MUI_TRANG : MUI_DEN; if (pg.live.style.cursor !== cs) pg.live.style.cursor = cs; }
+  /* bản 376: ô chọn chia đoạn thẳng thành 2 … 20 phần bằng nhau (trên thanh khi chạm ➤ vào đoạn) */
+  const selChia = n0 => `<label class="cc-chia" title="Chia đoạn thẳng thành n phần bằng nhau">÷ Chia <select data-chia><option value="">…</option>${Array.from({ length: 19 }, (_, i) => i + 2).map(n => `<option value="${n}"${n === n0 ? ' selected' : ''}>${n} phần</option>`).join('')}</select></label>`;
   function boSelN() { if (!S.selN) return; const pg = S.selN.pg; S.selN = null; const b = $('.cc-nbar', host()); if (b) b.remove(); clearLive(pg); }
   function veSelN() { const L = S.selN; if (!L) return; const pg = L.pg, x = pg.live.getContext('2d'), sc = scOf(pg), s = L.s; clearLive(pg);
-    x.save(); x.globalAlpha = 0.35; const o = Object.assign({}, s, { c: '#1565c0', w: (s.w || 1.6 / sc) + 6 / sc }); if (o.t === 'dut') o.kd = 'lien'; if (o.t === 'vung') { x.globalAlpha = 0.25; } veNet(x, pg, o); x.restore();
+    x.save(); const o = Object.assign({}, s, { c: s.t === 'vung' ? 'rgba(30,136,229,.5)' : 'rgba(30,136,229,.22)', w: (s.w || 1.6 / sc) + 9 / sc }); if (o.t === 'dut') o.kd = 'lien'; if (o.t === 'hl') o.t = 'but'; veNet(x, pg, o); x.restore();      // bản 376: viền chọn nhạt – vẫn nhìn rõ đoạn thẳng bên dưới
     if (s.t === 'dut' && s.p.length === 2) s.p.forEach(q => { x.beginPath(); x.arc(q[0] * sc, q[1] * sc, 7, 0, 7); x.fillStyle = '#fff'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#1565c0'; x.stroke(); });
     let b = $('.cc-nbar', host()); if (!b) { b = D.createElement('div'); b.className = 'cc-selbar cc-nbar'; host().appendChild(b);
       b.onclick = e => { const t = e.target.closest('[data-n]'); if (!t || !S.selN) return; const k = t.dataset.n, L = S.selN;
         if (k === 'xoa') xoaSelN(); else if (k === 'huy') boSelN();
         else if (k === 'lien' || k === 'dut') { thayNet(L.pg, L.s, h => { if (h.t === 'dut') h.kd = k === 'lien' ? 'lien' : 'dut'; else if (k === 'dut') h.kd = 'dut'; else delete h.kd; }); veSelN(); }      // bản 367: đổi nét liền ↔ nét đứt
-        else if (k === 'dam' || k === 'manh') { const sc2 = scOf(L.pg); thayNet(L.pg, L.s, h => { const w0 = h.w || 1.6 / sc2; h.w = Math.max(0.4 / sc2, Math.min(40 / sc2, w0 * (k === 'dam' ? 1.4 : 1 / 1.4))); }); veSelN(); } }; }
+        else if (k === 'dam' || k === 'manh') { const sc2 = scOf(L.pg); thayNet(L.pg, L.s, h => { const w0 = h.w || 1.6 / sc2; h.w = Math.max(0.4 / sc2, Math.min(40 / sc2, w0 * (k === 'dam' ? 1.4 : 1 / 1.4))); }); veSelN(); }
+        else if (k === 'bochia') { thayNet(L.pg, L.s, h => { delete h.chia; }); veSelN(); } };
+      b.addEventListener('change', e => { const t = e.target.closest('select[data-chia]'); if (!t || !S.selN) return; const n = +t.value; if (!(n >= 2)) return; const L = S.selN; thayNet(L.pg, L.s, h => { h.chia = n; }); veSelN(); toast('⋯ Đã chia đoạn thành ' + n + ' phần bằng nhau.'); }); }
     { const coNet = (s.t === 'dut' && (!s.kd || s.kd === 'dut' || s.kd === 'lien')) || (s.t === 'but' && !BUT_DB[s.b]), dut = s.t === 'dut' ? (!s.kd || s.kd === 'dut') : s.kd === 'dut', key = s.t + '|' + (coNet ? (dut ? 'd' : 'l') : '-');
-      if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = '<span class="cc-vgoi">➤ Kéo để di chuyển · kéo chấm trắng để kéo đầu mút · Delete để xoá</span>' + (coNet ? `<button data-n="lien" aria-pressed="${!dut}" title="Đổi thành nét liền">━ Nét liền</button><button data-n="dut" aria-pressed="${dut}" title="Đổi thành nét đứt">┅ Nét đứt</button><button data-n="dam" title="Nét đậm hơn">▮ Đậm</button><button data-n="manh" title="Nét mảnh hơn">▯ Mảnh</button>` : '') + '<button data-n="xoa">🗑 Xoá</button><button data-n="huy">✕</button>'; } }
-    const P = diemNet(s) || [], r = pg.live.getBoundingClientRect(), f = r.width / (pg.W || r.width); if (P.length) { const bx = Math.min(...P.map(q => q[0])) * sc * f + r.left, by = Math.max(...P.map(q => q[1])) * sc * f + r.top + 12;
-      b.style.left = Math.max(8, Math.min(W.innerWidth - 360, bx)) + 'px'; b.style.top = Math.max(8, Math.min(W.innerHeight - 50, by)) + 'px'; } }
+      const laDoan = s.t === 'dut' && s.p && s.p.length === 2, key2 = key + '|' + (laDoan ? (s.chia || 0) : 'x');
+      if (b.dataset.key !== key2) { b.dataset.key = key2; b.innerHTML = '<span class="cc-vgoi" title="Kéo để di chuyển · Delete để xoá · chạm thêm đoạn khác để chọn nhiều">➤ Đã chọn</span>' + (coNet ? `<button data-n="lien" aria-pressed="${!dut}" title="Đổi thành nét liền">━ Nét liền</button><button data-n="dut" aria-pressed="${dut}" title="Đổi thành nét đứt">┅ Nét đứt</button><button data-n="dam" title="Nét đậm hơn">▮ Đậm</button><button data-n="manh" title="Nét mảnh hơn">▯ Mảnh</button>` : '') + (laDoan ? selChia(s.chia) + (s.chia >= 2 ? '<button data-n="bochia" title="Bỏ các điểm chia">✕ Bỏ chia</button>' : '') : '') + '<button data-n="xoa">🗑 Xoá</button><button data-n="huy">✕</button>'; }
+      b.hidden = !!(S.dg && S.dg.pg === pg && (S.dg.c.length >= 2 || S.dg.d.length >= 3)); }
+    { const top = (S.tb && !S.tb.hidden ? S.tb.getBoundingClientRect().bottom : 70) + 8, bw = b.offsetWidth || 600; b.style.left = Math.max(8, (W.innerWidth - bw) / 2) + 'px'; b.style.top = Math.round(top) + 'px'; } }      // bản 376: thanh nằm trên cùng (dưới thanh công cụ), không che hình
   function xoaSelN() { const L = S.selN; if (!L) return; const pg = L.pg; ghiLS([pg]); pg.strokes = pg.strokes.filter(s => s !== L.s); boSelN(); veLai(pg); }
   function chamNet(s, q, tol, sc) {      // chạm vào nét viết / đoạn thẳng / vùng tô?
     if (s.t === 'vung') return trongDG(s.p, q); if (!s.p || !(s.t === 'dut' || s.t === 'but' || s.t === 'hl')) return false;
@@ -1182,7 +1200,7 @@ button[data-tool=mui] svg{display:block;margin:0 auto}`;
      ⬠ Vẽ đa giác · ▨ Tô miền · 🙈 Ẩn miền · 🎨 Màu miền · ▤ Gạch sọc. Miền tô bám theo đỉnh (kéo hình gốc, miền đi theo).
      ===================================================================== */
   const khoaQ = q => q[0].toFixed(4) + ',' + q[1].toFixed(4);
-  function boDG() { if (!S.dg) return; const pg = S.dg.pg; S.dg = null; const b = $('.cc-dgbar', host()); if (b) b.remove(); if (pg && !S.selN && !(S.sel && S.sel.pg === pg)) clearLive(pg); }
+  function boDG() { const nb = $('.cc-nbar', host()); if (nb) nb.hidden = false; if (!S.dg) return; const pg = S.dg.pg; S.dg = null; const b = $('.cc-dgbar', host()); if (b) b.remove(); if (pg && !S.selN && !(S.sel && S.sel.pg === pg)) clearLive(pg); }
   function chamDG(pg) {
     const T = S.muiTap; if (!T || T.pg !== pg) return; const q = T.q, sc = scOf(pg), f = tiLeMH(pg).f || 1, tol = (T.kieu === 'mouse' ? 10 : 18) / (sc * f);
     if (!S.dg || S.dg.pg !== pg) { boDG(); S.dg = { pg, d: [], c: [] }; }
@@ -1192,19 +1210,20 @@ button[data-tool=mui] svg{display:block;margin:0 auto}`;
     if (tot) { const kk = khoaQ(tot.q), i = G.d.findIndex(z => z.key === kk); if (i >= 0) G.d.splice(i, 1); else G.d.push(Object.assign(tot, { key: kk })); }
     else { const Dn = doanTai(pg, q, tol * sc * f); let a = null, b = null;
       if (Dn && Dn.loai === 'n') { a = Dn.s.p[0]; b = Dn.s.p[1]; } else if (Dn && Dn.loai === 'h') { a = [Dn.s.x1, Dn.s.y1]; b = [Dn.s.x2, Dn.s.y2]; } else if (Dn && Dn.loai === 'e') { const V = dinhH(Dn.s), E = canhH(Dn.s)[Dn.j]; if (E) { a = V[E[0]]; b = V[E[1]]; } }
-      if (a && b) { const ka = khoaQ(a), kb = khoaQ(b), kk = ka < kb ? ka + '|' + kb : kb + '|' + ka, i = G.c.findIndex(z => z.key === kk); if (i >= 0) G.c.splice(i, 1); else G.c.push({ a: a.slice(0, 2), b: b.slice(0, 2), key: kk }); } }
+      if (a && b) { const ka = khoaQ(a), kb = khoaQ(b), kk = ka < kb ? ka + '|' + kb : kb + '|' + ka, i = G.c.findIndex(z => z.key === kk); if (i >= 0) G.c.splice(i, 1); else G.c.push({ a: a.slice(0, 2), b: b.slice(0, 2), key: kk, dn: Dn }); } }
     if (!G.d.length && !G.c.length) { boDG(); return; }
     veDG(); thanhDG();
   }
   function veDG() { const G = S.dg; if (!G) return; const pg = G.pg, x = pg.live.getContext('2d'), sc = scOf(pg); x.save(); x.setLineDash([]);
-    x.strokeStyle = 'rgba(239,108,0,.85)'; x.lineWidth = 6; x.lineCap = 'round'; G.c.forEach(c => { x.beginPath(); x.moveTo(c.a[0] * sc, c.a[1] * sc); x.lineTo(c.b[0] * sc, c.b[1] * sc); x.stroke(); });
-    G.d.forEach((d, i) => { x.beginPath(); x.arc(d.q[0] * sc, d.q[1] * sc, 9, 0, 7); x.fillStyle = 'rgba(239,108,0,.25)'; x.fill(); x.lineWidth = 2.4; x.strokeStyle = '#ef6c00'; x.stroke(); x.fillStyle = '#ef6c00'; x.font = 'bold 11px Arial'; x.textAlign = 'left'; x.fillText(i + 1, d.q[0] * sc + 9, d.q[1] * sc - 8); });
+    const kN = S.selN && S.selN.pg === pg && S.selN.s.t === 'dut' && S.selN.s.p.length === 2 ? [khoaQ(S.selN.s.p[0]), khoaQ(S.selN.s.p[1])].sort().join('|') : '';
+    x.strokeStyle = 'rgba(30,136,229,.2)'; x.lineWidth = 11; x.lineCap = 'round'; G.c.forEach(c => { if (c.key === kN) return; x.beginPath(); x.moveTo(c.a[0] * sc, c.a[1] * sc); x.lineTo(c.b[0] * sc, c.b[1] * sc); x.stroke(); });      // bản 376: viền chọn nhạt, đoạn bên dưới vẫn rõ
+    G.d.forEach((d, i) => { x.beginPath(); x.arc(d.q[0] * sc, d.q[1] * sc, 9, 0, 7); x.fillStyle = 'rgba(239,108,0,.15)'; x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(239,108,0,.8)'; x.stroke(); x.fillStyle = '#ef6c00'; x.font = 'bold 11px Arial'; x.textAlign = 'left'; x.fillText(i + 1, d.q[0] * sc + 9, d.q[1] * sc - 8); });
     x.restore(); }
   /* đỉnh của đa giác theo thứ tự: theo thứ tự chạm (nếu tự cắt thì xếp theo góc quanh tâm) · từ cạnh: nối các cạnh thành vòng */
   function daGiacDG() { const G = S.dg; if (!G) return null; const U = ungVien(G.pg, null), lkTai = q => { const k = khoaQ(q), D0 = U.dinh.find(z => khoaQ(z.q) === k); return D0 ? D0.lk : null; };
     let P = null;
     if (G.d.length >= 3) P = G.d.map(d => ({ q: d.q, lk: d.lk }));
-    else if (G.c.length >= 3) { const ke = {}, toa = {}; G.c.forEach(c => { const a = khoaQ(c.a), b = khoaQ(c.b); toa[a] = c.a; toa[b] = c.b; (ke[a] = ke[a] || []).push(b); (ke[b] = ke[b] || []).push(a); });
+    else if (G.c.length >= 2) { const ke = {}, toa = {}; G.c.forEach(c => { const a = khoaQ(c.a), b = khoaQ(c.b); toa[a] = c.a; toa[b] = c.b; (ke[a] = ke[a] || []).push(b); (ke[b] = ke[b] || []).push(a); });
       const ks = Object.keys(ke), dau = ks[0], vong = [dau]; let truoc = null, cur = dau;
       for (let n = 0; n < ks.length; n++) { const tiep = (ke[cur] || []).find(z => z !== truoc && (z === dau ? vong.length > 2 : !vong.includes(z))); if (!tiep || tiep === dau) break; vong.push(tiep); truoc = cur; cur = tiep; }
       P = (vong.length >= 3 ? vong : ks).map(k => ({ q: toa[k], lk: lkTai(toa[k]) })); }
@@ -1215,26 +1234,54 @@ button[data-tool=mui] svg{display:block;margin:0 auto}`;
   const lkMien = P => { const lk = []; P.forEach((z, i) => { if (z.lk) lk.push(Object.assign({ i }, z.lk, { id: moc(z.lk.id) })); }); return lk; };
   const mienKhop = (pg, P) => { const ks = new Set(P.map(z => khoaQ(z.q))); return pg.strokes.filter(v => v.t === 'vung' && v.p.length === P.length && v.p.every(q => ks.has(khoaQ(q)))); };
   function lamDG(k, mau) {
-    const G = S.dg, P = daGiacDG(); if (!G || !P || P.length < 3) { toast('Chọn ít nhất 3 đỉnh (hoặc 3 cạnh) thầy nhé.'); return; } const pg = G.pg, sc = scOf(pg);
+    const G = S.dg; if (!G) return; if (k === 'giao') { giaoDG(); return; } if (k === 'chia1') return;
+    const P = daGiacDG(); if (!P || P.length < 3) { toast('Chọn ít nhất 3 đỉnh (hoặc 2 cạnh tạo thành đa giác) thầy nhé.'); return; } const pg = G.pg, sc = scOf(pg);
     if (k === 've') { const co = new Set(pg.strokes.filter(s => s.t === 'dut' && s.p.length === 2).map(s => [khoaQ(s.p[0]), khoaQ(s.p[1])].sort().join('|'))), moi = [];
       P.forEach((A, i) => { const B = P[(i + 1) % P.length], kk = [khoaQ(A.q), khoaQ(B.q)].sort().join('|'); if (co.has(kk)) return; const lk = []; if (A.lk) lk.push(Object.assign({ i: 0 }, A.lk, { id: moc(A.lk.id) })); if (B.lk) lk.push(Object.assign({ i: 1 }, B.lk, { id: moc(B.lk.id) }));
         moi.push(Object.assign({ t: 'dut', c: S.mau, w: (S.co.dut || 3) / sc, kd: 'lien', p: [A.q.slice(0, 2), B.q.slice(0, 2)] }, lk.length ? { lk } : {})); });
       if (!moi.length) { toast('Các cạnh của đa giác này đã có sẵn.'); return; } ghiLS([pg]); pg.strokes = pg.strokes.concat(moi); veLai(pg); toast('⬠ Đã vẽ đa giác ' + P.length + ' đỉnh.'); }
     else if (k === 'an') { const cu = mienKhop(pg, P); if (!cu.length) { toast('Đa giác này chưa tô miền.'); return; } ghiLS([pg]); pg.strokes = pg.strokes.filter(v => !cu.includes(v)); veLai(pg); toast('🙈 Đã ẩn miền đa giác.'); }
-    else { const cu = mienKhop(pg, P), soc = k === 'soc', c = mau || S.dgMau || '#22D1FD'; ghiLS([pg]);
-      if (cu.length) pg.strokes = pg.strokes.map(v => cu.includes(v) ? Object.assign({}, v, { c, soc: k === 'mau' ? v.soc : soc || undefined }) : v);
-      else { const lk = lkMien(P); pg.strokes.unshift(Object.assign({ t: 'vung', c, al: 0.28, p: P.map(z => z.q.slice(0, 2)) }, soc ? { soc: 1 } : {}, lk.length ? { lk } : {})); }
-      veLai(pg); toast(soc ? '▤ Đã tô gạch sọc miền đa giác.' : '▨ Đã tô miền đa giác.'); }
+    else { const cu = mienKhop(pg, P), soc = k === 'soc', c = mau || S.dgMau || '#22D1FD', al = k === 'tomau' ? 0.5 : 0.28; ghiLS([pg]);
+      if (cu.length) pg.strokes = pg.strokes.map(v => cu.includes(v) ? Object.assign({}, v, { c, soc: k === 'mau' ? v.soc : soc || undefined }, k === 'tomau' || k === 'to' ? { al } : {}) : v);
+      else { const lk = lkMien(P); pg.strokes.unshift(Object.assign({ t: 'vung', c, al, p: P.map(z => z.q.slice(0, 2)) }, soc ? { soc: 1 } : {}, lk.length ? { lk } : {})); }
+      veLai(pg); toast(soc ? '▤ Đã tô gạch sọc miền đa giác.' : k === 'tomau' ? '🎨 Đã tô màu đa giác.' : k === 'mau' ? '🎨 Đã đổi màu miền.' : '▨ Đã tô miền đa giác.'); }
     veDG(); thanhDG();
   }
-  function thanhDG() { const G = S.dg; let b = $('.cc-dgbar', host()); const du = G && (G.d.length >= 3 || G.c.length >= 3);
-    if (!du) { if (b) b.remove(); if (G && (G.d.length === 2 || G.c.length === 2)) toast(`Đã chọn 2 ${G.d.length === 2 ? 'đỉnh' : 'cạnh'} – chọn thêm để hiện thanh đa giác (vẽ, tô miền, gạch sọc).`); return; }
+  /* bản 376: ✖ GIAO ĐIỂM của các đoạn đang chọn (giao trong đoạn; chọn đúng 2 đoạn thì lấy giao của 2 đường thẳng, tự kéo dài nét đứt) */
+  function giaoDG() { const G = S.dg; if (!G || G.c.length < 2) { toast('Chọn ít nhất 2 đoạn thẳng thầy nhé.'); return; } const pg = G.pg, sc = scOf(pg), moi = [], keoDai = [], hai = G.c.length === 2;
+    const da = pg.strokes.filter(s => s.t === 'hinh' && s.k === 'diem'), trungDinh = (X, c) => Math.hypot(X[0] - c.a[0], X[1] - c.a[1]) * sc < 4 || Math.hypot(X[0] - c.b[0], X[1] - c.b[1]) * sc < 4;
+    let song = 0, chung = 0, ngoai = 0;
+    for (let i = 0; i < G.c.length; i++) for (let j = i + 1; j < G.c.length; j++) { const A = G.c[i], B = G.c[j], rx = A.b[0] - A.a[0], ry = A.b[1] - A.a[1], sx = B.b[0] - B.a[0], sy = B.b[1] - B.a[1], den = rx * sy - ry * sx;
+      if (Math.abs(den) < 1e-9 * (Math.hypot(rx, ry) * Math.hypot(sx, sy) || 1) || Math.abs(den) / (Math.hypot(rx, ry) * Math.hypot(sx, sy)) < 0.02) { song++; continue; }
+      const qx = B.a[0] - A.a[0], qy = B.a[1] - A.a[1], t = (qx * sy - qy * sx) / den, u = (qx * ry - qy * rx) / den, e = 0.01, X = [A.a[0] + t * rx, A.a[1] + t * ry];
+      if (trungDinh(X, A) && trungDinh(X, B)) { chung++; continue; }
+      const trongA = t > -e && t < 1 + e, trongB = u > -e && u < 1 + e; if (!hai && !(trongA && trongB)) continue;
+      if (Math.max(Math.abs(t), Math.abs(u)) > 12) { song++; continue; }
+      if (X[0] < 0 || X[1] < 0 || X[0] > 1.0001 * (pg.norm ? 1 : pg.W) || X[1] > (pg.norm ? pg.H / pg.W : pg.H)) { ngoai++; continue; }
+      if (da.concat(moi).some(d => Math.hypot(d.cx - X[0], d.cy - X[1]) * sc < 6)) continue;
+      moi.push({ t: 'hinh', k: 'diem', cx: X[0], cy: X[1], a: 6 / sc, b: 6 / sc, r: 0, c: nenToi(pg) ? '#ffffff' : '#0b1f3a', w: 0, ten: '', co: 2, dam: true });
+      [[A, t], [B, u]].forEach(([C, tt]) => { if (tt > -e && tt < 1 + e) return; const P0 = tt < 0 ? C.a : C.b; keoDai.push({ t: 'dut', c: nenToi(pg) ? '#ffffff' : '#0b1f3a', w: 1.4 / sc, kd: 'dut', p: [P0.slice(0, 2), X.slice()] }); }); }
+    if (!moi.length) { toast(ngoai ? 'Giao điểm của 2 đường thẳng nằm ngoài trang giấy.' : song ? 'Các đoạn đã chọn song song (hoặc gần song song) – không có giao điểm.' : chung ? 'Các đoạn này chỉ chung nhau ở đỉnh – đỉnh đã có sẵn.' : 'Các đoạn đã chọn không cắt nhau trong đoạn (chọn đúng 2 đoạn để lấy giao của 2 đường thẳng).'); return; }
+    ghiLS([pg]); const tens = []; moi.forEach(d => { pg.strokes.push(d); d.ten = tenDiemMoi(pg); tens.push(d.ten); }); pg.strokes = pg.strokes.concat(keoDai);
+    veLai(pg); veDG(); toast('✖ Đã đặt giao điểm ' + tens.join(', ') + (keoDai.length ? ' (đã kéo dài nét đứt)' : '') + ' – chạm vào tên để đổi tên.'); }
+  /* chia 1 cạnh hình (cạnh đa giác / đoạn của hình) thành n phần */
+  function chiaCanhDG(n) { const G = S.dg; if (!G || G.c.length !== 1 || !G.c[0].dn) return; const Dn = G.c[0].dn, pg = G.pg, laE = Dn.loai === 'e';
+    const moi = thayNet(pg, Dn.s, h => { if (laE) { h.ce = Object.assign({}, h.ce); if (n) h.ce[Dn.j] = n; else delete h.ce[Dn.j]; } else if (n) h.chia = n; else delete h.chia; }); if (moi) Dn.s = moi;
+    veDG(); thanhDG(); toast(n ? '⋯ Đã chia đoạn thành ' + n + ' phần bằng nhau.' : 'Đã bỏ điểm chia.'); }
+  function thanhDG() { const G = S.dg; let b = $('.cc-dgbar', host());
+    const nb = $('.cc-nbar', host()), nhieu = G && (G.c.length >= 2 || G.d.length >= 3), motCanh = G && G.c.length === 1 && !G.d.length && G.c[0].dn && G.c[0].dn.loai !== 'n';
+    if (nb) nb.hidden = !!nhieu;
+    if (!nhieu && !motCanh) { if (b) b.remove(); if (G && G.d.length === 2) toast('Đã chọn 2 đỉnh – chọn thêm đỉnh để hiện thanh đa giác (vẽ, tô miền, gạch sọc).'); return; }
     if (!b) { b = D.createElement('div'); b.className = 'cc-selbar cc-dgbar'; host().appendChild(b);
-      b.onclick = e => { const t = e.target.closest('[data-dg]'); if (!t) return; const k = t.dataset.dg; if (k === 'huy') { boDG(); return; } if (k === 'mauds') { const m = $('.dgm', b); m.hidden = !m.hidden; return; } if (k === 'mau') { S.dgMau = t.dataset.c; lamDG('mau', t.dataset.c); return; } lamDG(k); };
-      b.addEventListener('input', e => { if (e.target.matches('input[type=color]')) { S.dgMau = e.target.value; lamDG('mau', e.target.value); } }); }
-    const MD = ['#22D1FD', '#FFD54F', '#81C784', '#F48FB1', '#BA68C8', '#FF8A65', '#90A4AE', '#1565c0'];
-    b.innerHTML = `<b style="padding:0 6px;color:#ffd54f">⬠ ${G.d.length >= 3 ? G.d.length + ' đỉnh' : G.c.length + ' cạnh'}</b><button data-dg="ve">⬠ Vẽ đa giác</button><button data-dg="to">▨ Vẽ miền đa giác</button><button data-dg="an">🙈 Ẩn miền</button><button data-dg="mauds">🎨 Màu miền <i class="cc-fc" style="background:${S.dgMau || '#22D1FD'}"></i></button><button data-dg="soc">▤ Tô gạch sọc</button><button data-dg="huy">✕</button><span class="dgm" hidden style="display:flex;gap:4px;padding:2px 6px">${MD.map(c => `<button data-dg="mau" data-c="${c}" style="width:24px;height:24px;min-width:0;border-radius:50%;background:${c};border:2px solid #fff;padding:0"></button>`).join('')}<input type="color" value="${S.dgMau || '#22D1FD'}" style="width:28px;height:26px;padding:0;border:0;background:none"></span>`;
-    const top = (S.tb && !S.tb.hidden ? S.tb.getBoundingClientRect().bottom : 70) + 8; b.style.left = Math.max(8, (W.innerWidth - Math.min(W.innerWidth - 16, 760)) / 2) + 'px'; b.style.top = Math.round(top) + 'px'; }
+      b.onclick = e => { const t = e.target.closest('[data-dg]'); if (!t) return; const k = t.dataset.dg; if (k === 'huy') { boDG(); boSelN(); return; } if (k === 'mauds') { const m = $('.dgm', b); m.hidden = !m.hidden; return; } if (k === 'mau') { S.dgMau = t.dataset.c; $$('.cc-fc', b).forEach(i => i.style.background = S.dgMau); if (mienKhop(S.dg.pg, daGiacDG() || []).length) lamDG('mau', t.dataset.c); return; } if (k === 'bochia') { chiaCanhDG(0); return; } lamDG(k); };
+      b.addEventListener('change', e => { const t = e.target.closest('select[data-chia]'); if (t && +t.value >= 2) chiaCanhDG(+t.value); });
+      b.addEventListener('input', e => { if (e.target.matches('input[type=color]')) { S.dgMau = e.target.value; $$('.cc-fc', b).forEach(i => i.style.background = S.dgMau); if (mienKhop(S.dg.pg, daGiacDG() || []).length) lamDG('mau', e.target.value); } }); }
+    const MD = ['#22D1FD', '#FFD54F', '#81C784', '#F48FB1', '#BA68C8', '#FF8A65', '#90A4AE', '#1565c0'], fc = `<i class="cc-fc" style="background:${S.dgMau || '#22D1FD'}"></i>`;
+    if (motCanh) { const Dn = G.c[0].dn, n0 = Dn.loai === 'e' ? (Dn.s.ce || {})[Dn.j] : Dn.s.chia;
+      b.innerHTML = `<b style="padding:0 6px;color:#ffd54f">📏 Cạnh</b>${selChia(n0)}${n0 >= 2 ? '<button data-dg="bochia">✕ Bỏ chia</button>' : ''}<span class="cc-vgoi">chạm thêm cạnh / đoạn khác để chọn nhiều</span><button data-dg="huy">✕</button>`; }
+    else { const coDG = (daGiacDG() || []).length >= 3;
+      b.innerHTML = `<b style="padding:0 6px;color:#ffd54f">${G.d.length >= 3 ? '⬠ ' + G.d.length + ' đỉnh' : '📏 ' + G.c.length + ' đoạn'}</b>${G.c.length >= 2 ? '<button data-dg="giao" title="Đặt giao điểm của các đoạn đã chọn">✖ Giao điểm</button>' : ''}${coDG ? `<button data-dg="ve">⬠ Vẽ đa giác</button><button data-dg="to">▨ Miền đa giác</button><button data-dg="tomau">🎨 Tô màu đa giác</button><button data-dg="soc">▤ Gạch sọc đa giác</button><button data-dg="mauds">Chọn màu ${fc}</button><button data-dg="an">🙈 Ẩn miền</button>` : ''}<button data-dg="huy">✕</button><span class="dgm" hidden style="display:flex;gap:4px;padding:2px 6px">${MD.map(c => `<button data-dg="mau" data-c="${c}" style="width:24px;height:24px;min-width:0;border-radius:50%;background:${c};border:2px solid #fff;padding:0"></button>`).join('')}<input type="color" value="${S.dgMau || '#22D1FD'}" style="width:28px;height:26px;padding:0;border:0;background:none"></span>`; }
+    const top = (S.tb && !S.tb.hidden ? S.tb.getBoundingClientRect().bottom : 70) + 8; const bw = b.offsetWidth || 600; b.style.left = Math.max(8, (W.innerWidth - bw) / 2) + 'px'; b.style.top = Math.round(top) + 'px'; }
 
   /* ---------- trang viết thêm ---------- */
   function themTrang(op) {
@@ -1953,5 +2000,5 @@ button[data-tool=mui] svg{display:block;margin:0 auto}`;
       datBia: b => { S.pages.forEach(pg => { if (pg.bia) { pg.bia = Object.assign({}, pg.bia, b); veNen(pg); const sl = $('.cc-chonbia', pg.box); if (sl) sl.value = pg.bia.m; } }); },
       themBia: b => { if (S.pages.some(p => p.bia)) return; S.dangNap = true; const pg = themTrang({ bia: b, cuon: false }); S.dangNap = false; O.trang.insertBefore(pg.box, O.trang.firstChild); S.pages.splice(S.pages.indexOf(pg), 1); const i0 = S.pages.findIndex(p => !p.p0); S.pages.splice(i0 < 0 ? S.pages.length : i0, 0, pg); $$('.cc-tr', O.trang).forEach((t, k) => { $('b', t).textContent = 'Trang ' + (k + (O.main ? 2 : 1)); }); doi(); } };
   }
-  W.CCViet = { _s: () => S, init, NEN, NENX, veNenX: (x, pg, w, h) => veNenX(x, pg, w, h), veNet: (x, pg, s) => veNet(x, pg, s) };
+  W.CCViet = { _s: () => S, _ve: pg => veLai(pg), init, NEN, NENX, veNenX: (x, pg, w, h) => veNenX(x, pg, w, h), veNet: (x, pg, s) => veNet(x, pg, s) };
 })(window, document);

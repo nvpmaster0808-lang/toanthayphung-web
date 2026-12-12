@@ -1,4 +1,14 @@
 MÁY GIẢI API MG 12/12/2026 11:18: +10 câu gốc, +30 bản nhân, +5 dạng mới vào App Giáo viên; +10 mẫu game; 8 hình TikZ.
+BẢN 376 (12/12/2026): APP CÔNG CỤ – 5 VIỆC "CẦN XỬ LÝ NGAY" (mục 2–6)
+  ➤ Chạm 1 đoạn thẳng: thanh có "÷ Chia 2…20 phần" (+ Bỏ chia); chạm 1 cạnh hình: thanh Cạnh → chia n phần.
+  ➤ Chọn nhiều: chạm lần lượt nhiều đoạn (viền chọn xanh nhạt, vẫn thấy rõ đoạn bên dưới); từ 2 đoạn → thanh ✖ Giao điểm (2 đoạn không cắt thì lấy giao 2 đường, tự kéo dài nét đứt),
+    ⬠ Vẽ đa giác, ▨ Miền đa giác, 🎨 Tô màu đa giác, ▤ Gạch sọc đa giác, Chọn màu, 🙈 Ẩn miền. Các thanh chọn nằm trên cùng, không che hình.
+  Hình không gian (hình 3D, chóp/hộp/lăng trụ kéo đỉnh và các đoạn vẽ thêm trên đó): KHÔNG tự chấm giao điểm nữa – muốn giao điểm thì chọn 2 đoạn → ✖ Giao điểm.
+  Sửa lỗi: chọn đỉnh hình 3D bằng ➤ làm hình nhảy / phóng to vô cùng (kẹp kích thước sai đơn vị + rung tay).
+  Mô hình động 3D: nêm loại 2 thêm mặt cắt song song (ABB'A') và vuông góc AB, kèm S(y), tích phân V; chỏm cầu vẽ cả mặt cầu (phần ngoài chỏm nét đứt, có h, a, r, M);
+    2 trụ vuông góc vẽ đủ giao tuyến cong (chỉ dựng phần mặt ngoài khối kia, nét bị che vẽ đứt); thêm 2 trụ bằng nhau trục cắt nhau góc tuỳ ý (thanh φ 30°–90°);
+    elipsoid bị xuyên & đới cầu bị xuyên: trục nằm ngang, mặt cắt vành khuyên, xoay tự do 360°.
+
 BẢN 375 (12/12/2026): PHIẾU 1 – CHINH PHỤC 10 BÀI ĐIỂM 10 HK1 LỚP 12 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   10 bài gốc L12-006676…006685 (Chương I tối ưu thực tế, Chương II vectơ – tọa độ; trích đề GHK1/HK1 chính thức 2024–2027 từ Kho đề thô, chưa có trong kho) + 30 bản nhân (mỗi bài 3 bản, hàm sinh, kiểm độc lập bằng vét cạn/tối ưu số, KaTeX 0 lỗi).
   5 dạng mới: 12.5.1.35 (lồng đèn lăng trụ), 12.5.1.36 (bồn trụ từ quả cầu), 12.5.1.37 (chóp gấp từ bìa vuông), 12.6.9 + 12.6.9.1 (M trên SO, tổng bình phương).
