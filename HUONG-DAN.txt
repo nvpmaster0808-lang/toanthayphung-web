@@ -1,3 +1,12 @@
+BẢN 355 (12/12/2026): SỬA LỖI "#ERROR!" Ở KHẮC PHỤC LỖI SAI ĐỀ VIP24 (LỚP 11) VÀ VIP25 – thầy báo
+  Nguyên nhân: cột P "TLN – đề" của tab "VIP – Câu nhân bản" ghi "=" (= giữ nguyên lời dẫn) nhưng lúc ghi Sheet hiểu "=" là công thức
+  → ô thành lỗi "Formula parse error", máy chủ đọc ra chữ "#ERROR!" và đưa thẳng lên làm đề bài cho học sinh.
+  Sửa: 1) Dữ liệu: 120 ô P (VIP24 câu I.1–I.7; VIP25 câu I.2, I.3, I.4, I.7, I.12) ghi lại thành chữ "=" (gõ '= khi ghi). Cả tab không còn ô lỗi.
+       2) AppsScript_DeVIP.gs: hàm vipTlnO_ – ô đọc ra mã lỗi Sheets (#ERROR!, #NAME?, #REF!…) coi như "=" (cột P) / trống (cột Q, R);
+          đổi khoá đệm vnb259_ → vnb355_ (đọc lại ngay tab), ping v = 355.
+  LƯU Ý KHI SOẠN ĐỀ VIP MỚI: ô "=" ở cột P phải ghi dạng chữ ('=) hoặc ghi RAW, không ghi USER_ENTERED.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là máy chủ Apps Script tự cập nhật – thầy không cần làm gì.
+
 MÁY GIẢI API MG 11/12/2026 19:15: +150 câu gốc, +0 bản nhân, +5 dạng mới vào App Giáo viên; +147 mẫu game; 0 hình TikZ.
 BẢN 352 (12/12/2026): 2 CHUYÊN ĐỀ LỚP 11 LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   CĐ Phát triển bài toán gốc Dãy số căn lồng nhau – Lượng giác hóa: 28 câu gốc L11-004398…004425 + 95 bản nhân (19 câu VD–VDC × 5); dạng mới 11.2.3.1, 11.2.3.2, 11.5.4.6, 11.5.4.7.

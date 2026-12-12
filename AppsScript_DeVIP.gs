@@ -184,9 +184,12 @@ function vipMaGhi_(ma) { return "'" + String(ma || "").replace(/^'+/, ""); }
    • Bản nhân hợp lệ để trộn: khác câu gốc, đủ đáp án, Phần I đủ 4 phương án, Phần II đủ 4 ý Đ/S, câu gốc có hình thì bản nhân phải có hình riêng.
    ===================================================================== */
 var VIP_TAB_NB = "VIP – Câu nhân bản", VIP_NB_MEM = {};
+// bản 355: ô "=" (giữ nguyên lời dẫn) bị Google Sheets hiểu nhầm là công thức → hiện "#ERROR!" (VIP24, VIP25 câu Phần I).
+// Ô nào đọc ra mã lỗi của Sheets (#ERROR!, #NAME?, #REF!…) thì coi như "=" (cột P) / trống (cột Q, R) – không bao giờ đưa mã lỗi tới học sinh.
+function vipTlnO_(v, macDinh) { var t = String(v == null ? "" : v).trim(); return /^#(ERROR!|NAME\?|REF!|VALUE!|N\/A|DIV\/0!|NUM!|NULL!)$/i.test(t) ? macDinh : t; }
 function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, … ], … } – lưu đệm 6 giờ theo đề
   if (VIP_NB_MEM[made]) return VIP_NB_MEM[made];
-  var C = vipC_(), k0 = "vnb259_" + made, n = C.get(k0), out = null;
+  var C = vipC_(), k0 = "vnb355_" + made, n = C.get(k0), out = null;
   if (n === "0") out = {};
   else if (n) {
     var ks = []; for (var i = 0; i < +n; i++) ks.push(k0 + "_" + i);
@@ -205,7 +208,7 @@ function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, …
         sh.getRange(r0, 1, r1 - r0 + 1, Math.min(18, sh.getMaxColumns ? sh.getMaxColumns() : 15)).getDisplayValues().forEach(function (r) {
           if (vipMade_(r[0]) !== made) return; var c = String(r[1] || "").trim(); if (!c || !r[4]) return;
           (out[c] = out[c] || []).push({ lan: parseInt(r[2], 10) || 0, nd: r[4], o: [r[5], r[6], r[7], r[8]], da: r[9], lg: r[10], gy: r[11], img: r[13], dang: r[14] || "",
-            tp: String(r[15] || "").trim(), tq: String(r[16] || "").trim(), tl: String(r[17] || "").trim() });   // bản 259: P = Trả lời ngắn – đề · Q = TLN – đáp án · R = TLN – lời giải (tuỳ chọn)
+            tp: vipTlnO_(r[15], "="), tq: vipTlnO_(r[16], ""), tl: vipTlnO_(r[17], "") });   // bản 259: P = Trả lời ngắn – đề · Q = TLN – đáp án · R = TLN – lời giải (tuỳ chọn)
         });
         Object.keys(out).forEach(function (c) { out[c].sort(function (x, y) { return x.lan - y.lan; }); });
       }
@@ -394,7 +397,7 @@ function vipTron_(e) {   // mã trộn riêng cho từng học sinh – bản 21
 function vipGet_(p) {
   try {
     var a = String(p.vip || "");
-    if (a === "ping") return vipOut_({ ok: true, vip: 1, v: 253, tron: true, bt: typeof btPost_ === "function", tab: !!vipSS_().getSheetByName(VIP_TAB) });
+    if (a === "ping") return vipOut_({ ok: true, vip: 1, v: 355, tron: true, bt: typeof btPost_ === "function", tab: !!vipSS_().getSheetByName(VIP_TAB) });
     if (a === "ds") { var r = vipDs_(); try { vipHenGio_(); } catch (err) { console.error(err); } try { dlTuCai_(); } catch (err) { console.error("dlTuCai_: " + err); } return vipOut_(r); }
     return vipOut_({ ok: false, error: "Yêu cầu không hợp lệ" });
   } catch (err) { console.error(err); return vipOut_({ ok: false, busy: /Lock|timed out|too many/i.test(String(err)), error: "Máy chủ đề VIP đang bận, em thử lại sau ít phút." }); }
