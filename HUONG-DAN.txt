@@ -1,3 +1,4 @@
+MÁY GIẢI API MG 12/12/2026 01:40: +233 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +224 mẫu game; 0 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 01:31: +291 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +274 mẫu game; 0 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 01:23: +334 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +331 mẫu game; 0 hình TikZ.
 BẢN 355 (12/12/2026): SỬA LỖI "#ERROR!" Ở KHẮC PHỤC LỖI SAI ĐỀ VIP24 (LỚP 11) VÀ VIP25 – thầy báo
