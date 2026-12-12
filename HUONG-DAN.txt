@@ -1,3 +1,4 @@
+MÁY GIẢI API MG 12/12/2026 17:19: +2 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +2 mẫu game; 0 hình TikZ.
 BẢN 381 (12/12/2026): SỬA DỮ LIỆU VIP22 – CÂU TRẢ LỜI NGẮN THIẾU DỮ KIỆN
   ➤ Tab "VIP – Câu nhân bản" (Sheet Danh sách tài liệu web): VIP22 Câu I-3, I-6, I-7, I-9 (40 bản nhân) – cột P viết lại thành câu hỏi đầy đủ dữ kiện; cột R thêm lời giải đúng câu hỏi trả lời ngắn (I-7 hỏi diện tích S bằng Heron, I-3 đếm số nguyên m…). Đáp số cột Q đã kiểm lại bằng máy – khớp hết.
   ➤ Đổi khoá đệm câu nhân bản vnb355_ → vnb380_ để máy chủ đọc ngay dữ liệu mới.
