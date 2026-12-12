@@ -1,3 +1,11 @@
+BẢN 357 (12/12/2026): CHUYÊN ĐỀ TÂM TỈ CỰ – MAX MIN OXYZ (TOÁN 12) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  58 câu gốc L12-006526…006583 (47 trắc nghiệm + 11 trả lời ngắn thực tế), KHÔNG nhân bản theo lời thầy; giải lại độc lập 58/58 khớp đáp án tài liệu.
+  Dạng mới 12.8.7.36–12.8.7.41 (ΣkMA² trên đường thẳng / mặt cầu, MA²−MB² trên mặt cầu, tổng tích vô hướng, MA+MB trên đường thẳng bất kì, MA+k·MB trên mặt cầu – đường tròn).
+  App Giáo viên: +58 câu (bank12_4), +6 dạng, 11 hình đề vào hinh12_6; mã hoá lại app/d/*.bin.
+  Game Vạn Giới Toán Tiên (assets/vgtt/12.js): +58 mẫu tĩnh (không sinh bản) – Chương II và Chương V lớp 12, VD → cảnh giới 7, VDC → cảnh giới 10; lời giải 2 tầng ⟦…⟧; hình đề ở assets/vgtt/img/mg/.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 07:21: +58 câu gốc, +0 bản nhân, +6 dạng mới vào App Giáo viên; +58 mẫu game; 0 hình TikZ.
 NGUỒN BTVN VIP25 12/12/2026: btvn/v12-gQAoiIAdLZMaPzWJ2IBt + đáp án btvn/d12-LxOzeqpnGlpDXV9V5m0r – 759 câu (220 bản nhân VIP25, chuẩn 5 phiếu "vừa sức + 1", không câu tham số, loại mọi câu nguồn BTVN VIP16 + VIP21).
 MÁY GIẢI API MG 12/12/2026 03:40: +65 câu gốc, +55 bản nhân, +1 dạng mới vào App Giáo viên; +65 mẫu game; 6 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 03:17: +15 câu gốc, +45 bản nhân, +0 dạng mới vào App Giáo viên; +13 mẫu game; 10 hình TikZ.
