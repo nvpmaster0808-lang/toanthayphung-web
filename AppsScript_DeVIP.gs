@@ -189,7 +189,7 @@ var VIP_TAB_NB = "VIP – Câu nhân bản", VIP_NB_MEM = {};
 function vipTlnO_(v, macDinh) { var t = String(v == null ? "" : v).trim(); return /^#(ERROR!|NAME\?|REF!|VALUE!|N\/A|DIV\/0!|NUM!|NULL!)$/i.test(t) ? macDinh : t; }
 function vipNbDe_(made) {   // { "I-1": [ {lan, nd, o:[4], da, lg, gy, img}, … ], … } – lưu đệm 6 giờ theo đề
   if (VIP_NB_MEM[made]) return VIP_NB_MEM[made];
-  var C = vipC_(), k0 = "vnb355_" + made, n = C.get(k0), out = null;
+  var C = vipC_(), k0 = "vnb380_" + made, n = C.get(k0), out = null;
   if (n === "0") out = {};
   else if (n) {
     var ks = []; for (var i = 0; i < +n; i++) ks.push(k0 + "_" + i);

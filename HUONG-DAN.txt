@@ -1,3 +1,6 @@
+BẢN 381 (12/12/2026): SỬA DỮ LIỆU VIP22 – CÂU TRẢ LỜI NGẮN THIẾU DỮ KIỆN
+  ➤ Tab "VIP – Câu nhân bản" (Sheet Danh sách tài liệu web): VIP22 Câu I-3, I-6, I-7, I-9 (40 bản nhân) – cột P viết lại thành câu hỏi đầy đủ dữ kiện; cột R thêm lời giải đúng câu hỏi trả lời ngắn (I-7 hỏi diện tích S bằng Heron, I-3 đếm số nguyên m…). Đáp số cột Q đã kiểm lại bằng máy – khớp hết.
+  ➤ Đổi khoá đệm câu nhân bản vnb355_ → vnb380_ để máy chủ đọc ngay dữ liệu mới.
 BẢN 380 (12/12/2026): KHẮC PHỤC LỖI SAI ĐỀ VIP – SỬA ĐỀ THIẾU DỮ KIỆN + NÚT ⏭ BỎ QUA
   ➤ Câu trả lời ngắn (cột P "TLN – đề") chỉ ghi câu hỏi (vd VIP22 Câu I.7 "Tính diện tích S của tam giác ABC.") → máy chủ tự ghép dữ kiện của lời dẫn (cột E) vào trước câu hỏi (kpGhepDe_ trong AppsScript_BTVN.gs). Áp dụng cho mọi đề VIP, không cần sửa Sheet.
   ➤ Nút ⏭ Bỏ qua ở Đề khắc phục lỗi sai: câu khó quá / đề có vấn đề → chuyển xuống cuối hàng, lần sau ra bản tương tự khác; danh sách đánh dấu "⏭ đã bỏ qua – cần hỗ trợ". hoc-sinh.js?v=379.
