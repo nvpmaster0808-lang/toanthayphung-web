@@ -1,3 +1,9 @@
+BẢN 379 (12/12/2026): CÂU HAI NGƯỜI GẶP NHAU – ĐI ĐƯỜNG RỒI BĂNG QUA CÁNH ĐỒNG (reel Facebook thầy gửi) – GIẢI + NHÂN 5 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  Câu gốc L12-006688 (VD, điền số, đáp số 144) + 5 bản nhân -B1…-B5 (hàm sinh, kiểm độc lập bằng vét cạn số, KaTeX 0 lỗi).
+  Tiểu dạng mới 12.5.6.14 (Bài toán thực tế tổng hợp › Hai người xuất phát cùng lúc trên hai đường song song, người thứ hai đi dọc đường rồi băng qua cánh đồng: thời gian gặp nhau ngắn nhất) ở sheet dạng toán + kho + App.
+  Hình đề TikZ → assets/vgtt/img/mg/; hình lời giải (tam giác MHD theo số liệu từng bản) → assets/hinh-kho-api/. Game lớp 12 +1 mẫu (Chương I, cảnh giới 7). Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+MÁY GIẢI API MG 12/12/2026 13:11: +1 câu gốc, +5 bản nhân, +1 dạng mới vào App Giáo viên; +1 mẫu game; 6 hình TikZ.
 BẢN 378 (12/12/2026): CÂU ĐÈN CHÙM TREO 3 DÂY KHÔNG BẰNG NHAU (reel Facebook thầy gửi) – GÕ LẠI + NHÂN 3 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   Câu gốc L12-006687 (VD, trắc nghiệm: |F1| = 20√5, |F2| = 10√2, |F3| = 30 N) + 3 bản nhân -B1…-B3 (hàm sinh, kiểm độc lập bằng giải hệ số, KaTeX 0 lỗi).
   Dạng có sẵn 12.8.10.1 (Lực căng dây, cân bằng lực › vật treo ba dây, điểm neo trên trần); 0 dạng mới, 0 câu .x.
