@@ -1,3 +1,9 @@
+BẢN 364 (12/12/2026): CHIA DẠNG CHI TIẾT CHƯƠNG VII TOÁN 10 (PHƯƠNG PHÁP TỌA ĐỘ TRONG MẶT PHẲNG) – KHO CHUNG + APP GIÁO VIÊN
+  Kho chung: +94 dạng/tiểu dạng mới (10.19.1.1…10.22.5.7; dạng chính mới 10.19.8 tìm toạ độ đỉnh trong tam giác – tứ giác, 10.19.9 cực trị MA² ± kMB² trên đường thẳng, 10.20.7 lập PT đường thẳng theo góc – khoảng cách – độ dài); 391 câu (gốc + bản nhân) xếp lại vào tiểu dạng, không còn câu nào chỉ nằm ở dạng chung chung.
+  17 câu nằm nhầm chương đã chuyển đúng chỗ: Oxyz → 12.15.6, 12.17.5; tiếp tuyến hàm mũ → 11.32.6; thể tích lập phương → 11.27.2; hàm bậc hai (đỉnh, GTNN, ném bóng, bể sục, bồn cát) → 10.16.1/10.16.5/10.16.6; 2 bài chứng minh hình học thuần tuý về đường tròn → lớp 9 (9.16.6, 9.17.4).
+  App Giáo viên: dạng mới vào dang (lớp 10 bài 19–22), câu đã có cập nhật mã dạng; nạp bù 114 câu chương VII có trong kho mà app chưa có (25 gốc + 89 bản nhân); 6 câu kính thiên văn L10-002453 (+B1…B5) chờ hình. Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
 BẢN 363 (12/12/2026): ĐỀ KHẢO SÁT HSG TOÁN 9 CẤP PHƯỜNG DƯƠNG NỘI (HÀ NỘI) 2026-2027 LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   10 câu gốc L9-001075…001084 (6 điền số + 4 chứng minh) + 25 bản nhân (5 bản cho mỗi câu điền số I.1, I.2, II.1, III min, III max; hàm sinh, kiểm độc lập bằng quét số / vét cạn); dạng 9.101.4, 9.102.1, 9.104.3, 9.105.1, 9.105.3, 9.106.1, 9.106.5, 9.106.6, 9.107.3.
   App Giáo viên: +35 câu (bank9), 3 hình Bài IV vào hinh9; mã hoá lại app/d/*.bin. Game (assets/vgtt/9.js): +6 mẫu điền số (câu chứng minh chỉ ở kho + app).
