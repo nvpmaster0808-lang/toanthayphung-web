@@ -176,6 +176,51 @@
         d: [D(q.O, 'O'), D(A, 'A'), D(B, 'B')], h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'R', p: V.pol(q.O, q.R, q.t1 + dl / 2 + PI) }, { id: 'O', p: q.O }] }; },
     keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') { q.R = Math.max(it(q), V.d(q.O, p)); return; } const t = V.ang(q.O, p); if (id === 'A') { const t2 = q.t1 + nhip(q.t1, q.t2); q.t1 = t; q.t2 = t2; } else q.t2 = t; } };
 
+  /* ===================== 4b. BẢN 367: ĐA GIÁC NỘI TIẾP ĐƯỜNG TRÒN =====================
+     Đỉnh luôn nằm trên đường tròn (kéo đỉnh → trượt trên đường tròn), kéo chấm R để đổi bán kính, kéo O để dời cả hình. */
+  const ntR = q => ({ id: 'R', p: V.pol(q.O, q.R, q.tR == null ? PI / 4 : q.tR) });
+  const ntKeoR = (q, p) => { q.R = Math.max(it(q), V.d(q.O, p)); q.tR = V.ang(q.O, p); };
+  const ntGoc = (q, k, p) => { q[k] = V.ang(q.O, p); };
+  const ntTao = (ds, them) => (c, L) => Object.assign({ L, O: c.slice(), R: 1.0 * L, tR: PI / 4 + 0.2 }, Object.fromEntries(ds.map(([k, v]) => [k, v])), them || {});
+  MH.nt_tg = { ten: 'Tam giác nội tiếp đường tròn', nhom: 'nt', tao: ntTao([['tA', -PI / 2 - 0.25], ['tB', PI - 0.45], ['tC', 0.4]]),
+    dung(q) { const A = V.pol(q.O, q.R, q.tA), B = V.pol(q.O, q.R, q.tB), C = V.pol(q.O, q.R, q.tC);
+      return { c: [tron(q.O, q.R)], l: [[A, B], [B, C], [C, A]], d: [D(A, 'A'), D(B, 'B'), D(C, 'C'), D(q.O, 'O')], h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'C', p: C }, ntR(q), { id: 'O', p: q.O }] }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); ntGoc(q, 't' + id, p); } };
+  MH.nt_tgcao = { ten: 'Tam giác nội tiếp + 3 đường cao (trực tâm H)', nhom: 'nt', tao: ntTao([['tA', -PI / 2 - 0.15], ['tB', PI - 0.55], ['tC', 0.5]]),
+    dung(q) { const A = V.pol(q.O, q.R, q.tA), B = V.pol(q.O, q.R, q.tB), C = V.pol(q.O, q.R, q.tC), l = [[A, B], [B, C], [C, A]], vg = [];
+      const D1 = duongCao(A, B, C, l, vg), E = duongCao(B, C, A, l, vg), F = duongCao(C, A, B, l, vg), H = giao(A, D1, B, E) || A;
+      [[A, D1], [B, E], [C, F]].forEach(([Pp, X]) => { const t = thamSo(H, Pp, X); if (t > 1.001) l.push([X, H, 'd']); else if (t < -0.001) l.push([Pp, H, 'd']); });
+      return { c: [tron(q.O, q.R)], l, vg, d: [D(A, 'A'), D(B, 'B'), D(C, 'C'), D(D1, 'D'), D(E, 'E'), D(F, 'F'), D(H, 'H'), D(q.O, 'O')], h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'C', p: C }, ntR(q), { id: 'O', p: q.O }] }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); ntGoc(q, 't' + id, p); } };
+  MH.nt_tgv = { ten: 'Tam giác vuông nội tiếp (cạnh huyền là đường kính)', nhom: 'nt', tao: ntTao([['th', 0], ['tA', -PI / 2 - 0.5]]),
+    dung(q) { const B = V.pol(q.O, q.R, q.th + PI), C = V.pol(q.O, q.R, q.th), A = V.pol(q.O, q.R, q.tA);
+      return { c: [tron(q.O, q.R)], l: [[A, B], [A, C], [B, C]], vg: [[A, B, C]], d: [D(A, 'A'), D(B, 'B'), D(C, 'C'), D(q.O, 'O')], h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'C', p: C }, ntR(q), { id: 'O', p: q.O }] }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); if (id === 'A') return ntGoc(q, 'tA', p); q.th = V.ang(q.O, p) + (id === 'B' ? PI : 0); } };
+  MH.nt_thang = { ten: 'Hình thang cân nội tiếp (AB ∥ CD)', nhom: 'nt', tao: ntTao([['th', -PI / 2], ['al', 0.62], ['be', 1.05]]),
+    dung(q) { const A = V.pol(q.O, q.R, q.th - q.al), B = V.pol(q.O, q.R, q.th + q.al), C = V.pol(q.O, q.R, q.th + PI - q.be), Dd = V.pol(q.O, q.R, q.th + PI + q.be), I = giao(A, C, B, Dd) || q.O;
+      return { c: [tron(q.O, q.R)], l: [[A, B], [B, C], [C, Dd], [Dd, A], [A, C, 'm'], [B, Dd, 'm']], tk: [[B, C, 1], [Dd, A, 1]], d: [D(A, 'A'), D(B, 'B'), D(C, 'C'), D(Dd, 'D'), D(q.O, 'O'), D(I, 'I')],
+        h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'C', p: C }, { id: 'D', p: Dd }, ntR(q), { id: 'O', p: q.O }] }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); const t = V.ang(q.O, p);
+      if (id === 'A' || id === 'B') { const khac = id === 'A' ? q.th + q.al : q.th - q.al, d = chuanGoc(t - khac); let a = Math.abs(d) / 2; a = Math.max(0.08, Math.min(PI / 2 - 0.04, a)); q.al = a; q.th = khac + Math.sign(d || 1) * a; return; }
+      const truc = q.th + PI; q.be = Math.max(0.08, Math.min(PI / 2 - 0.04, Math.abs(chuanGoc(t - truc)))); } };
+  MH.nt_hcn = { ten: 'Hình chữ nhật nội tiếp (2 đường chéo là đường kính)', nhom: 'nt', tao: ntTao([['th', -PI + 0.5], ['ph', 2.2]]),
+    dung(q) { const A = V.pol(q.O, q.R, q.th), B = V.pol(q.O, q.R, q.th + q.ph), C = V.pol(q.O, q.R, q.th + PI), Dd = V.pol(q.O, q.R, q.th + q.ph + PI);
+      return { c: [tron(q.O, q.R)], l: [[A, B], [B, C], [C, Dd], [Dd, A], [A, C, 'm'], [B, Dd, 'm']], vg: [[A, B, Dd], [C, B, Dd]], tk: [[A, q.O, 1], [q.O, C, 1], [B, q.O, 1], [q.O, Dd, 1]],
+        d: [D(A, 'A'), D(B, 'B'), D(C, 'C'), D(Dd, 'D'), D(q.O, 'O')], h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'C', p: C }, { id: 'D', p: Dd }, ntR(q), { id: 'O', p: q.O }] }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); const t = V.ang(q.O, p);
+      if (id === 'A' || id === 'C') { const B0 = q.th + q.ph; q.th = t + (id === 'C' ? PI : 0); let ph = chuanGoc(B0 - q.th); if (ph < 0) ph += 2 * PI; q.ph = Math.max(0.12, Math.min(PI - 0.12, ph > PI ? ph - PI : ph)); return; }
+      let ph = chuanGoc(t + (id === 'D' ? PI : 0) - q.th); if (ph < 0) ph += 2 * PI; if (ph > PI) ph -= PI; q.ph = Math.max(0.12, Math.min(PI - 0.12, ph)); } };
+  MH.nt_vuong = { ten: 'Hình vuông nội tiếp đường tròn', nhom: 'nt', tao: ntTao([['th', -3 * PI / 4]]),
+    dung(q) { const P4 = [0, 1, 2, 3].map(i => V.pol(q.O, q.R, q.th + i * PI / 2));
+      return { c: [tron(q.O, q.R)], l: [[P4[0], P4[1]], [P4[1], P4[2]], [P4[2], P4[3]], [P4[3], P4[0]], [P4[0], P4[2], 'm'], [P4[1], P4[3], 'm']], vg: [[q.O, P4[0], P4[1]]], tk: [[P4[0], P4[1], 1], [P4[1], P4[2], 1], [P4[2], P4[3], 1], [P4[3], P4[0], 1]],
+        d: P4.map((p, i) => D(p, 'ABCD'[i])).concat([D(q.O, 'O')]), h: P4.map((p, i) => ({ id: 'P' + i, p })).concat([ntR(q), { id: 'O', p: q.O }]) }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); q.th = V.ang(q.O, p) - (+id.slice(1)) * PI / 2; } };
+  MH.nt_tg4 = { ten: 'Tứ giác nội tiếp + 2 đường chéo', nhom: 'nt', tao: ntTao([['tA', -PI + 0.35], ['tB', -0.75], ['tC', 0.55], ['tD', PI - 0.65]]),
+    dung(q) { const A = V.pol(q.O, q.R, q.tA), B = V.pol(q.O, q.R, q.tB), C = V.pol(q.O, q.R, q.tC), Dd = V.pol(q.O, q.R, q.tD), I = giao(A, C, B, Dd) || q.O;
+      return { c: [tron(q.O, q.R)], l: [[A, B], [B, C], [C, Dd], [Dd, A], [A, C, 'm'], [B, Dd, 'm']], gc: [{ o: A, p1: B, p2: Dd, n: 1 }, { o: C, p1: Dd, p2: B, n: 2 }],
+        d: [D(A, 'A'), D(B, 'B'), D(C, 'C'), D(Dd, 'D'), D(q.O, 'O'), D(I, 'I')], h: [{ id: 'A', p: A }, { id: 'B', p: B }, { id: 'C', p: C }, { id: 'D', p: Dd }, ntR(q), { id: 'O', p: q.O }] }; },
+    keo(q, id, p) { if (id === 'O') return keoO(q, p); if (id === 'R') return ntKeoR(q, p); ntGoc(q, 't' + id, p); } };
+
   /* ===================== 5. GÓC NÂNG – GÓC HẠ (lớp 9, hệ thức lượng lớp 10) ===================== */
   function gocMH(loai, ten) {
     return { ten, nhom: 'gn', doi: [['nang', '↗ Góc nâng'], ['ha', '↘ Góc hạ']],
@@ -348,12 +393,12 @@
   function keo(s, s0, h, q, q0) { const M = MH[s.k]; s.q = JSON.parse(JSON.stringify(s0.q));
     if (h === 'move') dichHet(s.q, q[0] - q0[0], q[1] - q0[1]); else if (h.k === 'mh') M.keo(s.q, h.id, q, s0.q);
     else if (h.k === 'sz') { const b = hop(s0), F = [h.sx > 0 ? b[0] : b[2], h.sy > 0 ? b[1] : b[3]], k0 = Math.max(Math.abs(q0[0] - F[0]), Math.abs(q0[1] - F[1])) || 1, k = Math.max(0.15, Math.max(Math.abs(q[0] - F[0]), Math.abs(q[1] - F[1])) / k0);
-      Object.keys(s.q).forEach(key => { const v = s.q[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === 'number') s.q[key] = [F[0] + (v[0] - F[0]) * k, F[1] + (v[1] - F[1]) * k]; else if (typeof v === 'number' && !/^(th|t1|t2|phi|k)/.test(key)) s.q[key] = v * k; }); }
+      Object.keys(s.q).forEach(key => { const v = s.q[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === 'number') s.q[key] = [F[0] + (v[0] - F[0]) * k, F[1] + (v[1] - F[1]) * k]; else if (typeof v === 'number' && !/^(th|t1|t2|t[A-DR]$|ph|k|al$|be$)/.test(key)) s.q[key] = v * k; }); }
     chuan(s); }
   function dichMH(o, dx, dy) { if (o && o.q) { o.q = JSON.parse(JSON.stringify(o.q)); dichHet(o.q, dx, dy); chuan(o); } }
-  function bienDoi(o, doi, ti) { if (!o || !o.q) return; o.q = JSON.parse(JSON.stringify(o.q)); Object.keys(o.q).forEach(key => { const v = o.q[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === 'number') o.q[key] = doi(v); else if (typeof v === 'number' && !/^(th|t1|t2|phi|k)/.test(key)) o.q[key] = v * ti; }); chuan(o); }
+  function bienDoi(o, doi, ti) { if (!o || !o.q) return; o.q = JSON.parse(JSON.stringify(o.q)); Object.keys(o.q).forEach(key => { const v = o.q[key]; if (Array.isArray(v) && v.length === 2 && typeof v[0] === 'number') o.q[key] = doi(v); else if (typeof v === 'number' && !/^(th|t1|t2|t[A-DR]$|ph|k|al$|be$)/.test(key)) o.q[key] = v * ti; }); chuan(o); }
   const NHOM = [['Đường tròn & tiếp tuyến', ['tt1', 'tt2', 'tt3', 'tt3k', 'tt4']], ['Tam giác – đường đặc biệt', ['tg_cao', 'tg_tt', 'tg_trt', 'tg_pg']],
-    ['Tứ giác + 2 đường chéo', ['q4_thuong', 'q4_vuong', 'q4_hcn', 'q4_thoi', 'q4_hbh']], ['Lục giác · Quạt · Vành khăn · Viên phân', ['lg_deu', 'lg_thuong', 'lg_cheo', 'quat', 'vanhkhan', 'vienphan']],
+    ['Tứ giác + 2 đường chéo', ['q4_thuong', 'q4_vuong', 'q4_hcn', 'q4_thoi', 'q4_hbh']], ['Đa giác nội tiếp đường tròn', ['nt_tg', 'nt_tgcao', 'nt_tgv', 'nt_thang', 'nt_hcn', 'nt_vuong', 'nt_tg4']], ['Lục giác · Quạt · Vành khăn · Viên phân', ['lg_deu', 'lg_thuong', 'lg_cheo', 'quat', 'vanhkhan', 'vienphan']],
     ['Góc nâng – góc hạ (toán thực tế)', ['gn_haidang', 'gn_nui', 'gn_nha']], ['Lực – vectơ (lớp 10)', ['luc_thuyen', 'luc_3']]];
   W.CCMH = { tayManh, dungAn, MH, NHOM, ve, vien, tay, diemTen, tao, keo, chuan, dichMH, bienDoi, V };
 })(window);

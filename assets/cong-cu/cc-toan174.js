@@ -224,170 +224,225 @@
     m = t.match(/^(-?)([^/]+)\/(\d+)$/); if (m) return m[1] + '\\dfrac{' + mot(m[2]) + '}{' + m[3] + '}';
     return mot(t);
   }
+  /* ================= BẢN 367: MÁY TÍNH "TOÁN THẦY PHÙNG" – GIAO DIỆN & HIỂN THỊ NHƯ MÁY fx-580 THẬT =================
+     • Thân máy, màn hình LCD, bàn phím xếp đúng vị trí phím của máy thật (SHIFT vàng / ALPHA đỏ, bàn phím tròn ◀▶▲▼).
+     • MENU: lưới 12 ứng dụng như máy thật (1 Tính toán · 9 Bảng · A Phương trình · B Bất phương trình · C Tỉ lệ; ứng dụng khác báo chưa có).
+     • Phương trình / hệ: nhập hệ số trong BẢNG như máy thật (◀▶▲▼ đi giữa các ô, = để lưu ô), = để giải; nghiệm hiện từng màn, ▼ / = xem tiếp.
+     • Bảng giá trị: f(x)= → Bắt đầu / Kết thúc / Bước → bảng x | f(x) có con trỏ, ▲▼ cuộn, giá trị ô đang chọn hiện to ở dưới.
+     • Lỗi hiện đúng kiểu máy thật: "Math ERROR" / "Syntax ERROR", [AC]: Huỷ, [◀][▶]: Về chỗ sai. */
+  const APP = [['1', 'Calculate', 'Tính toán', 'comp'], ['2', 'Complex', 'Số phức', null], ['3', 'Base-N', 'Hệ cơ số', null], ['4', 'Matrix', 'Ma trận', null],
+    ['5', 'Vector', 'Vectơ', null], ['6', 'Statistics', 'Thống kê', null], ['7', 'Distribution', 'Phân phối', null], ['8', 'Spreadsheet', 'Bảng tính', null],
+    ['9', 'Table', 'Bảng giá trị', 'table'], ['A', 'Equation/Func', 'Phương trình', 'eqn'], ['B', 'Inequality', 'Bất PT', 'ineq'], ['C', 'Ratio', 'Tỉ lệ', 'ratio']];
+  const APP_IC = { comp: '⊞', table: '▦', eqn: 'x=', ineq: '>', ratio: 'A:B' };
   function mayTinh() {
-    const w = cuaSo('cs174may', '🧮 Máy tính Toán', 392); if (!w) return;
-    const S = { che: 'comp', deg: false, sd: true, ans: 0, root: [], cur: null, kq: [], loi: '', hoi: null, i: 0, menu: null, daBang: false, shift: false, alpha: false, bien: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, M: 0 }, sto: false, eng: 0 };
+    const w = cuaSo('cs174may', '🧮 Máy tính Toán', 368); if (!w) return;
+    const S = { mode: 'comp', man: 'nhap', deg: false, sd: true, ans: 0, root: [], cur: null, kq: [], loi: null, shift: false, alpha: false, bien: { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, M: 0, X: 0, Y: 0 }, sto: false, eng: 0, menuI: 0, daBang: false };
     S.cur = { arr: S.root, i: 0 };
-    w.classList.add('may', 'm580'); const th = w.querySelector('.cs-than');
-    const nut = (k) => { const [t, v, sh, al, lop] = k; return `<div class="m-k ${lop || ''}"><span class="m-sa">${sh && sh[0] ? `<i class="sh">${esc(sh[0])}</i>` : ''}${al && al[0] ? `<i class="al">${esc(al[0])}</i>` : ''}</span><button type="button" data-p="${esc(v || '')}" data-sh="${esc(sh && sh[1] || '')}" data-al="${esc(al && al[1] || '')}">${esc(t)}</button></div>`; };
-    th.innerHTML = `<div class="m-hieu"><b>TOÁN THẦY PHÙNG</b></div>
-      <div class="m-man" tabindex="0" aria-label="Màn hình máy tính"><div class="m-tt"><span class="m-s">S</span><span class="m-a">A</span><span class="m-deg">R</span><span class="m-che">COMP</span><span class="m-math">Math ▲</span></div><div class="m-noi"></div><div class="m-kq"></div></div>
+    w.classList.add('may', 'm580', 'm580v2'); const th = w.querySelector('.cs-than');
+    const nut = (k) => { const [t, v, sh, al, lop] = k; return `<div class="m-k ${lop || ''}"><span class="m-sa">${sh && sh[0] ? `<i class="sh">${esc(sh[0])}</i>` : '<i></i>'}${al && al[0] ? `<i class="al">${esc(al[0])}</i>` : ''}</span><button type="button" data-p="${esc(v || '')}" data-sh="${esc(sh && sh[1] || '')}" data-al="${esc(al && al[1] || '')}">${esc(t)}</button></div>`; };
+    th.innerHTML = `<div class="m-dau"><div class="m-hieu"><b>TOÁN THẦY PHÙNG</b><small>MÁY TÍNH KHOA HỌC · 580</small></div><i class="m-pin" aria-hidden="true"></i></div>
+      <div class="m-vien"><div class="m-man" tabindex="0" aria-label="Màn hình máy tính"><div class="m-tt"></div><div class="m-than-lcd"></div></div></div>
       <div class="m-tren">
         <div class="m-k f1"><span class="m-sa"></span><button type="button" data-p="#shift" class="shift">SHIFT</button></div>
         <div class="m-k f1"><span class="m-sa"></span><button type="button" data-p="#alpha" class="alpha">ALPHA</button></div>
-        <div class="m-dpad"><button type="button" data-p="#len" class="u">▲</button><button type="button" data-p="#trai" class="l">◀</button><button type="button" data-p="#phai" class="r">▶</button><button type="button" data-p="#xuong" class="d">▼</button><i></i></div>
+        <div class="m-dpad"><button type="button" data-p="#len" class="u" aria-label="Lên">▲</button><button type="button" data-p="#trai" class="l" aria-label="Trái">◀</button><button type="button" data-p="#phai" class="r" aria-label="Phải">▶</button><button type="button" data-p="#xuong" class="d" aria-label="Xuống">▼</button><i></i></div>
         <div class="m-k f1"><span class="m-sa"><i class="sh">SETUP</i></span><button type="button" data-p="#menu" data-sh="#setup">MENU</button></div>
         <div class="m-k f1"><span class="m-sa"></span><button type="button" data-p="#ac" class="on">ON</button></div>
       </div>
       <div class="m-ham r4">${MK[0].map(nut).join('')}</div>
       ${MK.slice(1).map(r => `<div class="m-ham">${r.map(nut).join('')}</div>`).join('')}
-      <div class="m-so">${MN.map(([t, v, l, sh, al]) => `<div class="m-k"><span class="m-sa">${sh && sh[0] ? `<i class="sh">${esc(sh[0])}</i>` : ''}${al && al[0] ? `<i class="al">${esc(al[0])}</i>` : ''}</span><button type="button" data-p="${esc(v)}" data-sh="${esc(sh && sh[1] || '')}" data-al="${esc(al && al[1] || '')}" class="${l || ''}">${esc(t)}</button></div>`).join('')}</div>`;
-    const noi = th.querySelector('.m-noi'), kqEl = th.querySelector('.m-kq');
-    const gia = (s, x) => { let t = s.replace(/\b([A-FM])\b/g, (m, c) => '(' + S.bien[c] + ')'); return tinh(t, { deg: S.deg, Ans: S.ans, x: x == null ? S.ans : x }); };
+      <div class="m-so">${MN.map(([t, v, l, sh, al]) => `<div class="m-k"><span class="m-sa">${sh && sh[0] ? `<i class="sh">${esc(sh[0])}</i>` : '<i></i>'}${al && al[0] ? `<i class="al">${esc(al[0])}</i>` : ''}</span><button type="button" data-p="${esc(v)}" data-sh="${esc(sh && sh[1] || '')}" data-al="${esc(al && al[1] || '')}" class="${l || ''}">${esc(t)}</button></div>`).join('')}</div>`;
+    const man = th.querySelector('.m-man'), ttEl = th.querySelector('.m-tt'), lcd = th.querySelector('.m-than-lcd');
     const kt = (tex) => { try { return W.katex ? W.katex.renderToString(tex, { throwOnError: false, trust: true, strict: false }) : esc(tex); } catch (e) { return esc(tex); } };
-    const HOI = {
-      eqn: n => 'abcde'.slice(0, n + 1).split('').map(c => ({ nhan: c + ' =', arr: [] })),
-      sys: n => Array.from({ length: n }, (_, i) => (n === 2 ? 'abc' : 'abcd').split('').map(c => ({ nhan: c + (i + 1) + ' =', arr: [] }))).flat(),
-      table: () => [{ nhan: 'f(X) =', arr: [] }, { nhan: 'Start?', arr: ['1'] }, { nhan: 'End?', arr: ['1', '0'] }, { nhan: 'Step?', arr: ['1'] }],
-      solve: () => [{ nhan: 'f(X) = 0 với f(X) =', arr: [] }, { nhan: 'Tìm từ X =', arr: ['-', '1', '0'] }, { nhan: 'đến X =', arr: ['1', '0'] }],
-      calc: () => [{ nhan: 'X?', arr: [] }]
-    };
-    const datGoc = a => { S.root = a; S.cur = { arr: a, i: a.length }; };
-    function batDau() {
-      S.kq = []; S.loi = ''; S.daBang = false; S.i = 0; datGoc([]); S.hoi = null; S.menu = null; S.calc = null;
-      if (S.che === 'eqn') S.menu = { tieuDe: 'Phương trình / Hệ:', ds: [['1', 'Hệ phương trình', 'sys'], ['2', 'Phương trình bậc cao', 'pt']] };
-      else if (S.che === 'sys') S.menu = { tieuDe: 'Số ẩn?', ds: [['2', '2 ẩn: aX + bY = c', 2], ['3', '3 ẩn: aX + bY + cZ = d', 3]] };
-      else if (S.che !== 'comp') { S.hoi = HOI[S.che](); datGoc(S.hoi[0].arr); }
-      ve();
-    }
-    let henAnh = 0;
-    function ve() {
-      th.querySelector('.m-che').textContent = CHE.find(c => c[0] === S.che)[1]; th.querySelector('.m-deg').textContent = S.deg ? 'D' : 'R';
-      th.querySelector('.m-s').style.visibility = S.shift ? 'visible' : 'hidden'; th.querySelector('.m-a').style.visibility = S.alpha ? 'visible' : 'hidden';
-      th.querySelector('.shift').classList.toggle('bat', S.shift); th.querySelector('.alpha').classList.toggle('bat', S.alpha);
-      w.classList.toggle('dang-shift', S.shift); w.classList.toggle('dang-alpha', S.alpha);
-      if (S.menu) { noi.innerHTML = esc(S.menu.tieuDe); kqEl.innerHTML = S.menu.ds.map(([k, t]) => `<div class="m-dong">${k}: ${esc(t)}</div>`).join(''); kqEl.className = 'm-kq nho trai'; return; }
-      const conTro = S.daBang ? null : S.cur;
-      if (S.hoi && !S.daBang) { const h = S.hoi[S.i]; noi.innerHTML = `<span class="m-nhan">${esc(h.nhan)}</span> ` + kt(texCay(S.root, conTro)); kqEl.className = 'm-kq nho'; kqEl.innerHTML = S.loi ? `<span class="loi">${esc(S.loi)}</span>` : `<span class="m-goi">${S.i + 1}/${S.hoi.length} · bấm = để nhập tiếp</span>`; return; }
-      if (S.che === 'comp') noi.innerHTML = kt(texCay(S.root, conTro)); else noi.innerHTML = S.tieuDeTex ? kt(S.tieuDeTex) : esc(S.tieuDeKq || '');
-      kqEl.className = 'm-kq' + (S.kq.length > 1 ? ' nho' : '');
-      kqEl.innerHTML = S.loi ? `<span class="loi">${esc(S.loi)}</span>` : S.kq.map(d => `<div class="m-dong">${d}</div>`).join('');
-      clearTimeout(henAnh); henAnh = setTimeout(chupAnh, 250);
-    }
-    const kqHien = v => { if (S.eng && isFinite(v) && v !== 0) { const e3 = Math.floor(Math.log10(Math.abs(v)) / 3) * 3 + (S.eng - 1) * 0; const m = v / Math.pow(10, e3); return kt(so(m, 8).replace(/−/g, '-').replace(/,/g, '{,}') + '\\times 10^{' + e3 + '}'); }
+    const gia = (s, x) => { const t = s.replace(/\b([A-FMY])\b/g, (m, c) => '(' + S.bien[c] + ')'); const v = tinh(t, { deg: S.deg, Ans: S.ans, x: x == null ? S.bien.X : x }); return v; };
+    const loiMay = e => { const m = (e && e.message) || ''; return /Sai cú pháp|Thừa kí tự|Chưa hiểu|Số sai|nhập đủ|nhập f/.test(m) ? 'Syntax ERROR' : 'Math ERROR'; };
+    const kqHien = v => { if (!isFinite(v)) throw Error('Math'); if (S.eng && v !== 0) { const e3 = Math.floor(Math.log10(Math.abs(v)) / 3) * 3, m = v / Math.pow(10, e3); return kt(so(m, 8).replace(/−/g, '-').replace(/,/g, '{,}') + '\\times 10^{' + e3 + '}'); }
       const d = S.sd ? dep(v) : so(v, 10), t = texKq(d); return t ? kt(t) : esc(d); };
-    function bang() {
-      S.loi = '';
-      try {
-        if (S.calc) { const x = gia(linCay(S.root)); const v = gia(S.calc.lin, x); S.ans = v; S.v = v; S.kq = [kqHien(v)]; S.tieuDeTex = texCay(S.calc.arr) + '\\quad (X=' + (texKq(dep(x)) || so(x)) + ')'; S.che = 'comp'; S.root = S.calc.arr; S.calc = null; S.hoi = null; S.daBang = true; ve(); return; }
-        if (S.che === 'comp') { const s = linCay(S.root); if (!s.trim()) return; const v = gia(s); S.ans = v; S.v = v; S.eng = 0; S.kq = [kqHien(v)]; S.daBang = true; ve(); return; }
-        if (S.hoi && !S.daBang) { const h = S.hoi[S.i]; h.arr = S.root;
-          if (S.che !== 'table' || S.i !== 0) { if (S.che !== 'solve' || S.i !== 0) { if (!linCay(h.arr).trim()) { S.loi = 'Nhập giá trị rồi bấm ='; ve(); return; } gia(linCay(h.arr)); } }
-          if (S.i < S.hoi.length - 1) { S.i++; datGoc(S.hoi[S.i].arr.slice()); ve(); return; }
-          tinhCheDo(); S.daBang = true; ve(); return; }
-        if (S.daBang) batDau();
-      } catch (e) { S.loi = e.message || 'Math ERROR'; ve(); }
-    }
-    function tinhCheDo() {
-      const H = S.hoi.map(h => linCay(h.arr)); S.tieuDeTex = '';
-      if (S.che === 'eqn') { const h = H.map(s => gia(s)); if (!h[0]) throw Error('Hệ số a phải khác 0'); const ng = nghiemDT(h); S.tieuDeKq = h.map(v => so(v)).join(' ; ');
-        S.kq = ng.map((z, i) => `X<sub>${i + 1}</sub> = ${Math.abs(z.im) < 1e-8 ? kqDep(deps(z.re, true)) : esc(phuc(z))}`);
-        if (h.length === 3) { const [a, b, c] = h; S.kq.push(`X-Value Min/Max = ${kqDep(dep(-b / (2 * a)))}`, `Y-Value = ${kqDep(dep(c - b * b / (4 * a)))}`); } }
-      else if (S.che === 'sys') { const n = S.n, v = H.map(s => gia(s)), m = n + 1, A = [], B = []; for (let i = 0; i < n; i++) { A.push(v.slice(i * m, i * m + n)); B.push(v[i * m + n]); }
-        const x = gauss(A, B); S.tieuDeKq = 'Hệ ' + n + ' ẩn'; S.kq = x ? x.map((v2, i) => `${'XYZ'[i]} = ${kqDep(deps(v2))}`) : ['Vô nghiệm / vô số nghiệm']; }
-      else if (S.che === 'table') { const f = dich(H[0] || 'x'), a = gia(H[1]), b = gia(H[2]), h = gia(H[3]); if (!(h > 0)) throw Error('Step phải dương');
-        const n = Math.min(45, Math.floor((b - a) / h + 1e-9) + 1); S.tieuDeTex = 'f(X)=' + texCay(S.hoi[0].arr);
-        S.kq = ['<table><tr><th></th><th>X</th><th>f(X)</th></tr>' + Array.from({ length: n }, (_, i) => { const x = a + i * h; let y; try { y = f({ x, deg: S.deg, Ans: S.ans }); } catch (e) { y = NaN; } return `<tr><td>${i + 1}</td><td>${esc(so(x, 4))}</td><td>${esc(isFinite(y) ? so(y, 6) : 'ERROR')}</td></tr>`; }).join('') + '</table>']; }
-      else if (S.che === 'solve') { const f0 = dich(H[0]), f = x => f0({ x, deg: S.deg, Ans: S.ans }), a = gia(H[1]), b = gia(H[2]), r = nghiemTren(f, Math.min(a, b), Math.max(a, b));
-        S.tieuDeTex = texCay(S.hoi[0].arr) + '=0'; S.kq = r.length ? r.map((v, i) => `X${r.length > 1 ? '<sub>' + (i + 1) + '</sub>' : ''} = ${kqDep(deps(v, true))}`) : ['Không tìm thấy nghiệm']; if (r.length) S.ans = r[0]; }
-    }
     const kqDep = d => { const t = texKq(d); return t ? kt(t) : esc(d); };
-    /* ---------- di chuyển con trỏ trong cây ---------- */
-    function phai() {
-      const { arr, i } = S.cur;
+    const datGoc = a => { S.root = a; S.cur = { arr: a, i: a.length }; };
+    const rong = () => { datGoc([]); };
+    /* ---------- con trỏ trong biểu thức dạng sách ---------- */
+    function phai() { const { arr, i } = S.cur;
       if (i < arr.length && laCT(arr[i])) { const t = arr[i]; S.cur = { arr: t[KHE[t.k][0]], i: 0 }; return; }
       if (i < arr.length) { S.cur.i++; return; }
-      const d = timCha(S.root, arr); if (!d.length) return; const p = d[d.length - 1], ks = KHE[p.t.k], j = ks.indexOf(p.k);
-      if (j < ks.length - 1) S.cur = { arr: p.t[ks[j + 1]], i: 0 }; else S.cur = { arr: p.cha, i: p.i + 1 };
-    }
-    function trai() {
-      const { arr, i } = S.cur;
+      const d = timCha(S.root, arr); if (!d.length) { S.cur = { arr: S.root, i: 0 }; return; } const p = d[d.length - 1], ks = KHE[p.t.k], j = ks.indexOf(p.k);
+      if (j < ks.length - 1) S.cur = { arr: p.t[ks[j + 1]], i: 0 }; else S.cur = { arr: p.cha, i: p.i + 1 }; }
+    function trai() { const { arr, i } = S.cur;
       if (i > 0 && laCT(arr[i - 1])) { const t = arr[i - 1], ks = KHE[t.k], a = t[ks[ks.length - 1]]; S.cur = { arr: a, i: a.length }; return; }
       if (i > 0) { S.cur.i--; return; }
-      const d = timCha(S.root, arr); if (!d.length) return; const p = d[d.length - 1], ks = KHE[p.t.k], j = ks.indexOf(p.k);
-      if (j > 0) { const a = p.t[ks[j - 1]]; S.cur = { arr: a, i: a.length }; } else S.cur = { arr: p.cha, i: p.i };
-    }
-    function lenXuong(len) {
-      const d = timCha(S.root, S.cur.arr);
-      for (let k = d.length - 1; k >= 0; k--) { const p = d[k];
-        const doi = { frac: { a: 'b', b: 'a' }, hon: { a: 'b', b: 'a' }, int: { a: 'b', b: 'a' } }[p.t.k]; if (!doi || !doi[p.k]) continue;
-        const toi = doi[p.k]; if ((p.t.k === 'int' ? (len ? p.k === 'a' : p.k === 'b') : (len ? p.k === 'b' : p.k === 'a'))) { const a = p.t[toi]; S.cur = { arr: a, i: Math.min(S.cur.i, a.length) }; return true; } }
-      return false;
-    }
-    function chen(t, vao) { S.cur.arr.splice(S.cur.i, 0, t); if (laCT(t) && vao) { S.cur = { arr: t[vao], i: t[vao].length }; } else S.cur.i++; }
-    function xoa() {
-      const { arr, i } = S.cur;
+      const d = timCha(S.root, arr); if (!d.length) { S.cur = { arr: S.root, i: S.root.length }; return; } const p = d[d.length - 1], ks = KHE[p.t.k], j = ks.indexOf(p.k);
+      if (j > 0) { const a = p.t[ks[j - 1]]; S.cur = { arr: a, i: a.length }; } else S.cur = { arr: p.cha, i: p.i }; }
+    function lenXuong(len) { const d = timCha(S.root, S.cur.arr);
+      for (let k = d.length - 1; k >= 0; k--) { const p = d[k], doi = { frac: { a: 'b', b: 'a' }, hon: { a: 'b', b: 'a' }, int: { a: 'b', b: 'a' } }[p.t.k]; if (!doi || !doi[p.k]) continue;
+        if ((p.t.k === 'int' ? (len ? p.k === 'a' : p.k === 'b') : (len ? p.k === 'b' : p.k === 'a'))) { const a = p.t[doi[p.k]]; S.cur = { arr: a, i: Math.min(S.cur.i, a.length) }; return true; } }
+      return false; }
+    function chen(t, vao) { S.cur.arr.splice(S.cur.i, 0, t); if (laCT(t) && vao) S.cur = { arr: t[vao], i: t[vao].length }; else S.cur.i++; }
+    function xoa() { const { arr, i } = S.cur;
       if (i > 0) { const t = arr[i - 1]; if (laCT(t)) { const giu = t[KHE[t.k][t.k === 'pow' ? 0 : KHE[t.k].length - 1]] || []; arr.splice(i - 1, 1, ...(t.k === 'pow' ? [] : giu)); S.cur.i = i - 1 + (t.k === 'pow' ? 0 : giu.length); } else { arr.splice(i - 1, 1); S.cur.i--; } return; }
       const d = timCha(S.root, arr); if (!d.length) return; const p = d[d.length - 1];
-      if (KHE[p.t.k].every(k => !p.t[k].length)) { p.cha.splice(p.i, 1); S.cur = { arr: p.cha, i: p.i }; } else trai();
-    }
+      if (KHE[p.t.k].every(k => !p.t[k].length)) { p.cha.splice(p.i, 1); S.cur = { arr: p.cha, i: p.i }; } else trai(); }
     const CT = { '#frac': () => chen({ k: 'frac', a: [], b: [] }, 'a'), '#hon': () => chen({ k: 'hon', w: [], a: [], b: [] }, 'w'), '#sqrt': () => chen({ k: 'sqrt', a: [] }, 'a'),
       '#cbrt': () => chen({ k: 'root', n: ['3'], a: [] }, 'a'), '#root': () => chen({ k: 'root', n: [], a: [] }, 'n'), '#sq': () => chen({ k: 'pow', e: ['2'] }), '#cube': () => chen({ k: 'pow', e: ['3'] }),
       '#pow': () => chen({ k: 'pow', e: [] }, 'e'), '#inv': () => chen({ k: 'pow', e: ['-', '1'] }), '#logb': () => chen({ k: 'log', b: [], a: [] }, 'b'), '#abs': () => chen({ k: 'abs', a: [] }, 'a'),
       '#p10': () => { chen('1'); chen('0'); chen({ k: 'pow', e: [] }, 'e'); }, '#pe': () => { chen('e'); chen({ k: 'pow', e: [] }, 'e'); }, '#e10': () => { chen('×10'); chen({ k: 'pow', e: [] }, 'e'); },
       '#int': () => chen({ k: 'int', f: [], a: [], b: [] }, 'f'), '#dx': () => chen({ k: 'dx', f: [], x: [] }, 'f') };
-    function phim(v, b) {
+    const laSoNhap = v => !/^#/.test(v) || !!CT[v];
+    /* ---------- trạng thái các ứng dụng ---------- */
+    const E = { kieu: null, n: 2, ten: [], o: [], r: 0, c: 0, nhap: false, kq: [], trang: 0 };      // bảng hệ số (phương trình, BPT, tỉ lệ)
+    const T = { f: null, bd: ['1'], kt: ['5'], bu: ['1'], o: 0, ds: [], r: 0 };      // bảng giá trị
+    function vaoApp(mode) {
+      S.mode = mode; S.loi = null; S.daBang = false; S.kq = []; S.calc = null; S.solve = null; rong();
+      if (mode === 'comp') S.man = 'nhap';
+      else if (mode === 'table') { S.man = 'tb_f'; T.f ? datGoc(T.f) : rong(); }
+      else if (mode === 'eqn') { S.man = 'chon'; S.chon = { tieu: '', ds: [['1', 'Simul Equation', 'Hệ phương trình', 'he'], ['2', 'Polynomial', 'Phương trình bậc cao', 'pt']] }; }
+      else if (mode === 'ineq') { S.man = 'chon'; S.chon = { tieu: 'Polynomial', ds: [['2', 'aX² + bX + c', 'bậc 2', 2], ['3', 'aX³ + bX² + cX + d', 'bậc 3', 3]] }; }
+      else if (mode === 'ratio') { S.man = 'chon'; S.chon = { tieu: '', ds: [['1', 'A:B = X:D', '', 1], ['2', 'A:B = C:X', '', 2]] }; }
+      ve(); }
+    function moBang(kieu, n) {      // bảng hệ số
+      E.kieu = kieu; E.n = n; E.r = 0; E.c = 0; E.nhap = false; E.kq = []; E.trang = 0;
+      if (kieu === 'he') { E.ten = (n === 2 ? 'abc' : n === 3 ? 'abcd' : 'abcde').split(''); E.o = Array.from({ length: n }, () => E.ten.map(() => 0)); }
+      else if (kieu === 'pt' || kieu === 'bpt') { E.ten = 'abcde'.slice(0, n + 1).split(''); E.o = [E.ten.map(() => 0)]; }
+      else { E.ten = ['A', 'B', E.n === 1 ? 'D' : 'C']; E.o = [[0, 0, 0]]; }
+      S.man = 'bang'; rong(); ve(); }
+    /* ---------- vẽ màn hình ---------- */
+    let henAnh = 0;
+    function veTT() { const it = [S.shift ? '<b class="nen">S</b>' : '', S.alpha ? '<b class="nen do">A</b>' : '', S.bien.M ? '<b>M</b>' : '', S.sto ? '<b>STO</b>' : '', `<b class="dr">${S.deg ? 'D' : 'R'}</b>`];
+      const ten = { comp: '', table: 'TABLE', eqn: 'EQN', ineq: 'INEQ', ratio: 'RATIO' }[S.mode] || '';
+      ttEl.innerHTML = `<span class="l">${it.join('')}</span><span class="r">${ten ? `<b class="app">${ten}</b>` : ''}<b>Math</b><b class="mt">${S.man === 'kqpt' && E.kq.length > 1 ? (E.trang > 0 ? '▲' : '') + (E.trang < E.kq.length - 1 ? '▼' : '') : '▲'}</b></span>`; }
+    function veLoi() { lcd.innerHTML = `<div class="m-loi"><b>${S.loi}</b><div>[AC] :Huỷ</div><div>[◀][▶]:Về chỗ sai</div></div>`; }
+    function ve() {
+      veTT(); w.classList.toggle('dang-shift', S.shift); w.classList.toggle('dang-alpha', S.alpha);
+      th.querySelector('.shift').classList.toggle('bat', S.shift); th.querySelector('.alpha').classList.toggle('bat', S.alpha);
+      if (S.loi) { veLoi(); return; }
+      const conTro = S.daBang ? null : S.cur;
+      if (S.man === 'menu') { lcd.innerHTML = `<div class="m-menu">${APP.map(([k, en, vi, m], i) => `<div class="m-app${i === S.menuI ? ' chon' : ''}${m ? '' : ' mo'}"><i>${APP_IC[m] || '▢'}</i><span>${k}:${esc(en)}</span></div>`).join('')}</div>`; return; }
+      if (S.man === 'chon') { const C = S.chon; lcd.innerHTML = `<div class="m-chon">${C.tieu ? `<div class="t">${esc(C.tieu)}</div>` : ''}${C.ds.map(([k, a, b]) => `<div>${k}:${esc(a)}${b ? ` <small>(${esc(b)})</small>` : ''}</div>`).join('')}</div>`; return; }
+      if (S.man === 'chon_bpt') { const n = E.n, v = n === 2 ? 'aX²+bX+c' : 'aX³+bX²+cX+d'; lcd.innerHTML = `<div class="m-chon">${['>', '<', '≥', '≤'].map((s, i) => `<div>${i + 1}:${v} ${s} 0</div>`).join('')}</div>`; return; }
+      if (S.man === 'bang') { veBang(); return; }
+      if (S.man === 'kqpt') { const r = E.kq[E.trang] || ['', '']; lcd.innerHTML = `<div class="m-noi">${r[0]}</div><div class="m-kq">${r[1]}</div>`; vuaMan(); return; }
+      if (S.man === 'tb_f') { lcd.innerHTML = `<div class="m-noi"><span class="m-nhan">f(x)=</span>${kt(texCay(S.root, conTro))}</div><div class="m-kq"></div>`; vuaMan(); return; }
+      if (S.man === 'tb_khoang') { const L = [['Start', 'bd'], ['End', 'kt'], ['Step', 'bu']]; lcd.innerHTML = `<div class="m-chon m-khoang"><div class="t">Table Range</div>${L.map(([t, k], i) => `<div class="${i === T.o ? 'chon' : ''}">${t}:${kt(texCay(i === T.o ? S.root : T[k], i === T.o ? conTro : null))}</div>`).join('')}</div>`; return; }
+      if (S.man === 'tb_bang') { const n0 = Math.max(0, Math.min(T.r - 1, T.ds.length - 4)), vis = T.ds.slice(n0, n0 + 4);
+        lcd.innerHTML = `<table class="m-tb"><tr><th></th><th>x</th><th>f(x)</th></tr>${vis.map((d, i) => `<tr class="${n0 + i === T.r ? 'chon' : ''}"><td>${n0 + i + 1}</td><td>${esc(so(d[0], 6))}</td><td>${isFinite(d[1]) ? esc(so(d[1], 6)) : 'ERROR'}</td></tr>`).join('')}</table><div class="m-kq nho">${T.ds[T.r] && isFinite(T.ds[T.r][1]) ? kqDep(dep(T.ds[T.r][1])) : 'ERROR'}</div>`; return; }
+      if (S.man === 'hoi') { const H = S.hoi; lcd.innerHTML = `<div class="m-noi"><span class="m-nhan">${esc(H.nhan)}</span>${kt(texCay(S.root, conTro))}</div><div class="m-kq nho">${H.goi || ''}</div>`; return; }
+      // tính toán thường
+      lcd.innerHTML = `<div class="m-noi">${kt(texCay(S.root, conTro))}</div><div class="m-kq">${S.kq.map(d => `<div class="m-dong">${d}</div>`).join('')}</div>`;
+      vuaMan();
+    }
+    /* chữ / phân số cao quá màn hình thì tự thu nhỏ cho vừa (như máy thật luôn hiện đủ phân số) */
+    function vuaMan() { const noi = lcd.querySelector('.m-noi'), kq = lcd.querySelector('.m-kq'); [noi, kq].forEach(el => { if (el) el.style.fontSize = ''; });
+      const can = () => (noi ? Math.max(noi.scrollHeight, noi.offsetHeight) : 0) + (kq ? kq.scrollHeight : 0) + 4;
+      for (let k = 0; k < 10; k++) { if (can() <= lcd.clientHeight) break; [noi, kq].forEach(el => { if (!el) return; const f = parseFloat(getComputedStyle(el).fontSize); el.style.fontSize = Math.max(10, f * 0.88) + 'px'; }); }
+      if (noi) noi.scrollLeft = noi.scrollWidth; }
+    function veBang() {
+      const G = E, n = G.ten.length, rows = G.o.length, vis0 = Math.max(0, Math.min(G.r - 1, rows - 3)), dang = G.nhap ? kt(texCay(S.root, S.cur)) : '';
+      const tde = G.kieu === 'he' ? 'Simul Equation' : G.kieu === 'pt' ? 'Polynomial' : G.kieu === 'bpt' ? 'Inequality' : 'Ratio';
+      const so2 = v => esc(dep(v).replace(/√/g, '√').slice(0, 7));
+      lcd.innerHTML = `<table class="m-he"><tr><th></th>${G.ten.map(t => `<th>${t}</th>`).join('')}</tr>${G.o.slice(vis0, vis0 + 3).map((r, ii) => { const i = vis0 + ii; return `<tr><td class="so">${rows > 1 ? i + 1 : ''}</td>${r.map((v, j) => `<td class="${i === G.r && j === G.c ? 'chon' : ''}">${i === G.r && j === G.c && G.nhap ? '' : so2(v)}</td>`).join('')}</tr>`; }).join('')}</table>
+        <div class="m-kq nho m-onhap">${G.nhap ? dang : kqDep(dep(G.o[G.r][G.c]))}</div><div class="m-goi">${esc(tde)} · ◀▶▲▼ chọn ô · = lưu ô · ô trống bấm = để giải</div>`; }
+    /* ---------- giải ---------- */
+    function giaiBang() {
+      const G = E, v = G.o; G.kq = []; G.trang = 0;
+      const nhan = t => kt(t);
+      if (G.kieu === 'he') { const n = G.n, A = v.map(r => r.slice(0, n)), B = v.map(r => r[n]), x = gauss(A, B);
+        if (!x) { G.kq = [[nhan('\\text{Infinite Solution}'), ''], [nhan('\\text{hoặc No Solution}'), '']]; }
+        else G.kq = x.map((z, i) => [nhan('xyzt'[i] + '='), kqDep(dep(z))]); }
+      else if (G.kieu === 'pt') { const h = v[0]; if (!h[0]) throw Error('Math'); const ng = nghiemDT(h.slice()), thuc = ng.filter(z => Math.abs(z.im) < 1e-8);
+        G.kq = ng.map((z, i) => [nhan('x_' + (i + 1) + '='), Math.abs(z.im) < 1e-8 ? kqDep(dep(z.re, true)) : esc(phuc(z))]);
+        if (h.length === 3) { const [a, b, c] = h; G.kq.push([nhan('x\\text{-Value ' + (a > 0 ? 'Minimum' : 'Maximum') + '}='), kqDep(dep(-b / (2 * a)))], [nhan('y\\text{-Value ' + (a > 0 ? 'Minimum' : 'Maximum') + '}='), kqDep(dep(c - b * b / (4 * a)))]); }
+        if (!thuc.length && h.length !== 3) G.kq.unshift([nhan('\\text{Không có nghiệm thực}'), '']); }
+      else if (G.kieu === 'bpt') { const h = v[0]; if (!h[0]) throw Error('Math'); const ng = nghiemDT(h.slice()).filter(z => Math.abs(z.im) < 1e-8).map(z => z.re).sort((a, b) => a - b), ds = [...new Set(ng.map(x => +x.toFixed(10)))];
+        const f = x => h.reduce((s, c) => s * x + c, 0), dau = S.bpt, ok = y => dau === 0 ? y > 0 : dau === 1 ? y < 0 : dau === 2 ? y >= -1e-12 : y <= 1e-12, bang = dau >= 2;
+        const moc = [-Infinity, ...ds, Infinity], kq = []; for (let i = 0; i + 1 < moc.length; i++) { const a = moc[i], b = moc[i + 1], g = !isFinite(a) ? b - 1 : !isFinite(b) ? a + 1 : (a + b) / 2; if (ok(f(g))) kq.push([a, b]); }
+        const gop = []; kq.forEach(k => { const L = gop[gop.length - 1]; if (L && bang && L[1] === k[0]) L[1] = k[1]; else gop.push(k.slice()); });
+        const st = x => dep(x, true), ky = bang ? '\\le ' : '<';
+        let dong = gop.map(([a, b]) => !isFinite(a) && !isFinite(b) ? '\\text{All Real Numbers}' : !isFinite(a) ? `x${ky}${texKq(st(b))}` : !isFinite(b) ? `${texKq(st(a))}${ky}x` : `${texKq(st(a))}${ky}x${ky}${texKq(st(b))}`);
+        if (bang) ds.forEach(r => { if (!gop.some(([a, b]) => r >= a && r <= b)) dong.push(`x=${texKq(st(r))}`); });
+        if (!dong.length) dong = ['\\text{No Solution}'];
+        G.kq = [[nhan(['>', '<', '\\ge', '\\le'][dau] + '0'), dong.map(d => `<div>${kt(d)}</div>`).join('')]]; }
+      else { const [A, B, C] = v[0]; if (!A || !B) throw Error('Math'); const X = G.n === 1 ? A * C / B : B * C / A; G.kq = [[nhan('X='), kqDep(dep(X))]]; }
+      S.man = 'kqpt'; ve(); }
+    function tinhBangGT() { const f = dich(linCay(T.f) || 'x'), a = gia(linCay(T.bd)), b = gia(linCay(T.kt)), h = gia(linCay(T.bu)); if (!(h > 0) || b < a) throw Error('Math');
+      const n = Math.min(45, Math.floor((b - a) / h + 1e-9) + 1); T.ds = Array.from({ length: n }, (_, i) => { const x = a + i * h; let y; try { y = f({ x, deg: S.deg, Ans: S.ans }); } catch (e) { y = NaN; } return [x, y]; }); T.r = 0; S.man = 'tb_bang'; }
+    function bang() {
+      S.loi = null;
+      try {
+        if (S.man === 'menu') { const a = APP[S.menuI]; if (!a[3]) { CTX.toast(`${a[1]} (${a[2]}) chưa có trên bản web – dùng 1, 9, A, B, C nhé.`); return; } vaoApp(a[3]); return; }
+        if (S.man === 'bang') { const G = E; if (G.nhap) { G.o[G.r][G.c] = gia(linCay(S.root)); G.nhap = false; rong(); G.c++; if (G.c >= G.ten.length) { G.c = 0; G.r = Math.min(G.o.length - 1, G.r + 1); } ve(); return; } giaiBang(); return; }
+        if (S.man === 'kqpt') { if (E.trang < E.kq.length - 1) { E.trang++; ve(); } else { S.man = 'bang'; ve(); } return; }
+        if (S.man === 'tb_f') { if (!linCay(S.root).trim()) { CTX.toast('Nhập f(x) trước rồi bấm ='); return; } T.f = S.root; T.o = 0; T.moi = true; datGoc(T.bd.slice()); S.man = 'tb_khoang'; ve(); return; }
+        if (S.man === 'tb_khoang') { const k = ['bd', 'kt', 'bu'][T.o]; if (linCay(S.root).trim()) { gia(linCay(S.root)); T[k] = S.root; } if (T.o < 2) { T.o++; T.moi = true; datGoc(T[['bd', 'kt', 'bu'][T.o]].slice()); ve(); return; } tinhBangGT(); ve(); return; }
+        if (S.man === 'tb_bang') { S.man = 'tb_f'; datGoc(T.f); ve(); return; }
+        if (S.man === 'hoi') { const H = S.hoi, x = linCay(S.root).trim() ? gia(linCay(S.root)) : (H.mac != null ? H.mac : 0); H.xong(x); return; }
+        if (S.mode === 'comp') { const s = linCay(S.root); if (!s.trim()) return; const v = gia(s); if (!isFinite(v)) throw Error('Math'); S.ans = v; S.v = v; S.eng = 0; S.kq = [kqHien(v)]; S.daBang = true; ve(); return; }
+      } catch (e) { S.loi = loiMay(e); ve(); }
+    }
+    function phim(v) {
       if (!v) { S.shift = S.alpha = false; ve(); return; }
       if (v === '#shift') { S.shift = !S.shift; S.alpha = false; ve(); return; }
       if (v === '#alpha') { S.alpha = !S.alpha; S.shift = false; ve(); return; }
       S.shift = false; S.alpha = false;
-      if (S.sto) { S.sto = false; if (/^[A-FM]$/.test(v) || v === 'x') { const k = v === 'x' ? 'X' : v; if (k !== 'X') { S.bien[k] = S.ans; CTX.toast(`Đã lưu Ans → ${k}`); } } ve(); return; }
+      if (S.loi) { if (v === '#ac') { S.loi = null; if (S.mode === 'comp') { S.daBang = false; S.kq = []; rong(); } ve(); return; } if (v === '#trai' || v === '#phai') { S.loi = null; S.daBang = false; S.kq = []; ve(); return; } ve(); return; }
+      if (S.sto) { S.sto = false; const k = v === 'x' ? 'X' : v; if (/^[A-FMXY]$/.test(k)) { S.bien[k] = S.ans; CTX.toast(`Ans → ${k}`); } ve(); return; }
+      if (v === '#menu') { S.man = 'menu'; S.menuI = Math.max(0, APP.findIndex(a => a[3] === S.mode)); ve(); return; }
+      if (v === '#setup') { S.deg = !S.deg; ve(); CTX.toast(S.deg ? 'SETUP: đơn vị góc Độ (D)' : 'SETUP: đơn vị góc Radian (R)'); return; }
       if (v === '#bang') return bang();
-      if (v === '#setup') { S.deg = !S.deg; ve(); CTX.toast(S.deg ? 'SETUP: đơn vị góc ĐỘ (D)' : 'SETUP: đơn vị góc RADIAN (R)'); return; }
-      if (v === '#menu') { S.menu = { tieuDe: 'MENU', ds: [['1', 'Tính toán (Calculate)', 'comp'], ['9', 'Bảng giá trị (Table)', 'table'], ['A', 'Phương trình / Hệ (Equation)', 'eqn']], goc: 1 }; S.hoi = null; S.daBang = false; ve(); return; }
-      if (v === '#sd') { S.sd = !S.sd; S.eng = 0; if (S.che === 'comp' && S.daBang && S.v != null) S.kq = [kqHien(S.v)]; ve(); return; }
-      if (v === '#eng') { if (S.daBang && S.v != null) { S.eng = 1; S.kq = [kqHien(S.v)]; ve(); } return; }
-      if (v === '#dms') { if (S.daBang && S.v != null) { const a = Math.abs(S.v), d = Math.floor(a), m = Math.floor((a - d) * 60), s2 = ((a - d) * 60 - m) * 60; S.kq = [kt(`${S.v < 0 ? '-' : ''}${d}^{\\circ}${m}'${(Math.round(s2 * 100) / 100).toString().replace('.', '{,}')}''`)]; ve(); } return; }
-      if (v === '#sto') { S.sto = true; CTX.toast('STO: bấm ALPHA rồi chọn biến A – F hoặc M để lưu Ans'); return; }
-      if (v === '#rcl') { CTX.toast(Object.entries(S.bien).map(([k, x]) => k + ' = ' + so(x)).join(' · ')); return; }
-      if (v === '#mplus' || v === '#mminus') { const x = S.daBang ? S.v : (linCay(S.root).trim() ? gia(linCay(S.root)) : 0); if (S.che === 'comp' && !S.daBang && linCay(S.root).trim()) { S.v = x; S.ans = x; S.kq = [kqHien(x)]; S.daBang = true; } S.bien.M += v === '#mplus' ? x : -x; CTX.toast('M = ' + so(S.bien.M)); ve(); return; }
-      if (v === '#solve') { if (S.che === 'comp' && linCay(S.root).trim()) { const f = S.root; S.che = 'solve'; S.hoi = HOI.solve(); S.hoi[0].arr = f; S.i = 1; datGoc(S.hoi[1].arr.slice()); S.daBang = false; S.kq = []; ve(); } else { S.che = 'solve'; batDau(); } return; }
-      if (v === '#calc') { if (S.che === 'comp' && linCay(S.root).trim()) { S.calc = { arr: S.root, lin: linCay(S.root) }; S.hoi = HOI.calc(); S.i = 0; datGoc([]); S.daBang = false; ve(); } return; }
-      if (v === '#optn') { CTX.toast('OPTN: dùng SHIFT + ) để lấy |x| (Abs), SHIFT + ∫ để lấy d/dx, MENU 9 để lập bảng.'); return; }
-      if (S.menu) { const m = S.menu.ds.find(d => d[0] === v || (d[0] === 'A' && v === '-')); if (!m) return;
-        if (S.menu.goc) { S.che = m[2]; batDau(); return; }
-        if (m[2] === 'sys') { S.che = 'sys'; S.menu = { tieuDe: 'Số ẩn?', ds: [['2', '2 ẩn: aX + bY = c', 2], ['3', '3 ẩn: aX + bY + cZ = d', 3]] }; ve(); return; }
-        if (m[2] === 'pt') { S.che = 'eqn'; S.menu = { tieuDe: 'Bậc?', ds: [['2', 'aX² + bX + c = 0', 2], ['3', 'aX³ + bX² + cX + d = 0', 3], ['4', 'aX⁴ + … + e = 0', 4]] }; ve(); return; }
-        S.n = m[2]; S.menu = null; S.hoi = HOI[S.che](m[2]); S.i = 0; datGoc(S.hoi[0].arr); ve(); return; }
-      if (v === '#ac') { S.calc = null; if (S.che === 'comp') { datGoc([]); S.kq = []; S.loi = ''; S.daBang = false; S.tieuDeTex = ''; ve(); } else batDau(); return; }
-      if (S.daBang) { S.tieuDeTex = ''; if (S.che !== 'comp') { batDau(); if (S.menu) return; } else { S.daBang = false; S.kq = []; S.eng = 0;
-        if (/^[+\-*/!]$/.test(v) || ['#sq', '#cube', '#pow', '#inv'].includes(v)) datGoc(['Ans']); else if (v[0] !== '#' || CT[v]) datGoc([]); else { S.cur = { arr: S.root, i: S.root.length }; } } }
+      if (S.man === 'menu') { if (v === '#ac') { S.man = S.mode === 'comp' ? 'nhap' : S.man; vaoApp(S.mode); return; }
+        if (v === '#trai' || v === '#phai') { S.menuI = (S.menuI + (v === '#phai' ? 1 : 11)) % 12; ve(); return; } if (v === '#len' || v === '#xuong') { S.menuI = (S.menuI + (v === '#xuong' ? 4 : 8)) % 12; ve(); return; }
+        const k = v === '-' ? 'A' : v === '!' || v === '#dms' ? 'B' : v === '#inv' ? 'C' : v, i = APP.findIndex(a => a[0] === k); if (i >= 0) { S.menuI = i; bang(); } return; }
+      if (S.man === 'chon') { if (v === '#ac') return; const c = S.chon.ds.find(d => d[0] === v); if (!c) return;
+        if (S.mode === 'eqn') { if (c[3] === 'he') S.chon = { tieu: 'Number of Unknowns?', ds: [['2', '2 ẩn', ''], ['3', '3 ẩn', ''], ['4', '4 ẩn', '']], sau: 'he' }; else if (c[3] === 'pt') S.chon = { tieu: 'Polynomial Degree?', ds: [['2', 'aX² + bX + c', ''], ['3', 'aX³ + … + d', ''], ['4', 'aX⁴ + … + e', '']], sau: 'pt' }; else moBang(S.chon.sau, +c[0]); ve(); return; }
+        if (S.mode === 'ineq') { E.n = c[3]; S.man = 'chon_bpt'; ve(); return; }
+        if (S.mode === 'ratio') { E.n = c[3]; moBang('ratio', c[3]); return; } return; }
+      if (S.man === 'chon_bpt') { const i = ['1', '2', '3', '4'].indexOf(v); if (i < 0) return; S.bpt = i; moBang('bpt', E.n); return; }
+      if (S.man === 'kqpt') { if (v === '#xuong') { if (E.trang < E.kq.length - 1) E.trang++; ve(); return; } if (v === '#len') { if (E.trang > 0) E.trang--; ve(); return; } if (v === '#ac') { S.man = 'bang'; ve(); } return; }
+      if (S.man === 'tb_bang') { if (v === '#xuong') { T.r = Math.min(T.ds.length - 1, T.r + 1); ve(); return; } if (v === '#len') { T.r = Math.max(0, T.r - 1); ve(); return; } if (v === '#ac') { S.man = 'tb_f'; datGoc(T.f); ve(); } return; }
+      if (S.man === 'tb_khoang' && T.moi && laSoNhap(v)) { T.moi = false; rong(); }      // gõ số mới thì thay giá trị cũ (như máy thật)
+      if (S.man === 'tb_khoang' && (v === '#len' || v === '#xuong')) { T.moi = true; const k = ['bd', 'kt', 'bu']; if (linCay(S.root).trim()) T[k[T.o]] = S.root; T.o = Math.max(0, Math.min(2, T.o + (v === '#xuong' ? 1 : -1))); datGoc(T[k[T.o]].slice()); ve(); return; }
+      if (S.man === 'bang') { const G = E;
+        if (!G.nhap && ['#trai', '#phai', '#len', '#xuong'].includes(v)) { if (v === '#trai') G.c = Math.max(0, G.c - 1); if (v === '#phai') G.c = Math.min(G.ten.length - 1, G.c + 1); if (v === '#len') G.r = Math.max(0, G.r - 1); if (v === '#xuong') G.r = Math.min(G.o.length - 1, G.r + 1); ve(); return; }
+        if (v === '#ac') { if (G.nhap) { G.nhap = false; rong(); } else G.o = G.o.map(r => r.map(() => 0)); ve(); return; }
+        if (!G.nhap && laSoNhap(v)) { G.nhap = true; rong(); } }
+      if (S.mode === 'comp' && S.man === 'nhap') {
+        if (v === '#sd') { S.sd = !S.sd; S.eng = 0; if (S.daBang && S.v != null) S.kq = [kqHien(S.v)]; ve(); return; }
+        if (v === '#eng') { if (S.daBang && S.v != null) { S.eng = 1; S.kq = [kqHien(S.v)]; ve(); } return; }
+        if (v === '#dms') { if (S.daBang && S.v != null) { const a = Math.abs(S.v), d = Math.floor(a), m = Math.floor((a - d) * 60), s2 = ((a - d) * 60 - m) * 60; S.kq = [kt(`${S.v < 0 ? '-' : ''}${d}^{\\circ}${m}'${(Math.round(s2 * 100) / 100).toString().replace('.', '{,}')}''`)]; ve(); } return; }
+        if (v === '#sto') { S.sto = true; ve(); CTX.toast('STO: bấm phím biến (A – F, X, Y, M) để lưu Ans'); return; }
+        if (v === '#rcl') { CTX.toast(Object.entries(S.bien).map(([k, x]) => k + ' = ' + so(x)).join(' · ')); return; }
+        if (v === '#mplus' || v === '#mminus') { try { const x = S.daBang ? S.v : (linCay(S.root).trim() ? gia(linCay(S.root)) : 0); if (!S.daBang && linCay(S.root).trim()) { S.v = x; S.ans = x; S.kq = [kqHien(x)]; S.daBang = true; } S.bien.M += v === '#mplus' ? x : -x; } catch (e) { S.loi = loiMay(e); } ve(); return; }
+        if (v === '#calc') { if (!linCay(S.root).trim()) return; const goc = S.root, lin = linCay(goc); S.man = 'hoi'; S.hoi = { nhan: 'X?', mac: S.bien.X, goi: 'nhập giá trị X rồi bấm =', xong: x => { S.bien.X = x; S.man = 'nhap'; datGoc(goc); try { const r = gia(lin, x); S.ans = r; S.v = r; S.kq = [kqHien(r)]; S.daBang = true; } catch (e) { S.loi = loiMay(e); } ve(); } }; rong(); S.daBang = false; ve(); return; }
+        if (v === '#solve') { if (!linCay(S.root).trim()) return; const goc = S.root, lin = linCay(goc); S.man = 'hoi'; S.hoi = { nhan: 'Solve for X  X=', mac: S.bien.X, goi: 'nhập giá trị X ban đầu rồi bấm =', xong: x0 => { S.man = 'nhap'; datGoc(goc);
+            try { const f0 = dich(lin), f = x => f0({ x, deg: S.deg, Ans: S.ans }); let ds = []; for (const [a, b] of [[-10, 10], [-100, 100], [-1e4, 1e4]]) { ds = nghiemTren(f, a, b); if (ds.length) break; }
+              if (!ds.length) throw Error('Math'); const x = ds.reduce((t, z) => Math.abs(z - x0) < Math.abs(t - x0) ? z : t, ds[0]); S.bien.X = x; S.ans = x; S.v = x; S.daBang = true; S.kq = [`<div class="m-dong">${kt('X=')} ${kqDep(dep(x, true))}</div>`, `<div class="m-dong nho">${kt('L-R=0')}</div>`]; } catch (e) { S.loi = loiMay(e); } ve(); } }; rong(); S.daBang = false; ve(); return; }
+        if (v === '#optn') { CTX.toast('OPTN: SHIFT + ) để lấy |x| · SHIFT + ∫ để lấy d/dx · MENU 9 để lập bảng giá trị.'); return; }
+      }
+      if (v === '#ac') { if (S.man === 'hoi') { S.man = 'nhap'; } if (S.mode === 'comp') { S.calc = null; rong(); S.kq = []; S.daBang = false; ve(); } else if (S.man === 'tb_f' || S.man === 'tb_khoang') { rong(); ve(); } return; }
+      if (S.mode === 'comp' && S.man === 'nhap' && S.daBang) { S.daBang = false; S.kq = []; S.eng = 0;
+        if (/^[+\-*/!]$/.test(v) || ['#sq', '#cube', '#pow', '#inv'].includes(v)) datGoc(['Ans']); else if (laSoNhap(v)) rong(); else S.cur = { arr: S.root, i: S.root.length }; }
       if (v === '#trai') { trai(); ve(); return; }
       if (v === '#phai') { phai(); ve(); return; }
       if (v === '#len' || v === '#xuong') { lenXuong(v === '#len'); ve(); return; }
       if (v === '#del') { xoa(); ve(); return; }
-      S.loi = '';
-      if (CT[v]) CT[v](); else chen(v);
+      if (/^#(sd|eng|dms|sto|rcl|mplus|mminus|calc|solve|optn)$/.test(v)) return;
+      if (CT[v]) CT[v](); else if (!/^#/.test(v)) chen(v);
       ve();
     }
     th.addEventListener('click', e => {
       const b = e.target.closest('[data-p]'); if (!b) return;
-      let v = b.dataset.p; if (S.shift && b.dataset.sh) v = b.dataset.sh; else if (S.alpha && b.dataset.al) v = b.dataset.al; else if (S.shift || S.alpha) { if (v !== '#shift' && v !== '#alpha') { if ((S.shift && !b.dataset.sh) || (S.alpha && !b.dataset.al)) { if (!/^[0-9.]$|^#(del|ac|trai|phai|len|xuong|bang)$|^[+\-*/]$/.test(v)) { S.shift = S.alpha = false; ve(); CTX.toast('Phím này chưa có chức năng phụ trên bản web'); return; } } } }
-      phim(v, b);
+      let v = b.dataset.p; if (S.shift && b.dataset.sh) v = b.dataset.sh; else if (S.alpha && b.dataset.al) v = b.dataset.al;
+      else if ((S.shift || S.alpha) && v !== '#shift' && v !== '#alpha' && !/^[0-9.]$|^#(del|ac|trai|phai|len|xuong|bang)$|^[+\-*/]$/.test(v)) { S.shift = S.alpha = false; ve(); CTX.toast('Phím này chưa có chức năng phụ trên bản web'); return; }
+      phim(v);
     });
-    // bàn phím thật (máy tính): gõ thẳng, không cần ô nhập
     const banPhim = e => {
       if (!w.isConnected) { W.removeEventListener('keydown', banPhim); return; }
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (D.activeElement && !w.contains(D.activeElement) && D.activeElement !== D.body) return;
-      const k = e.key, map = { Enter: '#bang', '=': '#bang', Backspace: '#del', Delete: '#del', Escape: '#ac', ArrowLeft: '#trai', ArrowRight: '#phai', ArrowUp: '#len', ArrowDown: '#xuong', x: 'x', X: 'x', '*': '*', '/': '#frac', '+': '+', '-': '-', '^': '#pow', '(': '(', ')': ')', '.': '.', ',': '.', '!': '!', p: 'π', s: 'sin(', c: 'cos(', t: 'tan(', r: '#sqrt' };
+      const k = e.key, map = { Enter: '#bang', '=': '#bang', Backspace: '#del', Delete: '#del', Escape: '#ac', ArrowLeft: '#trai', ArrowRight: '#phai', ArrowUp: '#len', ArrowDown: '#xuong', x: 'x', X: 'x', '*': '*', '/': '#frac', '+': '+', '-': '-', '^': '#pow', '(': '(', ')': ')', '.': '.', ',': '.', '!': '!', p: 'π', s: 'sin(', c: 'cos(', t: 'tan(', r: '#sqrt', m: '#menu' };
       const v = /^\d$/.test(k) ? k : map[k]; if (!v) return; e.preventDefault(); phim(v);
     };
     W.addEventListener('keydown', banPhim);
-    // ảnh màn hình LCD (dạng sách) để Đặt / Kéo vào trang – vẽ lại đúng từng chữ, nét của màn hình (sắc nét, tức thì)
-    function chupAnh() { }
-    w._anh = () => { try { w.classList.add('m-chup'); const man = th.querySelector('.m-man'), kq = man.querySelector('.m-kq'), cu = kq.style.maxHeight; kq.style.maxHeight = 'none'; const c = chupDom(man, 3); kq.style.maxHeight = cu; w.classList.remove('m-chup'); return { src: c.toDataURL('image/png'), w: c.width, h: c.height }; } catch (e) { w.classList.remove('m-chup'); return veManHinh(S, noi, kqEl); } };
-    batDau();
+    w._anh = () => { try { w.classList.add('m-chup'); const c = chupDom(man, 3); w.classList.remove('m-chup'); return { src: c.toDataURL('image/png'), w: c.width, h: c.height }; } catch (e) { w.classList.remove('m-chup'); const c = D.createElement('canvas'); c.width = 10; c.height = 10; return { src: c.toDataURL('image/png'), w: 10, h: 10 }; } };
+    vaoApp('comp');
   }
   /* bản 178: chụp một khối HTML (có công thức KaTeX) thành ảnh canvas bằng cách VẼ LẠI chữ / nét / nền (không cần html2canvas) */
   function chupDom(el, k) {

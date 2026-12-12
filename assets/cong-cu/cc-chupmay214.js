@@ -1,6 +1,6 @@
 /* =====================================================================
    BẢN 214 (04/12/2026) – 📸 CHỤP CỬA SỔ MÁY TÍNH → DÁN VÀO TRANG / VĂN BẢN
-   • Dùng cho giả lập VINACAL (cửa sổ riêng) hoặc BẤT KỲ cửa sổ máy tính nào (Casio, GeoGebra…).
+   • Dùng cho BẤT KỲ cửa sổ máy tính nào (Casio, GeoGebra…).
    • Lần đầu: thầy cô chọn cửa sổ máy tính trong hộp "Chia sẻ" của trình duyệt (chỉ chọn 1 lần cho cả buổi),
      kéo khung chọn vùng màn hình máy tính → ảnh được ĐẶT LÊN TRANG + CHÉP VÀO BỘ NHỚ (Ctrl+V dán vào Word, Zalo…).
    • Các lần sau: bấm "📸 Chụp" trên thanh nhỏ là chụp lại đúng vùng đó và dán ngay (không phải chọn lại).
@@ -38,13 +38,13 @@
   async function batDau() {
     if (S) return true;
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
-      CTX.toast('Máy này (iPad / điện thoại) chưa cho trang web chụp cửa sổ khác. Trên VINACAL thầy cô bấm chụp màn hình LCD (chép vào bộ nhớ) rồi quay lại trang, chạm giữ → Dán / Ctrl+V nhé.');
+      CTX.toast('Máy này (iPad / điện thoại) chưa cho trang web chụp cửa sổ khác. Trên ứng dụng máy tính, thầy cô bấm chụp màn hình LCD (chép vào bộ nhớ) rồi quay lại trang, chạm giữ → Dán / Ctrl+V nhé.');
       return false;
     }
     let st;
     try {
       st = await navigator.mediaDevices.getDisplayMedia({ video: { displaySurface: 'window', frameRate: 5 }, audio: false, preferCurrentTab: false, selfBrowserSurface: 'exclude', surfaceSwitching: 'include' });
-    } catch (e) { CTX.toast('Chưa chọn cửa sổ nào – bấm 📸 lần nữa và chọn cửa sổ máy tính (VINACAL) nhé.'); return false; }
+    } catch (e) { CTX.toast('Chưa chọn cửa sổ nào – bấm 📸 lần nữa và chọn cửa sổ máy tính nhé.'); return false; }
     const v = D.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = st;
     try { await v.play(); } catch (e) { }
     await new Promise(r => { if (v.videoWidth) r(); else v.onloadedmetadata = () => r(); setTimeout(r, 1500); });

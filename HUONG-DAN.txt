@@ -1,4 +1,15 @@
 MÁY GIẢI API MG 12/12/2026 10:38: +252 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +121 mẫu game; 34 hình TikZ.
+BẢN 372 (12/12/2026): APP CÔNG CỤ – XỬ LÝ 13 VIỆC ĐÃ GIAO (mục 2–14)
+  Bút: tô highlight giữ bút ~0,5 giây → thành đường thẳng; máy tính giữ Ctrl + kéo chuột → nét thẳng (gần ngang thì tự nằm ngang).
+  Zoom 2 ngón: neo theo đúng điểm nội dung dưới tay, nhấc tay là đứng yên (không tự co/giãn/nhảy trang); viết PDF mượt hơn (vẽ vùng bẩn).
+  Mũi tên chọn: chạm nét → thanh Nét liền/Nét đứt/Đậm/Mảnh/Xoá; chọn ≥3 đỉnh hoặc ≥3 cạnh → thanh Vẽ đa giác/Vẽ miền/Ẩn miền/Màu miền/Gạch sọc.
+  Giữ bút trên đoạn/đường thẳng → gắn điểm lên đường (đổi tên, kéo trượt trên đường, chạy theo khi kéo đỉnh). Thanh công cụ luôn 1 hàng.
+  Hình 2D mới nhóm "Đa giác nội tiếp đường tròn": tam giác nội tiếp, + 3 đường cao (trực tâm), tam giác vuông, hình thang, HCN, hình vuông, tứ giác nội tiếp.
+  Mô hình động 3D (Cắt đôi): cái nêm 1, 2, chỏm cầu, chỏm cụt, lọ hoa, paraboloid, hypeboloid, elipsoid, 2 trụ vuông góc, 2 trụ giao nhau,
+  elipsoid/cầu/nón xuyên trụ, trụ khoét lỗ, trụ xuyên cầu – mặt cắt có lỗ hiển thị đúng, kèm công thức "Bí kíp".
+  Máy tính Casio Toán thầy Phùng làm lại giống fx-580: MENU 12 ứng dụng, Phương trình (hệ 2–4 ẩn, bậc 2–4), Bất phương trình, Bảng giá trị, Tỉ lệ, CALC, SOLVE, Math ERROR.
+  Bỏ máy giả lập Vinacal 680Ex.
+
 BẢN 371 (12/12/2026): ĐỢT 4 (CUỐI) – NẠP ĐỀ GHK1/HK1 TOÁN 9 ĐÃ CÓ TRÊN WEB LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   22 đề cuối (Đông Thạnh, Trường Chinh, Nghĩa Tân, Từ Liêm 2, Chu Văn An Huế, Newton–Pascal, Trịnh Thế Xương, Đông Ngạc, Kim Giang, Ba Đình–Ngọc Hà, Mỹ Đình 2, Thái Thịnh, Lê Quý Đôn, Lương Thế Vinh, Phúc Đồng, Long Biên, Đông Anh, Chương Mỹ, Ba Đình, Phan Đình Giót, Xuân La, Nhật Tân).
   Kho: 252 câu gốc L9-002317…L9-002593 (25 câu trùng kho đã bỏ), mọi câu đã phân dạng (0 câu .x); câu VD–VDC trắc nghiệm/điền số ghi Nhân bản = Chưa cho lượt nhân bản đêm.
