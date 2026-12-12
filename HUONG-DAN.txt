@@ -1,3 +1,10 @@
+BẢN 361 (12/12/2026): ĐỀ KHẢO SÁT CUỐI HK1 TOÁN 12 – ĐỀ SỐ 05 (thầy gửi ảnh, nhờ giải 15h30) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  20 câu gốc L12-006594…006613 (Phần I 12 câu, Phần II 4 câu, Phần III câu 1–4; đề thiếu trang 5 nên chưa có Câu 5, 6 Phần III)
+  + 20 bản nhân (4 câu VD × 5: II.2 tốc độ gió, II.4 phân thức bậc hai/bậc nhất, III.3 lợi nhuận bắt đầu giảm, III.4 đường ống biển – đất liền).
+  7 dạng mới: 12.1.2.9, 12.1.4.15, 12.1.6.2, 12.2.3.5, 12.5.2.19, 12.6.5.2, 12.7.4.2. 13 hình đề vẽ lại theo chuẩn; hình lời giải lập phương L12-006611_lg.
+  Game Vạn Giới Toán Tiên lớp 12: +20 mẫu (Chương I, II, III; NB → cảnh giới 2, TH → 4, VD → 7). Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
 BẢN 360 (12/12/2026): BÍ KÍP HÌNH KHÔNG GIAN – LỚP 11 CHƯƠNG VII (App HS VIP › Công thức toán › Bí kíp), từ 2 trang tóm tắt thầy gửi
   +17 bí kíp (chương VII từ 17 lên 34), mỗi bí kíp có hình vẽ chuẩn (nét thấy liền, nét khuất đứt, nhãn không đè nét), chứng minh / nguyên lí và 1–2 ví dụ giải theo Bước:
   Bài 24: dựng nhanh góc cạnh bên – đáy · Bài 25: dựng nhanh góc mặt bên – đáy (nhấn mạnh phải kẻ VUÔNG GÓC tới giao tuyến)
