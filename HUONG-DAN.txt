@@ -1,3 +1,10 @@
+BẢN 373 (12/12/2026): ĐỀ THI THỬ ĐGNL HSA 50 CÂU (thầy gửi ảnh) – GIẢI + NHÂN 2 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME; ĐĂNG WEB ĐỀ HSA SỐ 5 (bản nhân)
+  50 câu gốc (L10-005340…005347, L11-005888…005902, L12-006650…006675, L9-003001) + 100 bản nhân (mỗi câu 2 bản, hàm sinh, kiểm độc lập 0 lỗi, KaTeX 0 lỗi); 0 dạng mới, 0 câu .x.
+  Hình đề (đồ thị f', hình chóp, lưới que tính) → assets/vgtt/img/mg/; hình lời giải (đường ống, cốc parabol, khối cầu, tứ diện vuông, khay) → assets/hinh-kho-api/.
+  Game: +50 mẫu (lớp 9: 1, lớp 10: 8, lớp 11: 15, lớp 12: 26), mỗi mẫu bốc 1 trong 3 bản. Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 10:47: +50 câu gốc, +100 bản nhân, +0 dạng mới vào App Giáo viên; +50 mẫu game; 15 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 10:38: +252 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +121 mẫu game; 34 hình TikZ.
 BẢN 372 (12/12/2026): APP CÔNG CỤ – XỬ LÝ 13 VIỆC ĐÃ GIAO (mục 2–14)
   Bút: tô highlight giữ bút ~0,5 giây → thành đường thẳng; máy tính giữ Ctrl + kéo chuột → nét thẳng (gần ngang thì tự nằm ngang).
