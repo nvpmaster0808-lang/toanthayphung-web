@@ -114,6 +114,8 @@ function btNguonAll_() {
     var bo = vipMade_(v[i][0]); if (!bo || !v[i][1]) continue;
     out[bo] = { bo: bo, token: String(v[i][1]).trim(), ten: v[i][2], ngay: v[i][3], tuan: v[i][4], tokenDa: String(v[i][6] || "").trim(), thu: ++thuTu,
       moDa: String(v[i][7] || "").trim(), sheet: String(v[i][8] || "").trim(), row: i + 1 };
+    // bản 358 (12/12/2026 – thầy chốt): cột H ghi "Khoá …" = KHOÁ CỨNG đáp án BTVN của bộ – thắng cả luật tự mở khi nộp bài VIP tuần sau
+    if (/^kho[áa]/i.test(out[bo].moDa)) { out[bo].khoa = out[bo].moDa; out[bo].moDa = ""; }
   }
   return out;
 }
@@ -756,6 +758,7 @@ function btSoDaNop_(ma, all, bai) {
   return max;
 }
 function btMoCho_(n, bo, soDaNop, all) {
+  if (n && n.khoa) return false;                         // bản 358: thầy đã khoá cứng
   if (n && n.moDa) return true;
   var sd = soDaNop || {}, l = btLopBo_(all, bo), so = btSoBo_(bo);
   if (l) return (sd[l] || 0) > so;                       // cùng khối lớp
@@ -838,7 +841,7 @@ function btSheet_(p) {                                    // 📥 SHEET ĐỀ + 
         .concat([tb == null ? "" : tb, link(bc, "📊 Báo cáo của " + (String(o.ten || o.ma).trim().split(/\s+/).pop() || o.ma))])
         .concat(nhieu ? [td[o.ma] ? link(td[o.ma], "📄 PDF đánh giá toàn diện") : (o.du ? "(chưa tạo PDF)" : "(làm đủ các phần mới có)")] : [])
         .concat([x ? link(x.link, "📗 Đề BTVN") : "(chưa có phiếu)", x && x.linkDa ? link(x.linkDa, "📕 Đáp án BTVN") : (x ? "(chưa ghép đáp án)" : ""),
-          o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.moDa ? "✔ " + n.moDa : "Tự mở khi em nộp bài VIP tuần sau", x ? x.mail : "", x ? x.ghi : ""]);
+          o.du ? "✔" : "Thiếu " + bo.ds.filter(function (m) { return !o.phan[m]; }).join(", "), n.khoa ? "🔒 " + n.khoa : n.moDa ? "✔ " + n.moDa : "Tự mở khi em nộp bài VIP tuần sau", x ? x.mail : "", x ? x.ghi : ""]);
     });
     var lop = tbs.filter(function (v) { return v != null; });   // mọi em đã làm (em thiếu phần: điểm TB các phần đã làm)
     var vn = function (v) { return String(Math.round(v * 100) / 100).replace(".", ","); };
@@ -877,7 +880,7 @@ function btMoDa_(p) {                                     // 🔓 MỞ / 🔒 KH
   var sn = vipSS_().getSheetByName(BT_TAB_NGUON);
   if (sn.getRange(1, 8).getDisplayValue() === "") sn.getRange(1, 8, 1, 2).setValues([["Mở đáp án BTVN", "Sheet BTVN cả lớp"]]).setFontWeight("bold");
   var mo = p.mo !== false && p.mo !== "0", t = vipNow_().slice(0, 16);
-  sn.getRange(n.row, 8).setValue(mo ? "Đã mở " + t : "");
+  sn.getRange(n.row, 8).setValue(mo ? "Đã mở " + t : "Khoá " + t);      // bản 358: khoá = khoá cứng (không tự mở nữa)
   var ps = btPhieuAll_().filter(function (x) { return x.bo === bo.goc && x.link; }), psh = btPhieuSheet_(), gui = 0, loi = [], het = false;
   ps.forEach(function (x) { psh.getRange(x.row, 11).setValue(mo ? (x.linkDa ? "Đã mở " + t : "Đã mở – chưa có đáp án") : ""); });
   // bản 186: mở đáp án = tự bật "Bất kỳ ai có đường liên kết – Người xem" cho file ĐÁP ÁN từng em (khoá lại = trả về riêng tư);
