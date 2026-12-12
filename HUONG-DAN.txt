@@ -1,3 +1,8 @@
+MÁY GIẢI API MG 12/12/2026 10:38: +252 câu gốc, +0 bản nhân, +0 dạng mới vào App Giáo viên; +121 mẫu game; 34 hình TikZ.
+BẢN 371 (12/12/2026): ĐỢT 4 (CUỐI) – NẠP ĐỀ GHK1/HK1 TOÁN 9 ĐÃ CÓ TRÊN WEB LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  22 đề cuối (Đông Thạnh, Trường Chinh, Nghĩa Tân, Từ Liêm 2, Chu Văn An Huế, Newton–Pascal, Trịnh Thế Xương, Đông Ngạc, Kim Giang, Ba Đình–Ngọc Hà, Mỹ Đình 2, Thái Thịnh, Lê Quý Đôn, Lương Thế Vinh, Phúc Đồng, Long Biên, Đông Anh, Chương Mỹ, Ba Đình, Phan Đình Giót, Xuân La, Nhật Tân).
+  Kho: 252 câu gốc L9-002317…L9-002593 (25 câu trùng kho đã bỏ), mọi câu đã phân dạng (0 câu .x); câu VD–VDC trắc nghiệm/điền số ghi Nhân bản = Chưa cho lượt nhân bản đêm.
+  Game lớp 9: +121 mẫu (trắc nghiệm, đúng sai, điền số); 34 hình lời giải ở assets/hinh-kho-api/. Kho app đã mã hoá (app/d/*.bin).
 BẢN 370 (12/12/2026): TRANG 3 ĐỀ VECTƠ – THỐNG KÊ LỚP 10 + BÀI LỀU VẢI PARABOL (LỚP 12) LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
   Lớp 10: 7 câu gốc L10-005326…005332 (1 đúng sai, 3 điền số, 3 tự luận) + 10 bản nhân (5 bản câu tập hợp điểm 10.9.7.1 – VD, 5 bản câu phân tích vectơ 10.9.3 – VD; hàm sinh, kiểm độc lập bằng toạ độ hoá, KaTeX 0 lỗi).
   Lớp 12: 1 câu gốc L12-006614 (lều đáy vuông, hai khung parabol, V = 6,75 m³) + 5 bản nhân, hình lều vẽ theo số liệu từng bản; dạng mới 12.13.3.9.
