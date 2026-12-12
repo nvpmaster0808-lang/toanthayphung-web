@@ -1,3 +1,10 @@
+BẢN 374 (12/12/2026): PHIẾU 1 – CHINH PHỤC 10 CÂU ĐIỂM 10 HK1 LỚP 11 – LÊN KHO CHUNG + APP GIÁO VIÊN + GAME
+  10 câu gốc L11-005903…005912 (trích đề cuối kì I chính thức 2023–2026 từ Kho đề thô, chưa có trong kho) + 30 bản nhân (mỗi câu 3 bản, hàm sinh, kiểm độc lập 0 lỗi, KaTeX 0 lỗi).
+  5 dạng mới: 11.6.6.2, 11.7.5.21, 11.7.6.5, 11.10.2.1, 11.10.7.2 (sheet dạng toán + kho + App). Hình đề Câu 7–9 → assets/vgtt/img/mg/, hình lời giải → assets/hinh-kho-api/.
+  Game lớp 11: +10 mẫu (Chương I–V; VD → cảnh giới 7, VDC → cảnh giới 10); Câu 8 tự luận thiết kế lại thành điền số (tính m + n). Mã hoá lại app/d/*.bin.
+  CÁCH CẬP NHẬT: code lên GitHub (nhánh main) là web tự triển khai – thầy không cần làm gì.
+
+MÁY GIẢI API MG 12/12/2026 11:07: +10 câu gốc, +30 bản nhân, +5 dạng mới vào App Giáo viên; +9 mẫu game; 12 hình TikZ.
 ★ BẢN 373 (12/12/2026): Phiếu 1 – Chinh phục 10 bài điểm 10 HK1 lớp 10 (L10-005348 → 005357 + 30 bản nhân) lên App Giáo viên (kho mã hoá) + game Vạn Giới Toán Tiên lớp 10 (10 mẫu, chương I–V, cảnh giới 7 và 10).
 MÁY GIẢI API MG 12/12/2026 11:02: +10 câu gốc, +30 bản nhân, +2 dạng mới vào App Giáo viên; +10 mẫu game; 20 hình TikZ.
 MÁY GIẢI API MG 12/12/2026 11:00: +0 câu gốc, +20 bản nhân, +0 dạng mới vào App Giáo viên; +10 mẫu game; 6 hình TikZ.
